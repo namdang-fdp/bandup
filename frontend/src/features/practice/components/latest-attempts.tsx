@@ -7,6 +7,7 @@ import { ListState } from '@/components/list-state';
 import { Tile, TileEmpty } from '@/components/tile';
 import { useAttemptText } from '../hooks/use-attempt-text';
 import { useAttempts } from '../hooks/use-attempts';
+import { resultHref } from '../utils/attempt-links';
 import { scopeOf } from '../utils/scope';
 import { AttemptScores } from './attempt-scores';
 
@@ -40,7 +41,7 @@ export function LatestAttempts() {
                                         className="py-3 first:pt-0 last:pb-0"
                                     >
                                         <Link
-                                            href={`/attempts/${attempt.id}/result`}
+                                            href={resultHref(attempt)}
                                             className="group focus-visible:ring-ring/50 flex items-center gap-3 rounded-xl outline-none focus-visible:ring-[3px]"
                                         >
                                             <IconTile

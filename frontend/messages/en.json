@@ -315,7 +315,18 @@
         "TICKET_INVALID": "The ticket for the room has expired. Please enter again.",
         "EXAMINER_NOT_READY": "This examiner is not ready. Please choose another one.",
         "EXAMINER_LIMIT": "You have 5 examiners already. Delete one and try again.",
-        "EXAMINER_UNAVAILABLE": "New examiners cannot be created right now. Please try again later."
+        "EXAMINER_UNAVAILABLE": "New examiners cannot be created right now. Please try again later.",
+        "TEST_NOT_FULL": "This test does not have all four skills, so it cannot be a mock exam.",
+        "EXAM_ALREADY_RUNNING": "You are already taking a mock exam. Finish it or give it up first.",
+        "EXAM_RUNNING": "You are taking a mock exam. Finish it or give it up first.",
+        "TEST_UNDER_EXAM": "You are taking this test as a mock exam, so its content is closed until you finish.",
+        "EXAM_ON_BREAK": "The next part has not started yet.",
+        "EXAM_TIME_UP": "The time for this part is up.",
+        "EXAM_PART_CLOSED": "This part is closed.",
+        "EXAM_CLOSED": "This exam is over.",
+        "EXAM_NOT_SUBMITTED": "You have not finished this exam yet.",
+        "AUDIO_PASSED": "This recording has been played already.",
+        "AUDIO_NOT_YET": "It is not the turn of this recording yet."
     },
     "status": {
         "notFoundTitle": "Oops, this page got lost",
@@ -2061,6 +2072,159 @@
             "noteHint": "Only reviewers read it, without your name. Up to 500 characters.",
             "send": "Send report",
             "sending": "Sending"
+        }
+    },
+    "mockExam": {
+        "title": "Mock exam",
+        "text": "All four skills in one go, with the times and the order of the real exam.",
+        "empty": "No test has all four skills yet.",
+        "others": "See other tests",
+        "offer": {
+            "title": "Take this test as a mock exam",
+            "text": "Four skills in a row, timed like the real exam.",
+            "open": "Go to the lobby"
+        },
+        "running": {
+            "title": "You are taking: {title}",
+            "text": "Started {when}. The clock keeps running while you are away.",
+            "goBack": "Return to the exam"
+        },
+        "takenBefore": {
+            "title": "You have taken this test before",
+            "text": "The score may be higher than your real level, because you have seen these questions."
+        },
+        "abandoned": {
+            "title": "You gave this exam up",
+            "text": "It has no score. Start a new one to take the test again.",
+            "again": "Back to the lobby"
+        },
+        "lobby": {
+            "total": "about {minutes} minutes, plus breaks",
+            "parts": "Parts of the exam",
+            "questions": "{parts, plural, one {# part} other {# parts}} · {questions, plural, one {# question} other {# questions}}",
+            "sections": "{parts, plural, one {# part} other {# parts}}",
+            "starting": "Opening the test",
+            "start": "Enter the exam",
+            "rulesTitle": "In the exam",
+            "rules": {
+                "clock": "The clock runs on our server, even if you close the page. Come back and go on with the time that is left.",
+                "order": "Listening, Reading and Writing follow each other. A part is locked once you hand it in. There is a break of {seconds} seconds between parts.",
+                "audio": "The Listening audio plays once. You cannot pause it or go back.",
+                "close": "When the time is up, what you have saved is handed in for you.",
+                "answers": "The answers and transcripts of this test open after you hand in Writing.",
+                "speaking": "Speaking comes last, in the speaking room. You have {hours} hours to enter it after you hand in Writing."
+            },
+            "sound": {
+                "title": "Test your headphones",
+                "text": "Play three notes and set a comfortable volume.",
+                "heard": "If you did not hear three clear notes, check your headphones and the volume of your device, then play them again.",
+                "play": "Play the notes",
+                "again": "Play again"
+            }
+        },
+        "room": {
+            "skill": "{skill}",
+            "part": "Part {number} / {total}",
+            "handIn": "Hand in {skill}",
+            "ofSkill": "{done}/{total} in {skill}",
+            "sureTitle": "Hand in {skill}?",
+            "sureText": "You cannot go back to {skill} after that.",
+            "timeUp": "Time is up for {skill}",
+            "timeUpSending": "Handing in your answers. The next step opens by itself.",
+            "timeUpOffline": "You are offline. All your answers are saved and will be handed in. This page goes on once you are back online.",
+            "timeUpUnsent": "You are offline and {count, plural, one {# answer was} other {# answers were}} not sent. What is saved will still be handed in. This page goes on once you are back online."
+        },
+        "audio": {
+            "title": "Listening audio",
+            "playing": "Now playing: {part}. The audio plays once.",
+            "once": "{part}: the audio plays once.",
+            "openPart": "Open {part}",
+            "start": "Start the audio",
+            "goOn": "Continue listening",
+            "broken": "The audio did not load. Trying again.",
+            "done": "All audio has been played. Check your answers.",
+            "volume": "Volume"
+        },
+        "break": {
+            "title": "{skill} is handed in",
+            "handedIn": "Handed in",
+            "next": "Next · {minutes} minutes",
+            "later": "Not taken yet",
+            "startsIn": "{skill} starts by itself in <time></time>.",
+            "startNow": "Start {skill}",
+            "lostTitle": "{count, plural, one {# answer} other {# answers}} arrived too late",
+            "lostText": "Your latest answers to these questions came after the time was up, so they do not count. What was saved before still counts."
+        },
+        "speaking": {
+            "title": "Speaking is left",
+            "text": "The other three parts are handed in. The speaking room is open until {when}. You can speak once in each exam.",
+            "openTitle": "Your speaking session is open",
+            "openText": "Go back to the room to continue. If the session has just ended, this page moves on in a moment.",
+            "goBack": "Back to the room",
+            "enter": "Enter the speaking room",
+            "later": "See the results first",
+            "againTitle": "You could not speak last time",
+            "busy": "Someone else is in the room. No use was taken. Try again in a few minutes.",
+            "failed": "The room failed on our side. No use was taken. Try again in a few minutes.",
+            "unspoken": "The last session closed before you said anything, so no use was taken. You can go in again.",
+            "skip": {
+                "open": "Leave Speaking out",
+                "title": "Leave Speaking out?",
+                "text": "You will not be able to enter the speaking room for this exam, and there will be no overall score.",
+                "stay": "Go back"
+            },
+            "access": {
+                "plan": "See my plan",
+                "OFF": {
+                    "title": "The speaking room is off",
+                    "text": "You can still take the other three parts. The result will say that Speaking was not taken."
+                },
+                "LOCKED": {
+                    "title": "Your plan does not include Speaking",
+                    "text": "You can still take the other three parts. The result will say that Speaking was not taken."
+                },
+                "EXHAUSTED": {
+                    "title": "You have no Speaking uses left",
+                    "text": "You can still take the other three parts. The result will say that Speaking was not taken."
+                },
+                "CLAIM_REQUIRED": {
+                    "title": "You have not claimed your Speaking uses",
+                    "text": "Claim them on your plan page before you enter the speaking room. You can still take the other three parts."
+                }
+            }
+        },
+        "result": {
+            "overall": "Overall score",
+            "estimate": "An estimated overall score, not an official result.",
+            "band": "Band {score}",
+            "level": {
+                "B1": "Level 3 (B1)",
+                "B2": "Level 4 (B2)",
+                "C1": "Level 5 (C1)",
+                "none": "Below level 3"
+            },
+            "noOverall": "No overall score yet",
+            "missing": "It needs a score in all four skills. Still missing: {skills}.",
+            "skills": "Score of each skill",
+            "byAi": "Graded by AI",
+            "writingWaiting": "Being graded",
+            "writingOpen": "Not graded. Ask for a grade below, each essay takes 1 use.",
+            "speaking": {
+                "READY": "Not taken yet. The room is open until {when}.",
+                "OPEN": "Your speaking session is open",
+                "GRADING": "Being graded",
+                "GRADED": "Graded by AI",
+                "GRADING_FAILED": "You spoke, but the grading failed. Ask for it again on the page of the session.",
+                "SKIPPED": "Not taken: you left Speaking out",
+                "EXPIRED": "Not taken: the time to enter the room is over"
+            },
+            "door": {
+                "open": "Go to Speaking",
+                "GRADED": "See feedback",
+                "GRADING_FAILED": "Open the session"
+            },
+            "answers": "Your answers",
+            "disclaimer": "All converted scores here are estimates. Writing and Speaking are graded by AI, not by an official examiner."
         }
     },
     "speaking": {

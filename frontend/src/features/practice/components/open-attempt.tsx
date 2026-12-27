@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import type { AttemptSummary } from '../api/attempts';
 import { useAttemptText } from '../hooks/use-attempt-text';
+import { openHref } from '../utils/attempt-links';
 import { AbandonButton } from './abandon-button';
 
 /** Offers to go on with an attempt that was not submitted. */
@@ -31,7 +32,7 @@ export function OpenAttempt({
             </div>
             <div className="flex items-center gap-2 md:flex-row-reverse">
                 <Button asChild className="flex-1 md:flex-none">
-                    <Link href={`/attempts/${attempt.id}`}>{t('resume')}</Link>
+                    <Link href={openHref(attempt)}>{t('resume')}</Link>
                 </Button>
                 <AbandonButton attempt={attempt} />
             </div>

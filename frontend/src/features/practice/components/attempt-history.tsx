@@ -15,6 +15,7 @@ import type { AttemptStatus, AttemptSummary } from '../api/attempts';
 import { useAttemptText } from '../hooks/use-attempt-text';
 import { useAttempts } from '../hooks/use-attempts';
 import { periodOf } from '../utils/periods';
+import { openHref, resultHref } from '../utils/attempt-links';
 import { scopeOf } from '../utils/scope';
 import { AbandonButton } from './abandon-button';
 import { AttemptScores } from './attempt-scores';
@@ -175,8 +176,9 @@ export function AttemptRow({
 }) {
     const t = useTranslations('practice.history');
     const practice = useTranslations('practice');
+    const exam = useTranslations('mockExam');
     const text = useAttemptText();
-    const { id, examCode, partCodes, status, startedAt, scores } = attempt;
+    const { examCode, partCodes, status, startedAt, scores, mode } = attempt;
     const scope = scopeOf(examCode, partCodes);
     const look =
         scope.length === 1 ? skillLooks[scope[0].skill] : kindLooks.FULL;
@@ -191,10 +193,13 @@ export function AttemptRow({
                 </p>
                 <p className="text-muted-foreground text-sm font-semibold">
                     {[
+                        mode === 'MOCK_EXAM' && exam('title'),
                         examCode,
                         text.parts(attempt),
                         today ? text.time(startedAt) : text.date(startedAt),
-                    ].join(' · ')}
+                    ]
+                        .filter(Boolean)
+                        .join(' · ')}
                 </p>
             </div>
             <div className="flex items-center gap-3 max-md:w-full max-md:justify-between max-md:pl-13">
@@ -228,9 +233,7 @@ export function AttemptRow({
                     <Button variant="secondary" size="sm" asChild>
                         <Link
                             href={
-                                open
-                                    ? `/attempts/${id}`
-                                    : `/attempts/${id}/result`
+                                open ? openHref(attempt) : resultHref(attempt)
                             }
                         >
                             {open ? practice('resume') : t('look')}

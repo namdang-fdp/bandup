@@ -16,7 +16,8 @@ export function AttemptScores({
     if (!scores.length) return t('notGraded');
     return scores.map((score) => {
         const marks = t('marks', { marks: rawScore(score) });
-        const written = score.skill === 'WRITING';
+        // Points of a grade, not a number of questions.
+        const written = ['WRITING', 'SPEAKING'].includes(score.skill);
         const scaled = written ? writingScore(score) : formatScore(score);
         return (
             <span key={score.skill} className="block">
