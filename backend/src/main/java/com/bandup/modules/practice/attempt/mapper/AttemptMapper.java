@@ -57,7 +57,9 @@ public interface AttemptMapper {
     AttemptResultResponse.Question toResult(
             TestKey.Question key, Answer answer, GradingResponse grading, GradingRefusal refusal);
 
-    AttemptReport toReport(Attempt attempt, List<ScoreResponse> scores);
+    @Mapping(target = "sections", source = "sections")
+    AttemptReport toReport(
+            Attempt attempt, List<AttemptSection> sections, List<ScoreResponse> scores);
 
     @Mapping(target = "id", source = "sectionId")
     @Mapping(target = "questions", source = "answers")

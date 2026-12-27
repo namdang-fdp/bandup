@@ -368,8 +368,8 @@ public class AttemptServiceImpl implements AttemptService {
 
     @Override
     @Transactional(readOnly = true)
-    public boolean took(UUID actorId, Collection<UUID> testIds) {
-        return !attempts.findSubmittedParts(actorId, testIds).isEmpty();
+    public boolean took(UUID actorId, Collection<UUID> testIds, Instant then) {
+        return attempts.existsByUserIdAndTestIdInAndSubmittedAtBefore(actorId, testIds, then);
     }
 
     @Override
@@ -417,8 +417,11 @@ public class AttemptServiceImpl implements AttemptService {
     @Override
     @Transactional
     public void finish(Attempt attempt, Instant submittedAt) {
-        if (attempt.getStatus() == AttemptStatus.IN_PROGRESS)
-            close(attempt, content.key(attempt.getTestId()), submittedAt);
+        if (attempt.getStatus() != AttemptStatus.IN_PROGRESS) return;
+        close(attempt, content.key(attempt.getTestId()), submittedAt);
+        if (!gradings.gradeUnwritten(attempt)) return;
+        attempt.setStatus(AttemptStatus.GRADED);
+        attempt.setGradedAt(now());
     }
 
     /** Everything but the talk with an examiner, which has its own place in a mock exam. */

@@ -56,8 +56,8 @@ public interface AttemptService {
 
     void abandon(UUID actorId, UUID attemptId);
 
-    /** Whether the learner handed in any part of one of these tests before. */
-    boolean took(UUID actorId, Collection<UUID> testIds);
+    /** Whether the learner handed in any part of one of these tests by then. */
+    boolean took(UUID actorId, Collection<UUID> testIds, Instant then);
 
     // Mock exams. Their slice keeps the time, so the methods above refuse one that is running.
 

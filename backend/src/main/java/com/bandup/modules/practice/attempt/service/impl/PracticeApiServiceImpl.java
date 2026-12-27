@@ -7,6 +7,7 @@ import com.bandup.modules.practice.api.PracticeApi;
 import com.bandup.modules.practice.api.dto.AttemptReport;
 import com.bandup.modules.practice.attempt.mapper.AttemptMapper;
 import com.bandup.modules.practice.attempt.repository.AttemptRepository;
+import com.bandup.modules.practice.enumType.Skill;
 import com.bandup.modules.practice.scoring.service.ScoringService;
 
 import lombok.AccessLevel;
@@ -39,7 +40,13 @@ public class PracticeApiServiceImpl implements PracticeApi {
                 attempts.findById(attemptId)
                         .orElseThrow(() -> new ApiException(CommonError.NOT_FOUND, null));
         var scores = scoring.skillScores(List.of(attemptId)).getOrDefault(attemptId, List.of());
-        return mapper.toReport(attempt, scores);
+        // The talk with an examiner has no answers to look at.
+        return mapper.toReport(
+                attempt,
+                attempt.getSections().stream()
+                        .filter(section -> section.getSkill() != Skill.SPEAKING)
+                        .toList(),
+                scores);
     }
 
     @Override
