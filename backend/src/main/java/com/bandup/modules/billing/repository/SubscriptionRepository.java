@@ -20,6 +20,9 @@ public interface SubscriptionRepository extends JpaRepository<Subscription, UUID
     Optional<Subscription> findByUserIdAndStatus(UUID userId, SubscriptionStatus status);
 
     @EntityGraph(attributePaths = "plan")
+    List<Subscription> findByStatus(SubscriptionStatus status);
+
+    @EntityGraph(attributePaths = "plan")
     List<Subscription> findByUserIdInAndStatus(Collection<UUID> userIds, SubscriptionStatus status);
 
     @EntityGraph(attributePaths = "plan")
