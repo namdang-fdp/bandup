@@ -19,6 +19,8 @@ export function AlertsPage() {
     const t = useTranslations('admin.alerts');
     const filters = useListFilters();
     const alerts = useAlerts(filters.page, size);
+    // Open ones come first, whatever page of the past is shown.
+    const newest = useAlerts(0, size);
     const system = useSystem();
     return (
         <Workspace
@@ -30,7 +32,7 @@ export function AlertsPage() {
         >
             <Bento>
                 <Panel title={t('open')} span={6}>
-                    <ListState query={alerts} rows={1}>
+                    <ListState query={newest} rows={1}>
                         {({ data }) => {
                             const open = data.filter(
                                 ({ closedAt }) => !closedAt,
