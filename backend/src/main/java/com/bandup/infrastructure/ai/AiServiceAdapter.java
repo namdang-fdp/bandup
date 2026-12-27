@@ -27,6 +27,7 @@ import java.util.function.Function;
 @EnableConfigurationProperties(AiServiceProperties.class)
 public class AiServiceAdapter {
     private static final Duration COSTS_TIMEOUT = Duration.ofSeconds(15);
+    private static final Duration LIST_TIMEOUT = Duration.ofSeconds(10);
     private static final Set<Integer> FINAL = Set.of(400, 409, 410, 422);
 
     /** Between two looks at a call that is still running. */
@@ -132,6 +133,31 @@ public class AiServiceAdapter {
                                     if (status != 200)
                                         throw new AiUnavailableException(code(status, body));
                                     return costs(body);
+                                }));
+    }
+
+    /**
+     * A list that costs nothing, such as the voices.
+     *
+     * @throws AiUnavailableException when it does not arrive, whatever the reason
+     */
+    public <T> List<T> list(String path, Class<T> type) {
+        return call(
+                LIST_TIMEOUT,
+                client ->
+                        client.get()
+                                .uri(path)
+                                .exchange((req, res) -> {
+                                    int status = res.getStatusCode().value();
+                                    byte[] body = res.getBody().readAllBytes();
+                                    if (status != 200)
+                                        throw new AiUnavailableException(code(status, body));
+                                    var data = mapper.readTree(body).path("data");
+                                    if (!data.isArray())
+                                        throw new AiUnavailableException("MALFORMED_ANSWER");
+                                    return data.valueStream()
+                                            .map(item -> mapper.treeToValue(item, type))
+                                            .toList();
                                 }));
     }
 

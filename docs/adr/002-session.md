@@ -1,6 +1,6 @@
 # ADR-002 — Xác minh phiên và cấp quyền nói live
 
-Xác minh phiên **Accepted** (BAND-13, Q14) · Quyền admin **Accepted** (BAND-19) · Khóa tài khoản **Accepted** (BAND-34) · Token cho máy **Accepted** (BAND-100) · D7 **Proposed** · 2026-12-21 · BAND-4
+Xác minh phiên **Accepted** (BAND-13, Q14) · Quyền admin **Accepted** (BAND-19) · Khóa tài khoản **Accepted** (BAND-34) · Token cho máy **Accepted** (BAND-100) · D7 **Accepted** (BAND-76) · 2026-12-21 · BAND-4
 
 ## Bối cảnh
 
@@ -22,7 +22,7 @@ Better Auth standalone sở hữu schema auth. Spring chuyển riêng cookie phi
 
 `TokenFilter` đứng trước lớp CSRF. Request có header này được miễn kiểm `Origin` và CSRF, vì trình duyệt không tự gửi header đó, và cookie đi kèm bị bỏ qua: token sai không rơi xuống phiên đăng nhập. Lượt của IP bị trừ trước khi tra token và trả lại khi token đúng, như với phiên. Token mức nạp lớn chỉ tạo được trong phiên admin đã qua 2FA. Lúc dùng không có phiên nào, nên role ADMIN được đọc lại từ database ở mỗi request. Tài khoản bị khóa thì token hết tác dụng ngay.
 
-**D7** — Chọn vé opaque một lần, TTL 30 giây. Spring kiểm phiên và gói rồi lưu băm vé gắn user, phiên, speaking session và scope vào Redis. Client gửi vé trong frame đầu qua WSS sau kiểm Origin. AI đổi vé qua API nội bộ Spring có xác thực service, Spring tiêu thụ nguyên tử. Không đưa vé vào URL/log. Không nhận audio trước khi đổi vé. Mỗi 60 giây kiểm lại phiên và gói qua Spring, đóng khi mất quyền hoặc không xác minh được. Kết nối lại cần vé mới.
+**D7** (owner duyệt ngày 26/12/2026) — Chọn vé opaque một lần, TTL 30 giây. Spring kiểm phiên và gói rồi lưu băm vé gắn user, phiên, speaking session và scope vào Postgres. Client gửi vé trong frame đầu qua WSS sau kiểm Origin. AI đổi vé qua API nội bộ Spring có xác thực service, Spring tiêu thụ nguyên tử. Không đưa vé vào URL/log. Không nhận audio trước khi đổi vé. Mỗi 60 giây kiểm lại phiên và gói qua Spring, đóng khi mất quyền hoặc không xác minh được. Kết nối lại cần vé mới. Bản đầu ghi Redis. Backend chưa nối Redis trên production nên BAND-76 dùng Postgres, tiêu thụ vé bằng một `UPDATE` có điều kiện. Database chỉ giữ ID phiên đăng nhập, không giữ cookie: Spring hỏi auth theo ID đó. Hai lần liền không hỏi được thì đóng và trả lượt. Chi tiết trong [spec BAND-76](../superpowers/specs/2026-12-26-band-76-speaking-room-design.md).
 
 ## Hệ quả và kiểm chứng
 

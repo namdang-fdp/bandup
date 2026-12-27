@@ -1,0 +1,15 @@
+meta {
+  name: Hear a speaking voice
+  type: http
+  seq: 504
+}
+
+get {
+  url: http://localhost:3000/api/v1/speaking/voices/{{voice}}/sample
+  body: none
+  auth: none
+}
+
+docs {
+  Needs a session. A link to one sentence in this voice, such as en-GB-SoniaNeural. Azure speaks it once for everybody.
+}

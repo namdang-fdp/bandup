@@ -1,5 +1,6 @@
 package com.bandup.modules.identity.service.impl;
 
+import com.bandup.common.exception.ApiException;
 import com.bandup.common.exception.CommonError;
 import com.bandup.common.security.AdminAccess;
 import com.bandup.common.security.SessionAuthenticator;
@@ -124,6 +125,30 @@ public class IdentityServiceImpl implements SessionAuthenticator, IdentityApi {
                 profiles.findById(userId)
                         .orElseGet(() -> new LearnerProfile(userId))
                         .getTimezone());
+    }
+
+    @Override
+    public String loginId(String session) {
+        String id;
+        try {
+            id = auth.loginId(session);
+        } catch (RuntimeException e) {
+            throw new ApiException(CommonError.AUTH_UNAVAILABLE, null);
+        }
+        if (id == null) throw new ApiException(CommonError.UNAUTHORIZED, null);
+        return id;
+    }
+
+    // Not @Transactional: the HTTP call must not hold a DB connection.
+    @Override
+    public boolean loginActive(UUID userId, String loginId) {
+        var user = users.findById(userId).orElse(null);
+        if (user == null || user.getStatus() != AccountStatus.ACTIVE) return false;
+        try {
+            return auth.loginActive(loginId, user.getAuthUserId());
+        } catch (RuntimeException e) {
+            throw new ApiException(CommonError.AUTH_UNAVAILABLE, null);
+        }
     }
 
     @Override

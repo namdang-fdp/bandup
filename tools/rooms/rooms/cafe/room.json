@@ -1,0 +1,6 @@
+{
+  "title": "Quán cà phê",
+  "camera": { "position": [0, 1.27, 1.86], "target": [0, 0.98, 0], "fov": 41 },
+  "lamps": { "window": "#fff4e6", "strength": 1.9, "back": "#fff0dc", "around": 0.5 },
+  "probe": [0, 1.25, 0.2]
+}

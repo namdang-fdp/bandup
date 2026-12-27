@@ -174,6 +174,7 @@ it('starts with the home page, for everyone', async () => {
         '/home',
         '/practice',
         '/listening',
+        '/speaking',
         '/attempts',
         '/progress',
         '/review',
@@ -206,7 +207,7 @@ const groups = () =>
     ]);
 const learner = [
     [undefined, 1],
-    ['Luyện thi', 4],
+    ['Luyện thi', 5],
     ['Từ vựng', 3],
     ['Thi đua', 3],
     ['Blog', 1],

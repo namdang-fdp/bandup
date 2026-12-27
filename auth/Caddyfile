@@ -25,6 +25,9 @@ http://media.localhost:3000 {
       header_up X-Bandup-Client-Ip {remote_host}
     }
   }
+  handle /ws/speaking {
+    reverse_proxy ai-service:8000
+  }
   handle /internal/* {
     respond 404
   }

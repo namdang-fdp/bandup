@@ -13,6 +13,10 @@ import { passwordSchema } from "../security/password-policy";
 import { challenge, token } from "../security/challenge";
 import { digest, transaction } from "../db";
 import { get, post } from "./routes";
+const session = z.strictObject({
+  id: z.string().min(1).max(128),
+  subject: z.string().min(1).max(128),
+});
 const failure = (status: number) =>
   Response.json(
     { error: status === 503 ? "AUTH_UNAVAILABLE" : "REQUEST_REJECTED" },
@@ -219,10 +223,30 @@ export function gateway(
       return failure(503);
     }
   }
+  // Somebody can stay in the speaking room for longer than a request takes. Spring asks with the id
+  // of their session, so that no cookie has to be kept for it.
+  async function internalSession(req: Request) {
+    if (!fromSpring(req)) return failure(403);
+    try {
+      const { id, subject } = session.parse(await req.json());
+      const { rowCount } = await pool.query(
+        `select 1 from session s join "user" u on u.id=s."userId"
+         where s.id=$1 and u.id=$2 and s."expiresAt">now() and not u.locked`,
+        [id, subject],
+      );
+      return Response.json({ active: rowCount === 1 });
+    } catch (e) {
+      return failure(
+        e instanceof z.ZodError || e instanceof SyntaxError ? 400 : 503,
+      );
+    }
+  }
   const route = async (req: Request): Promise<Response> => {
     const url = new URL(req.url);
     if (url.pathname === "/internal/google-account" && req.method === "GET")
       return internalGoogle(req);
+    if (url.pathname === "/internal/session" && req.method === "POST")
+      return internalSession(req);
     if (url.pathname === "/internal/admin" && req.method === "POST")
       return internalAdmin(req);
     if (url.pathname === "/internal/reminder" && req.method === "POST")

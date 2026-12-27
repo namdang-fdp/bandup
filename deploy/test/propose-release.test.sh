@@ -214,6 +214,24 @@ check "names the file" has "$(body)" "ai-service/migrations/004_x.sql"
 check "warns about the AI service" has "$(body)" "bandup-ai-migrate"
 check "does not block a rollback" lacks "$(body)" "cannot be rolled back"
 
+echo "release with the avatar service"
+setup
+digests 11
+release "$c1" 11
+check "succeeds without it" succeeded
+check "says that it is not there" has "$out" "$image-avatar is not in"
+check "does not add it" lacks "$(proposed)" "$image-avatar"
+setup
+printf '  bandup-avatar:\n    image: %s\n' "$image-avatar@sha256:$zeros" >>"$repo/$file"
+commit avatar
+digests 11
+release "$sha" 11
+check "fails while it is not published" failed
+digest 5 11 >"$FAKE/digest-avatar"
+release "$sha" 11
+check "succeeds" succeeded
+check "pins it" has "$(proposed)" "$image-avatar@$(digest 5 11)"
+
 echo "missing image"
 setup
 digests 11

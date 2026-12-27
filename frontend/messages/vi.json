@@ -327,7 +327,17 @@
         "IDEA_QUESTION_DECIDED": "Câu này đã được người khác quyết định.",
         "LESSON_CHANGED": "Bài vừa được sửa hoặc không còn chờ duyệt. Hãy đọc lại.",
         "OWN_DECK": "Bộ thẻ của bạn cần người khác duyệt.",
-        "OWN_DECK_FLAG": "Đây là bộ thẻ của bạn nên người khác phải xử lý báo lỗi."
+        "OWN_DECK_FLAG": "Đây là bộ thẻ của bạn nên người khác phải xử lý báo lỗi.",
+        "SPEAKING_UNAVAILABLE": "Phòng nói đang tạm đóng. Vui lòng thử lại sau.",
+        "NO_SPEAKING_PART": "Đề này không có phần Nói đó.",
+        "TRIAL_ONE_PART": "Lượt thử chỉ gồm một phần. Hãy chọn một phần.",
+        "SPEAKING_RUNNING": "Bạn đang có một buổi nói chưa xong.",
+        "SESSION_OVER": "Buổi nói này đã kết thúc.",
+        "NOTHING_TO_GRADE": "Buổi nói này không có gì cần chấm lại.",
+        "TICKET_INVALID": "Vé vào phòng đã hết hạn. Hãy vào lại.",
+        "EXAMINER_NOT_READY": "Giám khảo này chưa sẵn sàng. Hãy chọn người khác.",
+        "EXAMINER_LIMIT": "Bạn đã có đủ 5 giám khảo. Xoá bớt một người rồi thử lại.",
+        "EXAMINER_UNAVAILABLE": "Chưa tạo được giám khảo mới lúc này. Vui lòng thử lại sau."
     },
     "status": {
         "notFoundTitle": "Ối, trang này lạc mất rồi",
@@ -1698,6 +1708,13 @@
             "mine": "Người học báo lỗi",
             "mineText": "Người duyệt cũng thấy các báo lỗi này. Muốn sửa, bạn tạo phiên bản mới.",
             "package": "Lô “{title}”"
+        },
+        "helpAbout": "Giải thích: {about}",
+        "saveCards": {
+            "choose": "Lưu vào bộ thẻ nào?",
+            "new": "Bộ mới: {title}",
+            "saved": "Đã lưu {count} thẻ vào {deck}",
+            "open": "Mở bộ thẻ"
         }
     },
     "practice": {
@@ -1743,10 +1760,13 @@
             "raw": "Kết quả là số câu đúng. Muốn có thêm điểm quy đổi ước tính thì làm đủ phần của một kỹ năng.",
             "onlyRaw": "Kết quả là số câu đúng.",
             "writing": "Bài Viết được lưu lại, chưa chấm điểm.",
-            "onlySpeaking": "Đề này chỉ có phần Nói, mà BandUp chưa luyện được phần Nói.",
+            "onlySpeaking": "Đề này chỉ có phần Nói.",
             "others": "Xem đề khác",
             "open": "Bạn đang làm dở đề này",
-            "before": "Các lần làm trước"
+            "before": "Các lần làm trước",
+            "speaking": "Luyện phần Nói trong phòng nói",
+            "speakingText": "Trò chuyện với giám khảo AI theo đúng đề này.",
+            "speakingOpen": "Vào phòng nói"
         },
         "audio": {
             "play": "Phát",
@@ -2143,6 +2163,334 @@
             "sending": "Đang gửi"
         }
     },
+    "speaking": {
+        "title": "Phòng nói",
+        "home": {
+            "title": "Nói tiếng Anh với giám khảo AI",
+            "start": "Bắt đầu"
+        },
+        "setup": {
+            "emptyTitle": "Chưa có đề nào có phần Nói",
+            "emptyText": "Khi có đề Nói được đăng, bạn chọn đề ở đây rồi vào phòng nói.",
+            "practice": "Luyện tập",
+            "exam": "Thi thử",
+            "examiner": "Giám khảo",
+            "bu": "Bu",
+            "runningTitle": "Bạn đang có một buổi nói chưa xong",
+            "runningBack": "Quay lại buổi đó",
+            "claimTitle": "Nhận một phần Nói thử miễn phí",
+            "claimText": "Tài khoản liên kết Google được thử một phần Nói 4 phút, có chấm điểm.",
+            "usedTitle": "Bạn đã dùng hết lượt Nói",
+            "usedText": "Lượt mới có từ {date}.",
+            "lockedText": "Gói hiện tại không có buổi Nói.",
+            "plan": "Xem gói của tôi",
+            "entering": "Đang mở phòng",
+            "privacy": "Buổi nói được ghi âm và gửi tới Microsoft Azure để nhận giọng và chấm điểm. BandUp giữ bản ghi 30 ngày, bạn xoá lúc nào cũng được. <link>Xem chính sách riêng tư</link>",
+            "close": "Đóng",
+            "progress": "Bước chuẩn bị",
+            "back": "Quay lại",
+            "next": "Tiếp tục",
+            "enter": "Vào phòng",
+            "step": {
+                "topic": "Bạn muốn nói về gì?",
+                "examiner": "Ai sẽ hỏi bạn?",
+                "voice": "Bạn thích giọng nào?",
+                "room": "Chọn phòng và thử micro"
+            },
+            "mode": "Cách luyện",
+            "examCode": "Kỳ thi",
+            "test": "Chủ đề",
+            "best": "Cao nhất {score}",
+            "practiceText": "Giám khảo hỏi thêm theo câu trả lời của bạn. Bạn được nghe lại câu hỏi, xin giải thích và tạm dừng đồng hồ.",
+            "examText": "Đúng kịch bản và thời gian từng phần như thi thật.",
+            "parts": "Nói phần nào?",
+            "allParts": "Cả bài",
+            "makeOwn": "Tạo giám khảo",
+            "room": "Phòng",
+            "recorded": "Buổi nói được ghi âm"
+        },
+        "voice": {
+            "label": "Giọng của giám khảo",
+            "accents": "Giọng vùng nào",
+            "gender": "Giọng nam hay nữ",
+            "all": "Tất cả",
+            "female": "Nữ",
+            "male": "Nam",
+            "play": "Nghe thử {name}",
+            "stop": "Dừng {name}",
+            "failed": "Chưa phát được giọng này. Bấm để thử lại.",
+            "none": "Không có giọng nào như vậy.",
+            "accent": {
+                "US": "Mỹ",
+                "GB": "Anh",
+                "AU": "Úc",
+                "IE": "Ireland",
+                "CA": "Canada",
+                "NZ": "New Zealand",
+                "IN": "Ấn Độ",
+                "ZA": "Nam Phi",
+                "SG": "Singapore",
+                "other": "{country}"
+            }
+        },
+        "rooms": {
+            "EXAM": "Phòng thi",
+            "LIBRARY": "Thư viện",
+            "CAFE": "Quán cà phê"
+        },
+        "mic": {
+            "check": "Bấm để thử micro",
+            "again": "Thử lại micro",
+            "asking": "Đang mở micro",
+            "speak": "Nói thử “I’m ready”",
+            "clear": "Nghe rõ rồi",
+            "device": "Micro đang dùng",
+            "system": "Micro mặc định của máy",
+            "problem": {
+                "denied": "Trình duyệt đang chặn micro. Bấm biểu tượng cạnh địa chỉ trang, cho phép micro rồi thử lại.",
+                "missing": "Không tìm thấy micro. Cắm micro hoặc tai nghe rồi thử lại.",
+                "failed": "Không mở được micro. Có thể ứng dụng khác đang dùng: tắt nó rồi thử lại.",
+                "lost": "Micro vừa bị ngắt. Cắm lại rồi bấm nút bên cạnh."
+            }
+        },
+        "room": {
+            "leave": "Rời phòng",
+            "partLeft": "Thời gian còn lại của phần này",
+            "sessionLeft": "Thời gian còn lại của buổi nói",
+            "captions": "Phụ đề",
+            "card": "Đề bài",
+            "cardTitle": {
+                "Situation": "Tình huống",
+                "Topic": "Chủ đề",
+                "Your topic": "Chủ đề của bạn"
+            },
+            "examinerSays": "Giám khảo nói:",
+            "phase": {
+                "WAITING": "Giám khảo đang đợi bạn",
+                "THINKING": "Giám khảo đang ghi chép",
+                "SAYING": "Giám khảo đang nói",
+                "PREPARING": "Bạn đang chuẩn bị",
+                "LISTENING": "Tới lượt bạn nói",
+                "ENDED": "Buổi nói đã xong"
+            },
+            "silence": "Sang câu sau trong {seconds} giây",
+            "begin": "Nói luôn",
+            "done": "Nói xong",
+            "space": "Space",
+            "lost": "Mất kết nối, đang nối lại. Giám khảo đợi bạn tối đa một phút.",
+            "retryMic": "Mở lại micro",
+            "readyTitle": "Giám khảo đang đợi",
+            "readyExam": "Đồng hồ chạy ngay khi bạn bấm.",
+            "loading": "Đang dựng phòng",
+            "asking": "Đang mở micro",
+            "start": "Bắt đầu",
+            "keys": "Phím tắt",
+            "leaveTitle": "Rời phòng nói?",
+            "leaveText": "Buổi nói kết thúc ở đây. Những gì bạn đã nói vẫn được chấm và tính một lượt.",
+            "leaveEarly": "Bạn chưa bắt đầu nên không mất lượt.",
+            "stay": "Ở lại",
+            "leaveNow": "Rời phòng",
+            "replacedTitle": "Buổi nói đang mở ở tab khác",
+            "replacedText": "Mỗi buổi chỉ mở được ở một nơi. Nói tiếp ở tab kia, hoặc chuyển về đây.",
+            "comeBack": "Chuyển về đây",
+            "goneTitle": "Buổi nói đã đóng",
+            "goneText": "Kết nối mất quá lâu. Những gì bạn đã nói vẫn được giữ.",
+            "result": "Xem kết quả",
+            "back": "Về trang chuẩn bị",
+            "end": {
+                "COMPLETED": {
+                    "title": "Xong rồi!",
+                    "text": "Đang mở kết quả của bạn."
+                },
+                "TIME_UP": {
+                    "title": "Hết giờ",
+                    "text": "Bạn đã dùng hết thời gian của buổi nói. Đang mở kết quả."
+                },
+                "LEFT": {
+                    "title": "Bạn đã rời phòng",
+                    "text": "Phần đã nói vẫn được chấm. Đang mở kết quả."
+                },
+                "DISCONNECTED": {
+                    "title": "Mất kết nối quá lâu",
+                    "text": "Phần đã nói vẫn được chấm. Đang mở kết quả."
+                },
+                "REVOKED": {
+                    "title": "Buổi nói phải dừng lại",
+                    "text": "Phiên đăng nhập hoặc gói của bạn vừa thay đổi. Phần đã nói vẫn được giữ."
+                },
+                "BUSY": {
+                    "title": "Phòng đang có người",
+                    "text": "Mỗi lúc chỉ một người nói được. Thử lại sau vài phút nhé. Bạn không mất lượt."
+                },
+                "FAILED": {
+                    "title": "Phòng gặp sự cố",
+                    "text": "Lỗi từ phía BandUp nên bạn không mất lượt. Thử lại sau vài phút nhé."
+                }
+            },
+            "tools": "Điều khiển phòng nói",
+            "talk": "Lời thoại",
+            "youSaid": "Bạn nói:",
+            "camera": "Camera của bạn",
+            "cameraOn": "Bật camera, chỉ mình bạn thấy",
+            "cameraOff": "Tắt camera",
+            "cameraFailed": "Không mở được camera.",
+            "close": "Đóng",
+            "mute": "Tắt micro",
+            "mutePractice": "Tạm dừng: tắt micro và dừng đồng hồ",
+            "unmute": "Bật lại micro",
+            "muted": "Micro đang tắt",
+            "held": "Đang tạm dừng",
+            "repeat": "Nghe lại câu hỏi",
+            "explain": "Giải thích dễ hơn",
+            "skip": "Bỏ qua",
+            "pass": "Bỏ câu này",
+            "settings": "Cài đặt",
+            "view": "Góc nhìn",
+            "viewFar": "Cả bàn",
+            "viewClose": "Gần mặt",
+            "key": {
+                "space": {
+                    "name": "Space",
+                    "text": "Nói xong"
+                },
+                "r": {
+                    "name": "R",
+                    "text": "Nghe lại câu hỏi"
+                },
+                "m": {
+                    "name": "M",
+                    "text": "Tắt hoặc bật micro"
+                },
+                "esc": {
+                    "name": "Esc",
+                    "text": "Rời phòng"
+                }
+            }
+        },
+        "history": {
+            "title": "Các buổi trước",
+            "mode": {
+                "PRACTICE": "Luyện tập",
+                "EXAM": "Thi thử"
+            },
+            "live": "Đang mở",
+            "grading": "Đang chấm",
+            "failed": "Chưa chấm được",
+            "silent": "Không có điểm",
+            "more": "Xem thêm"
+        },
+        "result": {
+            "title": "Kết quả Nói",
+            "again": "Nói lại",
+            "openTitle": "Buổi nói này chưa xong",
+            "open": "Quay lại phòng nói",
+            "brokenTitle": "Buổi nói bị dừng vì sự cố",
+            "brokenText": "Lỗi từ phía BandUp nên bạn không mất lượt và buổi này không có điểm.",
+            "silentTitle": "Buổi này không có điểm",
+            "silentText": "Giám khảo chưa nghe được câu nào của bạn, nên bạn không mất lượt.",
+            "gradingTitle": "Đang chấm bài nói",
+            "gradingText": "Thường mất chưa tới một phút. Bạn đóng trang cũng được, điểm vẫn hiện ở đây.",
+            "failedTitle": "Chưa chấm được",
+            "failedText": "AI đang gặp sự cố. Chấm lại không mất thêm lượt.",
+            "asking": "Đang gửi",
+            "gradeAgain": "Chấm lại",
+            "estimate": "Điểm ước tính",
+            "fewWords": "Bạn nói chưa tới 30 từ nên điểm chỉ để tham khảo.",
+            "incomplete": "Buổi này không đủ các phần của đề.",
+            "criterion": {
+                "GRAMMAR": "Ngữ pháp",
+                "VOCABULARY": "Từ vựng",
+                "PRONUNCIATION": "Phát âm",
+                "FLUENCY": "Độ lưu loát",
+                "CONTENT": "Phát triển nội dung"
+            },
+            "words": "từ đã nói",
+            "pace": "từ mỗi phút",
+            "pauses": "lần ngừng lâu",
+            "fillers": "lần ừm, à",
+            "ignoredTitle": "Đoạn AI không chấm",
+            "was": "Bạn nói",
+            "better": "Sửa thành",
+            "upgrade": "Nói lại hay hơn",
+            "weakTitle": "Từ cần luyện",
+            "weakText": "Máy nghe chưa rõ những từ này. Bấm để nghe lại lúc bạn nói.",
+            "examiner": "Giám khảo",
+            "you": "Bạn",
+            "unheard": "Máy không nhận ra được câu này",
+            "silence": "Không trả lời",
+            "accuracy": "Phát âm {score}/100",
+            "pause": "ngừng {seconds} giây",
+            "listen": "Nghe lại",
+            "kept": "Bản ghi tự xoá ngày {date}.",
+            "delete": "Xoá bản ghi",
+            "deleting": "Đang xoá",
+            "deleteTitle": "Xoá bản ghi của buổi này?",
+            "deleteText": "Bạn sẽ không nghe lại được nữa. Chữ và điểm vẫn còn.",
+            "pdf": "Tải PDF",
+            "estimateText": "AI chấm từng tiêu chí rồi lấy trung bình cộng. Riêng phát âm tính từ số đo của Azure. Đây không phải điểm thi chính thức.",
+            "tab": {
+                "fix": "Cần sửa",
+                "listen": "Nghe lại",
+                "phrases": "Cụm từ nên học"
+            },
+            "paceText": "Trình độ B2 thường nói 110 đến 150 từ mỗi phút, B1 là 80 đến 110.",
+            "pausesText": "Những lần im lặng hơn một giây giữa câu trả lời.",
+            "pauseClip": "Dừng",
+            "position": "Vị trí trong bản ghi",
+            "deckTitle": "Luyện nói: {topic}",
+            "saveOne": "Lưu “{phrase}” vào bộ thẻ",
+            "saveAll": "Lưu {count} cụm vào bộ thẻ"
+        },
+        "examiners": {
+            "title": "Giám khảo",
+            "shared": "Dùng chung",
+            "converting": "Đang dựng gương mặt",
+            "failed": {
+                "NOT_AVATURN": "File này không phải avatar của Avaturn.",
+                "NO_FACE_ANIMATION": "Avatar này không cử động được miệng. Khi xuất từ Avaturn, chọn loại T2.",
+                "TOO_COMPLEX": "Avatar này quá nặng. Bớt phụ kiện rồi thử lại.",
+                "INVALID_FILE": "File bị hỏng. Xuất lại rồi thử lần nữa.",
+                "UNSUPPORTED_FILE": "File dùng kiểu nén chưa đọc được. Xuất lại dạng GLB thường.",
+                "other": "Chưa dựng được gương mặt này. Xoá rồi thử lại nhé."
+            },
+            "edit": "Sửa",
+            "editTitle": "Sửa giám khảo",
+            "editText": "Đổi tên và giọng. Áp dụng từ buổi nói sau.",
+            "saving": "Đang lưu",
+            "save": "Lưu",
+            "share": "Cho mọi người dùng",
+            "name": "Tên",
+            "voice": "Giọng",
+            "delete": "Xoá",
+            "deleting": "Đang xoá",
+            "deleteTitle": "Xoá {name}?",
+            "deleteText": "Gương mặt này bị xoá hẳn. Các buổi nói cũ vẫn còn.",
+            "photosTitle": "Chỉ dùng ảnh của bạn hoặc của người đã đồng ý",
+            "photosText": "Ảnh được gửi thẳng tới Avaturn, BandUp không nhận ảnh. BandUp chỉ giữ gương mặt 3D cho tới khi bạn xoá.",
+            "file": "Tải file có sẵn",
+            "sending": "Đang gửi gương mặt",
+            "problem": {
+                "size": "File lớn hơn 50 MB.",
+                "type": "Chọn file .glb hoặc .vrm.",
+                "mute": "Avatar này không cử động được miệng. Trong Avaturn, chọn loại T2 rồi xuất lại.",
+                "download": "Chưa lấy được avatar từ Avaturn. Bấm xuất lại lần nữa."
+            },
+            "avaturn": {
+                "frame": "Avaturn, trình tạo gương mặt 3D",
+                "loading": "Đang mở Avaturn",
+                "failed": "Không mở được Avaturn. Kiểm tra mạng rồi thử lại.",
+                "retry": "Thử lại"
+            },
+            "new": "Tạo giám khảo",
+            "none": "Chưa có giám khảo nào",
+            "closed": "Tính năng tạo giám khảo đang tạm tắt",
+            "more": "Thao tác với {name}",
+            "unshare": "Thôi dùng chung",
+            "broken": "Chưa dựng được",
+            "nameExample": "Ví dụ: Cô Lan",
+            "photos": "Chụp ba tấm ảnh"
+        }
+    },
     "privacy": {
         "title": "Chính sách riêng tư",
         "description": "BandUp lưu dữ liệu gì, để làm gì, gửi cho bên nào, giữ bao lâu và cách yêu cầu xoá.",
@@ -2220,6 +2568,14 @@
                         [
                             "Khi bạn luyện nói theo: điểm và chỗ phát âm sai của từng câu. Không lưu bản ghi giọng bạn",
                             "Cho bạn biết âm nào cần luyện"
+                        ],
+                        [
+                            "Khi bạn vào phòng nói: bản ghi giọng từng câu trả lời, chữ máy nghe được, độ rõ của từng từ, điểm và nhận xét",
+                            "Chấm điểm, cho bạn nghe lại và biết cần sửa gì. Bản ghi tự xoá sau 30 ngày, và bạn xoá được bất cứ lúc nào"
+                        ],
+                        [
+                            "Giám khảo bạn tự tạo: tên, giọng đã chọn và gương mặt 3D. BandUp không nhận ảnh bạn chụp",
+                            "Vẽ giám khảo trong phòng nói của bạn. Giữ đến khi bạn xoá"
                         ],
                         [
                             "Mỗi lần dùng AI: tính năng nào, lúc nào, tốn bao nhiêu",
@@ -2392,7 +2748,11 @@
                         ],
                         [
                             "Microsoft Azure",
-                            "Khi bạn nhờ AI chấm hay góp ý: đề bài và phần bạn viết. Khi bạn luyện nói theo: câu mẫu và bản ghi giọng bạn. Khi người soạn nhờ chép lời hoặc đăng bài nghe: file âm thanh và lời của bài. Khi người duyệt sinh đề bằng AI: chủ đề họ gõ và chữ của đề mẫu đã đăng. Khi người duyệt cho AI giải lại đề đang chờ duyệt trong một lô: chữ của đề, không kèm đáp án. Khi bạn nhờ BandUp đọc đề: chữ của đề và đáp án, cùng ảnh của những trang chỉ có hình. Chúng tôi không gửi kèm tên, email hay mã tài khoản"
+                            "Khi bạn nhờ AI chấm hay góp ý: đề bài và phần bạn viết. Khi bạn luyện nói theo: câu mẫu và bản ghi giọng bạn. Khi người soạn nhờ chép lời hoặc đăng bài nghe: file âm thanh và lời của bài. Khi người duyệt sinh đề bằng AI: chủ đề họ gõ và chữ của đề mẫu đã đăng. Khi người duyệt cho AI giải lại đề đang chờ duyệt trong một lô: chữ của đề, không kèm đáp án. Khi bạn nhờ BandUp đọc đề: chữ của đề và đáp án, cùng ảnh của những trang chỉ có hình. Khi bạn vào phòng nói: giọng bạn trong lượt trả lời, câu hỏi và lời bạn đã nói. Chúng tôi không gửi kèm tên, email hay mã tài khoản"
+                        ],
+                        [
+                            "Avaturn (avaturn.me)",
+                            "Chỉ khi bạn tự tạo giám khảo: ảnh bạn chụp hoặc tải lên trong khung của Avaturn, theo chính sách của họ. BandUp không gửi tên, email hay mã tài khoản"
                         ],
                         [
                             "Google, Facebook, GitHub",
@@ -2409,7 +2769,7 @@
                     ]
                 },
                 "after": [
-                    "Máy chủ của BandUp đặt tại Việt Nam. Cloudflare, Microsoft, Resend, Google, Facebook và GitHub có máy chủ ngoài Việt Nam. Chúng tôi không bán và không chia sẻ dữ liệu cho quảng cáo.",
+                    "Máy chủ của BandUp đặt tại Việt Nam. Cloudflare, Microsoft, Resend, Google, Facebook, GitHub và Avaturn có máy chủ ngoài Việt Nam. Chúng tôi không bán và không chia sẻ dữ liệu cho quảng cáo.",
                     "Đừng ghi thông tin riêng, như số điện thoại hay địa chỉ thật, vào bài bạn nhờ AI chấm hay đề bạn nhờ BandUp đọc."
                 ]
             },
@@ -2428,6 +2788,7 @@
                     "Bản chia sẻ của bộ thẻ và lịch sử duyệt: đến khi bạn xoá bộ thẻ. Bản người khác đã chép về là của họ. Báo lỗi bộ thẻ bạn gửi: 90 ngày sau khi được xử lý thì xoá tài khoản đã gửi.",
                     "Hồ sơ mua gói: giữ để đối soát và giải quyết hoàn tiền.",
                     "Điểm và nhận xét của AI: giữ cùng bài làm của bạn. Bản tạm ở phần xử lý AI của BandUp được xoá sau 7 ngày. Sau đó phần này chỉ còn ghi tài khoản nào dùng tính năng nào, lúc nào, tốn bao nhiêu, không có nội dung bài.",
+                    "Bản ghi buổi nói: 30 ngày, hoặc đến khi bạn xoá. Chữ, điểm và nhận xét của buổi nói: giữ như bài làm của bạn.",
                     "File đề bạn nhờ BandUp đọc: 30 ngày, hoặc đến khi bạn xoá bản nháp. Chữ lấy ra: đến khi đề được đăng hoặc bị xoá. Lần đọc hỏng thì cả hai giữ 7 ngày, hoặc đến khi bạn chọn đề khác. Bản tạm ở phần xử lý AI cũng xoá sau 7 ngày.",
                     "Lô gửi bằng token: nội dung gốc xoá sau 30 ngày. Tên lô, nguồn, kết quả từng mục và các quyết định được giữ tới khi bạn yêu cầu xoá. Đề, bộ thẻ và bài viết tạo ra từ lô được giữ như những gì bạn tự soạn. File đã tải lên mà không dùng thì xoá sau 1 ngày.",
                     "Một lần đăng nhập có hiệu lực 30 ngày và được gia hạn khi bạn dùng tiếp.",
@@ -3443,9 +3804,9 @@
                 "claim": "{count} lượt AI chấm Viết mỗi tháng"
             },
             "AI_SPEAKING_LIVE": {
-                "name": "Buổi Nói 12 phút",
+                "name": "Buổi Nói với giám khảo AI",
                 "count": "{count} buổi Nói",
-                "claim": "{count} buổi Nói 12 phút mỗi tháng"
+                "claim": "{count} buổi Nói với giám khảo AI mỗi tháng"
             },
             "AI_SPEAKING_TRIAL": {
                 "name": "Phần Nói thử 4 phút",

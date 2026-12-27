@@ -1,0 +1,20 @@
+meta {
+  name: Delete speaking recordings
+  type: http
+  seq: 496
+}
+
+delete {
+  url: http://localhost:3000/api/v1/speaking/sessions/{{sessionId}}/recordings
+  body: none
+  auth: none
+}
+
+headers {
+  Origin: http://localhost:3000
+  X-XSRF-TOKEN: {{xsrf}}
+}
+
+docs {
+  Needs a session. The words and the scores stay.
+}

@@ -1,0 +1,20 @@
+meta {
+  name: Prepare examiner upload
+  type: http
+  seq: 498
+}
+
+post {
+  url: http://localhost:3000/api/v1/speaking/examiners/uploads
+  body: none
+  auth: none
+}
+
+headers {
+  Origin: http://localhost:3000
+  X-XSRF-TOKEN: {{xsrf}}
+}
+
+docs {
+  Needs a session. Post every field unchanged as multipart/form-data, then the GLB file as the last part.
+}

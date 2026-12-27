@@ -19,7 +19,7 @@
 - Bảng "trỏ tới đúng một trong nhiều cha" dùng các cột FK nullable + `CHECK (num_nonnulls(...) = 1)` (`content.media_asset`, `practice.ai_grading`).
 - `room` và `community` theo cùng quy ước. `room` đã phát triển ở BAND-28, `community` có bạn bè từ BAND-94 và blog từ BAND-29.
 
-## Tổng quan: 10 module, 127 bảng
+## Tổng quan: 10 module, 130 bảng
 
 | Module | Số bảng | Bảng |
 |---|---|---|
@@ -27,14 +27,14 @@
 | intake | 4 | package, item, item_view, package_action |
 | billing | 10 | plan, plan_feature, subscription, payment_order, payment_webhook_event, feature_usage, feature_hold, free_ai_claim, free_ai_day, plan_notice |
 | content | 22 | test, question_print, section, question_group, question, media_asset, test_snapshot, test_snapshot_file, test_review, question_flag, import_job, import_file, generation_job, generation_try, generation_audio, running_ai_work, topic, topic_prompt, topic_idea, topic_expression, sentence_frame, lesson |
-| practice | 12 | attempt, attempt_section, answer, mock_exam_run, score_result, ai_grading, speaking_session, clip, clip_sentence, sentence_practice, sentence_try, placement_paper |
+| practice | 15 | attempt, attempt_section, answer, mock_exam_run, score_result, ai_grading, speaking_session, speaking_answer, examiner, voice_sample, clip, clip_sentence, sentence_practice, sentence_try, placement_paper |
 | vocabulary | 12 | deck, deck_submission, deck_submission_card, deck_review, deck_flag, vocab_item, review_state, review_log, vocab_import, idea_question, idea_exercise, missing_term |
 | analytics | 7 | attempt_event, attempt_analysis, question_signal, user_baseline, skill_progress, question_stat, reported_score |
 | engagement | 14 | goal_setting, activity, daily_activity, xp_item, xp_total, badge, league_week, league_member, league_place, friend_pair, reminder, notification, notification_comment, push_device |
 | room | 22 | room, room_member, room_ban, room_invite, room_message, message_reaction, study_timer, study_session, study_interval, study_task, call_seat, call_track, call_view, call_hidden, call_lock, call_usage, call_measure, call_minutes, study_plan, plan_reminder, plan_score, room_report |
 | community | 16 | post, post_publication, post_slug, post_review, post_image, tag, post_tag, post_reaction, saved_post, post_view_key, post_view, post_day_view, comment, report, friendship, block |
 
-Không tính trong 127 bảng:
+Không tính trong 130 bảng:
 
 - Schema `auth` của Better Auth (`user`, `session`, `account`, `verification` + bảng plugin), do service auth quản lý.
 - Schema `ai_cost` của ai-service (BAND-16): `price`, `operation`, `attempt`, cùng bảng `migration_history`.
@@ -51,7 +51,7 @@ Không tính trong 127 bảng:
 
 - Schema `platform` migrate trước tiên từ `db/platform/`. Flyway tạo `event_publication` bằng DDL v2 chép nguyên văn từ Modulith. JobRunr tự migrate `jobrunr_*` vào schema này qua `table-prefix: platform.`. `PlatformDriftTest` đỏ khi nâng Modulith làm đổi DDL đó. JobRunr storage chỉ khởi động sau migration (`ModuleMigrationsInitializerDetector`).
 - Mỗi schema có location `db/migration/<module>/`, bảng `flyway_schema_history` riêng và V1 riêng. Các bộ chạy tuần tự identity → intake → billing → content → practice → vocabulary → analytics → engagement → room → community, lỗi ở bộ nào thì ứng dụng không khởi động. `clean` tắt.
-- BAND-13 dùng [provision.sql](../../auth/provision.sql) trong Compose để cấp trước các schema nghiệp vụ, schema auth, platform và ai_cost cho một role chung bandup_app (owner đổi ngày 22/12/2026). Flyway chỉ quản lý các schema nghiệp vụ. [Migration auth](../../auth/migrations/) chạy bằng lệnh riêng, có history và checksum. [Migration ai_cost](../../ai-service/migrations/) theo cùng cách, chạy bằng `python -m bandup_ai.migrate`. Spring đọc ghi được bảng auth ở mức DB, ranh giới giữa hai service do code giữ.
+- BAND-13 dùng [provision.sql](../../auth/provision.sql) trong Compose để cấp trước các schema nghiệp vụ, schema auth, platform cho một role chung bandup_app (owner đổi ngày 22/12/2026), và ai_cost cho role riêng bandup_ai (BAND-76). Flyway chỉ quản lý các schema nghiệp vụ. [Migration auth](../../auth/migrations/) chạy bằng lệnh riêng, có history và checksum. [Migration ai_cost](../../ai-service/migrations/) theo cùng cách, chạy bằng `python -m bandup_ai.migrate`. Spring đọc ghi được bảng auth ở mức DB, ranh giới giữa hai service do code giữ.
 - V1 chỉ có DDL. Dữ liệu tham chiếu của prod (role, permission, plan) được thêm bằng migration V2 ở BAND-19 và task billing.
 - V2 của identity (BAND-19) thêm ba role, ba permission, cho phép `target_exam`, `target_level`, `ui_locale` trống và thêm `role.bootstrapped_at`. Seed dev không còn chứa role và permission, nên checksum của nó đổi: DB từng chạy profile `dev` trước BAND-19 phải tạo lại. DB chạy bằng Compose không bị ảnh hưởng.
 - Cột JSON của đề thi (BAND-20) có hình dạng cố định, là các record trong `content.catalog.entity`: `section.content` `{passage, transcript}`, `question_group.content` `{text, options, transcript}`, `question.prompt` `{text, options}`, `question.answer_key` `{answers}`, `question.explanation` `{vi, en}`. `options` là mảng `{key, text}`. Chữ là Markdown, giao diện phải tắt HTML khi hiển thị.
@@ -83,6 +83,7 @@ Không tính trong 127 bảng:
 - V14 của content (BAND-100) thêm `question_print`: băm chữ của từng câu trong đề đã đăng, để báo câu trùng. Không chứa chữ của câu hỏi. `test.prints_version` là phiên bản luật băm; đề đăng trước đó là 0 và `QuestionPrintJob` băm dần. Đổi luật thì tăng `QuestionPrintPolicy.VERSION`.
 - V11 của content (BAND-54) cho `question_flag.reporter_id` trống khi báo lỗi đã đóng. `ReporterForgetJob` xoá người báo sau 90 ngày kể từ lúc đóng, giữ lại câu, lý do và ghi chú. Báo lỗi đang mở luôn có người báo.
 - V2 của practice (BAND-22) thêm index `attempt.user_id` và cho phép `scaled_score`, `scale` trống: hai cột cùng có hoặc cùng trống. V3 thêm bảng `dictation_sentence`, V5 đã xoá.
+- V7 đến V10 của practice (BAND-76) thêm phòng nói. `speaking_session` giữ một buổi: đề, chế độ, giám khảo, lượt đã giữ, và mã băm của vé, không bao giờ giữ vé. Mỗi người có tối đa một buổi đang mở (index duy nhất). `speaking_answer` giữ từng câu trả lời: `phrases` trống là im lặng, null là máy không nhận ra. Bản ghi nằm ở MinIO, hết hạn sau 30 ngày. `ai_grading` dùng chung cho Viết và Nói, phân biệt bằng `kind`. `examiner` giữ gương mặt: chỉ `shared` mới hiện cho người khác. V10 thêm phòng của buổi nói, ảnh chân dung của giám khảo và `voice_sample`, câu mẫu của từng giọng: Azure đọc một lần, mọi người nghe chung file đó.
 - V4 của content và V5 của practice (BAND-85) thêm bài ngắn và luyện từng câu. `content.lesson` không phải đề thi nên đứng riêng, một dòng một file nghe. `practice.clip` chép tên và lời từ content, `id` là ID của section, question_group hoặc lesson. Mốc câu trống khi chưa có AI. `clip.preparation_id` là khoá yêu cầu gửi ai-service. `sentence_practice.last_result` giữ chữ đã gõ hoặc điểm từng âm, không bao giờ có âm thanh. `sentence_try` giữ mọi lần thử, chỉ thêm không sửa, theo ADR-008. Mỗi dòng phát một `SentencePracticedEvent` cùng `id`. Lời đổi thì `sentence_practice` bị xoá, `sentence_try` thì không. V5 xoá bảng `dictation_sentence` mà không chép dữ liệu sang: trước khi deploy phải kiểm bảng này trên VPS còn trống.
 - V1 của intake (BAND-100) thêm cổng nhận nội dung. `UNIQUE (sender_id, sender_ref)` và `content_hash` của `package`: gửi lại thì nhận lô cũ, cùng mã mà khác nội dung thì bị từ chối. `item.data` là JSON người gửi đưa, xoá sau 30 ngày. `item.checked_version` là phiên bản máy đã kiểm; nội dung sửa sau đó thì phải có người xem. `item_view` ghi người duyệt đã mở mục nào, ở lần gửi duyệt nào. Mỗi lô chỉ có một `package_action` đang chạy, nhờ unique index một phần.
 - V2 của billing (BAND-23) thêm năm gói, đổi `plan_feature.monthly_quota` thành `quota` không được trống, thêm `quota_period`, đổi `feature_usage.period_start` sang thời điểm, thêm trạng thái `REFUNDED`, ba bảng `feature_hold`, `free_ai_claim`, `free_ai_day`, và index cho `payment_order.user_id`. Gói giá 0 không thể mở bán. Seed dev chỉ còn mở bán ba gói tháng, nên DB từng chạy profile `dev` phải tạo lại. Migration không dùng `ON CONFLICT`: giữ lại giá cũ trong im lặng tệ hơn báo lỗi.

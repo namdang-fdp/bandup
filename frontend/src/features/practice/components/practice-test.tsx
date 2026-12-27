@@ -67,8 +67,9 @@ function Parts({
     const message = useErrorMessage();
     const wanted = useSearchParams().get('skill');
     const start = useStart();
-    // Speaking cannot be practised.
+    // Speaking has a room of its own.
     const sections = test.sections.filter(({ skill }) => skill !== 'SPEAKING');
+    const speaking = sections.length < test.sections.length;
     const skills = [...new Set(sections.map(({ skill }) => skill))];
     const [chosen, choose] = useState(() => {
         const first = skills.find((skill) => skill === wanted) ?? skills[0];
@@ -325,6 +326,24 @@ function Parts({
                                     {writing > 0 && <p>{t('start.writing')}</p>}
                                 </div>
                             )}
+                        </Card>
+                    )}
+                    {speaking && (
+                        <Card className="gap-3 px-5 py-5">
+                            <div className="flex items-center gap-3">
+                                <IconTile {...skillLooks.SPEAKING} />
+                                <h2 className="font-sans text-lg leading-snug font-extrabold">
+                                    {t('start.speaking')}
+                                </h2>
+                            </div>
+                            <p className="text-muted-foreground font-medium">
+                                {t('start.speakingText')}
+                            </p>
+                            <Button variant="outline" asChild>
+                                <Link href={`/speaking/new?test=${test.id}`}>
+                                    {t('start.speakingOpen')}
+                                </Link>
+                            </Button>
                         </Card>
                     )}
                     <Earlier attempts={earlier} />

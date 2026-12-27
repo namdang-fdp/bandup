@@ -146,6 +146,16 @@
 @theme {
     --animate-flame: flame 2.6s ease-in-out infinite;
     --animate-ring: ring-fill 1100ms var(--ease-smooth-out) backwards;
+    --animate-wave: wave 900ms ease-in-out infinite;
+    @keyframes wave {
+        0%,
+        100% {
+            transform: scaleY(0.3);
+        }
+        50% {
+            transform: scaleY(1);
+        }
+    }
     --animate-rise: rise 700ms var(--ease-smooth-out) backwards;
     @keyframes flame {
         0%,
@@ -355,5 +365,27 @@
     button:not(:disabled),
     [role='button']:not(:disabled) {
         cursor: pointer;
+    }
+}
+
+/* A page that is saved as a PDF: the page alone, with its colours. */
+@media print {
+    @page {
+        margin: 14mm;
+    }
+    :root {
+        --background: white;
+        font-size: 13px;
+        print-color-adjust: exact;
+        -webkit-print-color-adjust: exact;
+    }
+    body {
+        background: white;
+    }
+    [data-slot='sidebar'],
+    [data-radix-popper-content-wrapper],
+    [data-sonner-toaster],
+    nextjs-portal {
+        display: none !important;
     }
 }

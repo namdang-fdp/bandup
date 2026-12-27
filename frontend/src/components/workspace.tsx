@@ -50,7 +50,7 @@ export function Workspace({
                     <Button
                         variant="ghost"
                         size="icon"
-                        className="text-brand-text -ml-2"
+                        className="text-brand-text -ml-2 print:hidden"
                         asChild
                     >
                         <Link href={back.href} aria-label={back.text}>
