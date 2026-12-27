@@ -17,7 +17,7 @@ docker compose ps -a
 
 Use http://localhost:3000 for requests and http://localhost:8025 for Mailpit. To run several checkouts at once, give each its own `COMPOSE_PROJECT_NAME`, `PG_VOL`, `REDIS_VOL`, `MINIO_VOL`, `AUTH_IMAGE_TAG`, `AI_IMAGE_TAG`, `BACKEND_TAG`, `POSTGRES_PORT`, `REDIS_PORT`, `MAILPIT_PORT`, `BACKEND_PORT`, `AI_PORT`, `MINIO_PORT`, `MINIO_CONSOLE_PORT` and `PROXY_PORT` in the root `.env`. `PROXY_PORT` also sets `APP_URL`. Browsers share localhost cookies across ports, so use a separate browser profile per checkout. The two setup jobs should exit with status zero. The proxy routes other paths to the optional frontend. For the web UI run the [frontend dev stack](../frontend/README.md). Use [Bruno](../bruno/) with its cookie jar and private local variables. Skip Verify MFA for accounts without a second factor. The BAND-11 fixture collection runs separately.
 
-**Existing databases.** Back up first. The local [provisioner](provision.sql) creates roles if absent and transfers the legacy Flyway schemas and tables owned by the bootstrap login to bandup_app, which also owns the auth, platform, ai_cost and intake schemas. It cannot rotate existing passwords. Use a dedicated local database. For managed deployments provision equivalent grants separately. Spring and auth share bandup_app and must never use the bootstrap credentials.
+**Existing databases.** Back up first. The local [provisioner](provision.sql) creates roles if absent and transfers the legacy Flyway schemas and tables owned by the bootstrap login to bandup_app, which also owns the auth, platform, intake, control and monitor schemas. It cannot rotate existing passwords. Use a dedicated local database. For managed deployments provision equivalent grants separately. Spring and auth share bandup_app and must never use the bootstrap credentials.
 
 ## HTTP contract
 
@@ -48,6 +48,12 @@ For HTML navigation only, GET verify-email, confirm-email, verify-provider and c
 Sign-up and resend set an HttpOnly cookie that lives 24 hours. Opening the verification link in that browser also signs the user in, still asking for the second factor when there is one. In any other browser the link only verifies the address, because a forwarded or leaked email must not open the account.
 
 Better Auth handles provider exchange, state, password hashing, registration, email verification, reset, signed cookies and session validation. The BandUp plugin holds the user row lock across MFA verification, linking and session insertion. It never issues a session or inserts a new link before the challenge succeeds. The explicit route allowlist excludes alternate sign-in and admin endpoints. Recheck SQL and cookie behavior on each library upgrade.
+
+## Pausing sign-ups and reading the log
+
+Before it creates an account, auth asks Spring at `BACKEND_URL` whether sign-ups are open (`GET /api/v1/sign-up`). An administrator pauses them on `/admin/features`. While Spring does not answer, nobody can sign up; everybody else still signs in.
+
+Every request writes one line with the request ID, method, route, status and time. The same ID is in the lines of Spring and the AI service. Emails, tokens, bodies and query strings are never written.
 
 ## First administrator
 
