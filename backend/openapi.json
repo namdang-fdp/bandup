@@ -6127,7 +6127,7 @@
             "content" : {
               "*/*" : {
                 "schema" : {
-                  "$ref" : "#/components/schemas/ApiResponsePersonResponse"
+                  "$ref" : "#/components/schemas/ApiResponseAccountViewResponse"
                 }
               }
             },
@@ -6137,7 +6137,7 @@
             "content" : {
               "*/*" : {
                 "schema" : {
-                  "$ref" : "#/components/schemas/ApiResponsePersonResponse"
+                  "$ref" : "#/components/schemas/ApiResponseAccountViewResponse"
                 }
               }
             },
@@ -6147,7 +6147,7 @@
             "content" : {
               "*/*" : {
                 "schema" : {
-                  "$ref" : "#/components/schemas/ApiResponsePersonResponse"
+                  "$ref" : "#/components/schemas/ApiResponseAccountViewResponse"
                 }
               }
             },
@@ -6157,7 +6157,7 @@
             "content" : {
               "*/*" : {
                 "schema" : {
-                  "$ref" : "#/components/schemas/ApiResponsePersonResponse"
+                  "$ref" : "#/components/schemas/ApiResponseAccountViewResponse"
                 }
               }
             },
@@ -6167,7 +6167,7 @@
             "content" : {
               "*/*" : {
                 "schema" : {
-                  "$ref" : "#/components/schemas/ApiResponsePersonResponse"
+                  "$ref" : "#/components/schemas/ApiResponseAccountViewResponse"
                 }
               }
             },
@@ -26953,6 +26953,35 @@
   },
   "components" : {
     "schemas" : {
+      "AccountViewResponse" : {
+        "type" : "object",
+        "properties" : {
+          "days" : {
+            "type" : "array",
+            "description" : "Days with a visit, the oldest first",
+            "items" : {
+              "$ref" : "#/components/schemas/ActiveDay"
+            }
+          },
+          "devices" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/Device"
+            }
+          },
+          "person" : {
+            "$ref" : "#/components/schemas/PersonRowResponse"
+          },
+          "stays" : {
+            "type" : "array",
+            "description" : "The latest first",
+            "items" : {
+              "$ref" : "#/components/schemas/Stay"
+            }
+          }
+        },
+        "required" : [ "days", "devices", "person", "stays" ]
+      },
       "AchievementsResponse" : {
         "type" : "object",
         "properties" : {
@@ -26984,6 +27013,20 @@
           }
         },
         "required" : [ "badges", "records", "rules", "xpThisWeek", "xpToday", "xpTotal" ]
+      },
+      "ActiveDay" : {
+        "type" : "object",
+        "properties" : {
+          "day" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "seconds" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        },
+        "required" : [ "day", "seconds" ]
       },
       "AddCommentRequest" : {
         "type" : "object",
@@ -27533,6 +27576,21 @@
           "details" : { },
           "message" : {
             "type" : "string"
+          }
+        }
+      },
+      "ApiResponseAccountViewResponse" : {
+        "type" : "object",
+        "properties" : {
+          "data" : {
+            "$ref" : "#/components/schemas/AccountViewResponse"
+          },
+          "error" : {
+            "$ref" : "#/components/schemas/ApiError"
+          },
+          "meta" : { },
+          "success" : {
+            "type" : "boolean"
           }
         }
       },
@@ -29497,21 +29555,6 @@
         "properties" : {
           "data" : {
             "$ref" : "#/components/schemas/PackageCheckResponse"
-          },
-          "error" : {
-            "$ref" : "#/components/schemas/ApiError"
-          },
-          "meta" : { },
-          "success" : {
-            "type" : "boolean"
-          }
-        }
-      },
-      "ApiResponsePersonResponse" : {
-        "type" : "object",
-        "properties" : {
-          "data" : {
-            "$ref" : "#/components/schemas/PersonResponse"
           },
           "error" : {
             "$ref" : "#/components/schemas/ApiError"
@@ -31647,20 +31690,6 @@
         },
         "required" : [ "details", "token" ]
       },
-      "Day" : {
-        "type" : "object",
-        "properties" : {
-          "day" : {
-            "type" : "string",
-            "format" : "date"
-          },
-          "seconds" : {
-            "type" : "integer",
-            "format" : "int64"
-          }
-        },
-        "required" : [ "day", "seconds" ]
-      },
       "DeckCoverUploadResponse" : {
         "type" : "object",
         "properties" : {
@@ -31859,6 +31888,23 @@
           }
         },
         "required" : [ "coverTerm", "coverUrl", "createdAt", "description", "id", "inReview", "itemCount", "knownCount", "title", "visibility" ]
+      },
+      "Device" : {
+        "type" : "object",
+        "properties" : {
+          "name" : {
+            "type" : "string"
+          },
+          "renewedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "signedInAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          }
+        },
+        "required" : [ "name", "renewedAt", "signedInAt" ]
       },
       "DueWordResponse" : {
         "type" : "object",
@@ -33498,13 +33544,35 @@
         },
         "required" : [ "deckId", "exerciseId", "id", "suggestedEn", "termVi" ]
       },
+      "MoneyDay" : {
+        "type" : "object",
+        "properties" : {
+          "day" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "orders" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "paidVnd" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "refundedVnd" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        },
+        "required" : [ "day", "orders", "paidVnd", "refundedVnd" ]
+      },
       "MoneyResponse" : {
         "type" : "object",
         "properties" : {
           "days" : {
             "type" : "array",
             "items" : {
-              "$ref" : "#/components/schemas/Day"
+              "$ref" : "#/components/schemas/MoneyDay"
             }
           },
           "plans" : {
@@ -37832,6 +37900,23 @@
           }
         },
         "required" : [ "exam", "score", "source", "takenOn" ]
+      },
+      "Stay" : {
+        "type" : "object",
+        "properties" : {
+          "page" : {
+            "type" : "string"
+          },
+          "seconds" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "startedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          }
+        },
+        "required" : [ "page", "seconds", "startedAt" ]
       },
       "StudyDayResponse" : {
         "type" : "object",
