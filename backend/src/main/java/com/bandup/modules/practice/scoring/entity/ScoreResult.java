@@ -24,7 +24,10 @@ import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.UUID;
 
-/** The score of one part, or of a whole skill when there is no section. Never changed. */
+/**
+ * The score of one part, of a whole skill when there is no section, or of a whole mock exam when
+ * there is no skill either. Never changed.
+ */
 @Entity
 @Table(schema = "practice", name = "score_result")
 @Getter
@@ -56,6 +59,9 @@ public class ScoreResult {
 
     @Enumerated(EnumType.STRING)
     private ScoreScale scale;
+
+    /** Only for a whole mock exam that reached one. */
+    private String level;
 
     @Column(name = "is_estimate")
     private boolean estimate;

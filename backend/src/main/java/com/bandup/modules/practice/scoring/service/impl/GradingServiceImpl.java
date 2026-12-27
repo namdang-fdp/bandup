@@ -212,6 +212,12 @@ public class GradingServiceImpl implements GradingService {
         return completeWriting(attempt);
     }
 
+    @Override
+    @Transactional
+    public boolean gradeUnwritten(Attempt attempt) {
+        return completeWriting(attempt);
+    }
+
     /** Writes the skill once every essay is graded or blank. */
     private boolean completeWriting(Attempt attempt) {
         var graded =
