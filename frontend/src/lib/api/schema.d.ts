@@ -9310,15 +9310,23 @@ export interface components {
             attemptId: string;
         };
         SharedCard: {
+            antonyms: string[];
             collocations: string[];
             exampleEn: string | null;
             exampleVi: string | null;
             /** Format: uuid */
             id: string;
             ipa: string | null;
+            /** @enum {string|null} */
+            level: "A1" | "A2" | "B1" | "B2" | "C1" | "C2" | null;
             meaningVi: string;
             partOfSpeech: string | null;
+            sourceRef: string | null;
+            sourceSentence: string | null;
+            synonyms: string[];
             term: string;
+            topic: string | null;
+            wordFamily: string[];
         };
         SharedDeckResponse: {
             /** @description The uploaded picture. Signed; works for one hour */
@@ -10351,28 +10359,57 @@ export interface components {
             quality: "HIGH" | "LOW";
         };
         VocabItemRequest: {
+            antonyms?: string[];
             /** @description Phrases the word is often part of */
             collocations?: string[];
             exampleEn?: string;
             exampleVi?: string;
             ipa?: string;
+            /**
+             * @description On the CEFR scale. Leave it out when the source does not say
+             * @enum {string}
+             */
+            level?: "A1" | "A2" | "B1" | "B2" | "C1" | "C2";
             meaningVi: string;
             partOfSpeech?: string;
+            /**
+             * @description Where that is
+             * @example Book X, test 2, passage 1
+             */
+            sourceRef?: string;
+            /** @description The sentence the word was met in, word for word */
+            sourceSentence?: string;
+            synonyms?: string[];
             /** @description The English word or phrase */
             term: string;
+            /**
+             * @description In a word or two
+             * @example Environment
+             */
+            topic?: string;
+            /** @description Words made from the same root, such as decision and decisive for decide */
+            wordFamily?: string[];
         };
         VocabItemResponse: {
+            antonyms: string[];
             collocations: string[];
             exampleEn: string | null;
             exampleVi: string | null;
             /** Format: uuid */
             id: string;
             ipa: string | null;
+            /** @enum {string|null} */
+            level: "A1" | "A2" | "B1" | "B2" | "C1" | "C2" | null;
             meaningVi: string;
             partOfSpeech: string | null;
             /** @description EN_VI, then VI_EN */
             reviews: components["schemas"]["ReviewProgress"][];
+            sourceRef: string | null;
+            sourceSentence: string | null;
+            synonyms: string[];
             term: string;
+            topic: string | null;
+            wordFamily: string[];
         };
         WaitingDeckResponse: {
             coverTerm: string;

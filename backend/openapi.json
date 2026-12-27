@@ -33286,6 +33286,12 @@
       "SharedCard" : {
         "type" : "object",
         "properties" : {
+          "antonyms" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
           "collocations" : {
             "type" : "array",
             "items" : {
@@ -33305,17 +33311,42 @@
           "ipa" : {
             "type" : [ "string", "null" ]
           },
+          "level" : {
+            "type" : [ "string", "null" ],
+            "enum" : [ "A1", "A2", "B1", "B2", "C1", "C2" ]
+          },
           "meaningVi" : {
             "type" : "string"
           },
           "partOfSpeech" : {
             "type" : [ "string", "null" ]
           },
+          "sourceRef" : {
+            "type" : [ "string", "null" ]
+          },
+          "sourceSentence" : {
+            "type" : [ "string", "null" ]
+          },
+          "synonyms" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
           "term" : {
             "type" : "string"
+          },
+          "topic" : {
+            "type" : [ "string", "null" ]
+          },
+          "wordFamily" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
           }
         },
-        "required" : [ "collocations", "exampleEn", "exampleVi", "id", "ipa", "meaningVi", "partOfSpeech", "term" ]
+        "required" : [ "antonyms", "collocations", "exampleEn", "exampleVi", "id", "ipa", "level", "meaningVi", "partOfSpeech", "sourceRef", "sourceSentence", "synonyms", "term", "topic", "wordFamily" ]
       },
       "SharedDeckResponse" : {
         "type" : "object",
@@ -35854,6 +35885,17 @@
       "VocabItemRequest" : {
         "type" : "object",
         "properties" : {
+          "antonyms" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "maxLength" : 200,
+              "minLength" : 0,
+              "pattern" : "[^\\x00\\p{Cs}]*"
+            },
+            "maxItems" : 20,
+            "minItems" : 0
+          },
           "collocations" : {
             "type" : "array",
             "description" : "Phrases the word is often part of",
@@ -35884,6 +35926,11 @@
             "minLength" : 0,
             "pattern" : "[^\\x00\\p{Cs}]*"
           },
+          "level" : {
+            "type" : "string",
+            "description" : "On the CEFR scale. Leave it out when the source does not say",
+            "enum" : [ "A1", "A2", "B1", "B2", "C1", "C2" ]
+          },
           "meaningVi" : {
             "type" : "string",
             "maxLength" : 1000,
@@ -35896,12 +35943,58 @@
             "minLength" : 0,
             "pattern" : "[^\\x00\\p{Cs}]*"
           },
+          "sourceRef" : {
+            "type" : "string",
+            "description" : "Where that is",
+            "example" : "Book X, test 2, passage 1",
+            "maxLength" : 300,
+            "minLength" : 0,
+            "pattern" : "[^\\x00\\p{Cs}]*"
+          },
+          "sourceSentence" : {
+            "type" : "string",
+            "description" : "The sentence the word was met in, word for word",
+            "maxLength" : 1000,
+            "minLength" : 0,
+            "pattern" : "[^\\x00\\p{Cs}]*"
+          },
+          "synonyms" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "maxLength" : 200,
+              "minLength" : 0,
+              "pattern" : "[^\\x00\\p{Cs}]*"
+            },
+            "maxItems" : 20,
+            "minItems" : 0
+          },
           "term" : {
             "type" : "string",
             "description" : "The English word or phrase",
             "maxLength" : 200,
             "minLength" : 0,
             "pattern" : "[^\\x00\\p{Cs}]*"
+          },
+          "topic" : {
+            "type" : "string",
+            "description" : "In a word or two",
+            "example" : "Environment",
+            "maxLength" : 100,
+            "minLength" : 0,
+            "pattern" : "[^\\x00\\p{Cs}]*"
+          },
+          "wordFamily" : {
+            "type" : "array",
+            "description" : "Words made from the same root, such as decision and decisive for decide",
+            "items" : {
+              "type" : "string",
+              "maxLength" : 200,
+              "minLength" : 0,
+              "pattern" : "[^\\x00\\p{Cs}]*"
+            },
+            "maxItems" : 20,
+            "minItems" : 0
           }
         },
         "required" : [ "meaningVi", "term" ]
@@ -35909,6 +36002,12 @@
       "VocabItemResponse" : {
         "type" : "object",
         "properties" : {
+          "antonyms" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
           "collocations" : {
             "type" : "array",
             "items" : {
@@ -35928,6 +36027,10 @@
           "ipa" : {
             "type" : [ "string", "null" ]
           },
+          "level" : {
+            "type" : [ "string", "null" ],
+            "enum" : [ "A1", "A2", "B1", "B2", "C1", "C2" ]
+          },
           "meaningVi" : {
             "type" : "string"
           },
@@ -35941,11 +36044,32 @@
               "$ref" : "#/components/schemas/ReviewProgress"
             }
           },
+          "sourceRef" : {
+            "type" : [ "string", "null" ]
+          },
+          "sourceSentence" : {
+            "type" : [ "string", "null" ]
+          },
+          "synonyms" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
           "term" : {
             "type" : "string"
+          },
+          "topic" : {
+            "type" : [ "string", "null" ]
+          },
+          "wordFamily" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
           }
         },
-        "required" : [ "collocations", "exampleEn", "exampleVi", "id", "ipa", "meaningVi", "partOfSpeech", "reviews", "term" ]
+        "required" : [ "antonyms", "collocations", "exampleEn", "exampleVi", "id", "ipa", "level", "meaningVi", "partOfSpeech", "reviews", "sourceRef", "sourceSentence", "synonyms", "term", "topic", "wordFamily" ]
       },
       "WaitingDeckResponse" : {
         "type" : "object",
