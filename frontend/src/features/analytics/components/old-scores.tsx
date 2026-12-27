@@ -47,7 +47,12 @@ import {
 const exams = ['VSTEP', 'IELTS'] as const;
 
 /** Scores of an exam that was taken before, as a starting point. */
-export function OldScores() {
+export function OldScores({
+    onSaved,
+}: {
+    /** What to do instead of showing the progress. */
+    onSaved?: (report: ReturnType<typeof toReport>) => void;
+}) {
     const t = useTranslations('placement.scores');
     const content = useTranslations('content');
     const { targetExam } = useAccount().profile;
@@ -90,7 +95,8 @@ export function OldScores() {
                                     t('savedTitle'),
                                     t('savedText'),
                                 );
-                                router.push('/progress');
+                                if (onSaved) onSaved(toReport(values));
+                                else router.push('/progress');
                             },
                         }),
                     )}

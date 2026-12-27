@@ -3,6 +3,7 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import Page from '@/app/(identity)/(workspace)/(menu)/home/page';
 import type { SkillProgress } from '@/features/analytics/api/analytics';
 import { ApiError } from '@/lib/api/errors';
+import { router } from '../../navigation';
 import { button, click, setup, text } from '../../render';
 import { progress, skill } from '../analytics/fixtures';
 import { summary } from '../practice/fixtures';
@@ -16,6 +17,7 @@ const api = vi.hoisted(() => ({
     league: vi.fn(),
     achievements: vi.fn(),
 }));
+vi.mock('next/navigation', () => import('../../navigation'));
 vi.mock('next-intl/server', () => ({ getTranslations: vi.fn() }));
 vi.mock('@/features/practice/api/attempts', () => ({
     listAttempts: api.attempts,
@@ -104,6 +106,16 @@ it('tells a new learner what to do first in every tile', async () => {
     expect(text()).toContain('Bạn chưa làm bài nào');
     expect(text()).toContain('Làm ít nhất hai đề cùng kỹ năng');
     expect(text()).not.toContain('Từ bạn còn thiếu');
+});
+
+it('takes someone new to the first questions, and nobody else', async () => {
+    await open({ onboarding: ['GOAL', 'HABIT'] });
+    expect(router.replace).toHaveBeenCalledWith('/welcome');
+    expect(text()).not.toContain('Chào An');
+    router.replace.mockClear();
+    await open({ ...goal, onboarding: ['GOAL', 'HABIT', 'START'] });
+    expect(router.replace).not.toHaveBeenCalled();
+    expect(text()).toContain('Chào An');
 });
 
 it('starts with the open attempt, then the words, then the weakest part', async () => {

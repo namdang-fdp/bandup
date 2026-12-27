@@ -76,6 +76,7 @@ it('keeps every profile field through the form', () => {
         handle: null,
         handleChangeableAt: null,
         visible: false,
+        onboarding: [],
     };
     expect(
         toUpdate(toValues({ ...profile, ...readOnly, uiLocale: 'vi' })),

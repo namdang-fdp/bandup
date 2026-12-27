@@ -63,7 +63,7 @@ export function CheckInbox({
         if (session === undefined) return;
         const id = session?.id ?? null;
         if (before.current === undefined) before.current = id;
-        else if (id && id !== before.current) enter('/account/goal');
+        else if (id && id !== before.current) enter('/home');
     }, [session, enter]);
 
     const mailbox = mailboxes[email.split('@')[1]?.toLowerCase()];
