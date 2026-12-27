@@ -92,13 +92,17 @@ curl -s -o /dev/null -w '%{http_code}\n' -H 'Connection: Upgrade' -H 'Upgrade: w
 ```sql
 CREATE ROLE bandup_ai LOGIN;
 \password bandup_ai
+-- This database lets nobody connect by default.
+GRANT CONNECT ON DATABASE bandup TO bandup_ai;
+-- Only until the new address is live: the service still signs in as bandup_app.
+GRANT bandup_ai TO bandup_app;
 CREATE SCHEMA IF NOT EXISTS ai_cost;
 ALTER SCHEMA ai_cost OWNER TO bandup_ai;
 SELECT format('ALTER TABLE ai_cost.%I OWNER TO bandup_ai', tablename) FROM pg_tables WHERE schemaname = 'ai_cost' \gexec
 REVOKE ALL ON SCHEMA ai_cost FROM public;
 ```
 
-Then put the new role and password into `AI_DATABASE_URL` with `sops edit` and merge that change right away: from the moment of the `ALTER` until the new address is live, AI answers "unavailable" and gives uses back.
+Then put the new role and password into `AI_DATABASE_URL` with `sops edit` and merge that change. Once `bandup-ai` runs with it, take the temporary grant back: `REVOKE bandup_ai FROM bandup_app;`.
 
 **4. The avatar service.** Its first image exists after the first release of this code. Copy the digest from the summary of that CI run, add the service below to `compose.prod.yaml`, and add `AVATAR_SERVICE_URL: http://bandup-avatar:8000` to `bandup-backend`. From then on the release bot keeps the digest up to date.
 
