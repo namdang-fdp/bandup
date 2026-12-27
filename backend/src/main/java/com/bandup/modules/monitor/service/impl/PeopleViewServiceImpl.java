@@ -7,7 +7,7 @@ import com.bandup.modules.identity.api.IdentityApi;
 import com.bandup.modules.identity.api.dto.PeopleQuery;
 import com.bandup.modules.identity.api.dto.Person;
 import com.bandup.modules.monitor.dto.request.ListPeopleRequest;
-import com.bandup.modules.monitor.dto.response.PersonResponse;
+import com.bandup.modules.monitor.dto.response.AccountViewResponse;
 import com.bandup.modules.monitor.dto.response.PersonRowResponse;
 import com.bandup.modules.monitor.entity.LastSeen;
 import com.bandup.modules.monitor.enumType.PlanFilter;
@@ -105,23 +105,23 @@ public class PeopleViewServiceImpl implements PeopleViewService {
     }
 
     @Override
-    public PersonResponse get(UUID userId) {
+    public AccountViewResponse get(UUID userId) {
         var person =
                 identity.person(userId)
                         .orElseThrow(() -> new ApiException(CommonError.NOT_FOUND, null));
-        return new PersonResponse(
+        return new AccountViewResponse(
                 rows(List.of(person)).getFirst(),
                 identity.signIns(userId).stream()
                         .map(at ->
-                                new PersonResponse.Device(
+                                new AccountViewResponse.Device(
                                         at.device(), at.signedInAt(), at.renewedAt()))
                         .toList(),
                 days.findByUserIdOrderByDay(userId).stream()
-                        .map(day -> new PersonResponse.Day(day.getDay(), day.getSeconds()))
+                        .map(day -> new AccountViewResponse.ActiveDay(day.getDay(), day.getSeconds()))
                         .toList(),
                 visits.findByUserIdOrderByStartedAtDesc(userId, Limit.of(STAYS)).stream()
                         .map(visit ->
-                                new PersonResponse.Stay(
+                                new AccountViewResponse.Stay(
                                         visit.getPage(),
                                         visit.getStartedAt(),
                                         Duration.between(visit.getStartedAt(), visit.getSeenAt())

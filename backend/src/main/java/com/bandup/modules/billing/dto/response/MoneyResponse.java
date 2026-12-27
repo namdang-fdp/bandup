@@ -8,8 +8,8 @@ import java.util.List;
  * @param plans people with a running paid plan
  * @param problems orders somebody has to look at
  */
-public record MoneyResponse(List<Day> days, List<PlanPeople> plans, long problems) {
-    public record Day(LocalDate day, long paidVnd, long refundedVnd, int orders) {}
+public record MoneyResponse(List<MoneyDay> days, List<PlanPeople> plans, long problems) {
+    public record MoneyDay(LocalDate day, long paidVnd, long refundedVnd, int orders) {}
 
     /** Gifts are plans an administrator granted. */
     public record PlanPeople(String planCode, String planName, long paid, long gifts) {}

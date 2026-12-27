@@ -306,7 +306,7 @@ public class OrderServiceImpl implements OrderService {
         return new MoneyResponse(
                 from.datesUntil(to.plusDays(1))
                         .map(day ->
-                                new MoneyResponse.Day(
+                                new MoneyResponse.MoneyDay(
                                         day,
                                         paid.getOrDefault(day, 0L),
                                         refunded.getOrDefault(day, 0L),

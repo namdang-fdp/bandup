@@ -4,7 +4,7 @@ import com.bandup.common.config.ApiConfiguration;
 import com.bandup.common.response.ApiResponse;
 import com.bandup.common.response.PageResponse;
 import com.bandup.modules.monitor.dto.request.ListPeopleRequest;
-import com.bandup.modules.monitor.dto.response.PersonResponse;
+import com.bandup.modules.monitor.dto.response.AccountViewResponse;
 import com.bandup.modules.monitor.dto.response.PersonRowResponse;
 import com.bandup.modules.monitor.service.PeopleViewService;
 
@@ -72,7 +72,7 @@ public class AdminPeopleController {
     @io.swagger.v3.oas.annotations.responses.ApiResponse(
             responseCode = "404",
             description = "Unknown user")
-    public ApiResponse<PersonResponse> get(@PathVariable UUID userId) {
+    public ApiResponse<AccountViewResponse> get(@PathVariable UUID userId) {
         return ApiResponse.ok(people.get(userId));
     }
 }
