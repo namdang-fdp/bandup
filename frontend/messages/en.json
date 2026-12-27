@@ -5018,6 +5018,8 @@
             "INVALID_REQUEST": "BandUp does not take this item. {text}",
             "NOT_PROCESSED": "It could not be processed within a day. Send it again with another package reference.",
             "DUPLICATE": "Something like it is published already. {text}",
+            "DUPLICATE_OWN": "Much like something you have already. {text}",
+            "SENDER_NOTE": "Note from the sender: {text}",
             "DUPLICATE_IN_PACKAGE": "Much like another item of the same package. {text}",
             "DUPLICATE_TERM": "This word is in the deck more than once: {text}",
             "DECK_EMPTY": "A deck to be shared needs at least one card.",

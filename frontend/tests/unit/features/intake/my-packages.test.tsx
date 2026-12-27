@@ -140,6 +140,7 @@ it('says where an item is wrong and why', async () => {
                         contentId: 'test-9',
                     }),
                     finding({ code: 'SOMETHING_NEW' }),
+                    finding({ code: 'SENDER_NOTE', text: 'Trang 12 bị mờ' }),
                 ],
             }),
         ]),
@@ -148,6 +149,7 @@ it('says where an item is wrong and why', async () => {
     expect(text()).toContain('Đọc · Bài đọc 1 · Câu 7');
     expect(text()).toContain(messages.content.problem.ANSWER);
     expect(text()).toContain('kind: wrong type');
+    expect(text()).toContain('Người gửi ghi chú: Trang 12 bị mờ');
     expect(text()).toContain('18/40 · <b>Đề Y</b>');
     expect(text()).toContain('SOMETHING_NEW');
     // What the sender has to mend comes first.

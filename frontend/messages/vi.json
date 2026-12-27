@@ -5018,6 +5018,8 @@
             "INVALID_REQUEST": "BandUp không nhận mục này. {text}",
             "NOT_PROCESSED": "Không xử lý được trong một ngày. Hãy gửi lại bằng mã lô khác.",
             "DUPLICATE": "Trùng với nội dung đã đăng. {text}",
+            "DUPLICATE_OWN": "Trùng với nội dung bạn đã có. {text}",
+            "SENDER_NOTE": "Người gửi ghi chú: {text}",
             "DUPLICATE_IN_PACKAGE": "Trùng với mục khác trong cùng lô. {text}",
             "DUPLICATE_TERM": "Từ này có nhiều lần trong bộ: {text}",
             "DECK_EMPTY": "Bộ thẻ xin chia sẻ cần có ít nhất một thẻ.",
