@@ -19,13 +19,14 @@
 - Bảng "trỏ tới đúng một trong nhiều cha" dùng các cột FK nullable + `CHECK (num_nonnulls(...) = 1)` (`content.media_asset`, `practice.ai_grading`).
 - `room` và `community` theo cùng quy ước. `room` đã phát triển ở BAND-28, `community` có bạn bè từ BAND-94 và blog từ BAND-29.
 
-## Tổng quan: 10 module, 130 bảng
+## Tổng quan: 12 module, 142 bảng
 
 | Module | Số bảng | Bảng |
 |---|---|---|
 | identity | 8 | app_user, learner_profile, role, permission, role_permission, user_role, plan_mail, api_token |
+| control | 5 | feature, feature_person, setting, announcement, admin_action |
 | intake | 4 | package, item, item_view, package_action |
-| billing | 10 | plan, plan_feature, subscription, payment_order, payment_webhook_event, feature_usage, feature_hold, free_ai_claim, free_ai_day, plan_notice |
+| billing | 11 | plan, plan_feature, subscription, payment_order, payment_webhook_event, feature_usage, feature_hold, free_ai_claim, free_ai_day, plan_notice, bonus_use |
 | content | 22 | test, question_print, section, question_group, question, media_asset, test_snapshot, test_snapshot_file, test_review, question_flag, import_job, import_file, generation_job, generation_try, generation_audio, running_ai_work, topic, topic_prompt, topic_idea, topic_expression, sentence_frame, lesson |
 | practice | 15 | attempt, attempt_section, answer, mock_exam_run, score_result, ai_grading, speaking_session, speaking_answer, examiner, voice_sample, clip, clip_sentence, sentence_practice, sentence_try, placement_paper |
 | vocabulary | 12 | deck, deck_submission, deck_submission_card, deck_review, deck_flag, vocab_item, review_state, review_log, vocab_import, idea_question, idea_exercise, missing_term |
@@ -33,8 +34,9 @@
 | engagement | 14 | goal_setting, activity, daily_activity, xp_item, xp_total, badge, league_week, league_member, league_place, friend_pair, reminder, notification, notification_comment, push_device |
 | room | 22 | room, room_member, room_ban, room_invite, room_message, message_reaction, study_timer, study_session, study_interval, study_task, call_seat, call_track, call_view, call_hidden, call_lock, call_usage, call_measure, call_minutes, study_plan, plan_reminder, plan_score, room_report |
 | community | 16 | post, post_publication, post_slug, post_review, post_image, tag, post_tag, post_reaction, saved_post, post_view_key, post_view, post_day_view, comment, report, friendship, block |
+| monitor | 6 | visit, user_day, day_total, route_hour, failure, alert |
 
-Không tính trong 130 bảng:
+Không tính trong 142 bảng:
 
 - Schema `auth` của Better Auth (`user`, `session`, `account`, `verification` + bảng plugin), do service auth quản lý.
 - Schema `ai_cost` của ai-service (BAND-16): `price`, `operation`, `attempt`, cùng bảng `migration_history`.

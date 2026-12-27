@@ -11,10 +11,12 @@ import org.springframework.http.MediaType;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
 
+import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 
 import java.time.Instant;
 import java.util.Arrays;
+import java.util.Collection;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -82,6 +84,12 @@ public class BetterAuthAdapter {
             String plan,
             Instant endsAt,
             boolean lastDay) {}
+
+    /** What only the auth service knows. Never store or log the address. */
+    public record Address(String subject, String email, boolean verified) {}
+
+    /** Somewhere an account is signed in, such as "Firefox · Linux". */
+    public record Device(String name, Instant signedInAt, Instant renewedAt) {}
 
     public enum AdminOutcome {
         DONE,
@@ -209,6 +217,59 @@ public class BetterAuthAdapter {
                                     mapper.readTree(res.getBody()).path("error").asString(""));
                     if (refused == AdminOutcome.DONE) throw new IllegalStateException();
                     return refused;
+                });
+    }
+
+    /** At most 100 accounts whose address contains the text. */
+    public List<Address> findByEmail(String text) {
+        return ask("/internal/people", Map.of("email", text), "people", Address.class);
+    }
+
+    /** The addresses of at most 100 accounts. */
+    public List<Address> addresses(Collection<String> subjects) {
+        if (subjects.isEmpty()) return List.of();
+        return ask("/internal/people", Map.of("subjects", subjects), "people", Address.class);
+    }
+
+    public List<Device> devices(String subject) {
+        return ask("/internal/devices", Map.of("subject", subject), "devices", Device.class);
+    }
+
+    /** Of all accounts together. */
+    public int refusedSignIns(int minutes) {
+        return answer("/internal/refused-sign-ins", Map.of("minutes", minutes))
+                .path("count")
+                .asInt();
+    }
+
+    public boolean ready() {
+        return betterAuthClient
+                .get()
+                .uri("/readyz")
+                .exchange((req, res) -> res.getStatusCode().value() == 200);
+    }
+
+    private <T> List<T> ask(String path, Object body, String field, Class<T> type) {
+        return answer(path, body)
+                .path(field)
+                .valueStream()
+                .map(row -> mapper.treeToValue(row, type))
+                .toList();
+    }
+
+    private JsonNode answer(String path, Object body) {
+        String key = properties.serviceKey();
+        if (key.isBlank()) throw new IllegalStateException();
+        return betterAuthClient
+                .post()
+                .uri(path)
+                .header("X-Auth-Service", key)
+                .contentType(MediaType.APPLICATION_JSON)
+                .body(body)
+                .exchange((req, res) -> {
+                    int status = res.getStatusCode().value();
+                    if (status != 200) throw new IllegalStateException("Auth answered " + status);
+                    return mapper.readTree(res.getBody());
                 });
     }
 

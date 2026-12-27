@@ -1,0 +1,15 @@
+meta {
+  name: Admin how the site is doing
+  type: http
+  seq: 677
+}
+
+get {
+  url: http://localhost:3000/api/v1/admin/system
+  body: none
+  auth: none
+}
+
+docs {
+  Services are asked every minute.
+}

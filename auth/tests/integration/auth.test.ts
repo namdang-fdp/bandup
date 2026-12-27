@@ -669,6 +669,92 @@ it("tells the backend whether a session is still open", async () => {
   );
   expect(await active({ id, subject })).toBe(false);
 });
+it("answers the administrators' questions only to Spring", async () => {
+  const { email } = await signup();
+  const { id: subject } = await person(email);
+  const ask = (path: string, body: object, key: string = config.serviceKey) =>
+    app(
+      new Request("http://auth:3001/internal/" + path, {
+        method: "POST",
+        headers: { "x-auth-service": key },
+        body: JSON.stringify(body),
+      }),
+    );
+  for (const [path, body] of [
+    ["people", { email }],
+    ["devices", { subject }],
+    ["refused-sign-ins", { minutes: 10 }],
+  ] as const) {
+    expect((await ask(path, body, "wrong")).status).toBe(403);
+    expect((await ask(path, {})).status).toBe(400);
+    expect((await ask(path, body)).status).toBe(200);
+  }
+  const found = { people: [{ subject, email, verified: true }] };
+  expect(
+    await (
+      await ask("people", { email: email.slice(0, 20).toUpperCase() })
+    ).json(),
+  ).toEqual(found);
+  expect(await (await ask("people", { subjects: [subject] })).json()).toEqual(
+    found,
+  );
+  // A wildcard is only a character.
+  expect(await (await ask("people", { email: "%%" })).json()).toEqual({
+    people: [],
+  });
+  const { devices } = (await (await ask("devices", { subject })).json()) as {
+    devices: object[];
+  };
+  expect(devices.length).toBeGreaterThan(0);
+  expect(JSON.stringify(devices)).not.toContain("token");
+
+  const count = async () =>
+    (
+      (await (await ask("refused-sign-ins", { minutes: 10 })).json()) as {
+        count: number;
+      }
+    ).count;
+  const before = await count();
+  await request("sign-in/email", { email, password: "wrong-" + randomUUID() });
+  expect(await count()).toBe(before + 1);
+});
+it("lets nobody new in while sign-ups are paused", async () => {
+  const { vi } = await import("vitest");
+  const known = await signup();
+  const answer = (open: boolean) =>
+    vi
+      .spyOn(globalThis, "fetch")
+      .mockImplementation(async () => Response.json({ data: { open } }));
+  process.env.BACKEND_URL = "http://backend.test";
+  const sent = mail.length;
+  const join = () =>
+    request("sign-up/email", {
+      name: "New",
+      email: randomUUID() + "@example.test",
+      password: "Fixture-" + randomUUID(),
+    });
+  let backend = answer(false);
+  try {
+    const refused = await join();
+    expect(refused.status).toBe(403);
+    expect(await refused.json()).toEqual({ error: "SIGN_UP_CLOSED" });
+    expect(mail.length).toBe(sent);
+    backend.mockRestore();
+    backend = vi
+      .spyOn(globalThis, "fetch")
+      .mockRejectedValue(new TypeError("down"));
+    expect((await join()).status).toBe(503);
+    backend.mockRestore();
+    backend = answer(true);
+    expect((await join()).status).toBe(200);
+  } finally {
+    backend.mockRestore();
+    delete process.env.BACKEND_URL;
+  }
+  expect((await request("get-session", undefined, known.cookie)).status).toBe(
+    200,
+  );
+});
 it("sends a reminder only to an open, verified account that Spring names", async () => {
   const { email } = await signup();
   const { id: subject } = await person(email);

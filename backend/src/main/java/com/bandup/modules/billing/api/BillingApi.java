@@ -2,6 +2,9 @@ package com.bandup.modules.billing.api;
 
 import com.bandup.modules.billing.api.dto.FeatureAccess;
 
+import java.util.Collection;
+import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 
 /**
@@ -25,7 +28,8 @@ public interface BillingApi {
 
     /**
      * Throws FEATURE_LOCKED, FREE_AI_NOT_CLAIMED, QUOTA_EXCEEDED or FREE_AI_SOLD_OUT when the user
-     * may not. A use that is never committed or released comes back after 48 hours.
+     * may not. Uses of the plan go first, then those an administrator gave. A use that is never
+     * committed or released comes back after 48 hours.
      */
     void hold(UUID requestId, UUID userId, String feature);
 
@@ -34,4 +38,13 @@ public interface BillingApi {
 
     /** Gives the use back. Does nothing after a commit. */
     void release(UUID requestId);
+
+    /** The plan of each of them. Whoever has none is left out. */
+    Map<UUID, String> plans(Collection<UUID> userIds);
+
+    /** Everybody with a running plan. */
+    Map<UUID, String> plans();
+
+    /** Those of them who ever paid. */
+    Set<UUID> buyers(Collection<UUID> userIds);
 }

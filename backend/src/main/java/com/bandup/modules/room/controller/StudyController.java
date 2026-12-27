@@ -44,7 +44,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 
 @RestController
 @RequestMapping(path = ApiConfiguration.V1 + "/study", version = ApiConfiguration.VERSION)
-@PreAuthorize("isAuthenticated() and @roomSwitchPolicy.open()")
+@PreAuthorize("isAuthenticated() and @roomSwitchPolicy.open(principal.id())")
 @Tag(name = "Study", description = "Studying alone, minutes of focus and tasks of a day")
 @io.swagger.v3.oas.annotations.responses.ApiResponse(
         responseCode = "401",

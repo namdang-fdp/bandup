@@ -25,6 +25,9 @@ public class FeatureHold {
     /** The usage row that was charged, so a late release returns there. */
     private Instant periodStart;
 
+    /** Set when a gift was charged instead of the plan. */
+    private UUID bonusId;
+
     @Enumerated(EnumType.STRING)
     private HoldStatus status;
 

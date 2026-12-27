@@ -42,8 +42,6 @@ With `real` these are required too, and the service refuses to start without the
 | `GROQ_API_KEY` | Turn on Zero Data Retention in the Groq console, under Data Controls |
 | `CLOUDFLARE_ACCOUNT_ID` | 32 hex characters |
 | `CLOUDFLARE_AI_API_TOKEN` | Only needs permission for Workers AI |
-| `AI_MONTHLY_ALERT_USD` | Alert when a UTC month's cost reaches this. It never blocks a call |
-| `AI_ALERT_WEBHOOK_URL` | Discord webhook that receives the alert, once per month and threshold |
 
 The Foundry deployment must be of type Global Standard and be named exactly `gpt-5.4-mini`.
 
@@ -58,6 +56,7 @@ Shapes are in `listening.py`, samples for both sides in `tests/contract/`.
 | `POST /internal/v1/clip-preparations` | Start and end of each sentence, Vietnamese translation, IPA (`clips.py`) | 540 seconds |
 | `POST /internal/v1/transcript-drafts` | A transcript for a person to correct, one sentence per line (`clips.py`) | 540 seconds |
 | `POST /internal/v1/speech-assessments` | Scores for one spoken sentence, down to the single sound (`assessment.py`) | 10 seconds |
+| `GET /internal/v1/usage` and `/usage/users` | What each day, feature and model cost, and who used the most. For the admin pages: numbers only | at once |
 
 - **Media.** Only links to `AI_MEDIA_ORIGIN`, no redirects, at most 100 MB and 10 minutes. Another
   origin is a 400. A broken, large or long file is a 422 before anything is paid. Storage that does not

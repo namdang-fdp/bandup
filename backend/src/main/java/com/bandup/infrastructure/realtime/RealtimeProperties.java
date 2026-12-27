@@ -15,9 +15,4 @@ import java.time.Duration;
  */
 @ConfigurationProperties("bandup.realtime")
 public record RealtimeProperties(
-        boolean enabled,
-        int sockets,
-        Duration beat,
-        Duration silence,
-        Duration grace,
-        Duration recheck) {}
+        int sockets, Duration beat, Duration silence, Duration grace, Duration recheck) {}

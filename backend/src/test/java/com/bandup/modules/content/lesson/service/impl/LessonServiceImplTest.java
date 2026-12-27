@@ -8,7 +8,7 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
-import com.bandup.infrastructure.ai.AiServiceAdapter;
+import com.bandup.infrastructure.ai.AiGate;
 import com.bandup.infrastructure.ratelimit.RateLimiter;
 import com.bandup.modules.content.lesson.entity.Lesson;
 import com.bandup.modules.content.lesson.enumType.TranscriptStatus;
@@ -43,9 +43,10 @@ class LessonServiceImplTest {
         var jobs = mock(JobScheduler.class);
         var service =
                 new LessonServiceImpl(
+                        null,
+                        mock(AiGate.class),
                         lessons,
                         null,
-                        mock(AiServiceAdapter.class),
                         mock(RateLimiter.class),
                         jobs,
                         null,

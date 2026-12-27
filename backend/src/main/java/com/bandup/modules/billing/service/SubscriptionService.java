@@ -1,6 +1,7 @@
 package com.bandup.modules.billing.service;
 
 import com.bandup.modules.billing.dto.request.GrantPlanRequest;
+import com.bandup.modules.billing.dto.response.MoneyResponse;
 import com.bandup.modules.billing.dto.response.MyPlanResponse;
 import com.bandup.modules.billing.dto.response.OrderPreviewResponse;
 import com.bandup.modules.billing.dto.response.PlanResponse;
@@ -37,6 +38,9 @@ public interface SubscriptionService {
 
     /** Takes the time of a refunded order away again. Runs in the transaction of the refund. */
     void refund(PaymentOrder order);
+
+    /** How many people have each paid plan now. */
+    List<MoneyResponse.PlanPeople> people();
 
     MyPlanResponse grant(UUID actorId, UUID userId, GrantPlanRequest request);
 

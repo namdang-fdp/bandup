@@ -56,7 +56,31 @@ spring:
     # Migrations run per module schema in ModuleMigrations, not through Boot's single-Flyway setup.
     enabled: false
 
+logging:
+  pattern:
+    correlation: "[%X{req:--}] " # The id of the call that led to this line.
+
 bandup:
+  control: # Written to the database at the first start. After that only the admin pages change them.
+    rooms: ${ROOM_ENABLED:false}
+    calls: ${ROOM_VIDEO_ENABLED:false} # Also needs the keys of bandup.video.
+    settings: # Left out: no limit. What each one means is in Setting.java.
+      ai-budget-usd: ${AI_MONTHLY_ALERT_USD:10}
+      ai-day-usd: 2 # For all test imports and generations together, one day in Vietnam.
+      ai-day-packages-usd: 1 # The part of it that solving packages again may take.
+      free-writing-day: 20 # For all free users together, so extra accounts cannot raise the bill.
+      free-speaking-day: 3
+      free-import-day: 3
+      call-video-gb: ${ROOM_VIDEO_CAP_GB:900} # Per month. From here on every room only hears each other.
+      call-audio-gb: ${ROOM_AUDIO_CAP_GB:980} # From here on there are no calls until next month.
+      usd-vnd: 26000
+      alert-call-percent: 80
+      speech-hours: 5 # The free part of Azure Speech.
+      alert-speech-percent: 80
+      alert-errors: 10 # In ten minutes, like the two below.
+      alert-slow-ms: 3000
+      alert-sign-ins: 30
+      alert-jobs: 1
   auth:
     upstream-url: ${AUTH_UPSTREAM_URL:http://localhost:3001}
     service-key: ${AUTH_SERVICE_KEY:}
@@ -75,14 +99,12 @@ bandup:
       per-minute: 600
       per-day: 50000
   realtime:
-    enabled: ${ROOM_ENABLED:false} # Only study rooms use the socket.
     sockets: 5
     beat: PT25S
     silence: PT70S
     grace: PT30S
     recheck: PT60S
   room:
-    enabled: ${ROOM_ENABLED:false}
     keep-interval: PT5M
     hosted: 5
     joined: 30
@@ -96,13 +118,10 @@ bandup:
       idle: PT60M
       settled: PT5M
     call:
-      enabled: ${ROOM_VIDEO_ENABLED:false} # Also needs the keys below.
       people: 12
       cameras: 6
       silence: PT45S
       video-minutes: 180 # Per person and day.
-      video-cap-gb: ${ROOM_VIDEO_CAP_GB:900} # Per month. From here on every room only hears each other.
-      audio-cap-gb: ${ROOM_AUDIO_CAP_GB:980} # From here on there are no calls until next month.
       sweep: PT10S
       meter: PT60S
       measure: PT10M
@@ -129,16 +148,13 @@ bandup:
   avatar: # Without an address nobody can make a new examiner; the rest works.
     url: ${AVATAR_SERVICE_URL:}
     service-key: ${AI_SERVICE_KEY:}
+  alert:
+    webhook-url: ${AI_ALERT_WEBHOOK_URL:} # Blank: alerts only show on the admin pages.
+    app-url: ${APP_URL:http://localhost:3000}
+  monitor:
+    interval: PT1M # How often calls are written down and alerts are looked for.
   billing:
     plan-notice-interval: PT1H # How often ending plans are looked for.
-    free-ai: # Per day for all free users together, so extra accounts cannot raise the bill.
-      writing-per-day: 20
-      speaking-per-day: 3
-      import-per-day: 3
-  content:
-    ai-budget:
-      usd-per-day: 2 # For all test imports and generations together, one day in Vietnam.
-      packages-usd-per-day: 1 # The part of it that solving packages again may take.
   reminders:
     interval: PT5M
     per-day: 50 # For all learners together: Resend's free plan sends 100 mails a day, sign-up mails included.

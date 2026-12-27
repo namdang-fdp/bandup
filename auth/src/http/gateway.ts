@@ -5,10 +5,12 @@ import { constantTimeEqual } from "better-auth/crypto";
 import type { Pool } from "pg";
 import type { Config, Send } from "../auth";
 import { administer, refusals } from "../admin/internal";
+import { devices, people, refusedSignIns } from "../admin/people";
 import { audit, identify, record } from "../audit";
 import { planEnding } from "../email/plan-ending";
 import { remind } from "../email/reminder";
 import { confirmEmail } from "../account/email-change";
+import { signUpsOpen } from "../account/sign-up";
 import { passwordSchema } from "../security/password-policy";
 import { challenge, token } from "../security/challenge";
 import { digest, transaction } from "../db";
@@ -81,6 +83,9 @@ export function gateway(
       }
       if (path === "sign-up/email") {
         passwordSchema.parse(body.password);
+        // Before the mail. The answer is the same for known addresses, so it reveals none.
+        if (!(await signUpsOpen()))
+          return Response.json({ error: "SIGN_UP_CLOSED" }, { status: 403 });
         body = {
           email: body.email,
           password: body.password,
@@ -200,6 +205,20 @@ export function gateway(
       );
     }
   }
+  /** Something to read for the administrators' pages. */
+  async function internalAnswer(
+    req: Request,
+    answer: (pool: Pool, input: unknown) => Promise<object>,
+  ) {
+    if (!fromSpring(req)) return failure(403);
+    try {
+      return Response.json(await answer(pool, await req.json()));
+    } catch (e) {
+      return failure(
+        e instanceof z.ZodError || e instanceof SyntaxError ? 400 : 503,
+      );
+    }
+  }
   // Billing gives one free AI allowance per Google account, so it only needs to recognise one.
   async function internalGoogle(req: Request) {
     if (!fromSpring(req)) return failure(403);
@@ -253,6 +272,12 @@ export function gateway(
       return internalMail(req, remind);
     if (url.pathname === "/internal/plan-ending" && req.method === "POST")
       return internalMail(req, planEnding);
+    if (url.pathname === "/internal/people" && req.method === "POST")
+      return internalAnswer(req, people);
+    if (url.pathname === "/internal/devices" && req.method === "POST")
+      return internalAnswer(req, devices);
+    if (url.pathname === "/internal/refused-sign-ins" && req.method === "POST")
+      return internalAnswer(req, refusedSignIns);
     const path = url.pathname.slice("/api/auth/".length);
     if (
       !url.pathname.startsWith("/api/auth/") ||

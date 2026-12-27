@@ -32,6 +32,7 @@ import { MorphButton } from '@/components/ui/morph-button';
 import { Textarea } from '@/components/ui/textarea';
 import { Workspace } from '@/components/workspace';
 import { useAccount } from '@/lib/auth/use-account';
+import { useOpen } from '@/lib/control/use-pulse';
 import { useErrorMessage } from '@/lib/hooks/use-error-message';
 import {
     archiveLesson,
@@ -126,6 +127,7 @@ function Details({ lesson, drafting }: { lesson: Lesson; drafting: boolean }) {
     useEffect(() => showStored(), [shown]);
     const published = lesson.status === 'PUBLISHED';
     const locked = drafting || published;
+    const drafts = useOpen('TRANSCRIPT_DRAFT');
     const tooLong = longSentences(
         useWatch({ control: form.control, name: 'transcript' }),
     );
@@ -273,7 +275,7 @@ function Details({ lesson, drafting }: { lesson: Lesson; drafting: boolean }) {
                             )}
                         />
                         {long}
-                        {!locked && (
+                        {!locked && drafts && (
                             <MorphButton
                                 type="button"
                                 variant="outline"

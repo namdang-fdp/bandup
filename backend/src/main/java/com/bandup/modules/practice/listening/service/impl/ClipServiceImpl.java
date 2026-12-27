@@ -1,10 +1,11 @@
 package com.bandup.modules.practice.listening.service.impl;
 
-import com.bandup.infrastructure.ai.AiServiceAdapter;
+import com.bandup.infrastructure.ai.AiGate;
 import com.bandup.infrastructure.job.JobIds;
 import com.bandup.modules.content.api.ContentApi;
 import com.bandup.modules.content.api.dto.ListeningClip;
 import com.bandup.modules.content.api.dto.ListeningSource;
+import com.bandup.modules.control.api.ControlApi;
 import com.bandup.modules.practice.listening.entity.Clip;
 import com.bandup.modules.practice.listening.entity.ClipPreparation;
 import com.bandup.modules.practice.listening.entity.ClipSentence;
@@ -48,11 +49,12 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class ClipServiceImpl implements ClipService {
+    ControlApi control;
+    AiGate gate;
     ClipRepository clips;
     ClipSentenceRepository sentences;
     SentencePracticeRepository practices;
     ContentApi content;
-    AiServiceAdapter ai;
     JobScheduler jobs;
     ListeningMapper mapper;
     TransactionTemplate transaction;
@@ -147,7 +149,7 @@ public class ClipServiceImpl implements ClipService {
 
     @Override
     public void enqueueWaiting() {
-        if (!ai.configured()) return;
+        if (!gate.accepting() || !control.running(ControlApi.SHADOWING)) return;
         // JobRunr ignores an id it still has, also of a job that failed for good. The date gives
         // such a clip another chance the next day, the version one when it is published again.
         // ai-service knows the preparation id, so even two jobs at once pay only once.

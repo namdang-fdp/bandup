@@ -1,0 +1,25 @@
+meta {
+  name: Admin set who may use a feature
+  type: http
+  seq: 668
+}
+
+put {
+  url: http://localhost:3000/api/v1/admin/features/{{feature}}
+  body: json
+  auth: none
+}
+
+headers {
+  Origin: http://localhost:3000
+  Content-Type: application/json
+  X-XSRF-TOKEN: {{xsrf}}
+}
+
+body:json {
+  {"level": "OFF"}
+}
+
+docs {
+  Holds from the next request on. Work already accepted still finishes. The list of people stays.
+}

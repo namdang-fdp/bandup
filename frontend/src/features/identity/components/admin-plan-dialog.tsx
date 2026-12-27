@@ -24,8 +24,8 @@ import { useChangePlan, type UserPlan } from '@/lib/billing/admin';
 import { usePlans } from '@/lib/billing/use-my-plan';
 import { useErrorMessage } from '@/lib/hooks/use-error-message';
 import type { Member } from '../api/admin';
-import { toIsoDate } from '../utils/date';
-import { DateField } from './date-field';
+import { toIsoDate } from '@/lib/dates';
+import { DateField } from '@/components/date-field';
 import { IdentityForm } from './form-fields';
 
 const lifetime = { code: 'PRO_LIFETIME', name: 'Pro Lifetime' };

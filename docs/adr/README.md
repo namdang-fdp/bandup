@@ -20,5 +20,6 @@
 | [014](014-study-rooms.md) | Phòng học, WebSocket, video | Đã duyệt (BAND-28) |
 | [015](015-blog.md) | Blog và bình luận | Đã duyệt (BAND-29) |
 | [016](016-intake.md) | Cổng nhận nội dung và duyệt theo lô | Đã duyệt (BAND-100) |
+| [017](017-control-and-monitor.md) | Công tắc của admin và số liệu vận hành | Đã duyệt (BAND-104) |
 
 F1–F8 theo thứ tự [audit frontend §7](../audit/frontend.md#7-cần-owner-quyết). D1–D8 theo [audit AI và hạ tầng §8](../audit/ai-and-infra.md). Các đề xuất chi tiết nằm tại ADR tương ứng.

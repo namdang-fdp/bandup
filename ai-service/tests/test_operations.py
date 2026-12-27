@@ -224,7 +224,8 @@ async def test_rejection_stops(ledger: Ledger) -> None:
 
 async def test_deadline_ends_the_run(ledger: Ledger, engine: AsyncEngine) -> None:
     runner, fake = await build(ledger, {"primary": [30.0]})
-    got = await failure(runner, uuid4(), use_case(deadline=0.2))
+    # The ledger is read and written first, inside the same deadline.
+    got = await failure(runner, uuid4(), use_case(deadline=2))
     assert got[:2] == (503, "AI_UNAVAILABLE")
     assert fake.calls == ["primary"]
     assert await rows(engine) == [("UNKNOWN", None)]

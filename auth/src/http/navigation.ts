@@ -21,6 +21,7 @@ export async function navigation(
   else if (response.ok && data) {
     if (path === "confirm-email")
       location = verification + (data.completed ? "changed" : "change-pending");
+    else if (data.signUpClosed) location = "/auth/login?error=closed";
     else if (data.emailVerificationRequired)
       location = verification + "provider-pending";
     else if (data.twoFactorRequired) location = "/auth/2fa";

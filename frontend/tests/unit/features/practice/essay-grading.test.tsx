@@ -81,6 +81,7 @@ const plan = (changes: object = {}) =>
                         status: 'AVAILABLE',
                         quota: 2,
                         used: 1,
+                        bonus: 0,
                         resetsAt: null,
                         ...changes,
                     },
@@ -232,13 +233,14 @@ it('looks the way it did while AI is off', async () => {
 });
 
 it.each([
-    [{ status: 'CLAIM_REQUIRED', quota: 0, used: 0 }, t.claimTitle],
-    [{ status: 'LOCKED', quota: 0, used: 0 }, t.lockedTitle],
+    [{ status: 'CLAIM_REQUIRED', quota: 0, used: 0, bonus: 0 }, t.claimTitle],
+    [{ status: 'LOCKED', quota: 0, used: 0, bonus: 0 }, t.lockedTitle],
     [
         {
             status: 'EXHAUSTED',
             quota: 20,
             used: 20,
+            bonus: 0,
             resetsAt: '2027-01-24T03:00:00Z',
         },
         'Bạn đã dùng hết 20 lượt',
@@ -254,13 +256,13 @@ it.each([
 
 it('leads to My plan when the plan grades nothing', async () => {
     essays([{}]);
-    plan({ status: 'LOCKED', quota: 0, used: 0 });
+    plan({ status: 'LOCKED', quota: 0, used: 0, bonus: 0 });
     await open();
     expect(document.querySelector('a[href="/account/plan"]')).not.toBeNull();
 });
 
 it('claims the free uses once and can grade right away', async () => {
-    plan({ status: 'CLAIM_REQUIRED', quota: 0, used: 0 });
+    plan({ status: 'CLAIM_REQUIRED', quota: 0, used: 0, bonus: 0 });
     await open();
     expect(button(t.ask)).toBeUndefined();
     let answer!: () => void;
@@ -272,6 +274,7 @@ it('claims the free uses once and can grade right away', async () => {
                     status: 'AVAILABLE',
                     quota: 2,
                     used: 0,
+                    bonus: 0,
                     resetsAt: null,
                 },
             ];
@@ -294,7 +297,7 @@ it.each([
     ['GOOGLE_REQUIRED', true],
     ['FREE_AI_TAKEN', false],
 ] as const)('says why nothing was claimed: %s', async (code, link) => {
-    plan({ status: 'CLAIM_REQUIRED', quota: 0, used: 0 });
+    plan({ status: 'CLAIM_REQUIRED', quota: 0, used: 0, bonus: 0 });
     vi.mocked(apiClient.post).mockRejectedValue(new ApiError(409, code));
     await open();
     await click(claim.claim);
@@ -304,7 +307,7 @@ it.each([
 });
 
 it('links Google from the essay and notes where to come back to', async () => {
-    plan({ status: 'CLAIM_REQUIRED', quota: 0, used: 0 });
+    plan({ status: 'CLAIM_REQUIRED', quota: 0, used: 0, bonus: 0 });
     vi.mocked(apiClient.post).mockRejectedValue(
         new ApiError(409, 'GOOGLE_REQUIRED'),
     );

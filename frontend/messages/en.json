@@ -337,7 +337,12 @@
         "TICKET_INVALID": "The ticket for the room has expired. Please enter again.",
         "EXAMINER_NOT_READY": "This examiner is not ready. Please choose another one.",
         "EXAMINER_LIMIT": "You have 5 examiners already. Delete one and try again.",
-        "EXAMINER_UNAVAILABLE": "New examiners cannot be created right now. Please try again later."
+        "EXAMINER_UNAVAILABLE": "New examiners cannot be created right now. Please try again later.",
+        "SIGN_UP_CLOSED": "BandUp is not taking new accounts for now. Please come back later.",
+        "FEATURE_CLOSED": "This feature is not open to you at the moment.",
+        "LEVEL_NOT_POSSIBLE": "This one is either on or off for everybody.",
+        "CAPS_CROSSED": "The limit for video cannot be higher than the limit for calls.",
+        "AI_COSTS_UNAVAILABLE": "The AI cost ledger does not answer. Please try again later."
     },
     "status": {
         "notFoundTitle": "Oops, this page got lost",
@@ -400,7 +405,8 @@
         "signInProblem": {
             "oauth": "Social sign-in failed. Try again or use email.",
             "limited": "Too many attempts. Try again in a few minutes.",
-            "unavailable": "The service is unavailable. Try again later."
+            "unavailable": "The service is unavailable. Try again later.",
+            "closed": "BandUp is not taking new accounts for now. You can still sign in if you have one."
         },
         "orUseEmail": "or use email",
         "email": "Email",
@@ -511,7 +517,7 @@
         "targetBand": "Target band",
         "examDate": "Exam date (optional)",
         "chooseDate": "Choose a date",
-        "clearDate": "Clear the exam date",
+        "clearDate": "Clear the date",
         "skip": "Later",
         "finish": "Done",
         "studyGoal": "Study goal",
@@ -777,7 +783,11 @@
             "together": "Compete",
             "write": "Write tests",
             "manage": "Manage",
-            "blog": "Blog"
+            "blog": "Blog",
+            "people": "People",
+            "money": "Money",
+            "site": "Running the site",
+            "content": "Content"
         },
         "privacyLink": "Privacy policy",
         "settings": "Settings",
@@ -2231,7 +2241,9 @@
             "allParts": "All of it",
             "makeOwn": "Make an examiner",
             "room": "Room",
-            "recorded": "The session is recorded"
+            "recorded": "The session is recorded",
+            "closedTitle": "The speaking room is closed",
+            "closedText": "You can still look back at your earlier sessions."
         },
         "voice": {
             "label": "Voice of the examiner",
@@ -2696,6 +2708,18 @@
                         [
                             "Security log: what was done (signing in, changing a password…), the outcome, IP address, browser. For an attempt we cannot tie to an account, the email is kept as a hash",
                             "To spot unusual sign-ins and stop password guessing"
+                        ],
+                        [
+                            "When you have the site open: the kind of page (such as “a test”), when and for how long. Not which test, article or room, and nothing while you are signed out",
+                            "To know which parts are used, when it is busy and whether people come back, and improve the site"
+                        ],
+                        [
+                            "Server log: for every call to the server, the kind of request, its outcome, how long it took and your account ID. No email, IP address, search words or anything you write. When the server fails, also the kind of error",
+                            "To find and fix faults"
+                        ],
+                        [
+                            "Features an administrator opened for you and uses they gave you, with an end date and a note; what administrators changed on your account",
+                            "To open features to the right people, and to know who did what"
                         ]
                     ]
                 },
@@ -2749,7 +2773,7 @@
                     "Other learners do not see your badges, personal bests, scores, earlier exam scores, goal or exam date. People you decline or block are not told.",
                     "In a study room: people in the room see your display name, picture, whether you are there, your focus minutes in that room this week and what you are doing (you can hide it). They read your messages, and hear and see you while your microphone, camera or screen is on in a call. A score shows only after you share it. Everyone can find public rooms and see their name, description and host.",
                     "Administrators of study rooms see the list of rooms and handle reports. They read only messages somebody reported, and see who reported them. The person reported does not learn who did it.",
-                    "Administrators see the name, roles, status, creation date, plan and plan orders of an account. They can lock it, sign out every device or reset two-factor sign-in; each time they record a reason and you get an email.",
+                    "Administrators see the name, email, roles, status, creation date, plan, plan orders and signed-in devices of an account, the kinds of pages opened and for how long, the number and cost of AI uses, and the errors met. They do not see your answers, writing or recordings there. They can lock the account, sign out every device or reset two-factor sign-in; each time they record a reason and you get an email.",
                     "Whoever operates the server can access the database to run the service and fix problems."
                 ]
             },
@@ -2803,6 +2827,7 @@
                     "Your account and what you create: until you delete it or ask us to. You can delete draft tests yourself.",
                     "Articles and comments: until you delete them. When others answered a comment, its words are deleted and an empty place stays. Handled reports: after 90 days they no longer say who sent them.",
                     "Security log: 90 days.",
+                    "The kinds of pages you opened, your time on the site per day and the errors you met: 90 days. After that only totals per day are left, which belong to nobody. Server log: overwritten when it is full.",
                     "Notifications in the web app: 90 days.",
                     "Messages in study rooms: 90 days. A message you delete is gone from the room at once.",
                     "A study time that does not repeat: 7 days after it. Scores you share: 30 days, or until you take them back.",
@@ -3826,7 +3851,14 @@
         "endsOn": "Last day",
         "replacesAtOnce": "Granting or taking a plan applies at once and drops the current plan, even a bought one.",
         "takeAway": "Take plan away",
-        "grant": "Grant plan"
+        "grant": "Grant plan",
+        "problem": {
+            "PAID_IN_PART": "Paid in part",
+            "MISMATCH": "The amount does not match"
+        },
+        "recheck": "Ask payOS again",
+        "recheckedTitle": "payOS answered",
+        "recheckedText": "Order {code}: {status}."
     },
     "billing": {
         "title": "My plan",
@@ -3922,7 +3954,9 @@
             "REFUNDED": "This order was refunded",
             "refundedText": "Recorded on {date}. The time you bought was taken back.",
             "back": "Back to My plan"
-        }
+        },
+        "given": "+{count} given to you",
+        "givenOnly": "{count} given to you"
     },
     "purchasePolicy": {
         "title": "Purchase and refund policy",
@@ -5184,6 +5218,537 @@
             "POST": "Posts",
             "LESSON": "Lessons",
             "IDEA_QUESTION": "Idea questions"
+        }
+    },
+    "announcement": {
+        "close": "Close the announcement"
+    },
+    "admin": {
+        "menu": {
+            "overview": "Overview",
+            "traffic": "Traffic",
+            "money": "Income and costs",
+            "features": "Switches",
+            "alerts": "Alerts",
+            "system": "System",
+            "history": "History"
+        },
+        "title": "Admin",
+        "unit": {
+            "ms": "{count} ms",
+            "seconds": "{count} s",
+            "underMinute": "under a minute",
+            "minutes": "{count} min",
+            "hours": "{count} h",
+            "hoursMinutes": "{hours} h {minutes} min",
+            "now": "just now",
+            "short": "{count, number}m"
+        },
+        "chart": {
+            "asTable": "Show as a table",
+            "day": "Day"
+        },
+        "range": {
+            "label": "Period",
+            "month": "This month",
+            "last": "{count} days"
+        },
+        "part": {
+            "home": "Home",
+            "practice": "Practice tests",
+            "attempts": "Attempts and results",
+            "listening": "Listening library",
+            "dictation": "Dictation",
+            "speaking": "Speaking room",
+            "progress": "Progress",
+            "placement": "Placement",
+            "review": "Word review",
+            "decks": "Decks",
+            "ideas": "Ideas",
+            "achievements": "Achievements",
+            "league": "League",
+            "friends": "Friends",
+            "rooms": "Study rooms",
+            "blog": "Blog",
+            "my": "Own content",
+            "account": "Account",
+            "admin": "Admin",
+            "u": "Public pages"
+        },
+        "aiGroup": {
+            "writing": "Writing grading",
+            "speaking": "Speaking room",
+            "tests": "Making tests",
+            "pronunciation": "Pronunciation",
+            "ideas": "Idea feedback",
+            "other": "Other"
+        },
+        "todo": {
+            "title": "Waiting for you",
+            "none": "Nothing is waiting for you.",
+            "failed": "Some queues could not be read, so something may be missing here.",
+            "alerts": "open alerts",
+            "payments": "payments that do not match",
+            "jobs": "background jobs that failed",
+            "tests": "tests to review",
+            "packages": "content packages to review",
+            "decks": "decks to review",
+            "posts": "articles to review",
+            "flags": "reports about tests",
+            "deckFlags": "reports about decks",
+            "comments": "reports in the blog",
+            "rooms": "reports about rooms"
+        },
+        "overview": {
+            "title": "Overview",
+            "more": "Details",
+            "people": "People",
+            "online": "online now",
+            "today": "today",
+            "week": "in 7 days",
+            "month": "in 30 days",
+            "perDay": "People per day",
+            "visitors": "Visitors",
+            "joined": "New accounts",
+            "ai": "AI costs",
+            "aiMonth": "this month",
+            "budget": "Budget {amount}",
+            "cap": "Stops at {amount}",
+            "calls": "{calls, number} calls, {failed, number} failed",
+            "income": "Income",
+            "orders": "Orders",
+            "incomeText": "last 30 days, without refunds",
+            "paid": "Paid",
+            "buyers": "{count, plural, =0 {Nobody has a paid plan yet} one {# person has a paid plan} other {# people have a paid plan}}",
+            "health": "Health",
+            "used": "Most used parts",
+            "usedHint": "Time with a page open in the last 30 days.",
+            "time": "Time",
+            "visits": "Visits",
+            "noVisits": "No visits recorded yet.",
+            "funnel": "From joining to paying",
+            "last30": "People who joined in the last 30 days.",
+            "noJoined": "Nobody joined in the last 30 days. <link>See all accounts</link>"
+        },
+        "funnel": {
+            "joined": "Joined",
+            "learned": "Learned something",
+            "paid": "Bought a plan"
+        },
+        "service": {
+            "sum": "{down, plural, =0 {Everything is running} one {# service does not answer} other {# services do not answer}}",
+            "notYet": "First check under way",
+            "DOWN": "no answer",
+            "OFF": "not set up",
+            "name": {
+                "AUTH": "Sign-in",
+                "STORAGE": "File storage",
+                "AI": "AI service",
+                "AVATAR": "3D faces"
+            }
+        },
+        "features": {
+            "title": "Switches and limits",
+            "close": "Close",
+            "ai": "AI",
+            "aiHint": "Turning off the first one turns off every AI feature at once.",
+            "rooms": "Study rooms",
+            "signUp": "New accounts",
+            "aiLimits": "AI money",
+            "aiLimitsHint": "The budget only warns at 50, 80 and 100%. At the stop, AI takes no new work until next month.",
+            "freeLimits": "Free uses per day",
+            "freeLimitsHint": "For everybody on the free plan together.",
+            "callLimits": "Calls in study rooms",
+            "callLimitsHint": "Cloudflare gives 1,000 GB a month for free. Video stops at the first limit, calls at the second.",
+            "rate": "Exchange rate",
+            "rateHint": "Turns AI costs into đồng on the page for income and costs.",
+            "people": "{count, plural, =0 {Choose people} one {# person} other {# people}}",
+            "peopleHint": "People on the list can use it while it is set to \"Chosen\". Administrators always can.",
+            "openTo": "Open to {name}",
+            "unknown": "Unknown",
+            "until": "until {date}",
+            "forever": "no end",
+            "remove": "Remove {name}",
+            "nobody": "Nobody is chosen yet.",
+            "closedBy": "Off together with {parent}.",
+            "notChanged": "Not changed",
+            "level": {
+                "OFF": "Off",
+                "CHOSEN": "Chosen",
+                "EVERYONE": "Everyone",
+                "ON": "On"
+            },
+            "now": {
+                "OFF": "Off. People see it within seconds.",
+                "CHOSEN": "Only the people on the list can use it.",
+                "EVERYONE": "Open to everybody."
+            },
+            "name": {
+                "ROOMS": "Study rooms",
+                "CALLS": "Calls in rooms",
+                "AI": "All of AI",
+                "SPEAKING_ROOM": "Speaking room with an AI examiner",
+                "WRITING_GRADING": "Writing grading",
+                "IDEA_FEEDBACK": "Idea feedback",
+                "SHADOWING": "Shadowing scores",
+                "TEST_IMPORT": "Reading tests from files",
+                "TEST_GENERATION": "Making tests with AI",
+                "TRANSCRIPT_DRAFT": "Drafting transcripts",
+                "SIGN_UP": "Sign-ups"
+            },
+            "text": {
+                "ROOMS": "Rooms to study together, with a clock, chat and a board.",
+                "CALLS": "Microphone and camera in rooms. Turning it off ends calls at once.",
+                "AI": "For when costs go wrong. Work under way still finishes.",
+                "SPEAKING_ROOM": "Mock speaking tests. A session under way can still finish.",
+                "WRITING_GRADING": "Scores and comments on essays.",
+                "IDEA_FEEDBACK": "Comments on answers on the ideas page.",
+                "SHADOWING": "Scores every sentence. Uses the free hours of Azure Speech.",
+                "TEST_IMPORT": "People send files, BandUp copies them into a draft.",
+                "TEST_GENERATION": "For content reviewers.",
+                "TRANSCRIPT_DRAFT": "Writes down the audio of a listening lesson.",
+                "SIGN_UP": "While off, nobody can make a new account. Everybody else still signs in."
+            }
+        },
+        "choose": {
+            "endsOn": "Until the end of (optional)",
+            "note": "Note (optional)",
+            "noteExample": "For example: early tester",
+            "cancel": "Cancel",
+            "saving": "Saving",
+            "open": "Open to this person"
+        },
+        "picker": {
+            "label": "Search by name or email",
+            "none": "Nobody found.",
+            "noEmail": "Email unknown"
+        },
+        "limit": {
+            "none": "Not set",
+            "save": "Save",
+            "saving": "Saving",
+            "saved": "Limits saved",
+            "savedText": "They apply within seconds.",
+            "needed": "Enter a number.",
+            "notNumber": "Numbers only.",
+            "range": "From {min, number} to {max, number}.",
+            "whole": "Enter a whole number.",
+            "cents": "At most two decimals.",
+            "name": {
+                "AI_BUDGET_USD": "Budget for the month",
+                "AI_CAP_USD": "Stop when the month reaches",
+                "AI_DAY_USD": "Most per day for people",
+                "AI_DAY_PACKAGES_USD": "Most per day for solving imported tests",
+                "FREE_WRITING_DAY": "Writing grading",
+                "FREE_SPEAKING_DAY": "Speaking room",
+                "FREE_IMPORT_DAY": "Reading tests from files",
+                "CALL_VIDEO_GB": "Video stops at",
+                "CALL_AUDIO_GB": "Calls stop at",
+                "USD_VND": "1 USD",
+                "ALERT_CALL_PERCENT": "Calls used",
+                "SPEECH_HOURS": "Free Azure Speech hours a month",
+                "ALERT_SPEECH_PERCENT": "Azure Speech used",
+                "ALERT_ERRORS": "Errors within 5 minutes",
+                "ALERT_SLOW_MS": "Route slower than",
+                "ALERT_SIGN_INS": "Refused sign-ins within 5 minutes",
+                "ALERT_JOBS": "Failed background jobs"
+            },
+            "unit": {
+                "AI_BUDGET_USD": "USD",
+                "AI_CAP_USD": "USD",
+                "AI_DAY_USD": "USD",
+                "AI_DAY_PACKAGES_USD": "USD",
+                "FREE_WRITING_DAY": "uses",
+                "FREE_SPEAKING_DAY": "uses",
+                "FREE_IMPORT_DAY": "uses",
+                "CALL_VIDEO_GB": "GB",
+                "CALL_AUDIO_GB": "GB",
+                "USD_VND": "VND",
+                "ALERT_CALL_PERCENT": "%",
+                "SPEECH_HOURS": "h",
+                "ALERT_SPEECH_PERCENT": "%",
+                "ALERT_ERRORS": "errors",
+                "ALERT_SLOW_MS": "ms",
+                "ALERT_SIGN_INS": "times",
+                "ALERT_JOBS": "jobs"
+            }
+        },
+        "money": {
+            "title": "Income and costs",
+            "kept": "What is left",
+            "keptText": "after refunds and AI",
+            "withoutAi": "after refunds, without AI",
+            "paid": "Paid",
+            "refunded": "Refunded",
+            "aiCost": "AI costs",
+            "unknown": "not available",
+            "rate": "At 1 USD = {rate} VND. Does not include servers.",
+            "changeRate": "Change the rate",
+            "aiDays": "AI costs per day",
+            "aiParts": "AI costs by feature",
+            "total": "Total",
+            "cost": "Cost",
+            "share": "Share",
+            "calls": "{calls} calls, {failed} failed ({share})",
+            "noAi": "No AI calls in this period.",
+            "income": "Income per day",
+            "orders": "Orders",
+            "noIncome": "No order was paid in this period.",
+            "aiUsers": "Who uses AI the most",
+            "aiUsersHint": "At most 10 people, the most expensive first.",
+            "callCount": "{count, number} calls",
+            "plans": "People per plan",
+            "plansHint": "Who has a plan right now, gifts included.",
+            "gifts": "{count} of them as a gift",
+            "noPlans": "Nobody has a plan yet.",
+            "free": "Free parts of the month",
+            "freeHint": "Beyond these, it costs money.",
+            "speech": "Azure Speech",
+            "hoursOf": "{used} / {free} h",
+            "callVideo": "Calls, until video stops",
+            "callAudio": "Calls, until they stop"
+        },
+        "traffic": {
+            "title": "Traffic",
+            "now": "Online now",
+            "nowText": "people had the site open in the last 5 minutes",
+            "people": "People per day",
+            "peopleHint": "Everybody counts once a day.",
+            "visitors": "Visitors",
+            "joined": "New accounts",
+            "hours": "Busy hours",
+            "hoursHint": "The last 4 weeks together, in Vietnamese time.",
+            "funnel": "From joining to paying",
+            "funnelHint": "People who joined in this period, up to today.",
+            "return": "Do they come back",
+            "returnHint": "Each line is the people who joined in one week.",
+            "week": "Week of",
+            "joinedShort": "Joined",
+            "first": "That week",
+            "after": "+{count} w",
+            "came": "{back} of {joined} came",
+            "pages": "Most opened pages",
+            "pagesHint": "Only the kind of page, never which test or article.",
+            "page": "Page",
+            "visits": "Visits",
+            "time": "Time",
+            "noVisits": "No visits in this period.",
+            "noJoined": "Nobody joined in this period.",
+            "calls": "API calls",
+            "callsText": "calls",
+            "failedText": "server errors ({count})",
+            "routes": "Every route",
+            "routesHint": "The most called first. Errors are server failures (5xx), refused are invalid or forbidden requests (4xx).",
+            "route": "Route",
+            "noCalls": "No calls in this period.",
+            "column": {
+                "calls": "Calls",
+                "errors": "Errors",
+                "refused": "Refused",
+                "half": "Half under",
+                "most": "95% under",
+                "slowest": "Slowest"
+            }
+        },
+        "hours": {
+            "label": "People by hour of the week",
+            "people": "{count, plural, one {# person} other {# people}}",
+            "when": "{day}, {from}:00 to {to}:00",
+            "most": "the busiest",
+            "cell": "{hour}:00: {people} people"
+        },
+        "people": {
+            "title": "Users",
+            "count": "{count, plural, one {# account} other {# accounts}}",
+            "search": "Search by name or email",
+            "none": "Nobody matches.",
+            "clear": "Clear the filters",
+            "noEmail": "Email unknown",
+            "never": "Not recorded",
+            "plan": {
+                "label": "Plan",
+                "ALL": "Any plan",
+                "PAID": "Has a plan",
+                "FREE": "Free"
+            },
+            "seen": {
+                "label": "Activity",
+                "ALL": "Any time",
+                "active-1": "Here today",
+                "active-7": "Here in the last 7 days",
+                "active-30": "Here in the last 30 days",
+                "away-7": "Away for over 7 days",
+                "away-30": "Away for over 30 days"
+            },
+            "status": {
+                "label": "Status",
+                "ALL": "Any status",
+                "ACTIVE": "Active",
+                "SUSPENDED": "Locked",
+                "DELETED": "Deleted"
+            },
+            "role": {
+                "label": "Role",
+                "ALL": "Any role",
+                "ADMIN": "Administrator",
+                "CONTENT_REVIEWER": "Content reviewer"
+            },
+            "column": {
+                "person": "User",
+                "plan": "Plan",
+                "seen": "Last seen",
+                "time": "Used in 30 days",
+                "joined": "Joined"
+            }
+        },
+        "person": {
+            "title": "User",
+            "time": "Time on BandUp",
+            "timeHint": "While a page is open on the screen.",
+            "last30": "in 30 days",
+            "seen": "last seen",
+            "joined": "joined",
+            "onSite": "On the site",
+            "visits": "What they opened",
+            "visitsHint": "The latest first, kept for 90 days.",
+            "noVisits": "No visits recorded yet.",
+            "ai": "AI used",
+            "aiText": "for {count, number} calls in 30 days",
+            "noAi": "No AI in the last 30 days.",
+            "devices": "Signed-in devices",
+            "devicesHint": "The menu above signs all of them out.",
+            "signedIn": "in {time}",
+            "renewed": "last used {time}",
+            "noDevices": "Not signed in anywhere.",
+            "changes": "Changes to this account",
+            "changesHint": "What administrators did.",
+            "noChanges": "No changes yet.",
+            "failures": "Errors this person met",
+            "failuresHint": "Look for the req code in Dozzle to read the whole story."
+        },
+        "openFeatures": {
+            "title": "Opened in particular",
+            "hint": "Can be used while the feature is for chosen people only.",
+            "add": "Open one",
+            "none": "Nothing was opened for this person.",
+            "off": "The switch is off, so it cannot be used yet.",
+            "everyone": "Open to everybody at the moment."
+        },
+        "given": {
+            "title": "Uses given",
+            "hint": "On top of the plan, used after those of the plan.",
+            "give": "Give uses",
+            "used": "{used} of {granted} used",
+            "until": "until {date}",
+            "withdraw": "Take back unused {name}",
+            "none": "No uses given yet.",
+            "close": "Close",
+            "doneTitle": "Uses given",
+            "doneText": "They can be used right away.",
+            "feature": "For",
+            "count": "Uses",
+            "countRange": "From 1 to 1000 uses.",
+            "noteExample": "For example: for a session that failed"
+        },
+        "action": {
+            "by": "by {name}",
+            "FEATURE_LEVEL": "Changed a switch",
+            "FEATURE_PERSON_ADDED": "Opened a feature",
+            "FEATURE_PERSON_REMOVED": "Closed a feature",
+            "SETTING": "Changed a limit",
+            "ANNOUNCEMENT": "Announced",
+            "ANNOUNCEMENT_WITHDRAWN": "Took the announcement down",
+            "PLAN_GRANTED": "Granted a plan",
+            "PLAN_REVOKED": "Took a plan away",
+            "USES_GIVEN": "Gave uses",
+            "USES_WITHDRAWN": "Took uses back",
+            "ORDER_REFUNDED": "Recorded a refund",
+            "ORDER_CHECKED": "Asked payOS again",
+            "ROLE_GRANTED": "Granted a role",
+            "ROLE_REVOKED": "Revoked a role",
+            "ACCOUNT_LOCK": "Locked an account",
+            "ACCOUNT_UNLOCK": "Unlocked an account",
+            "ACCOUNT_REVOKE_SESSIONS": "Signed out every device",
+            "ACCOUNT_RESET_TWO_FACTOR": "Reset two-step sign-in",
+            "JOB_RETRIED": "Ran a job again",
+            "JOB_DISMISSED": "Gave a job up"
+        },
+        "failure": {
+            "when": "When",
+            "what": "Error",
+            "req": "req code",
+            "who": "Who",
+            "open": "See them",
+            "guest": "Visitor"
+        },
+        "history": {
+            "title": "Admin history",
+            "text": "Everything administrators changed. Nobody can edit it.",
+            "none": "No changes yet."
+        },
+        "alerts": {
+            "title": "Alerts",
+            "discord": "Also sent to Discord.",
+            "noDiscord": "Discord is not set up on this server, so they only show here.",
+            "open": "Open",
+            "noneOpen": "Nothing out of the ordinary.",
+            "past": "Past",
+            "pastHint": "They close by themselves once things are normal.",
+            "nonePast": "No alerts yet.",
+            "look": "Look",
+            "limits": "When to warn",
+            "limitsHint": "Reaching one of these warns, once per incident.",
+            "budget": "Warnings about AI money follow the <link>budget of the month</link>.",
+            "kind": {
+                "AI_MONEY": "AI costs reached a mark of the budget",
+                "CALL_GB": "Calls are close to the end of the free part",
+                "SPEECH_HOURS": "Azure Speech is running out of free hours",
+                "ERRORS": "Unusually many errors",
+                "SLOW_ROUTE": "A slow route",
+                "JOBS": "Background jobs failed",
+                "SIGN_INS": "Many refused sign-ins",
+                "SERVICE": "A service does not answer",
+                "PAYMENT": "A payment does not match"
+            }
+        },
+        "system": {
+            "title": "System",
+            "services": "Services",
+            "servicesHint": "Asked every minute.",
+            "version": "Server",
+            "built": "when this version was built",
+            "started": "last start",
+            "database": "in the database",
+            "work": "Background work",
+            "failed": "failed",
+            "waiting": "Waiting",
+            "running": "Running",
+            "succeeded": "Done",
+            "failedWork": "Failed background work",
+            "failedWorkHint": "Tried several times without success.",
+            "retry": "Try again",
+            "giveUp": "Give up",
+            "notice": "Announcement",
+            "noticeHint": "Shows on top of every page to whoever is signed in.",
+            "errors": "Recent errors",
+            "errorsHint": "Unexpected errors, kept for 90 days. The req code is on every log line of that call.",
+            "searchReq": "Search by req code",
+            "noMatch": "No error has this code.",
+            "noErrors": "No errors yet."
+        },
+        "notice": {
+            "text": "Text",
+            "textEn": "In English (optional)",
+            "textExample": "For example: Tối nay BandUp bảo trì từ 23 giờ.",
+            "textEnExample": "BandUp is down for maintenance from 11 pm tonight.",
+            "endsOn": "Show until the end of (optional)",
+            "needed": "Write something first.",
+            "show": "Announce",
+            "replace": "Announce the new one",
+            "takeDown": "Take it down",
+            "saving": "Announcing",
+            "shown": "Announced",
+            "shownText": "Everybody sees it within seconds."
         }
     }
 }

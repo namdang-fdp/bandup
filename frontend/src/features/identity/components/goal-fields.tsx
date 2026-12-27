@@ -13,7 +13,7 @@ import { Slider } from '@/components/ui/slider';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { cn } from '@/lib/utils';
 import type { ProfileValues } from '../schemas/identity';
-import { DateField } from './date-field';
+import { DateField } from '@/components/date-field';
 import { FieldError } from './form-fields';
 
 const card =

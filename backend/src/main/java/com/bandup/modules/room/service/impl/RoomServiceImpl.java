@@ -110,10 +110,10 @@ public class RoomServiceImpl implements RoomService {
     @Override
     @Transactional(readOnly = true)
     public RoomFeaturesResponse features(UUID actorId) {
-        boolean open = switches.open();
+        boolean open = switches.open(actorId);
         return new RoomFeaturesResponse(
                 open,
-                switches.calling(),
+                switches.calling(actorId),
                 open && reminders.isDue(actorId, Instant.now().plus(Duration.ofDays(1))));
     }
 

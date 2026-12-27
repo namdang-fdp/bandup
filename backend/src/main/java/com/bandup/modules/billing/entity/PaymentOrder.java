@@ -2,6 +2,7 @@ package com.bandup.modules.billing.entity;
 
 import com.bandup.infrastructure.persistence.BaseEntity;
 import com.bandup.modules.billing.enumType.OrderStatus;
+import com.bandup.modules.billing.enumType.PaymentProblem;
 import com.bandup.modules.billing.enumType.PaymentProvider;
 
 import jakarta.persistence.Entity;
@@ -45,4 +46,8 @@ public class PaymentOrder extends BaseEntity {
     private Instant expiresAt;
     private Instant paidAt;
     private Instant refundedAt;
+
+    /** Null unless somebody has to look at it by hand. */
+    @Enumerated(EnumType.STRING)
+    private PaymentProblem problem;
 }

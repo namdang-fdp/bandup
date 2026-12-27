@@ -24,7 +24,7 @@ export function LoginForm({
 }: {
     providers: string[];
     /** Why a provider sent the user back here. */
-    problem?: 'oauth' | 'limited' | 'unavailable';
+    problem?: 'oauth' | 'limited' | 'unavailable' | 'closed';
 }) {
     const t = useTranslations('identity');
     const toast = useToast();

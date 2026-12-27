@@ -2,10 +2,11 @@ package com.bandup.modules.vocabulary.service.impl;
 
 import com.bandup.common.exception.ApiException;
 import com.bandup.common.exception.CommonError;
-import com.bandup.infrastructure.ai.AiServiceAdapter;
+import com.bandup.infrastructure.ai.AiGate;
 import com.bandup.infrastructure.job.JobIds;
 import com.bandup.infrastructure.ratelimit.RateLimit;
 import com.bandup.infrastructure.ratelimit.RateLimiter;
+import com.bandup.modules.control.api.ControlApi;
 import com.bandup.modules.identity.api.IdentityApi;
 import com.bandup.modules.vocabulary.dto.request.AddVocabItemsRequest;
 import com.bandup.modules.vocabulary.dto.request.CreateDeckRequest;
@@ -74,13 +75,14 @@ public class IdeaServiceImpl implements IdeaService {
     /** Enough to notice a word that comes back within a few months. */
     private static final Limit EARLIER = Limit.of(200);
 
+    ControlApi control;
+    AiGate gate;
     IdeaQuestionRepository questions;
     IdeaExerciseRepository exercises;
     MissingTermRepository terms;
     VocabItemRepository items;
     DeckService decks;
     IdentityApi identity;
-    AiServiceAdapter ai;
     RateLimiter limiter;
     JobScheduler jobs;
     Validator validator;
@@ -94,7 +96,7 @@ public class IdeaServiceImpl implements IdeaService {
                 exercises.findLatest(actorId).stream()
                         .collect(Collectors.toMap(IdeaLatest::questionId, Function.identity()));
         return new IdeaOverviewResponse(
-                ai.configured(),
+                gate.accepting() && control.open(ControlApi.IDEA_FEEDBACK, actorId),
                 left(actorId).today(),
                 // shortcut: every question at once, page it once there are many hundreds.
                 questions.findByStatusOrderByPosition(IdeaQuestionStatus.PUBLISHED).stream()
@@ -109,7 +111,8 @@ public class IdeaServiceImpl implements IdeaService {
                 questions
                         .findByIdAndStatus(request.questionId(), IdeaQuestionStatus.PUBLISHED)
                         .orElseThrow(() -> new ApiException(CommonError.NOT_FOUND, null));
-        if (!ai.configured()) throw new ApiException(VocabularyError.IDEA_UNAVAILABLE, null);
+        if (!gate.accepting() || !control.open(ControlApi.IDEA_FEEDBACK, actorId))
+            throw new ApiException(VocabularyError.IDEA_UNAVAILABLE, null);
         if (exercises.existsByUserIdAndStatus(actorId, IdeaStatus.SUBMITTED))
             throw new ApiException(VocabularyError.IDEA_IN_PROGRESS, null);
         var left = left(actorId);

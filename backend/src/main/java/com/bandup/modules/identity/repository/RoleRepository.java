@@ -9,11 +9,18 @@ import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 public interface RoleRepository extends JpaRepository<Role, UUID> {
     Optional<Role> findByCode(String code);
+
+    /** Codes by id. */
+    default Map<UUID, String> codes() {
+        return findAll().stream().collect(Collectors.toMap(Role::getId, Role::getCode));
+    }
 
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     Optional<Role> findLockedByCode(String code);

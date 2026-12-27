@@ -14,7 +14,7 @@ public interface AiWorkService {
      * AI_WORK_UNAVAILABLE when the costs of today cannot be read. Call it outside a transaction,
      * for administrators too.
      */
-    void requireReady(UUID userId);
+    void requireReady(UUID userId, String feature);
 
     /**
      * USD that AI may still cost today for packages, never below zero. Throws AI_WORK_UNAVAILABLE

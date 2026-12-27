@@ -19,8 +19,6 @@ import java.time.ZoneOffset;
  * @param cameras how many of them may show a picture
  * @param silence after how long without a sign a seat is empty
  * @param videoMinutes per person and day
- * @param videoCapGb per month for everybody together; from here on calls carry no pictures
- * @param audioCapGb from here on there are no calls
  * @param sweep how often empty seats are looked for
  * @param meter how often the bytes are counted
  * @param measure how often the provider is asked what it counted
@@ -28,13 +26,10 @@ import java.time.ZoneOffset;
  */
 @ConfigurationProperties("bandup.room.call")
 public record CallPolicy(
-        boolean enabled,
         int people,
         int cameras,
         Duration silence,
         int videoMinutes,
-        long videoCapGb,
-        long audioCapGb,
         Duration sweep,
         Duration meter,
         Duration measure,
@@ -44,15 +39,13 @@ public record CallPolicy(
     /** Packet headers on top of the picture and the voice. */
     private static final double OVERHEAD = 1.1;
 
-    public CallPolicy {
-        if (videoCapGb > audioCapGb)
-            throw new IllegalArgumentException("The cap for pictures is above the one for calls");
-    }
-
-    /** Both caps look at all bytes, because the provider's free part does too. */
-    public CallMode mode(long bytes) {
-        if (bytes >= audioCapGb * GB) return CallMode.OFF;
-        return bytes >= videoCapGb * GB ? CallMode.AUDIO_ONLY : CallMode.FULL;
+    /**
+     * Both caps look at all bytes, because the provider's free part does too. From the first one on
+     * calls carry no pictures, from the second one on there are no calls.
+     */
+    public static CallMode mode(long bytes, long videoCap, long audioCap) {
+        if (bytes >= audioCap) return CallMode.OFF;
+        return bytes >= videoCap ? CallMode.AUDIO_ONLY : CallMode.FULL;
     }
 
     /** The browsers send no more than this, so it is what one viewer costs at most. */

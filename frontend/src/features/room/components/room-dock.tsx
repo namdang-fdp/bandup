@@ -7,6 +7,7 @@ import { usePathname } from 'next/navigation';
 import type { ReactNode } from 'react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { isAdmin, useAccount } from '@/lib/auth/use-account';
 import { useRoomFeatures } from '@/lib/rooms/use-room-features';
 import type { Timer } from '../api/study';
 import { useRoom, useRoomList } from '../hooks/use-rooms';
@@ -22,7 +23,8 @@ export function RoomDock() {
     const { rooms } = useRoomFeatures();
     const { roomId, alone } = useRoomSession();
     const path = usePathname();
-    if (!rooms) return null;
+    const { session } = useAccount();
+    if (!rooms || isAdmin(session)) return null;
     if (roomId)
         return path === `/rooms/${roomId}` ? null : <OfRoom id={roomId} />;
     return alone && path !== '/rooms/alone' ? <OfOwn /> : null;

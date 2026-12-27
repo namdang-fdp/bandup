@@ -7,7 +7,7 @@ import vi from '../../../messages/vi.json';
 function shape(messages: object, prefix = ''): string[] {
     return Object.entries(messages).flatMap(([key, value]) =>
         typeof value === 'string'
-            ? `${prefix}${key} ${(value.match(/\{\w+/g) ?? []).sort()}`
+            ? `${prefix}${key} ${(value.match(/\{\w+(?=[,}])/g) ?? []).sort()}`
             : shape(value, `${prefix}${key}.`),
     );
 }

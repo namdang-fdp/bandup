@@ -1,15 +1,15 @@
 import { getTranslations } from 'next-intl/server';
-import { AdminUsers } from '@/features/identity/components/admin-users';
+import { PeoplePage } from '@/features/admin/components/people-page';
 import { PermissionGate } from '@/features/identity/components/permission-gate';
 
 export async function generateMetadata() {
-    return { title: (await getTranslations('identity'))('usersAndRoles') };
+    return { title: (await getTranslations('admin.people'))('title') };
 }
 
 export default function Page() {
     return (
         <PermissionGate permission="user:manage">
-            <AdminUsers />
+            <PeoplePage />
         </PermissionGate>
     );
 }

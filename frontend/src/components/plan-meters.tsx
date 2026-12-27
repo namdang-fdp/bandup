@@ -28,9 +28,19 @@ export function PlanMeters({
     return (
         <ul className={cn('grid', large ? 'gap-6' : 'gap-3')}>
             {shownFeatures(features).map((entry) => {
-                const { feature, quota } = entry;
+                const { feature, quota, bonus } = entry;
                 const left = leftOf(entry);
-                const words = t('leftOf', { left, quota });
+                // Given uses come on top, and may be all there is.
+                const words = quota
+                    ? [
+                          t('leftOf', { left, quota }),
+                          bonus && t('given', { count: bonus }),
+                      ]
+                          .filter(Boolean)
+                          .join(' ')
+                    : bonus
+                      ? t('givenOnly', { count: bonus })
+                      : t('leftOf', { left, quota });
                 return (
                     <li key={feature} className="flex items-center gap-4">
                         {large && (
@@ -54,7 +64,13 @@ export function PlanMeters({
                                 </strong>
                             </p>
                             <Progress
-                                value={quota ? (left / quota) * 100 : 0}
+                                value={
+                                    quota
+                                        ? (left / quota) * 100
+                                        : bonus
+                                          ? 100
+                                          : 0
+                                }
                                 aria-label={t(`features.${feature}.name`)}
                                 aria-valuetext={words}
                                 className={cn(large && 'bg-card h-3')}

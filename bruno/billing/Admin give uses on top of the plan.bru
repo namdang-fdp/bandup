@@ -1,0 +1,25 @@
+meta {
+  name: Admin give uses on top of the plan
+  type: http
+  seq: 665
+}
+
+post {
+  url: http://localhost:3000/api/v1/admin/billing/users/{{userId}}/uses
+  body: json
+  auth: none
+}
+
+headers {
+  Origin: http://localhost:3000
+  Content-Type: application/json
+  X-XSRF-TOKEN: {{xsrf}}
+}
+
+body:json {
+  {"endsAt": "2027-01-31T00:00:00Z", "feature": "AI_WRITING_GRADING", "note": "Early tester", "uses": 1}
+}
+
+docs {
+  Taken once the plan has none left, or does not have the feature. The user id is not checked. Needs Origin and X-XSRF-TOKEN.
+}

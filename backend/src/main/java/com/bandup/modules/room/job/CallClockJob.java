@@ -1,8 +1,8 @@
 package com.bandup.modules.room.job;
 
 import com.bandup.infrastructure.realtime.RealtimeScheduler;
+import com.bandup.infrastructure.video.VideoProvider;
 import com.bandup.modules.room.policy.CallPolicy;
-import com.bandup.modules.room.policy.RoomSwitchPolicy;
 import com.bandup.modules.room.service.CallBudgetService;
 import com.bandup.modules.room.service.CallExitService;
 
@@ -24,12 +24,13 @@ public class CallClockJob {
     RealtimeScheduler scheduler;
     CallExitService exits;
     CallBudgetService budget;
-    RoomSwitchPolicy switches;
+    VideoProvider video;
     CallPolicy policy;
 
     @PostConstruct
     void start() {
-        if (!switches.calling()) return;
+        // The keys come from the environment; whether calls are switched on can change any time.
+        if (!video.available()) return;
         // Pages could not report while this process was away; the media went on without it.
         var fair = Instant.now().plus(policy.silence());
         scheduler.every(
@@ -37,6 +38,7 @@ public class CallClockJob {
                 () -> {
                     var now = Instant.now();
                     if (now.isAfter(fair)) exits.leaveSilent(now);
+                    exits.leaveClosed();
                     exits.cut();
                     budget.soften();
                 });

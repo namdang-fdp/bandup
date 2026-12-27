@@ -20,9 +20,13 @@ Backend là **một ứng dụng Spring Boot (modular monolith)**: deploy một 
 | Nhận nội dung | `intake` | nhận nội dung theo lô từ người, agent và script, qua HTTP hoặc MCP; duyệt, đăng, gỡ cả lô |
 | Nền | `identity` | người dùng (ánh xạ Better Auth), RBAC, hồ sơ học |
 | Nền | `billing` | gói, quyền dùng tính năng AI, thanh toán PayOS |
+| Theo dõi | `monitor` | lượt mở trang, lượt gọi theo route, lỗi, sức khoẻ dịch vụ, việc nền, cảnh báo (Discord và trong web), số liệu cho trang quản trị. Chỉ đọc các module dưới |
+| Nền | `control` | công tắc tính năng (tắt, chọn người, mọi người), hạn mức, thông báo toàn web, nhật ký quản trị |
 | Quan sát | `community` | bạn bè, blog, bình luận dưới bài viết và dưới đề |
 
 `room` là tầng trên cùng từ [ADR-014](../adr/014-study-rooms.md): module này gọi xuống mọi tầng dưới, không module nào gọi `room`, chỉ nghe event của nó. `community` được mở cho phần bạn bè tại [ADR-013](../adr/013-community-friends.md), cho blog và bình luận tại [ADR-015](../adr/015-blog.md).
+
+`control` là tầng thấp nhất: mọi module hỏi được nó, nó không hỏi ai. `monitor` ở trên cùng: nó đọc `api/` của các module khác, không module nào gọi nó ([ADR-017](../adr/017-control-and-monitor.md)).
 
 Ngoài module: `common` (không nghiệp vụ) và `infrastructure` (adapter kỹ thuật).
 

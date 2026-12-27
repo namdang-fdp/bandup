@@ -1,19 +1,20 @@
 package com.bandup.modules.content.service.impl;
 
 import com.bandup.common.exception.ApiException;
+import com.bandup.infrastructure.ai.AiGate;
 import com.bandup.infrastructure.ai.AiServiceAdapter;
 import com.bandup.infrastructure.ai.AiUnavailableException;
 import com.bandup.modules.content.exception.AiWorkError;
 import com.bandup.modules.content.policy.AiBudgetPolicy;
 import com.bandup.modules.content.repository.RunningAiWorkRepository;
 import com.bandup.modules.content.service.AiWorkService;
+import com.bandup.modules.control.api.ControlApi;
 
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import lombok.extern.slf4j.Slf4j;
 
-import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
@@ -26,28 +27,37 @@ import java.util.function.Predicate;
 
 @Slf4j
 @Service
-@EnableConfigurationProperties(AiBudgetPolicy.class)
 @RequiredArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class AiWorkServiceImpl implements AiWorkService {
+    ControlApi control;
+    AiGate gate;
     RunningAiWorkRepository running;
     AiServiceAdapter ai;
-    AiBudgetPolicy budget;
 
     @Override
-    public void requireReady(UUID userId) {
+    public void requireReady(UUID userId, String feature) {
+        if (!gate.accepting() || !control.open(feature, userId))
+            throw new ApiException(AiWorkError.AI_WORK_UNAVAILABLE, null);
         var spent = usd(costsOfToday(), AiBudgetPolicy::counts);
-        if (budget.spent(spent)) throw new ApiException(AiWorkError.AI_BUDGET_SPENT, null);
+        if (spent.compareTo(limit(ControlApi.AI_DAY_USD)) >= 0)
+            throw new ApiException(AiWorkError.AI_BUDGET_SPENT, null);
         if (running.existsById(userId)) throw new ApiException(AiWorkError.AI_WORK_RUNNING, null);
     }
 
     @Override
     public BigDecimal leftForPackages() {
         var costs = costsOfToday();
-        return budget.usdPerDay()
+        return limit(ControlApi.AI_DAY_USD)
                 .subtract(usd(costs, AiBudgetPolicy::counts))
-                .min(budget.packagesUsdPerDay().subtract(usd(costs, AiBudgetPolicy::ofPackages)))
+                .min(
+                        limit(ControlApi.AI_DAY_PACKAGES_USD)
+                                .subtract(usd(costs, AiBudgetPolicy::ofPackages)))
                 .max(BigDecimal.ZERO);
+    }
+
+    private BigDecimal limit(String setting) {
+        return control.amount(setting).orElseThrow();
     }
 
     private List<AiServiceAdapter.Cost> costsOfToday() {

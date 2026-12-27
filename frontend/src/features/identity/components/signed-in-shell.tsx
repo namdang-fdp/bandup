@@ -1,8 +1,14 @@
 'use client';
 
 import { useEffect, type CSSProperties, type ReactNode } from 'react';
+import { Announcement } from '@/components/announcement';
+import { Pulse } from '@/components/pulse';
 import { SidebarInset, SidebarProvider } from '@/components/ui/sidebar';
-import { AccountContext, OpenAccountContext } from '@/lib/auth/use-account';
+import {
+    AccountContext,
+    isAdmin,
+    OpenAccountContext,
+} from '@/lib/auth/use-account';
 import { useUnread } from '@/lib/notifications/use-unread';
 import { useWorkspacePreferences } from '@/lib/stores/workspace-preferences';
 import { useProfile, useSession } from '../hooks/use-identity';
@@ -50,10 +56,16 @@ export function SignedInShell({
                 />
             )}
             <SidebarInset className="min-w-0">
+                {account && (
+                    <>
+                        <Pulse />
+                        <Announcement />
+                    </>
+                )}
                 <OpenAccountContext.Provider value={account}>
                     {children}
                 </OpenAccountContext.Provider>
-                {account && (
+                {account && !isAdmin(session) && (
                     <AccountContext.Provider value={account}>
                         {dock}
                     </AccountContext.Provider>

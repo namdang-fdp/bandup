@@ -10,7 +10,7 @@ import { Card } from '@/components/ui/card';
 import { Workspace } from '@/components/workspace';
 import { takeReturn } from '@/lib/auth/social';
 import { useAccount } from '@/lib/auth/use-account';
-import { daysUntil, fromIsoDate } from '../utils/date';
+import { daysUntil, fromIsoDate } from '@/lib/dates';
 
 /**
  * Where the learner lands: how it is going and what to do next, at a glance. The grid follows its

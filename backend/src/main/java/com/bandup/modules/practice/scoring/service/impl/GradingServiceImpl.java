@@ -2,12 +2,13 @@ package com.bandup.modules.practice.scoring.service.impl;
 
 import com.bandup.common.exception.ApiException;
 import com.bandup.common.exception.CommonError;
-import com.bandup.infrastructure.ai.AiServiceAdapter;
+import com.bandup.infrastructure.ai.AiGate;
 import com.bandup.infrastructure.job.JobIds;
 import com.bandup.infrastructure.ratelimit.RateLimit;
 import com.bandup.infrastructure.ratelimit.RateLimiter;
 import com.bandup.modules.billing.api.BillingApi;
 import com.bandup.modules.content.api.ContentApi;
+import com.bandup.modules.control.api.ControlApi;
 import com.bandup.modules.identity.api.IdentityApi;
 import com.bandup.modules.practice.attempt.entity.Answer;
 import com.bandup.modules.practice.attempt.entity.Attempt;
@@ -63,13 +64,14 @@ public class GradingServiceImpl implements GradingService {
     private static final Set<String> SUPPORTED =
             Set.of("WRITING_LETTER", "WRITING_ESSAY", "WRITING_TASK1_GENERAL", "WRITING_TASK2");
 
+    ControlApi control;
+    AiGate gate;
     AiGradingRepository gradings;
     ScoringService scoring;
     List<ScoringPolicy> policies;
     ContentApi content;
     IdentityApi identity;
     BillingApi billing;
-    AiServiceAdapter ai;
     RateLimiter limiter;
     JobScheduler jobs;
     GradingMapper mapper;
@@ -135,7 +137,8 @@ public class GradingServiceImpl implements GradingService {
 
     private Optional<GradingRefusal> refusal(Attempt attempt, Answer answer) {
         // First, so that nothing about grading shows while it is turned off.
-        if (!ai.configured()) return Optional.of(GradingRefusal.GRADING_UNAVAILABLE);
+        if (!gate.accepting() || !control.open(ControlApi.WRITING_GRADING, attempt.getUserId()))
+            return Optional.of(GradingRefusal.GRADING_UNAVAILABLE);
         if (answer.getSection().getSkill() != Skill.WRITING)
             return Optional.of(GradingRefusal.GRADING_NOT_SUPPORTED);
         var task = content.writingTask(attempt.getTestId(), answer.getQuestionId());

@@ -1,0 +1,15 @@
+meta {
+  name: Admin find unexpected failures
+  type: http
+  seq: 682
+}
+
+get {
+  url: http://localhost:3000/api/v1/admin/traffic/failures
+  body: none
+  auth: none
+}
+
+docs {
+  The latest first, kept for 14 days, without what was sent. req finds the one whose X-Request-Id somebody reports. meta holds page, size, total.
+}

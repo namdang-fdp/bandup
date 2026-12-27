@@ -35,7 +35,7 @@ class ModuleMigrationsTest {
                         jdbc.queryForObject(
                                 "SELECT count(*) FROM information_schema.tables WHERE table_name = 'flyway_schema_history'",
                                 Integer.class))
-                .isEqualTo(11); // ten modules and platform
+                .isEqualTo(13); // twelve modules and platform
     }
 
     @Test
@@ -97,7 +97,7 @@ class ModuleMigrationsTest {
     void aMissingLocationStopsStartupInsteadOfMigratingNothing() throws Exception {
         DataSource ds = PostgresTestBase.freshDatabase("mm_missing");
         assertThatThrownBy(() -> ModuleMigrations.migrate(ds, "classpath:db/does-not-exist", false))
-                .hasMessageContaining("identity");
+                .hasMessageContaining("control");
     }
 
     /** Checksums plus every column, so any drift after a re-run shows up. */

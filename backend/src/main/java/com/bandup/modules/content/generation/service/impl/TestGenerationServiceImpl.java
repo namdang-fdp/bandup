@@ -2,6 +2,7 @@ package com.bandup.modules.content.generation.service.impl;
 
 import com.bandup.common.exception.ApiException;
 import com.bandup.common.exception.CommonError;
+import com.bandup.infrastructure.ai.AiGate;
 import com.bandup.infrastructure.ai.AiRefusedException;
 import com.bandup.infrastructure.ai.AiServiceAdapter;
 import com.bandup.infrastructure.ai.AiUnavailableException;
@@ -43,6 +44,7 @@ import com.bandup.modules.content.importing.dto.response.TestSourceResponse;
 import com.bandup.modules.content.importing.entity.ImportMark;
 import com.bandup.modules.content.policy.AiBudgetPolicy;
 import com.bandup.modules.content.service.AiWorkService;
+import com.bandup.modules.control.api.ControlApi;
 
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
@@ -76,6 +78,8 @@ public class TestGenerationServiceImpl implements TestGenerationService {
     /** Longer than any single step and the pauses between tries. Each step resets the clock. */
     private static final Duration HANGING = Duration.ofMinutes(30);
 
+    ControlApi control;
+    AiGate gate;
     TestGenerationRepository generations;
     GenerationTryRepository tries;
     GenerationAudioRepository audio;
@@ -91,7 +95,7 @@ public class TestGenerationServiceImpl implements TestGenerationService {
     @Override
     public GenerationOverviewResponse overview(UUID actorId, boolean limited) {
         return new GenerationOverviewResponse(
-                ai.configured(),
+                gate.accepting() && control.open(ControlApi.TEST_GENERATION, actorId),
                 limited ? (int) Math.max(0, USES_PER_DAY - usedToday(actorId)) : null,
                 USES_PER_DAY,
                 generations
@@ -185,7 +189,7 @@ public class TestGenerationServiceImpl implements TestGenerationService {
 
     /** What can be refused before anything is stored. */
     private void requireReady(UUID actorId, boolean limited) {
-        work.requireReady(actorId);
+        work.requireReady(actorId, ControlApi.TEST_GENERATION);
         if (limited) drafts.requireRoom(actorId);
     }
 
