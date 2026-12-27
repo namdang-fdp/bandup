@@ -120,7 +120,10 @@ function Tests() {
                             >
                                 {tests.map((test) => (
                                     <li key={test.id} className="min-w-0">
-                                        <TestCard test={test} skill={skill} />
+                                        <TestCard
+                                            test={test}
+                                            href={`/practice/${test.id}${skill ? `?skill=${skill}` : ''}`}
+                                        />
                                     </li>
                                 ))}
                             </ul>
@@ -168,12 +171,13 @@ function Tests() {
     );
 }
 
-function TestCard({ test, skill }: { test: TestSummary; skill?: Skill }) {
+/** One test to choose, with its cover. */
+export function TestCard({ test, href }: { test: TestSummary; href: string }) {
     const content = useTranslations('content');
     const text = useAttemptText();
     return (
         <Link
-            href={`/practice/${test.id}${skill ? `?skill=${skill}` : ''}`}
+            href={href}
             className="group focus-visible:ring-ring/50 bg-card flex h-full flex-col overflow-hidden rounded-3xl shadow-sm transition-shadow outline-none hover:shadow-lg focus-visible:ring-[3px]"
         >
             <span className="relative block aspect-video overflow-hidden">
