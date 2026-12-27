@@ -178,7 +178,7 @@ const checks: Check[] = [
         .filter((path) => !path.startsWith('/blog'))
         .map((path) => ({
             path,
-            status: /^\/(home|account|ideas|placement|friends|achievements|league|admin|my|practice|attempts|decks|dictation|listening|progress|review|rooms|u)\b/.test(
+            status: /^\/(home|account|ideas|placement|friends|achievements|league|admin|my|practice|attempts|decks|dictation|listening|progress|review|rooms|speaking|u)\b/.test(
                 path,
             )
                 ? 307
@@ -259,6 +259,13 @@ const checks: Check[] = [
         contains: [vi.town.title, 'content="noindex, nofollow"'],
         excludes: threeChunks,
     },
+    // The room itself asks for it later, and only when it has a face to draw.
+    ...['/speaking', '/speaking/x', '/speaking/x/room'].map((path) => ({
+        path,
+        status: 200,
+        signedIn: true,
+        excludes: threeChunks,
+    })),
     {
         path: '/does-not-exist',
         status: 404,

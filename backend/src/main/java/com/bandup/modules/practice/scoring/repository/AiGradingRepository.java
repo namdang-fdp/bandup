@@ -32,6 +32,10 @@ public interface AiGradingRepository extends JpaRepository<AiGrading, UUID> {
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     Optional<AiGrading> findLockedById(UUID id);
 
-    @Query("SELECT g.id FROM AiGrading g WHERE g.status = :status AND g.requestedAt < :before")
+    @Query(
+            """
+            SELECT g.id FROM AiGrading g
+            WHERE g.kind = WRITING AND g.status = :status AND g.requestedAt < :before
+            """)
     List<UUID> findIdsRequestedBefore(GradingStatus status, Instant before);
 }

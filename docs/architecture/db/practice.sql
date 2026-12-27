@@ -91,21 +91,70 @@ CREATE TABLE practice.ai_grading (
   -- CHECK (num_nonnulls(answer_id, speaking_session_id) = 1)
 );
 
--- ===== speaking =====
+-- ===== speaking (BAND-76) =====
+CREATE TABLE practice.examiner (
+  id                  uuid PRIMARY KEY,
+  owner_id            uuid NOT NULL,
+  name                text NOT NULL,
+  voice               text NOT NULL,            -- mã giọng của Azure
+  shared              boolean NOT NULL,         -- mọi người học đều chọn được
+  status              text NOT NULL,            -- CONVERTING | READY | FAILED
+  source_key          text,                     -- file gốc, xoá khi đổi xong
+  model_key           text,                     -- VRM
+  model_bytes         bigint,
+  portrait_key        text,                     -- ảnh chân dung, null khi chưa chụp được
+  portrait_tries      int NOT NULL,
+  error               text,
+  created_at          timestamptz NOT NULL,
+  updated_at          timestamptz NOT NULL
+);
+
 CREATE TABLE practice.speaking_session (
   id                  uuid PRIMARY KEY,
   user_id             uuid NOT NULL,
   attempt_section_id  uuid REFERENCES practice.attempt_section(id),
+  test_id             uuid NOT NULL,
+  section_ids         jsonb NOT NULL,
+  examiner_id         uuid REFERENCES practice.examiner(id),
+  voice               text NOT NULL,
+  room                text NOT NULL,            -- EXAM | LIBRARY | CAFE
   exam_code           text NOT NULL,
   mode                text NOT NULL,            -- PRACTICE | EXAM
   status              text NOT NULL,            -- CREATED | LIVE | ENDED | FAILED
-  recording_key       text,
-  transcript          jsonb,                    -- các lượt nói + thời điểm từng từ
-  duration_ms         bigint,
+  end_reason          text,
+  max_seconds         int NOT NULL,
+  seconds             int,
+  feature_code        text,                     -- AI_SPEAKING_LIVE | AI_SPEAKING_TRIAL, null khi bên gọi tự trừ lượt
+  ticket_hash         text,                     -- SHA-256 của vé, không bao giờ giữ vé
+  ticket_expires_at   timestamptz,
+  login_id            text,                     -- xoá khi buổi kết thúc
   started_at          timestamptz,
   ended_at            timestamptz,
   created_at          timestamptz NOT NULL,
   updated_at          timestamptz NOT NULL
+);
+
+CREATE TABLE practice.speaking_answer (
+  id                    uuid PRIMARY KEY,
+  session_id            uuid NOT NULL REFERENCES practice.speaking_session(id),
+  turn                  int NOT NULL,
+  part_code             text NOT NULL,
+  question_id           uuid,
+  follow_up             boolean NOT NULL,
+  question              text NOT NULL,
+  seconds               numeric(6,1) NOT NULL,
+  phrases               jsonb,                  -- chữ và điểm từng từ. Trống là im lặng, null là không nhận ra
+  recording_key         text,
+  recording_expires_at  timestamptz,            -- 30 ngày
+  created_at            timestamptz NOT NULL,
+  updated_at            timestamptz NOT NULL,
+  UNIQUE (session_id, turn)
+);
+
+CREATE TABLE practice.voice_sample (            -- một câu mẫu cho mỗi giọng, đọc một lần rồi dùng chung
+  voice               text PRIMARY KEY,
+  object_key          text NOT NULL,
+  created_at          timestamptz NOT NULL
 );
 
 -- ===== listening (BAND-85) =====

@@ -1,6 +1,6 @@
 # ADR-004 — Adapter IELTS và VSTEP
 
-Đề thi **Accepted** (BAND-20) · Tính điểm Nghe/Đọc **Accepted** (BAND-22) · Rubric Viết **Accepted** (BAND-24) · 2026-12-21 · BAND-4
+Đề thi **Accepted** (BAND-20) · Tính điểm Nghe/Đọc **Accepted** (BAND-22) · Rubric Viết **Accepted** (BAND-24) · Rubric Nói **Accepted** (BAND-76) · 2026-12-21 · BAND-4
 
 ## Bối cảnh
 
@@ -37,7 +37,13 @@ Mô tả các mức điểm và nguồn ở [spec BAND-24](../superpowers/specs/
 
 **Đề xuất ở BAND-95, chờ owner duyệt** — Bài kiểm tra đầu vào tính như VSTEP (tỉ lệ đúng × 10, làm tròn 0,5) nhưng mang mã riêng `VSTEP_PLACEMENT_V1`, vì đề ngắn và trộn mức khó. Đây là ngoại lệ duy nhất của luật "luyện từng phần chỉ có điểm thô", chỉ dùng làm điểm xuất phát. Điểm IELTS và VSTEP không quy đổi qua lại. Chi tiết ở [spec BAND-95](../superpowers/specs/2026-12-25-band-95-placement-design.md).
 
-**Còn chờ duyệt** — rubric Nói (BAND-76). Không tự đặt trọng số rubric chưa duyệt.
+**Đã duyệt ở BAND-76** (owner, 26/12/2026) — Rubric Nói:
+
+- VSTEP (`VSTEP_SPEAKING_V1`): ngữ pháp, từ vựng, phát âm, độ trôi chảy, nội dung và tổ chức ý. Thang 0 đến 10, bước 0,5. IELTS (`IELTS_SPEAKING_V1`): bốn tiêu chí công bố, band 0 đến 9, bước 1.
+- Các tiêu chí bằng nhau, làm tròn một lần tới 0,5. Phát âm tính từ số đo của Azure bằng bảng cố định trong Spring, AI không cho điểm phần này.
+- Chấm tự chạy khi buổi nói kết thúc. Luôn ghi là ước tính. Không xét bậc VSTEP từ riêng kỹ năng Nói.
+
+Mô tả các mức ở [bản tiêu chí](../superpowers/specs/2026-12-26-band-76-speaking-rubric.md).
 
 ## Hệ quả và kiểm chứng
 

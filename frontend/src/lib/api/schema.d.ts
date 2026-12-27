@@ -15,7 +15,7 @@ export interface paths {
          * Read own XP, badges and personal bests
          * @description Only the learner's own. What was just studied may take a moment to show.
          */
-        get: operations["read_25"];
+        get: operations["read_26"];
         put?: never;
         post?: never;
         delete?: never;
@@ -159,7 +159,7 @@ export interface paths {
          * List submitted, public and removed articles
          * @description What waits longest comes first, then the last changed.
          */
-        get: operations["list_18"];
+        get: operations["list_21"];
         put?: never;
         post?: never;
         delete?: never;
@@ -179,7 +179,7 @@ export interface paths {
          * Read a submitted article
          * @description The author's copy and its history.
          */
-        get: operations["read_24"];
+        get: operations["read_25"];
         put?: never;
         post?: never;
         delete?: never;
@@ -299,7 +299,7 @@ export interface paths {
          * List open reports
          * @description Oldest first, with what they are about.
          */
-        get: operations["list_17"];
+        get: operations["list_20"];
         put?: never;
         post?: never;
         delete?: never;
@@ -423,7 +423,7 @@ export interface paths {
          * List open reports
          * @description COPYRIGHT and INAPPROPRIATE first, then the oldest. Says nowhere who sent them. meta holds page, size, total.
          */
-        get: operations["list_16"];
+        get: operations["list_19"];
         put?: never;
         post?: never;
         delete?: never;
@@ -483,13 +483,13 @@ export interface paths {
          * List lessons
          * @description Newest first. meta holds page, size, total.
          */
-        get: operations["list_7"];
+        get: operations["list_9"];
         put?: never;
         /**
          * Add a lesson
          * @description Stores the uploaded files and the details as a draft. Needs Origin and X-XSRF-TOKEN.
          */
-        post: operations["create_7"];
+        post: operations["create_8"];
         delete?: never;
         options?: never;
         head?: never;
@@ -775,7 +775,7 @@ export interface paths {
          * List submitted tests
          * @description Every test but drafts, newest first. meta holds page, size, total.
          */
-        get: operations["list_15"];
+        get: operations["list_18"];
         put?: never;
         post?: never;
         delete?: never;
@@ -795,7 +795,7 @@ export interface paths {
          * Read a submitted test
          * @description Any status but DRAFT, with answers, transcripts and problems.
          */
-        get: operations["read_23"];
+        get: operations["read_24"];
         put?: never;
         post?: never;
         delete?: never;
@@ -955,7 +955,7 @@ export interface paths {
          * List users
          * @description Newest first. meta holds page, size, total.
          */
-        get: operations["list_14"];
+        get: operations["list_17"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1039,7 +1039,7 @@ export interface paths {
          * Read how sure I was
          * @description A guess for every answer of a submitted attempt. PENDING until it is computed, a moment after submitting.
          */
-        get: operations["read_22"];
+        get: operations["read_23"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1139,13 +1139,13 @@ export interface paths {
          * List my attempts
          * @description Newest first, open ones included. meta holds page, size, total.
          */
-        get: operations["list_6"];
+        get: operations["list_8"];
         put?: never;
         /**
          * Start an attempt
          * @description Takes the chosen parts of a published test. Needs Origin and X-XSRF-TOKEN.
          */
-        post: operations["start_3"];
+        post: operations["start_4"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1163,7 +1163,7 @@ export interface paths {
          * Read my attempt
          * @description State, deadline and saved answers, to carry on where the learner left.
          */
-        get: operations["read_21"];
+        get: operations["read_22"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1204,7 +1204,7 @@ export interface paths {
          * Save answers
          * @description Replaces the answers that are sent and keeps the others. Saves all of them or none. Needs Origin and X-XSRF-TOKEN.
          */
-        put: operations["save_2"];
+        put: operations["save_3"];
         post?: never;
         delete?: never;
         options?: never;
@@ -1225,7 +1225,7 @@ export interface paths {
          * Ask AI to grade one essay
          * @description Takes one AI_WRITING_GRADING use and answers at once; read the result every few seconds until the status is no longer QUEUED. Asking again returns the same grading, except after FAILED, which gave the use back. At most 10 per minute and 100 per day. Needs Origin and X-XSRF-TOKEN.
          */
-        post: operations["grade"];
+        post: operations["grade_1"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1383,13 +1383,13 @@ export interface paths {
          * List my orders
          * @description Newest first. meta holds page, size, total.
          */
-        get: operations["list_5"];
+        get: operations["list_7"];
         put?: never;
         /**
          * Buy one month of a plan
          * @description Open checkoutUrl to pay within 15 minutes, then read the order until it is PAID. Asking again returns the same open order. Needs Origin and X-XSRF-TOKEN.
          */
-        post: operations["create_6"];
+        post: operations["create_7"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1427,7 +1427,7 @@ export interface paths {
          * Read my order
          * @description The only place that says whether an order was paid. Do not trust the parameters payOS adds to the return address.
          */
-        get: operations["read_20"];
+        get: operations["read_21"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1527,7 +1527,7 @@ export interface paths {
          * List public articles
          * @description Newest first. Filters add up.
          */
-        get: operations["list_13"];
+        get: operations["list_16"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1636,7 +1636,7 @@ export interface paths {
          * Save an article for later
          * @description Needs Origin and X-XSRF-TOKEN.
          */
-        put: operations["save_1"];
+        put: operations["save_2"];
         post?: never;
         /**
          * Remove a saved article
@@ -1679,7 +1679,7 @@ export interface paths {
          * Read a public article
          * @description An address the article had before finds it too; then summary.slug differs from the one in the request.
          */
-        get: operations["read_19"];
+        get: operations["read_20"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1746,7 +1746,7 @@ export interface paths {
          * Delete the own comment
          * @description The words are gone for good. An empty place stays while there are answers. Needs Origin and X-XSRF-TOKEN.
          */
-        delete: operations["delete_6"];
+        delete: operations["delete_7"];
         options?: never;
         head?: never;
         patch?: never;
@@ -1803,13 +1803,13 @@ export interface paths {
          * List my decks
          * @description Newest first. meta holds page, size, total.
          */
-        get: operations["list_4"];
+        get: operations["list_6"];
         put?: never;
         /**
          * Create a deck
          * @description Can bring its first cards along. Needs Origin and X-XSRF-TOKEN.
          */
-        post: operations["create_5"];
+        post: operations["create_6"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1858,7 +1858,7 @@ export interface paths {
          * Delete my deck
          * @description Takes its cards and their review history along, for good. Needs Origin and X-XSRF-TOKEN.
          */
-        delete: operations["delete_5"];
+        delete: operations["delete_6"];
         options?: never;
         head?: never;
         patch?: never;
@@ -1983,7 +1983,7 @@ export interface paths {
          * List friends, requests and blocked learners
          * @description Friends first, then the newest requests, then blocked learners. Whoever is hidden is left out until they show themselves again.
          */
-        get: operations["list_12"];
+        get: operations["list_15"];
         put?: never;
         post?: never;
         delete?: never;
@@ -2023,7 +2023,7 @@ export interface paths {
          * Read the relation with a learner
          * @description For the buttons on a public page.
          */
-        get: operations["read_18"];
+        get: operations["read_19"];
         put?: never;
         post?: never;
         /**
@@ -2111,7 +2111,7 @@ export interface paths {
          * Read own study habit
          * @description Today, the streak, this week and the settings. What was just studied may take a moment to show.
          */
-        get: operations["read_17"];
+        get: operations["read_18"];
         put?: never;
         post?: never;
         delete?: never;
@@ -2235,7 +2235,7 @@ export interface paths {
          * Read my answer
          * @description With its feedback once that is ready.
          */
-        get: operations["read_16"];
+        get: operations["read_17"];
         put?: never;
         post?: never;
         delete?: never;
@@ -2257,7 +2257,7 @@ export interface paths {
          * Save a missing word as a card
          * @description Into the deck that got the last one, or a new deck. Safe to repeat. Needs Origin and X-XSRF-TOKEN.
          */
-        post: operations["save_3"];
+        post: operations["save_4"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2275,7 +2275,7 @@ export interface paths {
          * Read the own group and friends of this week
          * @description Only visible learners are shown, and only to visible learners. There is no way to read another group.
          */
-        get: operations["read_15"];
+        get: operations["read_16"];
         put?: never;
         post?: never;
         delete?: never;
@@ -2319,7 +2319,7 @@ export interface paths {
          * Read a public page
          * @description A hidden page answers exactly like a handle nobody has, also to its owner. So does the page of someone who blocked the reader.
          */
-        get: operations["read_14"];
+        get: operations["read_15"];
         put?: never;
         post?: never;
         delete?: never;
@@ -2339,7 +2339,7 @@ export interface paths {
          * List clips
          * @description Lessons and the listening parts of published tests, newest first, with my progress. meta holds page, size, total.
          */
-        get: operations["list_11"];
+        get: operations["list_14"];
         put?: never;
         post?: never;
         delete?: never;
@@ -2359,7 +2359,7 @@ export interface paths {
          * Read a clip
          * @description Links to the recording and one entry per sentence. A sentence shows its text once I have a result for it.
          */
-        get: operations["read_13"];
+        get: operations["read_14"];
         put?: never;
         post?: never;
         delete?: never;
@@ -2439,13 +2439,13 @@ export interface paths {
          * List own articles
          * @description Last changed first.
          */
-        get: operations["list_3"];
+        get: operations["list_5"];
         put?: never;
         /**
          * Start an article
          * @description Answers the empty one from before when nothing was typed into it. At most 20 unpublished articles. Needs Origin and X-XSRF-TOKEN.
          */
-        post: operations["create_4"];
+        post: operations["create_5"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2468,13 +2468,13 @@ export interface paths {
          * Save an article
          * @description What everyone reads stays until a reviewer publishes the new version; only ONLY_ME takes it back at once. Needs Origin and X-XSRF-TOKEN.
          */
-        put: operations["save"];
+        put: operations["save_1"];
         post?: never;
         /**
          * Delete an article
          * @description In any state, with its pictures, comments and reactions. Needs Origin and X-XSRF-TOKEN.
          */
-        delete: operations["delete_4"];
+        delete: operations["delete_5"];
         options?: never;
         head?: never;
         patch?: never;
@@ -2637,7 +2637,7 @@ export interface paths {
          * Write a part with AI
          * @description Takes one use of the day, also when it fails later. Forgets your last failed generation. Needs Origin and X-XSRF-TOKEN.
          */
-        post: operations["start_2"];
+        post: operations["start_3"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2695,14 +2695,14 @@ export interface paths {
          * Read one generation
          * @description Ask again until it is done or failed.
          */
-        get: operations["read_12"];
+        get: operations["read_13"];
         put?: never;
         post?: never;
         /**
          * Forget a failed generation
          * @description Its use of the day does not come back. Needs Origin and X-XSRF-TOKEN.
          */
-        delete: operations["delete_8"];
+        delete: operations["delete_9"];
         options?: never;
         head?: never;
         patch?: never;
@@ -2745,7 +2745,7 @@ export interface paths {
          * Read a test with AI
          * @description Up to 30 pages, 20 MB and 120000 characters together. Forgets your last failed import. Needs Origin and X-XSRF-TOKEN.
          */
-        post: operations["start_1"];
+        post: operations["start_2"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2783,14 +2783,14 @@ export interface paths {
          * Read one import
          * @description Ask again until it is done or failed.
          */
-        get: operations["read_11"];
+        get: operations["read_12"];
         put?: never;
         post?: never;
         /**
          * Forget a failed import
          * @description With its files. Needs Origin and X-XSRF-TOKEN.
          */
-        delete: operations["delete_7"];
+        delete: operations["delete_8"];
         options?: never;
         head?: never;
         patch?: never;
@@ -2827,13 +2827,13 @@ export interface paths {
          * List my tests
          * @description Any status, newest first. meta holds page, size, total.
          */
-        get: operations["list_2"];
+        get: operations["list_4"];
         put?: never;
         /**
          * Create a draft
          * @description Saves the whole test, complete or not; problems lists what blocks publishing. Needs Origin and X-XSRF-TOKEN.
          */
-        post: operations["create_3"];
+        post: operations["create_4"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2902,7 +2902,7 @@ export interface paths {
          * Delete a draft
          * @description Deletes the draft and its files for good. Needs Origin and X-XSRF-TOKEN.
          */
-        delete: operations["delete_3"];
+        delete: operations["delete_4"];
         options?: never;
         head?: never;
         patch?: never;
@@ -3059,7 +3059,7 @@ export interface paths {
          * List own notifications
          * @description What happened last comes first. meta holds page, size, total.
          */
-        get: operations["list_10"];
+        get: operations["list_13"];
         put?: never;
         post?: never;
         delete?: never;
@@ -3136,7 +3136,7 @@ export interface paths {
          * Read my placement tests
          * @description One for each skill that has one now. Empty until a reviewer chose any.
          */
-        get: operations["read_10"];
+        get: operations["read_11"];
         put?: never;
         post?: never;
         delete?: never;
@@ -3178,7 +3178,7 @@ export interface paths {
          * Start or go on with a placement test
          * @description Answers with the open attempt if there is one. Take and submit it like any attempt. Needs Origin and X-XSRF-TOKEN.
          */
-        post: operations["start"];
+        post: operations["start_1"];
         delete?: never;
         options?: never;
         head?: never;
@@ -3448,13 +3448,13 @@ export interface paths {
          * List rooms
          * @description MINE and INVITED come whole. DISCOVER has pages of 20 with public rooms and those of friends, busy ones first. Rooms of learners with a block between them are left out.
          */
-        get: operations["list"];
+        get: operations["list_2"];
         put?: never;
         /**
          * Open a room
          * @description The learner becomes its host and first member.
          */
-        post: operations["create_1"];
+        post: operations["create_2"];
         delete?: never;
         options?: never;
         head?: never;
@@ -3957,7 +3957,7 @@ export interface paths {
          * Delete a message
          * @description By the author or the host. The words are erased, a mark stays.
          */
-        delete: operations["delete_2"];
+        delete: operations["delete_3"];
         options?: never;
         head?: never;
         patch?: never;
@@ -4034,13 +4034,13 @@ export interface paths {
          * List the plans of a room
          * @description The next one first. One that does not repeat stays for a week.
          */
-        get: operations["list_1"];
+        get: operations["list_3"];
         put?: never;
         /**
          * Plan a study time
          * @description Only the host. With a test, members can show each other their scores.
          */
-        post: operations["create_2"];
+        post: operations["create_3"];
         delete?: never;
         options?: never;
         head?: never;
@@ -4065,7 +4065,7 @@ export interface paths {
          * Delete a plan
          * @description Only the host. Its scores go with it.
          */
-        delete: operations["delete_1"];
+        delete: operations["delete_2"];
         options?: never;
         head?: never;
         patch?: never;
@@ -4107,7 +4107,7 @@ export interface paths {
          * Show the own score
          * @description One submitted attempt at the planned test, no older than an hour before the start. Another one replaces it.
          */
-        put: operations["share_1"];
+        put: operations["share_2"];
         post?: never;
         /**
          * Take the own score back
@@ -4258,7 +4258,7 @@ export interface paths {
          * List shared decks
          * @description Newest first. meta holds page, size, total.
          */
-        get: operations["list_9"];
+        get: operations["list_12"];
         put?: never;
         post?: never;
         delete?: never;
@@ -4283,7 +4283,7 @@ export interface paths {
          * Share my deck
          * @description Shows it to everybody at once, without my name. Safe to repeat. Needs content:publish, Origin and X-XSRF-TOKEN.
          */
-        put: operations["share"];
+        put: operations["share_1"];
         post?: never;
         /**
          * Take down a shared deck
@@ -4309,6 +4309,258 @@ export interface paths {
          * @description Makes a deck of my own with the same cards and no progress. Later changes to the shared deck do not reach it. Every call makes one more copy. Needs Origin and X-XSRF-TOKEN.
          */
         post: operations["copy"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/speaking/examiners": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List examiners
+         * @description The shared ones and mine, and how many more I can make. Read it again while one is CONVERTING.
+         */
+        get: operations["list_1"];
+        put?: never;
+        /**
+         * Make an examiner
+         * @description Converts the uploaded Avaturn export, which must have face animations (type T2). It takes seconds to minutes. Needs Origin and X-XSRF-TOKEN.
+         */
+        post: operations["create_1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/speaking/examiners/uploads": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Prepare an upload
+         * @description A form for one GLB file of at most 50 MB, for 10 minutes. Needs Origin and X-XSRF-TOKEN.
+         */
+        post: operations["upload"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/speaking/examiners/{examinerId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Change the name and the voice
+         * @description Only my own. Needs Origin and X-XSRF-TOKEN.
+         */
+        put: operations["save"];
+        post?: never;
+        /**
+         * Delete one of my examiners
+         * @description The files go too. Old sessions stay, without the face. Needs Origin and X-XSRF-TOKEN.
+         */
+        delete: operations["delete_1"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/speaking/examiners/{examinerId}/shared": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Share one of my examiners with everybody
+         * @description Needs content:publish. Only somebody who may show this face should do it. Needs Origin and X-XSRF-TOKEN.
+         */
+        put: operations["share"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/speaking/sessions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List my sessions
+         * @description Newest first, without those of mock exams. meta holds page, size, total.
+         */
+        get: operations["list"];
+        put?: never;
+        /**
+         * Open a session
+         * @description Holds one AI_SPEAKING_LIVE use, or the one AI_SPEAKING_TRIAL of plans without it, which covers a single part. The use comes back when nothing was said or the room failed. A session that was never entered is closed. Needs Origin and X-XSRF-TOKEN.
+         */
+        post: operations["start"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/speaking/sessions/{sessionId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read a session
+         * @description What was asked and said, with the scores once the grading has SUCCEEDED. Read it again while the session is LIVE or the grading QUEUED.
+         */
+        get: operations["read_10"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/speaking/sessions/{sessionId}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Give up a session before it begins
+         * @description Gives the use back. Changes nothing once the room was entered. Needs Origin and X-XSRF-TOKEN.
+         */
+        post: operations["cancel"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/speaking/sessions/{sessionId}/grading": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Grade a session again
+         * @description Only after the grading FAILED, and free. Otherwise it answers with the session as it is. Needs Origin and X-XSRF-TOKEN.
+         */
+        post: operations["grade"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/speaking/sessions/{sessionId}/recordings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Delete the recordings of a session
+         * @description The words and the scores stay. Recordings are deleted after 30 days in any case. Needs Origin and X-XSRF-TOKEN.
+         */
+        delete: operations["deleteRecordings"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/speaking/sessions/{sessionId}/ticket": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Get a ticket for the room
+         * @description Works once, for 30 seconds. Coming back after a lost connection needs a new one. Needs Origin and X-XSRF-TOKEN.
+         */
+        post: operations["ticket"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/speaking/voices": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List the voices
+         * @description Every standard English voice of Azure. When Azure is away, a few.
+         */
+        get: operations["list_11"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/speaking/voices/{voice}/sample": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Hear a voice
+         * @description The first request for a voice takes a few seconds. Everybody gets the same file afterwards.
+         */
+        get: operations["sample"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -4438,7 +4690,7 @@ export interface paths {
          * List tests
          * @description Newest first, without replaced versions. meta holds page, size, total.
          */
-        get: operations["list_8"];
+        get: operations["list_10"];
         put?: never;
         post?: never;
         delete?: never;
@@ -4780,6 +5032,24 @@ export interface components {
             meta?: unknown;
             success?: boolean;
         };
+        ApiResponseExaminerListResponse: {
+            data?: components["schemas"]["ExaminerListResponse"];
+            error?: components["schemas"]["ApiError"];
+            meta?: unknown;
+            success?: boolean;
+        };
+        ApiResponseExaminerResponse: {
+            data?: components["schemas"]["ExaminerResponse"];
+            error?: components["schemas"]["ApiError"];
+            meta?: unknown;
+            success?: boolean;
+        };
+        ApiResponseExaminerUploadResponse: {
+            data?: components["schemas"]["ExaminerUploadResponse"];
+            error?: components["schemas"]["ApiError"];
+            meta?: unknown;
+            success?: boolean;
+        };
         ApiResponseFriendResponse: {
             data?: components["schemas"]["FriendResponse"];
             error?: components["schemas"]["ApiError"];
@@ -5038,6 +5308,18 @@ export interface components {
             meta?: unknown;
             success?: boolean;
         };
+        ApiResponseListSpeakingSummaryResponse: {
+            data?: components["schemas"]["SpeakingSummaryResponse"][];
+            error?: components["schemas"]["ApiError"];
+            meta?: unknown;
+            success?: boolean;
+        };
+        ApiResponseListSpeakingVoice: {
+            data?: components["schemas"]["SpeakingVoice"][];
+            error?: components["schemas"]["ApiError"];
+            meta?: unknown;
+            success?: boolean;
+        };
         ApiResponseListStudyPlanResponse: {
             data?: components["schemas"]["StudyPlanResponse"][];
             error?: components["schemas"]["ApiError"];
@@ -5248,6 +5530,12 @@ export interface components {
             meta?: unknown;
             success?: boolean;
         };
+        ApiResponseRoomTicketResponse: {
+            data?: components["schemas"]["RoomTicketResponse"];
+            error?: components["schemas"]["ApiError"];
+            meta?: unknown;
+            success?: boolean;
+        };
         ApiResponseRoomTotalsResponse: {
             data?: components["schemas"]["RoomTotalsResponse"];
             error?: components["schemas"]["ApiError"];
@@ -5268,6 +5556,18 @@ export interface components {
         };
         ApiResponseSharedDeckResponse: {
             data?: components["schemas"]["SharedDeckResponse"];
+            error?: components["schemas"]["ApiError"];
+            meta?: unknown;
+            success?: boolean;
+        };
+        ApiResponseSpeakingSessionResponse: {
+            data?: components["schemas"]["SpeakingSessionResponse"];
+            error?: components["schemas"]["ApiError"];
+            meta?: unknown;
+            success?: boolean;
+        };
+        ApiResponseSpeakingVoiceSample: {
+            data?: components["schemas"]["SpeakingVoiceSample"];
             error?: components["schemas"]["ApiError"];
             meta?: unknown;
             success?: boolean;
@@ -5897,6 +6197,13 @@ export interface components {
             items?: components["schemas"]["VocabItemRequest"][];
             title: string;
         };
+        CreateExaminerRequest: {
+            name: string;
+            /** @description The key of a finished upload */
+            uploadKey: string;
+            /** @example en-US-JennyNeural */
+            voice: string;
+        };
         CreateLessonRequest: {
             /** @description The picture shows the words, so the player covers them */
             burnedInCaptions: boolean;
@@ -6038,6 +6345,48 @@ export interface components {
         };
         EditMessageRequest: {
             content: string;
+        };
+        ExaminerListResponse: {
+            /** @description Shared ones first, then mine */
+            examiners: components["schemas"]["ExaminerResponse"][];
+            /**
+             * Format: int32
+             * @description How many more I can make. 0 also when nobody can make any now
+             */
+            left: number;
+        };
+        ExaminerResponse: {
+            /** Format: date-time */
+            createdAt: string;
+            /** @description A short code when it FAILED */
+            error: string | null;
+            /** Format: uuid */
+            id: string;
+            /** @description I made it */
+            mine: boolean;
+            /** Format: int64 */
+            modelBytes: number | null;
+            /** @description A VRM file. Signed; works for one hour. Null until READY */
+            modelUrl: string | null;
+            name: string;
+            /** @description Head and shoulders on a transparent background. Signed; works for one hour. Null for a while after READY */
+            portraitUrl: string | null;
+            /** @description Everybody can choose it */
+            shared: boolean;
+            /** @enum {string} */
+            status: "CONVERTING" | "READY" | "FAILED";
+            /** @example en-US-JennyNeural */
+            voice: string;
+        };
+        ExaminerUploadResponse: {
+            /** Format: date-time */
+            expiresAt: string;
+            fields: {
+                [key: string]: string;
+            };
+            /** @description Send it back as uploadKey */
+            key: string;
+            url: string;
         };
         FeatureAccess: {
             /** @example AI_WRITING_GRADING */
@@ -7520,6 +7869,12 @@ export interface components {
             /** @description The topic to join on the socket */
             topic: string;
         };
+        RoomTicketResponse: {
+            /** Format: date-time */
+            expiresAt: string;
+            /** @description Send it in the first frame to /ws/speaking, never in an address. Works once */
+            ticket: string;
+        };
         RoomTotalsResponse: {
             /**
              * Format: int32
@@ -7553,6 +7908,11 @@ export interface components {
         SaveDeckCoverRequest: {
             /** @description The key of the finished upload */
             uploadKey: string;
+        };
+        SaveExaminerRequest: {
+            name: string;
+            /** @example en-US-JennyNeural */
+            voice: string;
         };
         SaveMatchRecordRequest: {
             /**
@@ -7773,6 +8133,9 @@ export interface components {
             /** @description As written, with its punctuation */
             text: string;
         };
+        ShareExaminerRequest: {
+            shared?: boolean;
+        };
         ShareScoreRequest: {
             /** Format: uuid */
             attemptId: string;
@@ -7855,6 +8218,160 @@ export interface components {
              */
             wordIndex: number;
         };
+        SpeakingAnswer: {
+            /** @description The examiner asked it because of the answer before */
+            followUp: boolean;
+            partCode: string;
+            /** @description Empty: silence. Null: it could not be understood */
+            phrases: components["schemas"]["SpokenPhrase"][] | null;
+            question: string;
+            /** Format: date-time */
+            recordingExpiresAt: string | null;
+            /** @description Signed; works for one hour. Null once it is deleted */
+            recordingUrl: string | null;
+            seconds: number;
+            /** Format: int32 */
+            turn: number;
+        };
+        SpeakingCriterionScore: {
+            /** @enum {string} */
+            code: "FLUENCY" | "VOCABULARY" | "GRAMMAR" | "PRONUNCIATION" | "CONTENT";
+            comment: string;
+            score: number;
+        };
+        /** @description Scores are estimates */
+        SpeakingGrading: {
+            /** @description Empty until SUCCEEDED */
+            criteria: components["schemas"]["SpeakingCriterionScore"][];
+            /** @description Null until SUCCEEDED */
+            feedback: components["schemas"]["GradingFeedback"] | null;
+            /** @description 10 for VSTEP, 9 for IELTS */
+            maxScore: number;
+            /** @description The mean of the criteria, null until SUCCEEDED */
+            score: number | null;
+            /**
+             * @description FAILED can be asked for again, for free
+             * @enum {string}
+             */
+            status: "QUEUED" | "SUCCEEDED" | "FAILED";
+        };
+        SpeakingMeasures: {
+            /** Format: int32 */
+            fillers: number;
+            /**
+             * Format: int32
+             * @description Silences of more than a second inside answers
+             */
+            longPauses: number;
+            /** @description The least clear first */
+            weakWords: string[];
+            /** Format: int32 */
+            words: number;
+            /** Format: int32 */
+            wordsPerMinute: number;
+        };
+        SpeakingSessionResponse: {
+            answers: components["schemas"]["SpeakingAnswer"][];
+            /** @description All speaking parts of the test are in it */
+            complete: boolean;
+            /** Format: date-time */
+            createdAt: string;
+            /** @enum {string|null} */
+            endReason: "COMPLETED" | "TIME_UP" | "LEFT" | "DISCONNECTED" | "REVOKED" | "BUSY" | "FAILED" | "EXPIRED" | null;
+            /** Format: date-time */
+            endedAt: string | null;
+            /** @enum {string} */
+            examCode: "IELTS" | "VSTEP";
+            /** @description Null for a room without a face */
+            examiner: components["schemas"]["ExaminerResponse"] | null;
+            /** @description Null when nothing was said */
+            grading: components["schemas"]["SpeakingGrading"] | null;
+            /** Format: uuid */
+            id: string;
+            /** Format: int32 */
+            maxSeconds: number;
+            /** @description Null while nothing counts yet */
+            measures: components["schemas"]["SpeakingMeasures"] | null;
+            /** @enum {string} */
+            mode: "PRACTICE" | "EXAM";
+            /** @description In the order they are asked */
+            partCodes: string[];
+            /** @enum {string} */
+            room: "EXAM" | "LIBRARY" | "CAFE";
+            /** Format: int32 */
+            seconds: number | null;
+            /** @enum {string} */
+            status: "CREATED" | "LIVE" | "ENDED" | "FAILED";
+            /** Format: uuid */
+            testId: string;
+            testTitle: string;
+            voice: string;
+        };
+        SpeakingSummaryResponse: {
+            /** Format: date-time */
+            createdAt: string;
+            /** @enum {string|null} */
+            endReason: "COMPLETED" | "TIME_UP" | "LEFT" | "DISCONNECTED" | "REVOKED" | "BUSY" | "FAILED" | "EXPIRED" | null;
+            /** @enum {string} */
+            examCode: "IELTS" | "VSTEP";
+            /**
+             * @description Null when nothing was said, so nothing is graded
+             * @enum {string|null}
+             */
+            grading: "QUEUED" | "SUCCEEDED" | "FAILED" | null;
+            /** Format: uuid */
+            id: string;
+            maxScore: number;
+            /** @enum {string} */
+            mode: "PRACTICE" | "EXAM";
+            /** Format: int32 */
+            parts: number;
+            score: number | null;
+            /** Format: int32 */
+            seconds: number | null;
+            /** @enum {string} */
+            status: "CREATED" | "LIVE" | "ENDED" | "FAILED";
+            /** Format: uuid */
+            testId: string;
+            testTitle: string;
+        };
+        SpeakingVoice: {
+            /** @example en-GB-SoniaNeural */
+            code: string;
+            /** @enum {string} */
+            gender: "FEMALE" | "MALE";
+            /**
+             * @description The accent
+             * @example en-GB
+             */
+            locale: string;
+            /** @example Sonia */
+            name: string;
+        };
+        SpeakingVoiceSample: {
+            /** @description An MP3 file. Signed; works for one hour */
+            url: string;
+        };
+        SpeakingWord: {
+            /**
+             * Format: double
+             * @description 0 to 100
+             */
+            accuracy: number | null;
+            /** Format: int32 */
+            durationMs: number;
+            /** Format: int32 */
+            offsetMs: number;
+            text: string;
+        };
+        SpokenPhrase: {
+            /** Format: int32 */
+            durationMs: number;
+            /** Format: int32 */
+            offsetMs: number;
+            text: string;
+            words: components["schemas"]["SpeakingWord"][];
+        };
         SpokenWordResponse: {
             /**
              * Format: int32
@@ -7915,6 +8432,26 @@ export interface components {
             /** @description Published tests with this part, to learn the difficulty from. The server picks some when empty. */
             sampleIds?: string[];
             topic: string;
+        };
+        StartSpeakingRequest: {
+            /**
+             * Format: uuid
+             * @description A shared examiner or one of mine. Without one the room has no face
+             */
+            examinerId?: string | null;
+            /** @enum {string} */
+            mode: "PRACTICE" | "EXAM";
+            /**
+             * @description EXAM when left out
+             * @enum {string|null}
+             */
+            room?: "EXAM" | "LIBRARY" | "CAFE" | null;
+            /** @description Speaking parts of the test. All of them when left out */
+            sectionIds?: string[] | null;
+            /** Format: uuid */
+            testId: string;
+            /** @description One of the voices. The one of the examiner when left out */
+            voice?: string | null;
         };
         StartingPointResponse: {
             /** @enum {string} */
@@ -8677,7 +9214,7 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
-    read_25: {
+    read_26: {
         parameters: {
             query?: never;
             header?: never;
@@ -9131,7 +9668,7 @@ export interface operations {
             };
         };
     };
-    list_18: {
+    list_21: {
         parameters: {
             query?: {
                 status?: "DRAFT" | "IN_REVIEW" | "PUBLISHED" | "REMOVED";
@@ -9195,7 +9732,7 @@ export interface operations {
             };
         };
     };
-    read_24: {
+    read_25: {
         parameters: {
             query?: never;
             header?: never;
@@ -9626,7 +10163,7 @@ export interface operations {
             };
         };
     };
-    list_17: {
+    list_20: {
         parameters: {
             query?: {
                 /** @description First page is 0; default 0 */
@@ -10090,7 +10627,7 @@ export interface operations {
             };
         };
     };
-    list_16: {
+    list_19: {
         parameters: {
             query?: {
                 /** @description First page is 0; default 0 */
@@ -10285,7 +10822,7 @@ export interface operations {
             };
         };
     };
-    list_7: {
+    list_9: {
         parameters: {
             query?: {
                 status?: "DRAFT" | "PUBLISHED" | "ARCHIVED";
@@ -10356,7 +10893,7 @@ export interface operations {
             };
         };
     };
-    create_7: {
+    create_8: {
         parameters: {
             query?: never;
             header?: never;
@@ -11389,7 +11926,7 @@ export interface operations {
             };
         };
     };
-    list_15: {
+    list_18: {
         parameters: {
             query?: {
                 status?: "DRAFT" | "IN_REVIEW" | "PUBLISHED" | "ARCHIVED";
@@ -11454,7 +11991,7 @@ export interface operations {
             };
         };
     };
-    read_23: {
+    read_24: {
         parameters: {
             query?: never;
             header?: never;
@@ -12038,7 +12575,7 @@ export interface operations {
             };
         };
     };
-    list_14: {
+    list_17: {
         parameters: {
             query?: {
                 /** @description Only these users; unknown ids are left out */
@@ -12385,7 +12922,7 @@ export interface operations {
             };
         };
     };
-    read_22: {
+    read_23: {
         parameters: {
             query?: never;
             header?: never;
@@ -12703,7 +13240,7 @@ export interface operations {
             };
         };
     };
-    list_6: {
+    list_8: {
         parameters: {
             query?: {
                 /** @description One or more; all when left out */
@@ -12760,7 +13297,7 @@ export interface operations {
             };
         };
     };
-    start_3: {
+    start_4: {
         parameters: {
             query?: never;
             header?: never;
@@ -12838,7 +13375,7 @@ export interface operations {
             };
         };
     };
-    read_21: {
+    read_22: {
         parameters: {
             query?: never;
             header?: never;
@@ -12954,7 +13491,7 @@ export interface operations {
             };
         };
     };
-    save_2: {
+    save_3: {
         parameters: {
             query?: never;
             header?: never;
@@ -13034,7 +13571,7 @@ export interface operations {
             };
         };
     };
-    grade: {
+    grade_1: {
         parameters: {
             query?: never;
             header?: never;
@@ -13524,7 +14061,7 @@ export interface operations {
             };
         };
     };
-    list_5: {
+    list_7: {
         parameters: {
             query?: {
                 /** @description First page is 0 */
@@ -13575,7 +14112,7 @@ export interface operations {
             };
         };
     };
-    create_6: {
+    create_7: {
         parameters: {
             query?: never;
             header?: never;
@@ -13711,7 +14248,7 @@ export interface operations {
             };
         };
     };
-    read_20: {
+    read_21: {
         parameters: {
             query?: never;
             header?: never;
@@ -13932,7 +14469,7 @@ export interface operations {
             };
         };
     };
-    list_13: {
+    list_16: {
         parameters: {
             query?: {
                 /** @description Address of a tag */
@@ -14366,7 +14903,7 @@ export interface operations {
             };
         };
     };
-    save_1: {
+    save_2: {
         parameters: {
             query?: never;
             header?: never;
@@ -14520,7 +15057,7 @@ export interface operations {
             };
         };
     };
-    read_19: {
+    read_20: {
         parameters: {
             query?: never;
             header?: never;
@@ -14692,7 +15229,7 @@ export interface operations {
             };
         };
     };
-    delete_6: {
+    delete_7: {
         parameters: {
             query?: never;
             header?: never;
@@ -14893,7 +15430,7 @@ export interface operations {
             };
         };
     };
-    list_4: {
+    list_6: {
         parameters: {
             query?: {
                 /** @description Part of the title, in any case */
@@ -14947,7 +15484,7 @@ export interface operations {
             };
         };
     };
-    create_5: {
+    create_6: {
         parameters: {
             query?: never;
             header?: never;
@@ -15205,7 +15742,7 @@ export interface operations {
             };
         };
     };
-    delete_5: {
+    delete_6: {
         parameters: {
             query?: never;
             header?: never;
@@ -15763,7 +16300,7 @@ export interface operations {
             };
         };
     };
-    list_12: {
+    list_15: {
         parameters: {
             query?: never;
             header?: never;
@@ -15860,7 +16397,7 @@ export interface operations {
             };
         };
     };
-    read_18: {
+    read_19: {
         parameters: {
             query?: never;
             header?: never;
@@ -16190,7 +16727,7 @@ export interface operations {
             };
         };
     };
-    read_17: {
+    read_18: {
         parameters: {
             query?: never;
             header?: never;
@@ -16592,7 +17129,7 @@ export interface operations {
             };
         };
     };
-    read_16: {
+    read_17: {
         parameters: {
             query?: never;
             header?: never;
@@ -16641,7 +17178,7 @@ export interface operations {
             };
         };
     };
-    save_3: {
+    save_4: {
         parameters: {
             query?: never;
             header?: never;
@@ -16709,7 +17246,7 @@ export interface operations {
             };
         };
     };
-    read_15: {
+    read_16: {
         parameters: {
             query?: never;
             header?: never;
@@ -16850,7 +17387,7 @@ export interface operations {
             };
         };
     };
-    read_14: {
+    read_15: {
         parameters: {
             query?: never;
             header?: never;
@@ -16899,7 +17436,7 @@ export interface operations {
             };
         };
     };
-    list_11: {
+    list_14: {
         parameters: {
             query?: {
                 source?: "VSTEP" | "IELTS" | "LESSON";
@@ -16956,7 +17493,7 @@ export interface operations {
             };
         };
     };
-    read_13: {
+    read_14: {
         parameters: {
             query?: never;
             header?: never;
@@ -17230,7 +17767,7 @@ export interface operations {
             };
         };
     };
-    list_3: {
+    list_5: {
         parameters: {
             query?: {
                 status?: "DRAFT" | "IN_REVIEW" | "PUBLISHED" | "REMOVED";
@@ -17294,7 +17831,7 @@ export interface operations {
             };
         };
     };
-    create_4: {
+    create_5: {
         parameters: {
             query?: never;
             header?: never;
@@ -17408,7 +17945,7 @@ export interface operations {
             };
         };
     };
-    save: {
+    save_1: {
         parameters: {
             query: {
                 /** @description From the copy this save is based on */
@@ -17491,7 +18028,7 @@ export interface operations {
             };
         };
     };
-    delete_4: {
+    delete_5: {
         parameters: {
             query?: never;
             header?: never;
@@ -18072,7 +18609,7 @@ export interface operations {
             };
         };
     };
-    start_2: {
+    start_3: {
         parameters: {
             query?: never;
             header?: never;
@@ -18297,7 +18834,7 @@ export interface operations {
             };
         };
     };
-    read_12: {
+    read_13: {
         parameters: {
             query?: never;
             header?: never;
@@ -18355,7 +18892,7 @@ export interface operations {
             };
         };
     };
-    delete_8: {
+    delete_9: {
         parameters: {
             query?: never;
             header?: never;
@@ -18533,7 +19070,7 @@ export interface operations {
             };
         };
     };
-    start_1: {
+    start_2: {
         parameters: {
             query?: never;
             header?: never;
@@ -18698,7 +19235,7 @@ export interface operations {
             };
         };
     };
-    read_11: {
+    read_12: {
         parameters: {
             query?: never;
             header?: never;
@@ -18756,7 +19293,7 @@ export interface operations {
             };
         };
     };
-    delete_7: {
+    delete_8: {
         parameters: {
             query?: never;
             header?: never;
@@ -18887,7 +19424,7 @@ export interface operations {
             };
         };
     };
-    list_2: {
+    list_4: {
         parameters: {
             query?: {
                 status?: "DRAFT" | "IN_REVIEW" | "PUBLISHED" | "ARCHIVED";
@@ -18952,7 +19489,7 @@ export interface operations {
             };
         };
     };
-    create_3: {
+    create_4: {
         parameters: {
             query?: never;
             header?: never;
@@ -19353,7 +19890,7 @@ export interface operations {
             };
         };
     };
-    delete_3: {
+    delete_4: {
         parameters: {
             query?: never;
             header?: never;
@@ -19880,7 +20417,7 @@ export interface operations {
             };
         };
     };
-    list_10: {
+    list_13: {
         parameters: {
             query?: {
                 /** @description First page is 0; default 0 */
@@ -20075,7 +20612,7 @@ export interface operations {
             };
         };
     };
-    read_10: {
+    read_11: {
         parameters: {
             query?: never;
             header?: never;
@@ -20194,7 +20731,7 @@ export interface operations {
             };
         };
     };
-    start: {
+    start_1: {
         parameters: {
             query?: never;
             header?: never;
@@ -21085,7 +21622,7 @@ export interface operations {
             };
         };
     };
-    list: {
+    list_2: {
         parameters: {
             query: {
                 view: "MINE" | "INVITED" | "DISCOVER";
@@ -21146,7 +21683,7 @@ export interface operations {
             };
         };
     };
-    create_1: {
+    create_2: {
         parameters: {
             query?: never;
             header?: never;
@@ -23188,7 +23725,7 @@ export interface operations {
             };
         };
     };
-    delete_2: {
+    delete_3: {
         parameters: {
             query?: never;
             header?: never;
@@ -23429,7 +23966,7 @@ export interface operations {
             };
         };
     };
-    list_1: {
+    list_3: {
         parameters: {
             query?: never;
             header?: never;
@@ -23487,7 +24024,7 @@ export interface operations {
             };
         };
     };
-    create_2: {
+    create_3: {
         parameters: {
             query?: never;
             header?: never;
@@ -23639,7 +24176,7 @@ export interface operations {
             };
         };
     };
-    delete_1: {
+    delete_2: {
         parameters: {
             query?: never;
             header?: never;
@@ -23816,7 +24353,7 @@ export interface operations {
             };
         };
     };
-    share_1: {
+    share_2: {
         parameters: {
             query?: never;
             header?: never;
@@ -24464,7 +25001,7 @@ export interface operations {
             };
         };
     };
-    list_9: {
+    list_12: {
         parameters: {
             query?: {
                 /** @description Part of the title, in any case */
@@ -24567,7 +25104,7 @@ export interface operations {
             };
         };
     };
-    share: {
+    share_1: {
         parameters: {
             query?: never;
             header?: never;
@@ -24755,6 +25292,884 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["ApiResponseDeckResponse"];
+                };
+            };
+        };
+    };
+    list_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The examiners */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseExaminerListResponse"];
+                };
+            };
+            /** @description Invalid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseExaminerListResponse"];
+                };
+            };
+            /** @description RATE_LIMITED with details.retryAfterSeconds */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseExaminerListResponse"];
+                };
+            };
+            /** @description STORAGE_UNAVAILABLE */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseExaminerListResponse"];
+                };
+            };
+        };
+    };
+    create_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateExaminerRequest"];
+            };
+        };
+        responses: {
+            /** @description CONVERTING */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseExaminerResponse"];
+                };
+            };
+            /** @description Malformed body, unknown voice, or a file of another kind */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseExaminerResponse"];
+                };
+            };
+            /** @description Invalid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseExaminerResponse"];
+                };
+            };
+            /** @description The upload of somebody else */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseExaminerResponse"];
+                };
+            };
+            /** @description Nothing was uploaded */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseExaminerResponse"];
+                };
+            };
+            /** @description EXAMINER_LIMIT */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseExaminerResponse"];
+                };
+            };
+            /** @description RATE_LIMITED with details.retryAfterSeconds */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseExaminerResponse"];
+                };
+            };
+            /** @description EXAMINER_UNAVAILABLE or STORAGE_UNAVAILABLE */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseExaminerResponse"];
+                };
+            };
+        };
+    };
+    upload: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The form */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseExaminerUploadResponse"];
+                };
+            };
+            /** @description Invalid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseExaminerUploadResponse"];
+                };
+            };
+            /** @description EXAMINER_LIMIT */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseExaminerUploadResponse"];
+                };
+            };
+            /** @description RATE_LIMITED */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseExaminerUploadResponse"];
+                };
+            };
+            /** @description EXAMINER_UNAVAILABLE or STORAGE_UNAVAILABLE */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseExaminerUploadResponse"];
+                };
+            };
+        };
+    };
+    save: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                examinerId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SaveExaminerRequest"];
+            };
+        };
+        responses: {
+            /** @description Changed */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseExaminerResponse"];
+                };
+            };
+            /** @description Malformed body or unknown voice */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseExaminerResponse"];
+                };
+            };
+            /** @description Invalid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseExaminerResponse"];
+                };
+            };
+            /** @description Unknown, or not mine */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseExaminerResponse"];
+                };
+            };
+            /** @description RATE_LIMITED with details.retryAfterSeconds */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseExaminerResponse"];
+                };
+            };
+        };
+    };
+    delete_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                examinerId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Deleted */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Invalid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unknown, or not mine */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description RATE_LIMITED with details.retryAfterSeconds */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    share: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                examinerId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ShareExaminerRequest"];
+            };
+        };
+        responses: {
+            /** @description Changed */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseExaminerResponse"];
+                };
+            };
+            /** @description Invalid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseExaminerResponse"];
+                };
+            };
+            /** @description Missing permission */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseExaminerResponse"];
+                };
+            };
+            /** @description Unknown, or not mine */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseExaminerResponse"];
+                };
+            };
+            /** @description EXAMINER_NOT_READY */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseExaminerResponse"];
+                };
+            };
+            /** @description RATE_LIMITED with details.retryAfterSeconds */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseExaminerResponse"];
+                };
+            };
+        };
+    };
+    list: {
+        parameters: {
+            query?: {
+                /** @description First page is 0; default 0 */
+                page?: number;
+                /** @description Default 20 */
+                size?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description One page */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListSpeakingSummaryResponse"];
+                };
+            };
+            /** @description Invalid page or size */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListSpeakingSummaryResponse"];
+                };
+            };
+            /** @description Invalid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListSpeakingSummaryResponse"];
+                };
+            };
+            /** @description RATE_LIMITED with details.retryAfterSeconds */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListSpeakingSummaryResponse"];
+                };
+            };
+        };
+    };
+    start: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StartSpeakingRequest"];
+            };
+        };
+        responses: {
+            /** @description The session, not yet live */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseSpeakingSessionResponse"];
+                };
+            };
+            /** @description Malformed body */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseSpeakingSessionResponse"];
+                };
+            };
+            /** @description Invalid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseSpeakingSessionResponse"];
+                };
+            };
+            /** @description Unknown test or examiner */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseSpeakingSessionResponse"];
+                };
+            };
+            /** @description TEST_NOT_OPEN, NO_SPEAKING_PART, TRIAL_ONE_PART, SPEAKING_RUNNING, EXAMINER_NOT_READY, QUOTA_EXCEEDED, FREE_AI_NOT_CLAIMED or FREE_AI_SOLD_OUT */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseSpeakingSessionResponse"];
+                };
+            };
+            /** @description RATE_LIMITED */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseSpeakingSessionResponse"];
+                };
+            };
+            /** @description SPEAKING_UNAVAILABLE */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseSpeakingSessionResponse"];
+                };
+            };
+        };
+    };
+    read_10: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                sessionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The session */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseSpeakingSessionResponse"];
+                };
+            };
+            /** @description Invalid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseSpeakingSessionResponse"];
+                };
+            };
+            /** @description Unknown, or not mine */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseSpeakingSessionResponse"];
+                };
+            };
+            /** @description RATE_LIMITED with details.retryAfterSeconds */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseSpeakingSessionResponse"];
+                };
+            };
+            /** @description STORAGE_UNAVAILABLE */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseSpeakingSessionResponse"];
+                };
+            };
+        };
+    };
+    cancel: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                sessionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Closed, or it had already begun */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Invalid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unknown, or not mine */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description RATE_LIMITED with details.retryAfterSeconds */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    grade: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                sessionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The session */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseSpeakingSessionResponse"];
+                };
+            };
+            /** @description Invalid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseSpeakingSessionResponse"];
+                };
+            };
+            /** @description Unknown, or not mine */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseSpeakingSessionResponse"];
+                };
+            };
+            /** @description NOTHING_TO_GRADE */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseSpeakingSessionResponse"];
+                };
+            };
+            /** @description RATE_LIMITED */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseSpeakingSessionResponse"];
+                };
+            };
+            /** @description SPEAKING_UNAVAILABLE */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseSpeakingSessionResponse"];
+                };
+            };
+        };
+    };
+    deleteRecordings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                sessionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Deleted */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Invalid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unknown, or not mine */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description SPEAKING_RUNNING */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description RATE_LIMITED with details.retryAfterSeconds */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description STORAGE_UNAVAILABLE */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    ticket: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                sessionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The ticket */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseRoomTicketResponse"];
+                };
+            };
+            /** @description Invalid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseRoomTicketResponse"];
+                };
+            };
+            /** @description Unknown, or not mine */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseRoomTicketResponse"];
+                };
+            };
+            /** @description SESSION_OVER */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseRoomTicketResponse"];
+                };
+            };
+            /** @description RATE_LIMITED */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseRoomTicketResponse"];
+                };
+            };
+            /** @description AUTH_UNAVAILABLE */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseRoomTicketResponse"];
+                };
+            };
+        };
+    };
+    list_11: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The voices */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListSpeakingVoice"];
+                };
+            };
+            /** @description Invalid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListSpeakingVoice"];
+                };
+            };
+            /** @description RATE_LIMITED with details.retryAfterSeconds */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListSpeakingVoice"];
+                };
+            };
+        };
+    };
+    sample: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                voice: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description A link to the sample */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseSpeakingVoiceSample"];
+                };
+            };
+            /** @description Invalid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseSpeakingVoiceSample"];
+                };
+            };
+            /** @description No such voice */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseSpeakingVoiceSample"];
+                };
+            };
+            /** @description RATE_LIMITED */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseSpeakingVoiceSample"];
+                };
+            };
+            /** @description SPEAKING_UNAVAILABLE or STORAGE_UNAVAILABLE */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseSpeakingVoiceSample"];
                 };
             };
         };
@@ -25292,7 +26707,7 @@ export interface operations {
             };
         };
     };
-    list_8: {
+    list_10: {
         parameters: {
             query?: {
                 examCode?: "IELTS" | "VSTEP";

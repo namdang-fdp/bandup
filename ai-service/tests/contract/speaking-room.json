@@ -1,0 +1,67 @@
+{
+  "plan": {
+    "sessionId": "019b4000-0000-7000-8000-0000000000b1",
+    "userId": "019b4000-0000-7000-8000-0000000000aa",
+    "mode": "EXAM",
+    "voice": "en-US-JennyNeural",
+    "seconds": 900,
+    "parts": [
+      {
+        "number": 2,
+        "code": "SPEAKING_PART_2",
+        "seconds": 240,
+        "card": {
+          "title": "Situation",
+          "text": "Your street has a problem with rubbish.",
+          "options": ["More bins", "Fines"],
+          "ideas": []
+        },
+        "turns": [
+          { "say": "Now let's move on to part two.", "questionId": null, "prepareSeconds": 0, "answerSeconds": null },
+          {
+            "say": "Which solution is the best?",
+            "questionId": "019b4000-0000-7000-8000-0000000000c1",
+            "prepareSeconds": 60,
+            "answerSeconds": 120
+          }
+        ]
+      }
+    ],
+    "closing": "Thank you. That is the end of the speaking test.",
+    "resumed": false
+  },
+  "answer": {
+    "turn": 2,
+    "part": "SPEAKING_PART_2",
+    "questionId": "019b4000-0000-7000-8000-0000000000c1",
+    "followUp": false,
+    "question": "Which solution is the best?",
+    "seconds": 41.5,
+    "phrases": [
+      {
+        "text": "I think fines.",
+        "offsetMs": 100,
+        "durationMs": 1500,
+        "accuracy": 86.0,
+        "fluency": 80.0,
+        "words": [
+          { "text": "I", "offsetMs": 100, "durationMs": 200, "accuracy": 98.0, "error": null },
+          { "text": "think", "offsetMs": 320, "durationMs": 400, "accuracy": 61.0, "error": "Mispronunciation" },
+          { "text": "fines", "offsetMs": 800, "durationMs": 800, "accuracy": 90.0, "error": null }
+        ]
+      }
+    ],
+    "recorded": true
+  },
+  "unheard": {
+    "turn": 3,
+    "part": "SPEAKING_PART_2",
+    "questionId": null,
+    "followUp": true,
+    "question": "Why?",
+    "seconds": 5.0,
+    "phrases": null,
+    "recorded": false
+  },
+  "end": { "reason": "COMPLETED", "seconds": 640 }
+}

@@ -1,0 +1,15 @@
+meta {
+  name: List speaking sessions
+  type: http
+  seq: 491
+}
+
+get {
+  url: http://localhost:3000/api/v1/speaking/sessions?page=0&size=20
+  body: none
+  auth: none
+}
+
+docs {
+  Needs a session. Newest first, without those of mock exams.
+}

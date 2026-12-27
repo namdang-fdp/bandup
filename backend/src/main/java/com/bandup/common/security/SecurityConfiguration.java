@@ -17,10 +17,12 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.core.annotation.Order;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.MediaType;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.AnonymousAuthenticationFilter;
@@ -56,6 +58,24 @@ public class SecurityConfiguration {
     static final RequestMatcher PUBLIC_WRITES = new OrRequestMatcher(PAYMENT_WEBHOOK, UNSUBSCRIBE);
 
     ObjectMapper mapper;
+
+    /** What ai-service calls. It uses the key that also opens ai-service to us. */
+    @Bean
+    @Order(1)
+    SecurityFilterChain internal(
+            HttpSecurity http, @Value("${bandup.ai.service-key}") String serviceKey)
+            throws Exception {
+        return errors(http)
+                .securityMatcher(ApiConfiguration.INTERNAL + "/**")
+                .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+                // No browser and no cookie, so nothing to forge.
+                .csrf(AbstractHttpConfigurer::disable)
+                .addFilterBefore(
+                        new InternalKeyFilter(serviceKey, this),
+                        AnonymousAuthenticationFilter.class)
+                .authorizeHttpRequests(auth -> auth.anyRequest().authenticated())
+                .build();
+    }
 
     @Bean
     SecurityFilterChain defaults(

@@ -51,10 +51,13 @@ public abstract class CatalogApiTestBase {
     /** Lives here because a second context would drop this one's database. */
     protected static final AiServer AI = new AiServer();
 
+    /** Speaks the same way as ai-service and has the same key. */
+    protected static final AiServer AVATARS = new AiServer();
+
     @Value("${local.server.port}")
     int port;
 
-    @MockitoBean BetterAuthAdapter auth;
+    @MockitoBean protected BetterAuthAdapter auth;
     @Autowired protected JdbcTemplate jdbc;
     @Autowired protected ContentApi content;
     protected ApiClient api;
@@ -69,11 +72,16 @@ public abstract class CatalogApiTestBase {
         registry.add("STORAGE_SECRET_KEY", () -> StorageStack.SECRET_KEY);
         registry.add("bandup.ai.url", AI::url);
         registry.add("bandup.ai.service-key", () -> AiServer.KEY);
+        registry.add("bandup.avatar.url", AVATARS::url);
+        registry.add("bandup.avatar.service-key", () -> AiServer.KEY);
         // Tests end hanging gradings, send reminders and end league weeks themselves.
         registry.add("bandup.grading.timeout-interval", () -> "P1D");
         registry.add("bandup.content.import-interval", () -> "P1D");
         registry.add("bandup.reminders.interval", () -> "P1D");
         registry.add("bandup.league.interval", () -> "P1D");
+        // Tests of the speaking room clean up themselves.
+        registry.add("bandup.speaking.upkeep-interval", () -> "P1D");
+        registry.add("bandup.speaking.retention-interval", () -> "P1D");
         // Tests of sentence practice compare with content themselves.
         registry.add("bandup.listening.reconcile-interval", () -> "P1D");
         registry.add("jobrunr.background-job-server.poll-interval-in-seconds", () -> "5");
