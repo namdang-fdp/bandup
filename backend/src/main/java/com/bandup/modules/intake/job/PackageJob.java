@@ -2,6 +2,7 @@ package com.bandup.modules.intake.job;
 
 import com.bandup.common.exception.ApiException;
 import com.bandup.modules.intake.api.IntakeHandler;
+import com.bandup.modules.intake.api.dto.IntakeCheck;
 import com.bandup.modules.intake.api.dto.IntakeFinding;
 import com.bandup.modules.intake.entity.IntakeItem;
 import com.bandup.modules.intake.entity.IntakePackage;
@@ -58,7 +59,12 @@ public class PackageJob {
         var checked =
                 types.check(
                         handler,
-                        sent.isSubmit(),
+                        new IntakeCheck(
+                                sent.isSubmit(),
+                                // Reviewers read what is found, and drafts are none of their
+                                // business.
+                                sent.isSubmit() ? null : sent.getSenderId(),
+                                readable.stream().map(IntakeItem::getId).toList()),
                         readable.stream().map(item -> mapper.readTree(item.getData())).toList());
         RuntimeException temporary = null;
         for (int i = 0; i < readable.size(); i++) {

@@ -15,6 +15,7 @@ import com.bandup.modules.content.lesson.repository.LessonRepository;
 import com.bandup.modules.content.lesson.service.LessonService;
 import com.bandup.modules.intake.api.IntakeHandler;
 import com.bandup.modules.intake.api.dto.IntakeActor;
+import com.bandup.modules.intake.api.dto.IntakeCheck;
 import com.bandup.modules.intake.api.dto.IntakeContent;
 import com.bandup.modules.intake.api.dto.IntakeFinding;
 import com.bandup.modules.intake.api.dto.IntakeUpload;
@@ -85,7 +86,7 @@ public class LessonIntakeServiceImpl implements IntakeHandler<CreateLessonReques
 
     /** One page is one lesson, so a page that is there already points at a copy. */
     @Override
-    public List<List<IntakeFinding>> check(boolean submit, List<CreateLessonRequest> items) {
+    public List<List<IntakeFinding>> check(IntakeCheck check, List<CreateLessonRequest> items) {
         var known = published(items.stream().map(CreateLessonRequest::sourceUrl).toList());
         var before = new HashSet<String>();
         return items.stream()
@@ -94,7 +95,11 @@ public class LessonIntakeServiceImpl implements IntakeHandler<CreateLessonReques
                     // An editor may add the words later, unless it is meant for learners now.
                     if (item.transcript().isBlank())
                         findings.add(
-                                finding(submit, LessonError.LESSON_INCOMPLETE.name(), null, null));
+                                finding(
+                                        check.submit(),
+                                        LessonError.LESSON_INCOMPLETE.name(),
+                                        null,
+                                        null));
                     var copy = known.get(item.sourceUrl());
                     if (copy != null)
                         findings.add(finding(false, "DUPLICATE", copy.getTitle(), copy.getId()));

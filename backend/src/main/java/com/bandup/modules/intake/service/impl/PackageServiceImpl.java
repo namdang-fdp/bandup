@@ -7,6 +7,7 @@ import com.bandup.infrastructure.job.JobIds;
 import com.bandup.infrastructure.ratelimit.RateLimiter;
 import com.bandup.modules.identity.api.IdentityApi;
 import com.bandup.modules.intake.api.IntakeHandler;
+import com.bandup.modules.intake.api.dto.IntakeCheck;
 import com.bandup.modules.intake.api.dto.IntakeContent;
 import com.bandup.modules.intake.api.dto.IntakeFinding;
 import com.bandup.modules.intake.dto.request.CreateIntakeUploadRequest;
@@ -75,7 +76,11 @@ public class PackageServiceImpl implements PackageService {
     public PackageCheckResponse check(UUID senderId, Token token, SendPackageRequest request) {
         var handler = accept(senderId, token, request);
         limiter.check(PackagePolicy.CHECKS, senderId);
-        var checked = types.check(handler, request.submit(), data(request));
+        var checked =
+                types.check(
+                        handler,
+                        new IntakeCheck(request.submit(), senderId, List.of()),
+                        data(request));
         var result = new ArrayList<PackageCheckResponse.Item>();
         for (int i = 0; i < checked.size(); i++) {
             var item = request.items().get(i);
