@@ -66,7 +66,7 @@ export function DayChart<T extends Row>({
                         width={52}
                         tickCount={4}
                         // A quiet month still needs a line to stand on.
-                        domain={[0, (max: number) => max || 1]}
+                        domain={[0, data.some((row) => sum(row)) ? 'auto' : 1]}
                         allowDecimals={data.some((row) => sum(row) % 1 > 0)}
                         tickFormatter={axis}
                         tickLine={false}

@@ -78,12 +78,13 @@ export function PersonPage({
 
 function Time({ data: { person, days } }: { data: Person }) {
     const t = useTranslations('admin.person');
+    const unit = useTranslations('admin.unit');
     const { span, ago, date } = useFormats();
     const now = useNow({ updateInterval: 60_000 });
     const byDay = new Map(days.map(({ day, seconds }) => [day, seconds]));
     const rows = eachDay(daysOf('30')).map((day) => ({
         day,
-        minutes: (byDay.get(day) ?? 0) / 60,
+        minutes: Math.ceil((byDay.get(day) ?? 0) / 60),
     }));
     return (
         <Panel title={t('time')} hint={t('timeHint')} span={4}>
@@ -105,7 +106,7 @@ function Time({ data: { person, days } }: { data: Person }) {
                 data={rows}
                 as="columns"
                 format={(minutes) => span(minutes * 60)}
-                axis={(minutes) => span(Math.round(minutes) * 60)}
+                axis={(minutes) => unit('short', { count: minutes })}
                 height="h-44"
                 series={[
                     {

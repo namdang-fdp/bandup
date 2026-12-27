@@ -329,7 +329,7 @@ function Calls({ days }: { days: Days }) {
                             <div className="flex flex-wrap gap-x-10 gap-y-4">
                                 <Figure
                                     small
-                                    value={short(calls)}
+                                    value={number(calls)}
                                     text={t('callsText')}
                                 />
                                 <Figure
