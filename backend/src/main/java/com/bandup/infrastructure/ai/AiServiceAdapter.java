@@ -1,5 +1,8 @@
 package com.bandup.infrastructure.ai;
 
+import com.bandup.common.request.RequestLogFilter;
+
+import org.slf4j.MDC;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.http.MediaType;
 import org.springframework.http.client.JdkClientHttpRequestFactory;
@@ -185,8 +188,11 @@ public class AiServiceAdapter {
                     RestClient.builder()
                             .baseUrl(properties.url())
                             .requestFactory(factory)
-                            .defaultHeaders(
-                                    headers -> headers.setBearerAuth(properties.serviceKey()))
+                            .defaultHeaders(headers -> {
+                                headers.setBearerAuth(properties.serviceKey());
+                                String id = MDC.get(RequestLogFilter.MDC_KEY);
+                                if (id != null) headers.set(RequestLogFilter.HEADER, id);
+                            })
                             .build());
         } catch (AiUnavailableException | AiRefusedException e) {
             throw e;
