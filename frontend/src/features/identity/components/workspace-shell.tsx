@@ -1,6 +1,7 @@
 'use client';
 
 import type { CSSProperties, ReactNode } from 'react';
+import { Announcement } from '@/components/announcement';
 import { SidebarInset, SidebarProvider } from '@/components/ui/sidebar';
 import { useUnread } from '@/lib/notifications/use-unread';
 import { useWorkspacePreferences } from '@/lib/stores/workspace-preferences';
@@ -30,7 +31,10 @@ export function WorkspaceShell({
             }
         >
             <WorkspaceSidebar bell={bell} />
-            <SidebarInset className="min-w-0">{children}</SidebarInset>
+            <SidebarInset className="min-w-0">
+                <Announcement />
+                {children}
+            </SidebarInset>
         </SidebarProvider>
     );
 }

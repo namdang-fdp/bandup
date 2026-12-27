@@ -337,7 +337,12 @@
         "TICKET_INVALID": "The ticket for the room has expired. Please enter again.",
         "EXAMINER_NOT_READY": "This examiner is not ready. Please choose another one.",
         "EXAMINER_LIMIT": "You have 5 examiners already. Delete one and try again.",
-        "EXAMINER_UNAVAILABLE": "New examiners cannot be created right now. Please try again later."
+        "EXAMINER_UNAVAILABLE": "New examiners cannot be created right now. Please try again later.",
+        "SIGN_UP_CLOSED": "BandUp is not taking new accounts for now. Please come back later.",
+        "FEATURE_CLOSED": "This feature is not open to you at the moment.",
+        "LEVEL_NOT_POSSIBLE": "This one is either on or off for everybody.",
+        "CAPS_CROSSED": "The limit for video cannot be higher than the limit for calls.",
+        "AI_COSTS_UNAVAILABLE": "The AI cost ledger does not answer. Please try again later."
     },
     "status": {
         "notFoundTitle": "Oops, this page got lost",
@@ -400,7 +405,8 @@
         "signInProblem": {
             "oauth": "Social sign-in failed. Try again or use email.",
             "limited": "Too many attempts. Try again in a few minutes.",
-            "unavailable": "The service is unavailable. Try again later."
+            "unavailable": "The service is unavailable. Try again later.",
+            "closed": "BandUp is not taking new accounts for now. You can still sign in if you have one."
         },
         "orUseEmail": "or use email",
         "email": "Email",
@@ -777,7 +783,11 @@
             "together": "Compete",
             "write": "Write tests",
             "manage": "Manage",
-            "blog": "Blog"
+            "blog": "Blog",
+            "people": "People",
+            "money": "Money",
+            "site": "Running the site",
+            "content": "Content"
         },
         "privacyLink": "Privacy policy",
         "settings": "Settings",
@@ -3881,7 +3891,9 @@
             "REFUNDED": "This order was refunded",
             "refundedText": "Recorded on {date}. The time you bought was taken back.",
             "back": "Back to My plan"
-        }
+        },
+        "given": "+{count} given to you",
+        "givenOnly": "{count} given to you"
     },
     "purchasePolicy": {
         "title": "Purchase and refund policy",
@@ -5141,6 +5153,20 @@
             "POST": "Posts",
             "LESSON": "Lessons",
             "IDEA_QUESTION": "Idea questions"
+        }
+    },
+    "announcement": {
+        "close": "Close the announcement"
+    },
+    "admin": {
+        "menu": {
+            "overview": "Overview",
+            "traffic": "Traffic",
+            "money": "Income and costs",
+            "features": "Switches",
+            "alerts": "Alerts",
+            "system": "System",
+            "history": "History"
         }
     }
 }

@@ -18,6 +18,7 @@ vi.mock('@/lib/billing/use-my-plan', () => ({
 vi.mock('next/navigation', () => ({
     usePathname: () => path.now,
     useRouter: () => ({}),
+    useParams: () => ({}),
 }));
 
 vi.mock('@/lib/notifications/use-unread', () => ({ useUnread: () => 0 }));
@@ -44,10 +45,10 @@ afterEach(async () => {
     container.remove();
 });
 
-async function open(href: string, permissions: string[]) {
+async function open(href: string, permissions: string[], adminAccess = 'NONE') {
     path.now = href;
     const account = {
-        session: { id: 'user-1', permissions },
+        session: { id: 'user-1', permissions, adminAccess },
         profile: { displayName: 'Demo' },
     } as unknown as React.ContextType<typeof AccountContext>;
     await act(async () =>
@@ -87,15 +88,29 @@ it('shows the open page again when items that come later move it', async () => {
     scrolled.mockClear();
     await open('/decks', []);
     expect(scrolled).not.toHaveBeenCalled();
-    await open('/decks', ['user:manage']);
+    await open('/decks', ['content:write']);
     expect(scrolled).toHaveBeenCalledTimes(1);
 });
 
-it('offers user management to those who may manage users', async () => {
+it('gives an administrator pages for managing and none for learning', async () => {
     await open('/account', []);
-    expect(links()).not.toContain('/admin/users');
-    await open('/account', ['user:manage']);
-    expect(links()).toContain('/admin/users');
+    expect(links()).not.toContain('/admin');
+    await open(
+        '/admin/users/some-id',
+        ['user:manage', 'billing:manage', 'content:review'],
+        'GRANTED',
+    );
+    expect(current()).toEqual(['/admin/users']);
+    expect(links()).toEqual(
+        expect.arrayContaining(['/admin', '/admin/money', '/admin/tests']),
+    );
+    expect(links()).not.toContain('/home');
+    expect(links()).not.toContain('/practice');
+});
+
+it('keeps an administrator out of the learner menu while they must sign in again', async () => {
+    await open('/admin', [], 'REAUTH_REQUIRED');
+    expect(links()).toEqual(['/admin']);
 });
 
 it('shows an open eye only while the password can be read', async () => {
@@ -217,7 +232,7 @@ it('groups the menu and leaves out groups with nothing in them', async () => {
     await open('/practice', []);
     expect(groups()).toEqual(learner);
     await open('/practice', ['content:write', 'content:review', 'user:manage']);
-    expect(groups()).toEqual([...learner, ['Soạn đề', 2], ['Quản trị', 5]]);
+    expect(groups()).toEqual([...learner, ['Soạn đề', 2], ['Quản trị', 4]]);
 });
 
 it('folds a group away and keeps it so on the next page', async () => {

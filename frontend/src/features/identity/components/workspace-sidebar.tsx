@@ -7,7 +7,11 @@ import {
     LogOut,
     PanelLeftClose,
     PanelLeftOpen,
+    Receipt,
+    Server,
     Settings,
+    Siren,
+    ToggleRight,
     UserRound,
 } from 'lucide-react';
 import { motion } from 'motion/react';
@@ -44,6 +48,7 @@ import { HomeIcon } from '@/components/ui/home';
 import { TrophyIcon } from '@/components/ui/trophy';
 import { LanguagesIcon } from '@/components/ui/languages';
 import { LayersIcon } from '@/components/ui/layers';
+import { lively } from '@/components/ui/lively';
 import { MicIcon } from '@/components/ui/mic';
 import {
     Sidebar,
@@ -64,7 +69,8 @@ import { UsersIcon } from '@/components/ui/users';
 import { UsersRoundIcon } from '@/components/ui/users-round';
 import { useWorkspacePreferences } from '@/lib/stores/workspace-preferences';
 import { cn } from '@/lib/utils';
-import { useAccount } from '@/lib/auth/use-account';
+import { isAdmin, useAccount } from '@/lib/auth/use-account';
+import { useOpen } from '@/lib/control/use-pulse';
 import { shownFeatures } from '@/lib/billing/features';
 import { useMyPlan } from '@/lib/billing/use-my-plan';
 import { useRoomFeatures } from '@/lib/rooms/use-room-features';
@@ -73,6 +79,11 @@ import { useSignOut } from '../hooks/use-sign-out';
 import { OtherLocaleItem } from './locale-switcher';
 import { isSettings } from './settings-tabs';
 import { UserAvatar } from './user-avatar';
+
+const ReceiptIcon = lively(Receipt);
+const ServerIcon = lively(Server);
+const SirenIcon = lively(Siren);
+const ToggleIcon = lively(ToggleRight);
 
 /** Fades with the width instead of wrapping while the sidebar folds. */
 const label =
@@ -92,11 +103,65 @@ export function WorkspaceSidebar({ bell }: { bell?: ReactNode }) {
     const blog = useTranslations('blog');
     const room = useTranslations('room');
     const { rooms } = useRoomFeatures();
+    const placement = useTranslations('placement');
+    const talks = useOpen('SPEAKING_ROOM');
+    const admin = useTranslations('admin.menu');
     const { session } = useAccount();
     const path = usePathname();
     const may = (permission: string) =>
         session.permissions.includes(permission);
-    const groups = [
+    const manages = isAdmin(session);
+    // What waits for a decision, of which a reviewer has some and an administrator all.
+    const reviewing = [
+        ...(may('content:review')
+            ? [
+                  {
+                      href: '/admin/tests',
+                      text: t('reviewTests'),
+                      icon: ClipboardCheckIcon,
+                  },
+                  {
+                      href: '/admin/decks',
+                      text: t('reviewDecks'),
+                      icon: LayersIcon,
+                  },
+                  {
+                      href: '/admin/intake',
+                      text: packages('title'),
+                      icon: BoxesIcon,
+                  },
+                  {
+                      href: '/admin/lessons',
+                      text: lessons('title'),
+                      icon: EarIcon,
+                  },
+              ]
+            : []),
+        ...(may('blog:review')
+            ? [
+                  {
+                      href: '/admin/blog',
+                      text: t('reviewBlog'),
+                      icon: ClipboardCheckIcon,
+                  },
+              ]
+            : []),
+    ];
+    const writing = may('content:write')
+        ? [
+              {
+                  href: '/my/tests',
+                  text: t('myTests'),
+                  icon: SquarePenIcon,
+              },
+              {
+                  href: '/my/packages',
+                  text: sent('title'),
+                  icon: BoxesIcon,
+              },
+          ]
+        : [];
+    const learnerGroups = [
         {
             key: null,
             items: [{ href: '/home', text: home('title'), icon: HomeIcon }],
@@ -106,7 +171,15 @@ export function WorkspaceSidebar({ bell }: { bell?: ReactNode }) {
             items: [
                 { href: '/practice', text: t('practice'), icon: BookTextIcon },
                 { href: '/listening', text: library('title'), icon: EarIcon },
-                { href: '/speaking', text: speaking('title'), icon: MicIcon },
+                ...(talks
+                    ? [
+                          {
+                              href: '/speaking',
+                              text: speaking('title'),
+                              icon: MicIcon,
+                          },
+                      ]
+                    : []),
                 { href: '/attempts', text: t('history'), icon: HistoryIcon },
                 {
                     href: '/progress',
@@ -161,90 +234,136 @@ export function WorkspaceSidebar({ bell }: { bell?: ReactNode }) {
         },
         {
             key: 'write' as const,
-            items: may('content:write')
+            items: writing,
+        },
+        {
+            key: 'manage' as const,
+            items: reviewing,
+        },
+    ];
+    const adminGroups = [
+        {
+            key: null,
+            items: [
+                { href: '/admin', text: admin('overview'), icon: HomeIcon },
+            ],
+        },
+        {
+            key: 'people' as const,
+            items: may('user:manage')
                 ? [
                       {
-                          href: '/my/tests',
-                          text: t('myTests'),
-                          icon: SquarePenIcon,
+                          href: '/admin/users',
+                          text: t('users'),
+                          icon: UsersIcon,
                       },
                       {
-                          href: '/my/packages',
-                          text: sent('title'),
-                          icon: BoxesIcon,
+                          href: '/admin/traffic',
+                          text: admin('traffic'),
+                          icon: TrendingUpIcon,
                       },
                   ]
                 : [],
         },
         {
-            key: 'manage' as const,
+            key: 'money' as const,
+            items: may('billing:manage')
+                ? [
+                      {
+                          href: '/admin/money',
+                          text: admin('money'),
+                          icon: HandCoinsIcon,
+                      },
+                      {
+                          href: '/admin/orders',
+                          text: billing('orders'),
+                          icon: ReceiptIcon,
+                      },
+                  ]
+                : [],
+        },
+        {
+            key: 'site' as const,
+            items: may('user:manage')
+                ? [
+                      {
+                          href: '/admin/features',
+                          text: admin('features'),
+                          icon: ToggleIcon,
+                      },
+                      {
+                          href: '/admin/alerts',
+                          text: admin('alerts'),
+                          icon: SirenIcon,
+                      },
+                      {
+                          href: '/admin/system',
+                          text: admin('system'),
+                          icon: ServerIcon,
+                      },
+                      {
+                          href: '/admin/history',
+                          text: admin('history'),
+                          icon: HistoryIcon,
+                      },
+                  ]
+                : [],
+        },
+        {
+            key: 'content' as const,
+            // Nothing while they have to sign in again.
+            items: session.permissions.length
+                ? [
+                      ...reviewing,
+                      {
+                          href: '/speaking/examiners',
+                          text: speaking('examiners.title'),
+                          icon: MicIcon,
+                      },
+                      {
+                          href: '/placement',
+                          text: placement('title'),
+                          icon: BookTextIcon,
+                      },
+                      ...(rooms && may('room:moderate')
+                          ? [
+                                {
+                                    href: '/admin/rooms',
+                                    text: room('admin.title'),
+                                    icon: ArmchairIcon,
+                                },
+                            ]
+                          : []),
+                  ]
+                : [],
+        },
+        {
+            key: 'write' as const,
             items: [
-                ...(may('content:review')
+                ...writing,
+                ...(may('blog:write')
                     ? [
                           {
-                              href: '/admin/tests',
-                              text: t('reviewTests'),
-                              icon: ClipboardCheckIcon,
-                          },
-                          {
-                              href: '/admin/decks',
-                              text: t('reviewDecks'),
-                              icon: LayersIcon,
-                          },
-                          {
-                              href: '/admin/intake',
-                              text: packages('title'),
-                              icon: BoxesIcon,
-                          },
-                          {
-                              href: '/admin/lessons',
-                              text: lessons('title'),
-                              icon: EarIcon,
-                          },
-                      ]
-                    : []),
-                ...(may('blog:review')
-                    ? [
-                          {
-                              href: '/admin/blog',
-                              text: t('reviewBlog'),
-                              icon: ClipboardCheckIcon,
-                          },
-                      ]
-                    : []),
-                ...(may('user:manage')
-                    ? [
-                          {
-                              href: '/admin/users',
-                              text: t('users'),
-                              icon: UsersIcon,
-                          },
-                      ]
-                    : []),
-                ...(may('billing:manage')
-                    ? [
-                          {
-                              href: '/admin/orders',
-                              text: billing('orders'),
-                              icon: HandCoinsIcon,
-                          },
-                      ]
-                    : []),
-                ...(rooms && may('room:moderate')
-                    ? [
-                          {
-                              href: '/admin/rooms',
-                              text: room('admin.title'),
-                              icon: ArmchairIcon,
+                              href: '/my/posts',
+                              text: t('myPosts'),
+                              icon: SquarePenIcon,
                           },
                       ]
                     : []),
             ],
         },
-    ].filter(({ items }) => items.length);
+    ];
+    const groups = (manages ? adminGroups : learnerGroups).filter(
+        ({ items }) => items.length,
+    );
     const open = groups
         .flatMap(({ items }) => items)
-        .find(({ href }) => path === href || path.startsWith(`${href}/`));
+        .find(
+            ({ href }) =>
+                path === href ||
+                // The overview is the start of every other address here.
+                (href !== '/admin' && path.startsWith(`${href}/`)),
+        );
     const nav = useRef<HTMLElement>(null);
     // Some items come later, once it is known what is switched on, and move the others.
     const count = groups.flatMap(({ items }) => items).length;
@@ -314,7 +433,17 @@ function Group({
     current,
     children,
 }: {
-    name: 'exam' | 'words' | 'together' | 'blog' | 'write' | 'manage';
+    name:
+        | 'exam'
+        | 'words'
+        | 'together'
+        | 'blog'
+        | 'write'
+        | 'manage'
+        | 'people'
+        | 'money'
+        | 'site'
+        | 'content';
     current: boolean;
     children: ReactNode;
 }) {
@@ -470,12 +599,16 @@ const accountPages = [
 function AccountMenu() {
     const t = useTranslations('identity');
     const billing = useTranslations('billing');
-    const { profile } = useAccount();
+    const { profile, session } = useAccount();
+    const manages = isAdmin(session);
     // Without an answer the menu is as it was: the plan is only an extra here.
-    const { data: plan } = useMyPlan();
+    const { data: plan } = useMyPlan(!manages);
     const share = plan && leastLeft(plan.features);
     const planName =
         plan && (plan.planCode === 'FREE' ? billing('free') : plan.planName);
+    const pages = accountPages.filter(
+        ({ text }) => !manages || text !== 'plan',
+    );
     const { state, isMobile, setOpenMobile } = useSidebar();
     const path = usePathname();
     const signOut = useSignOut();
@@ -537,7 +670,7 @@ function AccountMenu() {
                     </div>
                 )}
                 <DropdownMenuSeparator />
-                {accountPages.map(({ href, text, icon: Icon }) => (
+                {pages.map(({ href, text, icon: Icon }) => (
                     <DropdownMenuItem key={href} asChild>
                         <Link
                             href={href}

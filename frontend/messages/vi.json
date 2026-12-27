@@ -337,7 +337,12 @@
         "TICKET_INVALID": "Vé vào phòng đã hết hạn. Hãy vào lại.",
         "EXAMINER_NOT_READY": "Giám khảo này chưa sẵn sàng. Hãy chọn người khác.",
         "EXAMINER_LIMIT": "Bạn đã có đủ 5 giám khảo. Xoá bớt một người rồi thử lại.",
-        "EXAMINER_UNAVAILABLE": "Chưa tạo được giám khảo mới lúc này. Vui lòng thử lại sau."
+        "EXAMINER_UNAVAILABLE": "Chưa tạo được giám khảo mới lúc này. Vui lòng thử lại sau.",
+        "SIGN_UP_CLOSED": "BandUp đang tạm ngưng nhận tài khoản mới. Bạn quay lại sau nhé.",
+        "FEATURE_CLOSED": "Tính năng này hiện chưa mở cho bạn.",
+        "LEVEL_NOT_POSSIBLE": "Mục này chỉ bật hoặc tắt cho mọi người.",
+        "CAPS_CROSSED": "Mức tắt hình phải nhỏ hơn hoặc bằng mức tắt cả cuộc gọi.",
+        "AI_COSTS_UNAVAILABLE": "Chưa đọc được sổ chi phí AI. Vui lòng thử lại sau."
     },
     "status": {
         "notFoundTitle": "Ối, trang này lạc mất rồi",
@@ -400,7 +405,8 @@
         "signInProblem": {
             "oauth": "Đăng nhập mạng xã hội không thành công. Thử lại hoặc dùng email nhé.",
             "limited": "Bạn thao tác quá nhanh. Thử lại sau ít phút nhé.",
-            "unavailable": "Dịch vụ đang gián đoạn. Thử lại sau nhé."
+            "unavailable": "Dịch vụ đang gián đoạn. Thử lại sau nhé.",
+            "closed": "BandUp đang tạm ngưng nhận tài khoản mới. Bạn đã có tài khoản thì vẫn đăng nhập được."
         },
         "orUseEmail": "hoặc dùng email",
         "email": "Email",
@@ -777,7 +783,11 @@
             "together": "Thi đua",
             "write": "Soạn đề",
             "manage": "Quản trị",
-            "blog": "Blog"
+            "blog": "Blog",
+            "people": "Người dùng",
+            "money": "Tiền",
+            "site": "Vận hành",
+            "content": "Nội dung"
         },
         "privacyLink": "Chính sách riêng tư",
         "settings": "Cài đặt",
@@ -3881,7 +3891,9 @@
             "REFUNDED": "Đơn đã được hoàn tiền",
             "refundedText": "Ghi nhận ngày {date}. Thời gian đã mua được trừ lại.",
             "back": "Về Gói của tôi"
-        }
+        },
+        "given": "+{count} được tặng",
+        "givenOnly": "{count} được tặng"
     },
     "purchasePolicy": {
         "title": "Chính sách mua gói và hoàn tiền",
@@ -5141,6 +5153,20 @@
             "POST": "Bài viết",
             "LESSON": "Bài nghe",
             "IDEA_QUESTION": "Câu ý tưởng"
+        }
+    },
+    "announcement": {
+        "close": "Đóng thông báo"
+    },
+    "admin": {
+        "menu": {
+            "overview": "Tổng quan",
+            "traffic": "Lượt truy cập",
+            "money": "Thu chi",
+            "features": "Công tắc",
+            "alerts": "Cảnh báo",
+            "system": "Hệ thống",
+            "history": "Nhật ký"
         }
     }
 }
