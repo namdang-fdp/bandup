@@ -279,6 +279,16 @@ public class DeckReviewServiceImpl implements DeckReviewService {
                         words, words.size(), except == null ? NONE : except, COPIES);
     }
 
+    @Override
+    @Transactional(readOnly = true)
+    public List<DeckCopy> findOwnCopies(
+            Collection<String> terms, UUID ownerId, Collection<UUID> exceptItems) {
+        var words = lower(terms);
+        return words.isEmpty()
+                ? List.of()
+                : items.findCopies(words, words.size(), ownerId, exceptItems, COPIES);
+    }
+
     /** The same word in two spellings of upper case counts once. */
     static Collection<String> lower(Collection<String> terms) {
         return terms.stream()
