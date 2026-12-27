@@ -331,6 +331,8 @@ public class AnalysisServiceImpl implements AnalysisService {
     public AttemptAnalysisResponse get(UUID actorId, UUID attemptId) {
         var analysis = analyses.findByAttemptIdAndUserId(attemptId, actorId);
         if (analysis.isEmpty()) owned(actorId, attemptId);
+        // It tells which answers were right, also while the learner takes the test again.
+        else content.checkExamSeal(actorId, analysis.get().getTestId());
         return analysis.filter(row -> row.getComputedAt() != null)
                 .map(this::toResponse)
                 .orElseGet(() ->
@@ -342,7 +344,7 @@ public class AnalysisServiceImpl implements AnalysisService {
     @Transactional
     public AttemptAnalysisResponse confirm(
             UUID actorId, UUID attemptId, ConfirmConfidenceRequest request) {
-        owned(actorId, attemptId);
+        content.checkExamSeal(actorId, owned(actorId, attemptId).testId());
         var analysis =
                 analyses.findLockedByAttemptId(attemptId)
                         .filter(row -> row.getComputedAt() != null)
