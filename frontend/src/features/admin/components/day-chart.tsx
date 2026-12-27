@@ -50,7 +50,7 @@ export function DayChart<T extends Row>({
             <ChartContainer className={`aspect-auto w-full ${height}`}>
                 <Chart
                     data={data}
-                    margin={{ top: 8, right: 8, bottom: 0, left: 0 }}
+                    margin={{ top: 8, right: 20, bottom: 0, left: 0 }}
                     aria-label={label}
                 >
                     <CartesianGrid vertical={false} />

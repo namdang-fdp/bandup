@@ -50,7 +50,7 @@ export function HourMap({ hours }: { hours: BusyHour[] }) {
                             <tr key={weekday}>
                                 <th
                                     scope="row"
-                                    className="text-muted-foreground w-12 text-left text-xs font-semibold"
+                                    className="text-muted-foreground w-14 text-left text-xs font-semibold whitespace-nowrap"
                                 >
                                     {dayName(weekday, false)}
                                 </th>

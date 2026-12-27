@@ -61,8 +61,8 @@ export function useFormats() {
             }),
         time: (time: string) =>
             format.dateTime(new Date(time), {
-                day: '2-digit',
-                month: '2-digit',
+                day: 'numeric',
+                month: 'numeric',
                 hour: '2-digit',
                 minute: '2-digit',
             }),
