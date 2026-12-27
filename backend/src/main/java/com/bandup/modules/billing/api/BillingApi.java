@@ -25,7 +25,8 @@ public interface BillingApi {
 
     /**
      * Throws FEATURE_LOCKED, FREE_AI_NOT_CLAIMED, QUOTA_EXCEEDED or FREE_AI_SOLD_OUT when the user
-     * may not. A use that is never committed or released comes back after 48 hours.
+     * may not. Uses of the plan go first, then those an administrator gave. A use that is never
+     * committed or released comes back after 48 hours.
      */
     void hold(UUID requestId, UUID userId, String feature);
 
