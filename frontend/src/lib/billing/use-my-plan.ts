@@ -37,8 +37,11 @@ export function useFeatureUses(feature: string, enabled = true) {
         loading: enabled && isPending,
         uses: data && {
             status: access?.status ?? 'LOCKED',
-            quota: access?.quota ?? 0,
-            left: access ? Math.max(0, access.quota - access.used) : 0,
+            // Uses an administrator gave are left on top of those of the plan.
+            quota: access ? access.quota + access.bonus : 0,
+            left: access
+                ? Math.max(0, access.quota - access.used) + access.bonus
+                : 0,
             resetsAt: access?.resetsAt ?? null,
         },
     };
