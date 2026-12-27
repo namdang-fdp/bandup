@@ -2,6 +2,7 @@ package com.bandup.modules.identity.service.impl;
 
 import com.bandup.common.exception.ApiException;
 import com.bandup.common.exception.CommonError;
+import com.bandup.modules.control.api.ControlApi;
 import com.bandup.modules.identity.dto.response.UserResponse;
 import com.bandup.modules.identity.entity.AppUser;
 import com.bandup.modules.identity.entity.Role;
@@ -41,6 +42,7 @@ public class RoleServiceImpl implements RoleService {
     AppUserMapper mapper;
     RoleRepository roles;
     UserRoleRepository userRoles;
+    ControlApi control;
 
     @Override
     @Transactional
@@ -85,6 +87,7 @@ public class RoleServiceImpl implements RoleService {
             var granted = new UserRole(change.id());
             granted.setGrantedBy(actorId);
             userRoles.save(granted);
+            control.record(actorId, "ROLE_GRANTED", userId, role);
             log.info("User {} granted role {} to user {}", actorId, role, userId);
         }
         return current(change.user());
@@ -96,6 +99,7 @@ public class RoleServiceImpl implements RoleService {
         var change = authorize(actorId, userId, role);
         if (userRoles.existsById(change.id())) {
             userRoles.deleteById(change.id());
+            control.record(actorId, "ROLE_REVOKED", userId, role);
             log.info("User {} revoked role {} from user {}", actorId, role, userId);
         }
         return current(change.user());

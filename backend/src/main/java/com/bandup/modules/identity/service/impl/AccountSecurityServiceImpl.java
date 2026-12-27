@@ -7,6 +7,7 @@ import com.bandup.infrastructure.auth.BetterAuthAdapter.AdminCommand;
 import com.bandup.infrastructure.auth.BetterAuthAdapter.AdminOutcome;
 import com.bandup.infrastructure.ratelimit.RateLimit;
 import com.bandup.infrastructure.ratelimit.RateLimiter;
+import com.bandup.modules.control.api.ControlApi;
 import com.bandup.modules.identity.dto.request.SecurityActionRequest;
 import com.bandup.modules.identity.dto.response.UserResponse;
 import com.bandup.modules.identity.entity.AppUser;
@@ -44,6 +45,7 @@ public class AccountSecurityServiceImpl implements AccountSecurityService {
     AppUserRepository users;
     LearnerProfileRepository profiles;
     RoleService roles;
+    ControlApi control;
     RateLimiter limiter;
     TransactionTemplate transaction;
     ApplicationEventPublisher events;
@@ -89,6 +91,7 @@ public class AccountSecurityServiceImpl implements AccountSecurityService {
         }
         transaction.executeWithoutResult(status -> {
             AppUser user = users.findLockedById(userId).orElseThrow();
+            control.record(actorId, "ACCOUNT_" + action, userId, null);
             if (action == SecurityAction.LOCK) user.suspend();
             if (action == SecurityAction.UNLOCK) user.reactivate();
             if (action == SecurityAction.LOCK || action == SecurityAction.REVOKE_SESSIONS)
