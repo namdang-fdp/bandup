@@ -107,6 +107,8 @@ public abstract class CatalogApiTestBase {
                         "import_file")) jdbc.update("DELETE FROM content." + table);
         jdbc.update("UPDATE content.test SET derived_from_test_id = NULL, intake_item_id = NULL");
         jdbc.update("DELETE FROM content.test");
+        jdbc.update("DELETE FROM control.feature_person");
+        jdbc.update("UPDATE control.feature SET level = 'EVERYONE'");
         jdbc.update("DELETE FROM identity.user_role");
         jdbc.update("DELETE FROM identity.learner_profile");
         jdbc.update("DELETE FROM identity.app_user");
@@ -125,6 +127,19 @@ public abstract class CatalogApiTestBase {
                 });
         for (String reviewer : List.of("reviewer", "reviewer2"))
             grant(reviewer, "CONTENT_REVIEWER");
+    }
+
+    /** Who may use a feature; signIn opens everything again. */
+    protected void level(String feature, String level) {
+        jdbc.update("UPDATE control.feature SET level = ? WHERE code = ?", level, feature);
+    }
+
+    protected void choose(String feature, String user) {
+        jdbc.update(
+                "INSERT INTO control.feature_person (id, feature_code, user_id, created_by, created_at, updated_at)"
+                        + " VALUES (gen_random_uuid(), ?, ?::uuid, gen_random_uuid(), now(), now())",
+                feature,
+                userId(user));
     }
 
     protected String userId(String user) {

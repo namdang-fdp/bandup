@@ -495,4 +495,23 @@ class SpeakingSessionTest extends SpeakingTestBase {
         assertThat(room("/sessions/" + id + "/end", sample.path("end")).status()).isEqualTo(200);
         assertThat(read(id).path("seconds").asInt()).isEqualTo(640);
     }
+
+    @Test
+    void whoIsInsideFinishesAfterTheRoomWasSwitchedOff() {
+        String session = begun().path("id").asString();
+        entered(session);
+        level("SPEAKING_ROOM", "OFF");
+        assertThat(ticket(session)).as("a lost connection may come back").isNotBlank();
+        String test = published(vstepSpeaking());
+        assertThat(begin("learner", test, "EXAM", null).error()).isEqualTo("SPEAKING_UNAVAILABLE");
+        assertThat(end(session, "COMPLETED").status()).isEqualTo(200);
+
+        level("SPEAKING_ROOM", "EVERYONE");
+        String waiting = begun().path("id").asString();
+        level("SPEAKING_ROOM", "CHOSEN");
+        assertThat(of("learner", "POST", waiting, "/ticket").error())
+                .isEqualTo("SPEAKING_UNAVAILABLE");
+        choose("SPEAKING_ROOM", "learner");
+        assertThat(ticket(waiting)).isNotBlank();
+    }
 }
