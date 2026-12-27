@@ -9,12 +9,16 @@ import com.bandup.modules.practice.attempt.dto.response.AttemptPaperResponse;
 import com.bandup.modules.practice.attempt.dto.response.AttemptResponse;
 import com.bandup.modules.practice.attempt.dto.response.AttemptResultResponse;
 import com.bandup.modules.practice.attempt.dto.response.AttemptSummaryResponse;
+import com.bandup.modules.practice.attempt.entity.Attempt;
 import com.bandup.modules.practice.attempt.enumType.AttemptMode;
+import com.bandup.modules.practice.enumType.Skill;
 import com.bandup.modules.practice.scoring.dto.response.GradingResponse;
 import com.bandup.modules.practice.scoring.entity.WritingGrade;
 
 import org.springframework.data.domain.Page;
 
+import java.time.Instant;
+import java.util.List;
 import java.util.UUID;
 
 /** Learners see their own attempts only; any other id is NOT_FOUND. */
@@ -50,4 +54,24 @@ public interface AttemptService {
     Page<AttemptSummaryResponse> list(UUID actorId, ListAttemptsRequest request);
 
     void abandon(UUID actorId, UUID attemptId);
+
+    // Mock exams. Their slice keeps the time, so the methods above refuse one that is running.
+
+    /** Takes every part of the test. No part is open yet. Nobody can have two running exams. */
+    Attempt startExam(UUID actorId, UUID testId);
+
+    /** The learner's own mock exam. Its row stays locked until the transaction ends. */
+    Attempt lockExam(UUID actorId, UUID attemptId);
+
+    /** For jobs, which act for nobody. */
+    Attempt lockExam(UUID attemptId);
+
+    /** Saves answers to one skill only. A question of another one is INVALID_REQUEST. */
+    void write(Attempt attempt, Skill skill, List<SaveAnswersRequest.AnswerItem> answers);
+
+    /**
+     * Hands in listening, reading and writing: grades them and tells other modules. Does nothing
+     * when that happened before.
+     */
+    void finish(Attempt attempt, Instant submittedAt);
 }

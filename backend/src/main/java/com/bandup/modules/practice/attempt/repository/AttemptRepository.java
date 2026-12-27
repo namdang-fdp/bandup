@@ -54,6 +54,7 @@ public interface AttemptRepository extends JpaRepository<Attempt, UUID> {
             WHERE s.attempt.userId = :userId
               AND s.attempt.testId IN :testIds
               AND s.attempt.submittedAt IS NOT NULL
+              AND s.submittedAt IS NOT NULL
             """)
     Set<String> findSubmittedParts(UUID userId, Collection<UUID> testIds);
 
