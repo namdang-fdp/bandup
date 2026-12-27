@@ -105,6 +105,56 @@ def costs_router() -> APIRouter:
     return router
 
 
+def usage_router() -> APIRouter:
+    router = internal_router()
+
+    @router.get("/usage")
+    async def usage(
+        request: Request,
+        start: Annotated[AwareDatetime, Query(alias="from")],
+        end: Annotated[AwareDatetime, Query(alias="to")],
+        user_id: Annotated[UUID | None, Query(alias="userId")] = None,
+    ) -> dict[str, Any]:
+        """What administrators see. Numbers only, never what somebody wrote or said."""
+        _check_window(start, end)
+        ledger: Ledger = request.app.state.ledger
+        return ok(
+            [
+                {
+                    "day": row.day.isoformat(),
+                    "feature": row.feature,
+                    "provider": row.provider,
+                    "model": row.model,
+                    "unit": row.unit,
+                    "calls": row.calls,
+                    "failed": row.failed,
+                    "cost": _decimal(row.cost),
+                    "inputQuantity": row.input_quantity,
+                    "outputQuantity": row.output_quantity,
+                }
+                for row in await ledger.usage(start, end, user_id)
+            ]
+        )
+
+    @router.get("/usage/users")
+    async def users(
+        request: Request,
+        start: Annotated[AwareDatetime, Query(alias="from")],
+        end: Annotated[AwareDatetime, Query(alias="to")],
+        limit: Annotated[int, Query(ge=1, le=100)] = 10,
+    ) -> dict[str, Any]:
+        _check_window(start, end)
+        ledger: Ledger = request.app.state.ledger
+        return ok(
+            [
+                {"userId": str(row.user_id), "calls": row.calls, "cost": _decimal(row.cost)}
+                for row in await ledger.top_users(start, end, limit)
+            ]
+        )
+
+    return router
+
+
 def _check_window(start: datetime, end: datetime) -> None:
     if start >= end:
         raise ApiError(

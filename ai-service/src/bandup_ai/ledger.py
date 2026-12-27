@@ -10,7 +10,8 @@ from functools import wraps
 from typing import Any, cast
 from uuid import UUID
 
-from sqlalchemy import CursorResult, DateTime, ForeignKey, case, func, select, update
+from sqlalchemy import CursorResult, Date, DateTime, ForeignKey, case, func, select, update
+from sqlalchemy import cast as cast_column
 from sqlalchemy.dialects.postgresql import JSONB, distinct_on, insert
 from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, async_sessionmaker
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
@@ -78,15 +79,6 @@ class Attempt(Base):
     cached_input_quantity: Mapped[int | None]
 
 
-class BudgetAlert(Base):
-    __tablename__ = "budget_alert"
-    __table_args__ = {"schema": "ai_cost"}
-
-    month: Mapped[date] = mapped_column(primary_key=True)
-    threshold: Mapped[Decimal] = mapped_column(primary_key=True)
-    sent_at: Mapped[datetime]
-
-
 @dataclass(frozen=True)
 class Claim:
     """The right to run an operation. lease_until also proves that no later run took over."""
@@ -111,6 +103,27 @@ class CostRow:
     calls: int
     cost: Decimal
     unconfirmed_cost: Decimal
+
+
+@dataclass(frozen=True)
+class UsageRow:
+    day: date
+    feature: str
+    provider: str
+    model: str
+    unit: str
+    calls: int
+    failed: int
+    cost: Decimal
+    input_quantity: int
+    output_quantity: int
+
+
+@dataclass(frozen=True)
+class UserRow:
+    user_id: UUID
+    calls: int
+    cost: Decimal
 
 
 class FingerprintMismatch(Exception):
@@ -345,18 +358,48 @@ class Ledger:
             return [CostRow(*row) for row in rows]
 
     @_bounded
-    async def alert_sent(self, month: date, threshold: Decimal) -> bool:
+    async def usage(self, start: datetime, end: datetime, user_id: UUID | None) -> list[UsageRow]:
+        """Days are those of Vietnam. Of one person, or of everybody."""
+        day = cast_column(func.timezone("Asia/Ho_Chi_Minh", Attempt.started_at), Date)
+        failed = Attempt.status.in_(("FAILED", "UNKNOWN"))
+        keys = (day, Operation.feature, Price.provider, Price.model, Price.unit)
+        query = (
+            select(
+                *keys,
+                func.count(),
+                func.count().filter(failed),
+                func.sum(func.coalesce(Attempt.cost, Attempt.max_cost)),
+                func.coalesce(func.sum(Attempt.input_quantity), 0),
+                func.coalesce(func.sum(Attempt.output_quantity), 0),
+            )
+            .select_from(Attempt)
+            .join(Operation, Attempt.request_id == Operation.request_id)
+            .join(Price, Attempt.price_id == Price.id)
+            .where(Attempt.started_at >= start, Attempt.started_at < end)
+            .group_by(*keys)
+            .order_by(*keys)
+        )
+        if user_id is not None:
+            query = query.where(Operation.user_id == user_id)
         async with self._session() as db:
-            return await db.get(BudgetAlert, (month, threshold)) is not None
+            rows: Iterable[Any] = await db.execute(query)
+            return [UsageRow(*row) for row in rows]
 
     @_bounded
-    async def record_alert(self, month: date, threshold: Decimal) -> None:
-        async with self._session.begin() as db:
-            await db.execute(
-                insert(BudgetAlert)
-                .values(month=month, threshold=threshold, sent_at=func.clock_timestamp())
-                .on_conflict_do_nothing()
+    async def top_users(self, start: datetime, end: datetime, limit: int) -> list[UserRow]:
+        """Who cost the most, for whatever feature."""
+        cost = func.sum(func.coalesce(Attempt.cost, Attempt.max_cost))
+        async with self._session() as db:
+            rows = await db.execute(
+                select(Operation.user_id, func.count(), cost)
+                .select_from(Attempt)
+                .join(Operation, Attempt.request_id == Operation.request_id)
+                .where(Attempt.started_at >= start, Attempt.started_at < end)
+                .group_by(Operation.user_id)
+                .order_by(cost.desc(), Operation.user_id)
+                .limit(limit)
             )
+            return [UserRow(*row) for row in rows]
 
     @_bounded
     async def purge_results(self, before: datetime) -> int:
