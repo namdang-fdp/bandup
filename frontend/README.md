@@ -298,6 +298,26 @@ the review have no sidebar, so they live outside `(menu)`.
   `PLACEMENT`: no clock, once per paper, and submitting leads back to `/placement`. Whoever has
   `content:publish` picks the papers at the bottom of that page.
 
+## Mock exam
+
+`/mock-exams` lists the tests with all four skills, `/mock-exams/tests/[testId]` is the lobby, `/mock-exams/[id]`
+the exam itself, `/mock-exams/[id]/room` its speaking room and `/mock-exams/[id]/result` the result
+([design](../docs/superpowers/specs/2026-12-27-band-53-mock-exam-design.md)). The code is in
+`features/practice/components/mock-exam/`. An exam is an attempt with mode `MOCK_EXAM`, so it is in the history,
+and `utils/attempt-links.ts` knows which page an attempt opens.
+
+- Spring says which stage the exam is in and until when. The page only shows it. `keepExam` in `hooks/use-mock-exam.ts`
+  keeps the newest state by `serverNow`, so that a late answer never opens a closed part again.
+- Answers go through the same `use-answers.ts` as in practice. At zero the page locks and sends what is left
+  together with the order to hand in the part, which Spring takes for five more seconds.
+- `recordings.tsx` plays the recordings in order. There is nothing to press but the volume. After a reload it goes
+  on where the clock of the server is. A browser that wants a click first gets a button.
+- The paper of an exam has no links to recordings. Each one comes from its own route, which notes the start.
+- Never ask for `/attempts/{id}/result`, `/paper` or `/submit` during an exam. Spring refuses them.
+- While the exam is open `<html>` has `data-still`: no animation and no transition, only the clock moves.
+- `practice` does not import `speaking`. The pages in `src/app` put the microphone check and the room in.
+- There is an overall score only when all four skills have one. Everything converted is marked as an estimate.
+
 ## Listening
 
 `features/practice/` also has the library of clips (`/listening`: short lessons and the listening parts
