@@ -15780,7 +15780,7 @@
                 }
               }
             },
-            "description" : "Wrong Origin or CSRF token"
+            "description" : "Wrong Origin or CSRF token, or FEATURE_CLOSED"
           },
           "404" : {
             "content" : {
@@ -33277,7 +33277,7 @@
           },
           "feature" : {
             "type" : "string",
-            "enum" : [ "ROOMS", "CALLS", "AI", "SPEAKING_ROOM", "WRITING_GRADING", "IDEA_FEEDBACK", "SHADOWING", "TEST_IMPORT", "TEST_GENERATION", "TRANSCRIPT_DRAFT", "SIGN_UP" ]
+            "enum" : [ "ROOMS", "CALLS", "AI", "SPEAKING_ROOM", "WRITING_GRADING", "IDEA_FEEDBACK", "SHADOWING", "TEST_IMPORT", "TEST_GENERATION", "TRANSCRIPT_DRAFT", "MOCK_EXAM", "SIGN_UP" ]
           },
           "note" : {
             "type" : [ "string", "null" ]
@@ -33294,7 +33294,7 @@
         "properties" : {
           "code" : {
             "type" : "string",
-            "enum" : [ "ROOMS", "CALLS", "AI", "SPEAKING_ROOM", "WRITING_GRADING", "IDEA_FEEDBACK", "SHADOWING", "TEST_IMPORT", "TEST_GENERATION", "TRANSCRIPT_DRAFT", "SIGN_UP" ]
+            "enum" : [ "ROOMS", "CALLS", "AI", "SPEAKING_ROOM", "WRITING_GRADING", "IDEA_FEEDBACK", "SHADOWING", "TEST_IMPORT", "TEST_GENERATION", "TRANSCRIPT_DRAFT", "MOCK_EXAM", "SIGN_UP" ]
           },
           "level" : {
             "type" : "string",
@@ -33302,7 +33302,7 @@
           },
           "parent" : {
             "type" : [ "string", "null" ],
-            "enum" : [ "ROOMS", "CALLS", "AI", "SPEAKING_ROOM", "WRITING_GRADING", "IDEA_FEEDBACK", "SHADOWING", "TEST_IMPORT", "TEST_GENERATION", "TRANSCRIPT_DRAFT", "SIGN_UP" ]
+            "enum" : [ "ROOMS", "CALLS", "AI", "SPEAKING_ROOM", "WRITING_GRADING", "IDEA_FEEDBACK", "SHADOWING", "TEST_IMPORT", "TEST_GENERATION", "TRANSCRIPT_DRAFT", "MOCK_EXAM", "SIGN_UP" ]
           },
           "people" : {
             "type" : "integer",

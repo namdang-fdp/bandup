@@ -23,6 +23,9 @@ public interface ControlApi {
     String TEST_GENERATION = "TEST_GENERATION";
     String TRANSCRIPT_DRAFT = "TRANSCRIPT_DRAFT";
 
+    /** Starting a whole test. An exam under way goes on, with its speaking part. */
+    String MOCK_EXAM = "MOCK_EXAM";
+
     /** All AI at once. The features above that use it are closed with it. */
     String AI = "AI";
 

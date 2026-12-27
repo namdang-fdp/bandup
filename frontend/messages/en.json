@@ -5559,6 +5559,7 @@
                 "TEST_IMPORT": "Reading tests from files",
                 "TEST_GENERATION": "Making tests with AI",
                 "TRANSCRIPT_DRAFT": "Drafting transcripts",
+                "MOCK_EXAM": "Mock exams",
                 "SIGN_UP": "Sign-ups"
             },
             "text": {
@@ -5572,6 +5573,7 @@
                 "TEST_IMPORT": "People send files, BandUp copies them into a draft.",
                 "TEST_GENERATION": "For content reviewers.",
                 "TRANSCRIPT_DRAFT": "Writes down the audio of a listening lesson.",
+                "MOCK_EXAM": "Whole tests with all four skills. An exam under way can still finish.",
                 "SIGN_UP": "While off, nobody can make a new account. Everybody else still signs in."
             }
         },

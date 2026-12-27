@@ -8,6 +8,7 @@ import org.springframework.http.HttpStatus;
 
 @RequiredArgsConstructor
 public enum MockExamError implements ErrorCode {
+    FEATURE_CLOSED(HttpStatus.FORBIDDEN, "Mock exams are not open to this learner"),
     TEST_NOT_FULL(HttpStatus.CONFLICT, "Only a test with every part can be a mock exam"),
     EXAM_ALREADY_RUNNING(HttpStatus.CONFLICT, "Another mock exam is running"),
     EXAM_ON_BREAK(HttpStatus.CONFLICT, "The next part has not started yet"),

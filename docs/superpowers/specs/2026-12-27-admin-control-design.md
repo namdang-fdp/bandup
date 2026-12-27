@@ -43,6 +43,7 @@ Ba mức: `OFF`, `CHOSEN`, `EVERYONE`. Danh sách người giữ riêng, nên đ
 | `TEST_IMPORT` | AI đọc đề từ file | Mọi người |
 | `TEST_GENERATION` | AI sinh đề | Mọi người |
 | `TRANSCRIPT_DRAFT` | AI viết transcript | Mọi người |
+| `MOCK_EXAM` | Thi thử (BAND-53), chặn lúc bắt đầu, đang thi thì thi hết | Mọi người |
 | `AI` | Công tắc tổng của AI | Mọi người (chỉ có bật và tắt) |
 | `SIGN_UP` | Đăng ký mới | Mọi người (chỉ có bật và tắt) |
 

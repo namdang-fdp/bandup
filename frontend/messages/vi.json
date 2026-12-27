@@ -5559,6 +5559,7 @@
                 "TEST_IMPORT": "Đọc đề từ file",
                 "TEST_GENERATION": "Tạo đề bằng AI",
                 "TRANSCRIPT_DRAFT": "Chép lời bài nghe",
+                "MOCK_EXAM": "Thi thử",
                 "SIGN_UP": "Nhận đăng ký"
             },
             "text": {
@@ -5572,6 +5573,7 @@
                 "TEST_IMPORT": "Người dùng gửi file, BandUp chép thành đề nháp.",
                 "TEST_GENERATION": "Dành cho người duyệt nội dung.",
                 "TRANSCRIPT_DRAFT": "Chép lời audio khi soạn bài nghe.",
+                "MOCK_EXAM": "Thi trọn đề bốn kỹ năng. Tắt thì ai đang thi vẫn thi hết.",
                 "SIGN_UP": "Tắt thì không ai tạo được tài khoản mới. Người đã có tài khoản vẫn đăng nhập."
             }
         },

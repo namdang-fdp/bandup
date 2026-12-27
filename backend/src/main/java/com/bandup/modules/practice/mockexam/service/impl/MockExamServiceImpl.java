@@ -7,6 +7,7 @@ import com.bandup.infrastructure.ratelimit.RateLimiter;
 import com.bandup.modules.content.api.ContentApi;
 import com.bandup.modules.content.api.dto.ExamPaper;
 import com.bandup.modules.content.api.dto.TestOutline;
+import com.bandup.modules.control.api.ControlApi;
 import com.bandup.modules.practice.attempt.dto.request.SaveAnswersRequest;
 import com.bandup.modules.practice.attempt.dto.request.SaveAnswersRequest.AnswerItem;
 import com.bandup.modules.practice.attempt.entity.Attempt;
@@ -79,6 +80,7 @@ public class MockExamServiceImpl implements MockExamService {
     ExamSpeakingService speaking;
     ScoringService scoring;
     ContentApi content;
+    ControlApi control;
     MockExamMapper mapper;
     RateLimiter limiter;
     TransactionTemplate transaction;
@@ -124,6 +126,9 @@ public class MockExamServiceImpl implements MockExamService {
     @Override
     public MockExamResponse start(UUID actorId, UUID testId) {
         limiter.check(START_LIMIT, actorId);
+        // Only here, so an exam under way is never lost.
+        if (!control.open(ControlApi.MOCK_EXAM, actorId))
+            throw new ApiException(MockExamError.FEATURE_CLOSED, null);
         full(testId);
         // One that nobody came back to may be over without the job knowing yet.
         transaction.executeWithoutResult(status -> current(actorId));

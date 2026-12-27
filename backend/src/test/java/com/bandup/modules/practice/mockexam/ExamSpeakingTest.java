@@ -393,4 +393,17 @@ class ExamSpeakingTest extends MockExamTestBase {
         assertThat(rows("speaking_session")).isZero();
         assertThat(result(exam).path("scores")).hasSize(3);
     }
+
+    @Test
+    void theExamSaysThatTheRoomIsSwitchedOff() {
+        String exam = handedIn();
+        level("SPEAKING_ROOM", "OFF");
+        assertThat(state(exam).at("/speaking/access").asString()).isEqualTo("OFF");
+        int before = uses();
+        assertThat(room("learner", exam).error()).isEqualTo("SPEAKING_UNAVAILABLE");
+        assertThat(uses()).isEqualTo(before);
+        assertThat(speakingState(exam)).isEqualTo("READY");
+        level("SPEAKING_ROOM", "EVERYONE");
+        opened(exam);
+    }
 }

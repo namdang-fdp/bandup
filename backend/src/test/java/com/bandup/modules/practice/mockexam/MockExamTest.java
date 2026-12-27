@@ -303,6 +303,22 @@ class MockExamTest extends MockExamTestBase {
     }
 
     @Test
+    void whoIsInAnExamFinishesAfterItWasSwitchedOff() {
+        String test = fullTest();
+        String exam = begun("learner", test);
+        level("MOCK_EXAM", "OFF");
+        assertThat(begin("other", test).error()).isEqualTo("FEATURE_CLOSED");
+        through(exam);
+        assertThat(look("learner", exam, "/result").status()).isEqualTo(200);
+        assertThat(begin("learner", test).error()).isEqualTo("FEATURE_CLOSED");
+
+        level("MOCK_EXAM", "CHOSEN");
+        choose("MOCK_EXAM", "other");
+        assertThat(begin("learner", test).error()).isEqualTo("FEATURE_CLOSED");
+        begun("other", test);
+    }
+
+    @Test
     void anExamNobodyCameBackToDoesNotBlockTheNextOne() {
         String test = fullTest();
         String exam = begun("learner", test);

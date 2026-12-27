@@ -8457,18 +8457,18 @@ export interface components {
             /** Format: date-time */
             endsAt: string | null;
             /** @enum {string} */
-            feature: "ROOMS" | "CALLS" | "AI" | "SPEAKING_ROOM" | "WRITING_GRADING" | "IDEA_FEEDBACK" | "SHADOWING" | "TEST_IMPORT" | "TEST_GENERATION" | "TRANSCRIPT_DRAFT" | "SIGN_UP";
+            feature: "ROOMS" | "CALLS" | "AI" | "SPEAKING_ROOM" | "WRITING_GRADING" | "IDEA_FEEDBACK" | "SHADOWING" | "TEST_IMPORT" | "TEST_GENERATION" | "TRANSCRIPT_DRAFT" | "MOCK_EXAM" | "SIGN_UP";
             note: string | null;
             /** Format: uuid */
             userId: string;
         };
         FeatureResponse: {
             /** @enum {string} */
-            code: "ROOMS" | "CALLS" | "AI" | "SPEAKING_ROOM" | "WRITING_GRADING" | "IDEA_FEEDBACK" | "SHADOWING" | "TEST_IMPORT" | "TEST_GENERATION" | "TRANSCRIPT_DRAFT" | "SIGN_UP";
+            code: "ROOMS" | "CALLS" | "AI" | "SPEAKING_ROOM" | "WRITING_GRADING" | "IDEA_FEEDBACK" | "SHADOWING" | "TEST_IMPORT" | "TEST_GENERATION" | "TRANSCRIPT_DRAFT" | "MOCK_EXAM" | "SIGN_UP";
             /** @enum {string} */
             level: "OFF" | "CHOSEN" | "EVERYONE";
             /** @enum {string|null} */
-            parent: "ROOMS" | "CALLS" | "AI" | "SPEAKING_ROOM" | "WRITING_GRADING" | "IDEA_FEEDBACK" | "SHADOWING" | "TEST_IMPORT" | "TEST_GENERATION" | "TRANSCRIPT_DRAFT" | "SIGN_UP" | null;
+            parent: "ROOMS" | "CALLS" | "AI" | "SPEAKING_ROOM" | "WRITING_GRADING" | "IDEA_FEEDBACK" | "SHADOWING" | "TEST_IMPORT" | "TEST_GENERATION" | "TRANSCRIPT_DRAFT" | "MOCK_EXAM" | "SIGN_UP" | null;
             /** Format: int64 */
             people: number;
             personal: boolean;
@@ -24883,7 +24883,7 @@ export interface operations {
                     "*/*": components["schemas"]["ApiResponseMockExamResponse"];
                 };
             };
-            /** @description Wrong Origin or CSRF token */
+            /** @description Wrong Origin or CSRF token, or FEATURE_CLOSED */
             403: {
                 headers: {
                     [name: string]: unknown;

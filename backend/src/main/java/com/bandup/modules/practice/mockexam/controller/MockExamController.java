@@ -96,7 +96,7 @@ public class MockExamController {
                 description = "Invalid session"),
         @io.swagger.v3.oas.annotations.responses.ApiResponse(
                 responseCode = "403",
-                description = "Wrong Origin or CSRF token"),
+                description = "Wrong Origin or CSRF token, or FEATURE_CLOSED"),
         @io.swagger.v3.oas.annotations.responses.ApiResponse(
                 responseCode = "404",
                 description = "Unknown or unpublished test"),
