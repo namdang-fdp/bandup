@@ -24049,6 +24049,22 @@
             "enum" : [ "LISTENING", "READING", "WRITING", "SPEAKING" ]
           }
         }, {
+          "in" : "query",
+          "name" : "topic",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "enum" : [ "EDUCATION", "ENVIRONMENT", "TECHNOLOGY", "HEALTH", "TRAVEL", "FAMILY", "WORK", "SOCIETY", "CULTURE", "SCIENCE", "HISTORY", "NATURE", "OTHER" ]
+          }
+        }, {
+          "in" : "query",
+          "name" : "difficulty",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "enum" : [ "EASY", "MEDIUM", "HARD" ]
+          }
+        }, {
           "description" : "Part of the title, in any case",
           "in" : "query",
           "name" : "title",
@@ -31378,6 +31394,10 @@
           "description" : {
             "type" : [ "string", "null" ]
           },
+          "difficulty" : {
+            "type" : [ "string", "null" ],
+            "enum" : [ "EASY", "MEDIUM", "HARD" ]
+          },
           "durationSeconds" : {
             "type" : [ "integer", "null" ],
             "format" : "int32"
@@ -31405,9 +31425,13 @@
           },
           "title" : {
             "type" : "string"
+          },
+          "topic" : {
+            "type" : [ "string", "null" ],
+            "enum" : [ "EDUCATION", "ENVIRONMENT", "TECHNOLOGY", "HEALTH", "TRAVEL", "FAMILY", "WORK", "SOCIETY", "CULTURE", "SCIENCE", "HISTORY", "NATURE", "OTHER" ]
           }
         },
-        "required" : [ "at", "description", "durationSeconds", "examCode", "kind", "sections", "sourceRef", "sourceType", "title" ]
+        "required" : [ "at", "description", "difficulty", "durationSeconds", "examCode", "kind", "sections", "sourceRef", "sourceType", "title", "topic" ]
       },
       "Principal" : {
         "type" : "object",
@@ -32856,6 +32880,11 @@
             "minLength" : 0,
             "pattern" : "[^\\x00\\p{Cs}]*"
           },
+          "difficulty" : {
+            "type" : "string",
+            "description" : "Among tests of the same exam. Leave it out when you cannot tell",
+            "enum" : [ "EASY", "MEDIUM", "HARD" ]
+          },
           "durationSeconds" : {
             "type" : "integer",
             "format" : "int32",
@@ -32893,6 +32922,11 @@
             "maxLength" : 200,
             "minLength" : 0,
             "pattern" : "[^\\p{Cntrl}\\p{Cs}]*"
+          },
+          "topic" : {
+            "type" : "string",
+            "description" : "What most of it is about. Leave it out when it has no single topic",
+            "enum" : [ "EDUCATION", "ENVIRONMENT", "TECHNOLOGY", "HEALTH", "TRAVEL", "FAMILY", "WORK", "SOCIETY", "CULTURE", "SCIENCE", "HISTORY", "NATURE", "OTHER" ]
           }
         },
         "required" : [ "examCode", "kind", "sourceType", "title" ]
@@ -34606,6 +34640,10 @@
           "description" : {
             "type" : [ "string", "null" ]
           },
+          "difficulty" : {
+            "type" : [ "string", "null" ],
+            "enum" : [ "EASY", "MEDIUM", "HARD" ]
+          },
           "durationSeconds" : {
             "type" : [ "integer", "null" ],
             "format" : "int32"
@@ -34657,9 +34695,13 @@
           },
           "title" : {
             "type" : "string"
+          },
+          "topic" : {
+            "type" : [ "string", "null" ],
+            "enum" : [ "EDUCATION", "ENVIRONMENT", "TECHNOLOGY", "HEALTH", "TRAVEL", "FAMILY", "WORK", "SOCIETY", "CULTURE", "SCIENCE", "HISTORY", "NATURE", "OTHER" ]
           }
         },
-        "required" : [ "createdBy", "createdByName", "derivedFromTestId", "description", "durationSeconds", "editVersion", "examCode", "id", "kind", "problems", "publishedAt", "sections", "sourceRef", "sourceType", "status", "title" ]
+        "required" : [ "createdBy", "createdByName", "derivedFromTestId", "description", "difficulty", "durationSeconds", "editVersion", "examCode", "id", "kind", "problems", "publishedAt", "sections", "sourceRef", "sourceType", "status", "title", "topic" ]
       },
       "TestDraftSection" : {
         "type" : "object",
@@ -34845,6 +34887,10 @@
           "description" : {
             "type" : [ "string", "null" ]
           },
+          "difficulty" : {
+            "type" : [ "string", "null" ],
+            "enum" : [ "EASY", "MEDIUM", "HARD" ]
+          },
           "durationSeconds" : {
             "type" : "integer",
             "format" : "int32"
@@ -34880,9 +34926,13 @@
           },
           "title" : {
             "type" : "string"
+          },
+          "topic" : {
+            "type" : [ "string", "null" ],
+            "enum" : [ "EDUCATION", "ENVIRONMENT", "TECHNOLOGY", "HEALTH", "TRAVEL", "FAMILY", "WORK", "SOCIETY", "CULTURE", "SCIENCE", "HISTORY", "NATURE", "OTHER" ]
           }
         },
-        "required" : [ "aiGenerated", "coverUrl", "description", "durationSeconds", "examCode", "id", "kind", "publishedAt", "sections", "skills", "title" ]
+        "required" : [ "aiGenerated", "coverUrl", "description", "difficulty", "durationSeconds", "examCode", "id", "kind", "publishedAt", "sections", "skills", "title", "topic" ]
       },
       "TestOverviewSection" : {
         "type" : "object",
@@ -35374,6 +35424,10 @@
             "type" : [ "string", "null" ],
             "description" : "The uploaded picture of its first part with one. Signed; works for one hour"
           },
+          "difficulty" : {
+            "type" : [ "string", "null" ],
+            "enum" : [ "EASY", "MEDIUM", "HARD" ]
+          },
           "durationSeconds" : {
             "type" : "integer",
             "format" : "int32"
@@ -35403,9 +35457,13 @@
           },
           "title" : {
             "type" : "string"
+          },
+          "topic" : {
+            "type" : [ "string", "null" ],
+            "enum" : [ "EDUCATION", "ENVIRONMENT", "TECHNOLOGY", "HEALTH", "TRAVEL", "FAMILY", "WORK", "SOCIETY", "CULTURE", "SCIENCE", "HISTORY", "NATURE", "OTHER" ]
           }
         },
-        "required" : [ "aiGenerated", "coverUrl", "durationSeconds", "examCode", "id", "kind", "publishedAt", "skills", "title" ]
+        "required" : [ "aiGenerated", "coverUrl", "difficulty", "durationSeconds", "examCode", "id", "kind", "publishedAt", "skills", "title", "topic" ]
       },
       "TimerActionRequest" : {
         "type" : "object",

@@ -8401,6 +8401,8 @@ export interface components {
              */
             at: string;
             description: string | null;
+            /** @enum {string|null} */
+            difficulty: "EASY" | "MEDIUM" | "HARD" | null;
             /** Format: int32 */
             durationSeconds: number | null;
             /** @enum {string} */
@@ -8412,6 +8414,8 @@ export interface components {
             /** @enum {string} */
             sourceType: "OFFICIAL_SAMPLE" | "BOOK" | "COMMUNITY" | "AI_GENERATED" | "CRAWLED";
             title: string;
+            /** @enum {string|null} */
+            topic: "EDUCATION" | "ENVIRONMENT" | "TECHNOLOGY" | "HEALTH" | "TRAVEL" | "FAMILY" | "WORK" | "SOCIETY" | "CULTURE" | "SCIENCE" | "HISTORY" | "NATURE" | "OTHER" | null;
         };
         Principal: {
             /** @enum {string} */
@@ -9113,6 +9117,11 @@ export interface components {
         };
         SaveTestRequest: {
             description?: string;
+            /**
+             * @description Among tests of the same exam. Leave it out when you cannot tell
+             * @enum {string}
+             */
+            difficulty?: "EASY" | "MEDIUM" | "HARD";
             /** Format: int32 */
             durationSeconds?: number;
             /** @enum {string} */
@@ -9124,6 +9133,11 @@ export interface components {
             /** @enum {string} */
             sourceType: "OFFICIAL_SAMPLE" | "BOOK" | "COMMUNITY" | "AI_GENERATED" | "CRAWLED";
             title: string;
+            /**
+             * @description What most of it is about. Leave it out when it has no single topic
+             * @enum {string}
+             */
+            topic?: "EDUCATION" | "ENVIRONMENT" | "TECHNOLOGY" | "HEALTH" | "TRAVEL" | "FAMILY" | "WORK" | "SOCIETY" | "CULTURE" | "SCIENCE" | "HISTORY" | "NATURE" | "OTHER";
         };
         SavedAnswer: {
             /**
@@ -9864,6 +9878,8 @@ export interface components {
             /** Format: uuid */
             derivedFromTestId: string | null;
             description: string | null;
+            /** @enum {string|null} */
+            difficulty: "EASY" | "MEDIUM" | "HARD" | null;
             /** Format: int32 */
             durationSeconds: number | null;
             /**
@@ -9888,6 +9904,8 @@ export interface components {
             /** @enum {string} */
             status: "DRAFT" | "IN_REVIEW" | "PUBLISHED" | "ARCHIVED";
             title: string;
+            /** @enum {string|null} */
+            topic: "EDUCATION" | "ENVIRONMENT" | "TECHNOLOGY" | "HEALTH" | "TRAVEL" | "FAMILY" | "WORK" | "SOCIETY" | "CULTURE" | "SCIENCE" | "HISTORY" | "NATURE" | "OTHER" | null;
         };
         TestDraftSection: {
             content: components["schemas"]["TestDraftSectionContent"];
@@ -9943,6 +9961,8 @@ export interface components {
             /** @description The uploaded picture of its first part with one. Signed; works for one hour */
             coverUrl: string | null;
             description: string | null;
+            /** @enum {string|null} */
+            difficulty: "EASY" | "MEDIUM" | "HARD" | null;
             /** Format: int32 */
             durationSeconds: number;
             /** @enum {string} */
@@ -9956,6 +9976,8 @@ export interface components {
             sections: components["schemas"]["TestOverviewSection"][];
             skills: ("LISTENING" | "READING" | "WRITING" | "SPEAKING")[];
             title: string;
+            /** @enum {string|null} */
+            topic: "EDUCATION" | "ENVIRONMENT" | "TECHNOLOGY" | "HEALTH" | "TRAVEL" | "FAMILY" | "WORK" | "SOCIETY" | "CULTURE" | "SCIENCE" | "HISTORY" | "NATURE" | "OTHER" | null;
         };
         TestOverviewSection: {
             /** Format: int32 */
@@ -10129,6 +10151,8 @@ export interface components {
             aiGenerated: boolean;
             /** @description The uploaded picture of its first part with one. Signed; works for one hour */
             coverUrl: string | null;
+            /** @enum {string|null} */
+            difficulty: "EASY" | "MEDIUM" | "HARD" | null;
             /** Format: int32 */
             durationSeconds: number;
             /** @enum {string} */
@@ -10141,6 +10165,8 @@ export interface components {
             publishedAt: string;
             skills: ("LISTENING" | "READING" | "WRITING" | "SPEAKING")[];
             title: string;
+            /** @enum {string|null} */
+            topic: "EDUCATION" | "ENVIRONMENT" | "TECHNOLOGY" | "HEALTH" | "TRAVEL" | "FAMILY" | "WORK" | "SOCIETY" | "CULTURE" | "SCIENCE" | "HISTORY" | "NATURE" | "OTHER" | null;
         };
         TimerActionRequest: {
             /** @enum {string} */
@@ -30094,6 +30120,8 @@ export interface operations {
                 kind?: "FULL" | "SKILL" | "PART";
                 /** @description Tests with at least one part of this skill */
                 skill?: "LISTENING" | "READING" | "WRITING" | "SPEAKING";
+                topic?: "EDUCATION" | "ENVIRONMENT" | "TECHNOLOGY" | "HEALTH" | "TRAVEL" | "FAMILY" | "WORK" | "SOCIETY" | "CULTURE" | "SCIENCE" | "HISTORY" | "NATURE" | "OTHER";
+                difficulty?: "EASY" | "MEDIUM" | "HARD";
                 /** @description Part of the title, in any case */
                 title?: string;
                 /** @description First page is 0; default 0 */
