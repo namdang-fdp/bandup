@@ -4574,7 +4574,7 @@ export interface paths {
         put?: never;
         /**
          * Say that a page is open
-         * @description Every 20 seconds while the tab is visible. The answer says which features are open to this person and whether there is a notice for everybody. Needs Origin and X-XSRF-TOKEN.
+         * @description Every 20 seconds while the tab is visible. The answer says which features are open to this person and whether there is a notice for everybody. Visits of administrators are not counted. Needs Origin and X-XSRF-TOKEN.
          */
         post: operations["pulse"];
         delete?: never;

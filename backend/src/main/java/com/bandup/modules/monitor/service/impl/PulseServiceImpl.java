@@ -33,7 +33,22 @@ public class PulseServiceImpl implements PulseService {
 
     @Override
     @Transactional
-    public PulseResponse pulse(UUID userId, String page) {
+    public PulseResponse pulse(UUID userId, String page, boolean manager) {
+        // Who runs the site is not one of the people it counts.
+        if (!manager) keep(userId, page);
+        return new PulseResponse(
+                control.openTo(userId),
+                control.announcement()
+                        .map(notice ->
+                                new PulseResponse.Notice(
+                                        notice.id(),
+                                        notice.text(),
+                                        notice.textEn(),
+                                        notice.endsAt()))
+                        .orElse(null));
+    }
+
+    private void keep(UUID userId, String page) {
         var now = Instant.now();
         var gone = now.minus(GONE);
         String clean = PagePolicy.clean(page);
@@ -51,15 +66,5 @@ public class PulseServiceImpl implements PulseService {
         var today = VietnamPolicy.day(now);
         days.insertIfAbsent(today, userId, now);
         days.touch(today, userId, now, gone);
-        return new PulseResponse(
-                control.openTo(userId),
-                control.announcement()
-                        .map(notice ->
-                                new PulseResponse.Notice(
-                                        notice.id(),
-                                        notice.text(),
-                                        notice.textEn(),
-                                        notice.endsAt()))
-                        .orElse(null));
     }
 }

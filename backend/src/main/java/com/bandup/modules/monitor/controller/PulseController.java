@@ -40,7 +40,7 @@ public class PulseController {
     @Operation(
             summary = "Say that a page is open",
             description =
-                    "Every 20 seconds while the tab is visible. The answer says which features are open to this person and whether there is a notice for everybody. Needs Origin and X-XSRF-TOKEN.")
+                    "Every 20 seconds while the tab is visible. The answer says which features are open to this person and whether there is a notice for everybody. Visits of administrators are not counted. Needs Origin and X-XSRF-TOKEN.")
     @io.swagger.v3.oas.annotations.responses.ApiResponse(
             responseCode = "200",
             description = "What is open now")
@@ -53,6 +53,8 @@ public class PulseController {
     public ApiResponse<PulseResponse> pulse(
             @Parameter(hidden = true) @AuthenticationPrincipal Principal user,
             @Valid @RequestBody PulseRequest request) {
-        return ApiResponse.ok(pulses.pulse(user.id(), request.page()));
+        return ApiResponse.ok(
+                pulses.pulse(
+                        user.id(), request.page(), user.permissions().contains("user:manage")));
     }
 }

@@ -6,5 +6,5 @@ import java.util.UUID;
 
 public interface PulseService {
     /** Notes that this person has the page open, and says what is open to them. */
-    PulseResponse pulse(UUID userId, String page);
+    PulseResponse pulse(UUID userId, String page, boolean manager);
 }

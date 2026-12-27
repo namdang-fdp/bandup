@@ -206,6 +206,13 @@ class MonitorTest {
     }
 
     @Test
+    void whoManagesIsNotCounted() {
+        assertThat(pulse("admin", "/admin").data().path("features").isEmpty()).isFalse();
+        assertThat(rows("visit")).isZero();
+        assertThat(rows("user_day")).isZero();
+    }
+
+    @Test
     void callsAreAddedUpByRoute() {
         api.send("GET", "/admin/people/" + UUID.randomUUID(), "admin", null);
         api.send("GET", "/admin/people/" + UUID.randomUUID(), "admin", null);
