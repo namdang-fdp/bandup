@@ -1,6 +1,6 @@
 # ADR-016 — Một cổng nhận chung cho mọi nội dung
 
-Accepted · 2026-12-26, bổ sung 2026-12-27 · BAND-100 đến BAND-103, BAND-105
+Accepted · 2026-12-26, bổ sung 2026-12-27 · BAND-100 đến BAND-103, BAND-105, BAND-106
 
 ## Bối cảnh
 
@@ -18,15 +18,27 @@ Cổng và module kia không chung transaction. Vì vậy `create` nhận mã m�
 
 **Mỗi loại tự nói ai được duyệt** (`reviewPermission`): đề, bộ thẻ, bài nghe là `content:review`; câu hỏi là `idea:manage`; bài blog là `blog:review`. Loại chỉ dành cho quản trị viên (câu hỏi, bài nghe) khai báo `bulkOnly`: quyền của ADMIN không bao giờ theo token ([ADR-002](002-session.md)), nên token nạp lớn, chỉ quản trị viên có, là thứ chứng minh.
 
-**MCP là một cửa vào nữa của cùng cổng này**, ở `/api/v1/mcp`, không phải một service riêng. Lớp `intake.mcp` gọi đúng các service mà controller gọi, nên luật chỉ có một chỗ. Bảy công cụ dùng chung cho mọi loại; thêm loại mới thì MCP tự có. Không công cụ nào đăng được. Bản stateless: không giữ phiên, không cần đổi proxy.
+**MCP là một cửa vào nữa của cùng cổng này**, ở `/api/v1/mcp`, không phải một service riêng. Lớp `intake.mcp` gọi đúng các service mà controller gọi, nên luật chỉ có một chỗ. Công cụ trong `intake.mcp` dùng chung cho mọi loại; thêm loại mới thì MCP tự có. Công cụ chỉ có nghĩa với một loại nằm ở module của loại đó, như `append_cards` và `lookup_terms` ở `vocabulary.mcp`. Không công cụ nào đăng được. Bản stateless: không giữ phiên, không cần đổi proxy.
 
 **Người gửi nói được chỗ mình không chắc** (BAND-105). Ghi chú là một `IntakeFinding` không chặn, mã `SENDER_NOTE`, nên mục có ghi chú tự rơi vào nhóm cần xem lại và không đăng theo cả lô. Ghi chú trống không vào hash, để lô gửi từ trước vẫn khớp.
 
 **Nội dung riêng của người gửi chỉ người đó biết** (BAND-105). `check` nhận `IntakeCheck.ownerId`: có thì so thêm với nháp và bộ thẻ của người đó, báo `DUPLICATE_OWN`. Lô xin duyệt thì để null, vì người duyệt đọc kết quả của lô; khi đó người gửi chỉ biết qua `check_package`.
 
+**Người gửi sửa được nội dung chưa đăng** (BAND-106). Trước đây sai một chỗ thì phải gửi lô mới và nháp cũ nằm lại. Loại nào cho sửa thì bean của nó là `IntakeEditor`, một `IntakeHandler` có thêm đọc lại, thay và xoá; hiện là `TEST` và `DECK`. Các luật:
+
+- Chỉ người gửi, và chỉ khi chưa đăng. Đã đăng hoặc đã gỡ thì sửa trên web.
+- `update_item` phải kèm `version` lấy từ `get_item`. Nội dung đã đổi trên web từ lúc đó thì bị từ chối, không ghi đè.
+- Dữ liệu mới bị kiểm như một mục mới. Không đạt thì không có gì thay đổi.
+- Mục đang chờ duyệt được rút về và gửi lại thành lần gửi mới, nên người duyệt không đăng nhầm bản chưa đọc.
+- `delete_draft` chỉ xoá bản nháp. Vẫn không công cụ nào đăng được.
+
+**Danh sách mục gửi được dưới dạng chuỗi JSON** (BAND-106), ở tham số `content`. Có app điền được một chuỗi từ file, nhờ vậy AI không phải viết lại từng chữ.
+
 ## Hệ quả và kiểm chứng
 
 - Thêm loại mới là viết một bean, không sửa `intake`. `PackageTest` chứng minh bằng một loại giả chỉ có trong code test. Năm loại thật: `TEST`, `DECK`, `IDEA_QUESTION`, `LESSON`, `POST`.
+- `lookup_terms` chỉ tìm trong bộ thẻ của người hỏi và thư viện chung, không lộ bộ thẻ riêng của người khác.
+- Token nay đọc lại, sửa và xoá được nháp mà chủ token đã gửi. Lộ token thì mất được những nháp đó, nên thu hồi ngay.
 - File không đi qua MCP. `prepare_upload` trả form đã ký để AI tự tải thẳng lên kho; AI không gọi được HTTP thì dùng [script](../../tools/intake/README.md).
 - Trạng thái của nội dung luôn hỏi trực tiếp module sở hữu, nên đăng lẻ ở trang cũ thì lô vẫn hiện đúng.
 - Schema `intake` phải có trước khi migration chạy trên server đã có dữ liệu: xem `deploy/README.md`.

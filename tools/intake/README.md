@@ -38,6 +38,18 @@ Test của script: `python3 -m unittest discover tools/intake`.
 
 Claude Code, Codex và Claude trên web nối được vào `/api/v1/mcp` với cùng token đó, không cần script. Cách nối ở trang `/account/tokens/connect` trên web. File không đi qua MCP: công cụ `prepare_upload` cho AI một chỗ để tự tải lên, nên AI phải chạy được lệnh trên máy. Nhiều đề hoặc nhiều file thì `send.py` nhanh hơn, và một lần gọi MCP chỉ chứa được chừng 1 MB.
 
+Sau khi gửi, AI còn làm được:
+
+| Việc | Công cụ |
+|---|---|
+| Đọc lại nội dung hiện tại của một mục | `get_item` |
+| Sửa một đề hoặc bộ thẻ chưa đăng | `update_item`, kèm `version` từ `get_item` |
+| Thêm thẻ vào bộ thẻ chưa đăng, mỗi lần chừng 100 thẻ | `append_cards` |
+| Xoá một bản nháp | `delete_draft` |
+| Hỏi từ nào đã có trong bộ thẻ của bạn hoặc thư viện chung | `lookup_terms` |
+
+`check_package`, `send_package`, `update_item` và `append_cards` nhận tham số `content`: cùng dữ liệu đó, viết thành một chuỗi JSON. Dùng nó khi app của AI điền được một chuỗi từ file.
+
 ## Dặn Claude Code, Codex
 
 Chép đoạn này vào lời nhắc:

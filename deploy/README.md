@@ -83,9 +83,9 @@ REVOKE ALL ON SCHEMA intake FROM public;
 
 If you were too late, run them and start the backend again. Nothing is lost.
 
-**Let large packages through nginx.** A bulk token may send 10 MB in one request, so give `location /api/v1/intake/` a `client_max_body_size 11m;` and leave the rest of the site as it is. Below that nginx answers 413 before BandUp sees the package. Cloudflare allows 100 MB.
+**Let large packages through nginx.** A bulk token may send 10 MB in one request, so give `location /api/v1/intake/` and `location = /api/v1/mcp` a `client_max_body_size 11m;` and leave the rest of the site as it is. Below that nginx answers 413 before BandUp sees the package. Cloudflare allows 100 MB.
 
-**After the release, try the address for AIs once.** `/api/v1/mcp` needs nothing new in nginx: every call is one short POST with a JSON answer, and it does not need the larger body size. Cloudflare may still challenge a client that is not a browser. `curl -i -X POST https://<site>/api/v1/mcp` must answer 401 with JSON from BandUp. If it shows a Cloudflare page instead, let that path skip bot checks.
+**After the release, try the address for AIs once.** Besides the body size above, `/api/v1/mcp` needs nothing new in nginx: every call is one short POST with a JSON answer. Cloudflare may still challenge a client that is not a browser. `curl -i -X POST https://<site>/api/v1/mcp` must answer 401 with JSON from BandUp. If it shows a Cloudflare page instead, let that path skip bot checks.
 
 **Decks that are shared already stay shared.** The migration keeps a copy of each one as it is on that day, as if a reviewer had approved it. From then on every change needs a review, also yours. Look at the library once after the release.
 
