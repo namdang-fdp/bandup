@@ -36,5 +36,10 @@ public record ReportResponse(
                         description = "Null when the article is reported")
                 Quote comment) {
     @Schema(name = "ReportedComment")
-    public record Quote(UUID id, String text) {}
+    public record Quote(
+            UUID id,
+            @Schema(
+                            types = {"string", "null"},
+                            description = "Null while you take the test it is below as a mock exam")
+                    String text) {}
 }
