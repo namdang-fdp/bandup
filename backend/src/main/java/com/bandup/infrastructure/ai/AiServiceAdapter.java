@@ -17,6 +17,7 @@ import java.math.BigDecimal;
 import java.net.http.HttpClient;
 import java.time.Duration;
 import java.time.Instant;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
@@ -41,6 +42,25 @@ public class AiServiceAdapter {
 
     /** What one feature cost in USD. A call of unknown cost counts at its maximum. */
     public record Cost(String feature, BigDecimal usd) {}
+
+    /**
+     * What one kind of work used on one Vietnamese day.
+     *
+     * @param unit TOKEN, SECOND or CHARACTER
+     */
+    public record Usage(
+            LocalDate day,
+            String feature,
+            String provider,
+            String model,
+            String unit,
+            long calls,
+            long failed,
+            BigDecimal cost,
+            long inputQuantity,
+            long outputQuantity) {}
+
+    public record UserCost(UUID userId, long calls, BigDecimal cost) {}
 
     private record Request(UUID requestId, UUID userId, Object input) {}
 
@@ -137,6 +157,33 @@ public class AiServiceAdapter {
                                         throw new AiUnavailableException(code(status, body));
                                     return costs(body);
                                 }));
+    }
+
+    /**
+     * @param userId null for everybody
+     * @throws AiUnavailableException when the ledger cannot be read
+     */
+    public List<Usage> usage(Instant from, Instant to, UUID userId) {
+        return list(
+                "/internal/v1/usage?from=%s&to=%s".formatted(from, to)
+                        + (userId == null ? "" : "&userId=" + userId),
+                Usage.class);
+    }
+
+    /** Who cost the most in that window. */
+    public List<UserCost> topUsers(Instant from, Instant to, int limit) {
+        return list(
+                "/internal/v1/usage/users?from=%s&to=%s&limit=%d".formatted(from, to, limit),
+                UserCost.class);
+    }
+
+    public boolean ready() {
+        return call(
+                LIST_TIMEOUT,
+                client ->
+                        client.get()
+                                .uri("/readyz")
+                                .exchange((req, res) -> res.getStatusCode().value() == 200));
     }
 
     /**
