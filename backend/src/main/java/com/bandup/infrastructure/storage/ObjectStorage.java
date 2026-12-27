@@ -59,6 +59,26 @@ public class ObjectStorage {
     StorageProperties properties;
     Clock clock;
 
+    public boolean configured() {
+        return properties.configured();
+    }
+
+    /** Whether the server answers at all; the object does not have to exist. */
+    public boolean ready() {
+        try {
+            storageClient.statObject(
+                    StatObjectArgs.builder()
+                            .bucket(properties.bucket())
+                            .object(MEDIA + "health")
+                            .build());
+            return true;
+        } catch (ErrorResponseException e) {
+            return true;
+        } catch (MinioException | RuntimeException e) {
+            return false;
+        }
+    }
+
     public Upload presignUpload(UploadPolicy policy, UUID ownerId, String contentType) {
         String type = mediaType(contentType);
         if (!policy.contentTypes().contains(type))
