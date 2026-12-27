@@ -147,6 +147,11 @@ bandup:
   avatar: # Without an address nobody can make a new examiner; the rest works.
     url: ${AVATAR_SERVICE_URL:}
     service-key: ${AI_SERVICE_KEY:}
+  alert:
+    webhook-url: ${AI_ALERT_WEBHOOK_URL:} # Blank: alerts only show on the admin pages.
+    app-url: ${APP_URL:http://localhost:3000}
+  monitor:
+    interval: PT1M # How often calls are written down and alerts are looked for.
   billing:
     plan-notice-interval: PT1H # How often ending plans are looked for.
   reminders:
