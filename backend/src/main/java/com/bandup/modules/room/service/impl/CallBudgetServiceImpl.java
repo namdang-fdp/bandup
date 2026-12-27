@@ -4,6 +4,7 @@ import com.bandup.infrastructure.video.VideoProvider;
 import com.bandup.infrastructure.video.VideoProvider.Incoming;
 import com.bandup.infrastructure.video.VideoProvider.Layer;
 import com.bandup.infrastructure.video.VideoUnavailableException;
+import com.bandup.modules.control.api.ControlApi;
 import com.bandup.modules.identity.api.IdentityApi;
 import com.bandup.modules.room.dto.response.CallBudgetResponse;
 import com.bandup.modules.room.entity.CallFlow;
@@ -66,6 +67,7 @@ public class CallBudgetServiceImpl implements CallBudgetService {
     RoomLiveService live;
     CallPolicy policy;
     IdentityApi identity;
+    ControlApi control;
     VideoProvider video;
     TransactionTemplate transaction;
 
@@ -81,14 +83,20 @@ public class CallBudgetServiceImpl implements CallBudgetService {
         var month = CallPolicy.month(now);
         long estimated = usage.sumSince(month.atStartOfDay(ZoneOffset.UTC).toInstant());
         var measured = measures.findById(month).map(CallMeasure::getBytes);
+        long videoCap = cap(ControlApi.CALL_VIDEO_GB);
+        long audioCap = cap(ControlApi.CALL_AUDIO_GB);
         return new CallBudgetResponse(
                 month,
                 // A wrong estimate or a wrong measurement alone cannot let the month run over.
-                policy.mode(Math.max(estimated, measured.orElse(0L))),
+                CallPolicy.mode(Math.max(estimated, measured.orElse(0L)), videoCap, audioCap),
                 estimated,
                 measured.orElse(null),
-                policy.videoCapGb() * CallPolicy.GB,
-                policy.audioCapGb() * CallPolicy.GB);
+                videoCap,
+                audioCap);
+    }
+
+    private long cap(String setting) {
+        return control.amount(setting).orElseThrow().longValueExact() * CallPolicy.GB;
     }
 
     @Override
