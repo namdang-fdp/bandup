@@ -59,9 +59,13 @@ import org.springframework.transaction.support.TransactionTemplate;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
+import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Collection;
+import java.util.Deque;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
@@ -166,6 +170,45 @@ public class DeckServiceImpl implements DeckService {
         var deck = deck(ownerId, request);
         deck.setIntakeItemId(itemId);
         add(decks.saveAndFlush(deck), request.items());
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public CreateDeckRequest toRequest(UUID ownerId, UUID deckId) {
+        return decks.findByIdAndOwnerId(deckId, ownerId)
+                .map(this::toRequest)
+                .orElseThrow(() -> new ApiException(CommonError.NOT_FOUND, null));
+    }
+
+    private CreateDeckRequest toRequest(Deck deck) {
+        return mapper.toRequest(deck, items.findByDeckIdOrderById(deck.getId()));
+    }
+
+    @Override
+    @Transactional
+    public boolean replace(
+            UUID ownerId, UUID deckId, CreateDeckRequest before, CreateDeckRequest data) {
+        var deck = locked(ownerId, deckId);
+        if (!toRequest(deck).equals(before)) return false;
+        deck.setTitle(data.title());
+        deck.setDescription(data.description());
+        Map<String, Deque<VocabItem>> old =
+                items.findByDeckIdOrderById(deckId).stream()
+                        .collect(
+                                Collectors.groupingBy(
+                                        item -> item.getTerm().toLowerCase(Locale.ROOT),
+                                        Collectors.toCollection(ArrayDeque::new)));
+        List<VocabItemRequest> added = new ArrayList<>();
+        for (var card : data.items()) {
+            var same = old.get(card.term().toLowerCase(Locale.ROOT));
+            if (same == null || same.isEmpty()) added.add(card);
+            else fill(same.poll(), card);
+        }
+        // By id: the database takes their progress along, which is loaded here and not removed.
+        items.deleteAllByIdInBatch(
+                old.values().stream().flatMap(Collection::stream).map(VocabItem::getId).toList());
+        add(deck, added);
+        return true;
     }
 
     @Override

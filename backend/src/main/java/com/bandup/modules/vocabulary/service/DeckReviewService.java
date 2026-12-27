@@ -1,5 +1,6 @@
 package com.bandup.modules.vocabulary.service;
 
+import com.bandup.modules.vocabulary.dto.request.CreateDeckRequest;
 import com.bandup.modules.vocabulary.dto.request.ListSubmittedDecksRequest;
 import com.bandup.modules.vocabulary.dto.response.DeckReviewResponse;
 import com.bandup.modules.vocabulary.dto.response.SubmittedDeckResponse;
@@ -25,6 +26,12 @@ public interface DeckReviewService {
 
     /** Does nothing when a copy waits or was decided on. Packages have limits of their own. */
     void submitFromIntake(UUID ownerId, UUID deckId);
+
+    /**
+     * Replaces the deck as {@link DeckService#replace} does. A copy that waits is withdrawn and the
+     * new deck sent in its place, all of it or nothing.
+     */
+    boolean replace(UUID ownerId, UUID deckId, CreateDeckRequest before, CreateDeckRequest data);
 
     DeckReviewResponse withdraw(UUID ownerId, UUID deckId);
 

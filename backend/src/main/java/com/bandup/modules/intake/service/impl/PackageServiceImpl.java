@@ -5,7 +5,6 @@ import com.bandup.common.exception.CommonError;
 import com.bandup.common.security.TokenAuthenticator.Token;
 import com.bandup.infrastructure.job.JobIds;
 import com.bandup.infrastructure.ratelimit.RateLimiter;
-import com.bandup.modules.identity.api.IdentityApi;
 import com.bandup.modules.intake.api.IntakeHandler;
 import com.bandup.modules.intake.api.dto.IntakeCheck;
 import com.bandup.modules.intake.api.dto.IntakeContent;
@@ -62,10 +61,11 @@ import java.util.stream.Stream;
 @RequiredArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class PackageServiceImpl implements PackageService {
+    static final String SENDER_NOTE = "SENDER_NOTE";
+
     IntakePackageRepository packages;
     IntakeItemRepository items;
     IntakeTypeService types;
-    IdentityApi identity;
     RateLimiter limiter;
     JobScheduler jobs;
     TransactionTemplate transaction;
@@ -127,7 +127,7 @@ public class PackageServiceImpl implements PackageService {
 
     /** What can be refused before looking at any item. */
     private IntakeHandler<?> accept(UUID senderId, Token token, SendPackageRequest request) {
-        var handler = sendable(senderId, token, request.type());
+        var handler = types.requireSendable(senderId, token.bulk(), request.type());
         int max = PackagePolicy.items(token.bulk());
         if (request.items().size() > max)
             throw new ApiException(IntakeError.TOO_MANY_ITEMS, Map.of("max", max));
@@ -140,20 +140,11 @@ public class PackageServiceImpl implements PackageService {
         return handler;
     }
 
-    private IntakeHandler<?> sendable(UUID senderId, Token token, String type) {
-        var handler = types.require(type);
-        if (handler.bulkOnly() && !token.bulk())
-            throw new ApiException(IntakeError.BULK_TOKEN_REQUIRED, null);
-        if (!identity.hasPermission(senderId, handler.sendPermission()))
-            throw new ApiException(CommonError.FORBIDDEN, null);
-        return handler;
-    }
-
     @Override
     public IntakeUploadResponse upload(
             UUID senderId, Token token, CreateIntakeUploadRequest request) {
         return responses.toResponse(
-                sendable(senderId, token, request.type())
+                types.requireSendable(senderId, token.bulk(), request.type())
                         .upload(senderId, token.bulk(), request.kind(), request.contentType()));
     }
 
@@ -164,18 +155,20 @@ public class PackageServiceImpl implements PackageService {
     /** What the machine found comes first, then what the sender is not sure of. */
     private static List<IntakeFinding> withNotes(
             List<IntakeFinding> findings, SendPackageRequest.Item item) {
-        return Stream.concat(
-                        findings.stream(),
-                        item.notes().stream()
-                                .map(note ->
-                                        new IntakeFinding(
-                                                false,
-                                                "SENDER_NOTE",
-                                                note.part(),
-                                                note.group(),
-                                                note.question(),
-                                                note.text().strip(),
-                                                null)))
+        return Stream.concat(findings.stream(), findings(item.notes()).stream()).toList();
+    }
+
+    static List<IntakeFinding> findings(List<SendPackageRequest.Note> notes) {
+        return notes.stream()
+                .map(note ->
+                        new IntakeFinding(
+                                false,
+                                SENDER_NOTE,
+                                note.part(),
+                                note.group(),
+                                note.question(),
+                                note.text().strip(),
+                                null))
                 .toList();
     }
 

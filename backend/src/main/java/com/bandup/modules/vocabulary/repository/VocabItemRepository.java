@@ -3,6 +3,7 @@ package com.bandup.modules.vocabulary.repository;
 import com.bandup.modules.vocabulary.entity.DeckCopy;
 import com.bandup.modules.vocabulary.entity.DeckCount;
 import com.bandup.modules.vocabulary.entity.DeckCover;
+import com.bandup.modules.vocabulary.entity.KnownCard;
 import com.bandup.modules.vocabulary.entity.VocabItem;
 
 import org.springframework.data.domain.Limit;
@@ -68,6 +69,16 @@ public interface VocabItemRepository extends JpaRepository<VocabItem, UUID> {
     @Query(
             "SELECT i FROM VocabItem i WHERE i.ownerId = :ownerId AND LOWER(i.meaningVi) IN :meanings")
     List<VocabItem> findByMeanings(UUID ownerId, Collection<String> meanings);
+
+    /** In all decks of one person. Give the terms in lower case. */
+    @Query(
+            """
+            SELECT i.term, i.meaningVi, d.id, d.title
+            FROM VocabItem i JOIN i.deck d
+            WHERE i.ownerId = :ownerId AND LOWER(i.term) IN :terms
+            ORDER BY d.id, i.id
+            """)
+    List<KnownCard> findKnown(UUID ownerId, Collection<String> terms);
 
     /**
      * Decks of one person with more than half of these words, the closest first.

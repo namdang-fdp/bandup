@@ -8,71 +8,14 @@ import com.bandup.modules.content.catalog.enumType.Skill;
 import com.bandup.modules.content.catalog.enumType.TestKind;
 
 import org.junit.jupiter.api.Test;
-import org.springframework.beans.factory.annotation.Value;
 
-import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.node.ObjectNode;
 
 import java.io.IOException;
-import java.net.URI;
-import java.net.http.HttpClient;
-import java.net.http.HttpRequest;
-import java.net.http.HttpResponse;
 import java.util.UUID;
 
 /** What an AI gets from the MCP endpoint, over HTTP as it calls it. */
-class IntakeToolsTest extends IntakeTestBase {
-    private static final HttpClient HTTP = HttpClient.newHttpClient();
-
-    @Value("${local.server.port}")
-    private int port;
-
-    private HttpResponse<String> post(String path, String token, JsonNode body) {
-        var request =
-                HttpRequest.newBuilder(URI.create("http://localhost:" + port + "/api/v1" + path))
-                        .POST(HttpRequest.BodyPublishers.ofString(body.toString()))
-                        .header("Content-Type", "application/json")
-                        .header("Accept", "application/json, text/event-stream");
-        if (token != null) request.header("Authorization", "Bearer " + token);
-        try {
-            return HTTP.send(request.build(), HttpResponse.BodyHandlers.ofString());
-        } catch (IOException | InterruptedException e) {
-            throw new IllegalStateException(e);
-        }
-    }
-
-    private static ObjectNode rpc(String method) {
-        var body = JSON.createObjectNode().put("jsonrpc", "2.0").put("id", 1).put("method", method);
-        body.putObject("params");
-        return body;
-    }
-
-    private static ObjectNode call(String tool, JsonNode arguments) {
-        var body = rpc("tools/call");
-        ((ObjectNode) body.path("params")).put("name", tool).set("arguments", arguments);
-        return body;
-    }
-
-    private JsonNode result(String token, ObjectNode body) {
-        var reply = post("/mcp", token, body);
-        assertThat(reply.statusCode()).as(reply.body()).isEqualTo(200);
-        var text = reply.body();
-        var json = text.startsWith("{") ? text : text.substring(text.indexOf('{'));
-        return JSON.readTree(json).path("result");
-    }
-
-    private JsonNode used(String token, String tool, JsonNode arguments) {
-        var result = result(token, call(tool, arguments));
-        assertThat(result.path("isError").asBoolean()).as(result.toString()).isFalse();
-        return JSON.readTree(result.at("/content/0/text").asString());
-    }
-
-    private String refused(String token, String tool, JsonNode arguments) {
-        var result = result(token, call(tool, arguments));
-        assertThat(result.path("isError").asBoolean()).as(result.toString()).isTrue();
-        return result.at("/content/0/text").asString();
-    }
-
+class IntakeToolsTest extends McpTestBase {
     private static ObjectNode deck(String ref, String title) {
         var deck = JSON.createObjectNode().put("title", title);
         deck.putArray("items").addObject().put("term", "oak").put("meaningVi", "cây sồi");
@@ -90,12 +33,19 @@ class IntakeToolsTest extends IntakeTestBase {
                         "send_package",
                         "read_package",
                         "list_packages",
-                        "prepare_upload");
+                        "prepare_upload",
+                        "get_item",
+                        "update_item",
+                        "delete_draft",
+                        "append_cards",
+                        "lookup_terms");
         for (var tool : tools)
             if (tool.path("name").asString().equals("send_package")) {
                 assertThat(tool.at("/inputSchema/required").toString())
-                        .contains("type", "title", "senderRef", "items")
-                        .doesNotContain("submit", "source");
+                        .contains("type", "title", "senderRef")
+                        .doesNotContain("submit", "source", "items", "content");
+                assertThat(tool.at("/inputSchema/properties/content/type"))
+                        .hasToString("\"string\"");
                 assertThat(tool.at("/inputSchema/properties/items/items/properties/data/type"))
                         .hasToString("\"object\"");
             }
@@ -135,6 +85,36 @@ class IntakeToolsTest extends IntakeTestBase {
         for (String unknown : new String[] {id, "not an id"})
             assertThat(refused(other, "read_package", none.deepCopy().put("id", unknown)))
                     .startsWith("NOT_FOUND");
+    }
+
+    @Test
+    void takesTheItemsAsText() {
+        String token = token("learner", false);
+        var request = deck("a", "Trees");
+        var id = used(token, "send_package", request).path("id").asString();
+        var text = request.deepCopy();
+        text.put("content", "\uFEFF" + request.path("items")).remove("items");
+        assertThat(used(token, "check_package", text).at("/items/0/accepted").asBoolean()).isTrue();
+        assertThat(used(token, "send_package", text).path("id").asString())
+                .as("the same package")
+                .isEqualTo(id);
+
+        assertThat(
+                        refused(
+                                token,
+                                "check_package",
+                                text.deepCopy().put("content", "[\n{\"ref\":}]")))
+                .startsWith("INVALID_REQUEST")
+                .contains("line 2")
+                .doesNotContain("tools.jackson");
+        assertThat(refused(token, "check_package", text.deepCopy().put("content", "{\"a\":1}")))
+                .startsWith("INVALID_REQUEST")
+                .contains("items")
+                .doesNotContain("com.bandup", "java.");
+        assertThat(refused(token, "check_package", text.deepCopy().put("content", " ")))
+                .contains("either items or content");
+        assertThat(refused(token, "check_package", request.deepCopy().put("content", "[]")))
+                .contains("either items or content");
     }
 
     @Test

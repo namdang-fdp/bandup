@@ -10,6 +10,9 @@ public final class PackagePolicy {
     /** Compares every question with the published ones, and stores nothing that could count. */
     public static final RateLimit CHECKS = new RateLimit("intake-check", 20, 500);
 
+    /** Each one is checked like a new item. */
+    public static final RateLimit EDITS = new RateLimit("intake-edit", 30, 1000);
+
     private PackagePolicy() {}
 
     public static int items(boolean bulk) {

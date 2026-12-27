@@ -2,7 +2,7 @@ package com.bandup.modules.vocabulary.service.impl;
 
 import com.bandup.common.exception.ApiException;
 import com.bandup.common.exception.CommonError;
-import com.bandup.modules.intake.api.IntakeHandler;
+import com.bandup.modules.intake.api.IntakeEditor;
 import com.bandup.modules.intake.api.dto.IntakeActor;
 import com.bandup.modules.intake.api.dto.IntakeCheck;
 import com.bandup.modules.intake.api.dto.IntakeContent;
@@ -45,7 +45,7 @@ import java.util.stream.Collectors;
 @Service
 @RequiredArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
-public class DeckIntakeServiceImpl implements IntakeHandler<CreateDeckRequest> {
+public class DeckIntakeServiceImpl implements IntakeEditor<CreateDeckRequest> {
     /** What learners see now counts most, and what is over counts least. */
     private static final List<SubmissionStatus> FIRST =
             List.of(
@@ -195,6 +195,26 @@ public class DeckIntakeServiceImpl implements IntakeHandler<CreateDeckRequest> {
     @Override
     public void create(UUID senderId, boolean limited, UUID itemId, CreateDeckRequest data) {
         service.createFromIntake(senderId, limited, itemId, data);
+    }
+
+    @Override
+    public CreateDeckRequest read(UUID senderId, UUID itemId) {
+        return service.toRequest(senderId, current(itemId).getId());
+    }
+
+    @Override
+    public boolean replace(
+            UUID senderId,
+            boolean limited,
+            UUID itemId,
+            CreateDeckRequest before,
+            CreateDeckRequest data) {
+        return reviews.replace(senderId, current(itemId).getId(), before, data);
+    }
+
+    @Override
+    public void delete(UUID senderId, UUID itemId) {
+        service.delete(senderId, current(itemId).getId());
     }
 
     @Override

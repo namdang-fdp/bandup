@@ -63,14 +63,19 @@ public interface TestDraftService {
      */
     Map<UUID, ExamTest> findByIntakeItems(Collection<UUID> itemIds);
 
+    /** The author's own test as {@link #toRequest}, and with the key. */
+    SaveTestRequest getRequest(UUID actorId, UUID testId);
+
     /** A stored test in the shape of a request, for checks that work on both. */
     SaveTestRequest toRequest(UUID testId);
 
     /**
      * What would stop this test from being submitted, as "path CODE". Stores nothing, and copies no
      * file.
+     *
+     * @param itemIds the items of a package whose tests may lend their files, by id
      */
-    List<String> check(SaveTestRequest request);
+    List<String> check(SaveTestRequest request, Collection<UUID> itemIds);
 
     /** Does any test, or a published version of one, have this file? */
     boolean isUsed(String objectKey);

@@ -7,6 +7,7 @@ import com.bandup.infrastructure.ratelimit.RateLimiter;
 import com.bandup.infrastructure.storage.ObjectStorage;
 import com.bandup.modules.identity.api.IdentityApi;
 import com.bandup.modules.intake.api.IntakeApi;
+import com.bandup.modules.vocabulary.dto.request.CreateDeckRequest;
 import com.bandup.modules.vocabulary.dto.request.ListSubmittedDecksRequest;
 import com.bandup.modules.vocabulary.dto.response.DeckReviewResponse;
 import com.bandup.modules.vocabulary.dto.response.SubmittedDeckResponse;
@@ -102,6 +103,21 @@ public class DeckReviewServiceImpl implements DeckReviewService {
         var copy = submissions.save(new DeckSubmission(deck, number, words));
         cards.saveAll(words.stream().map(word -> new SubmittedCard(copy, word)).toList());
         return record(deckId, DeckReviewAction.SUBMIT, ownerId, null);
+    }
+
+    @Override
+    public boolean replace(
+            UUID ownerId, UUID deckId, CreateDeckRequest before, CreateDeckRequest data) {
+        return dropping(() -> {
+            var deck = locked(ownerId, deckId);
+            if (!covers.replace(ownerId, deckId, before, data)) return new Dropped<>(false, null);
+            var copy = waiting(deckId);
+            if (copy == null) return new Dropped<>(true, null);
+            submissions.deleteNow(copy.getId());
+            record(deckId, DeckReviewAction.WITHDRAW, ownerId, null);
+            send(deck, ownerId);
+            return new Dropped<>(true, copy.getCoverObjectKey());
+        });
     }
 
     @Override
