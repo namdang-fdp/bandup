@@ -1,6 +1,6 @@
 # BAND-53: Thi thử trọn bài
 
-**27/12/2026** · Kaneo BAND-53 · Dựa trên [spec BAND-22](2026-12-23-band-22-practice-attempt-design.md), [BAND-52](2026-12-25-band-52-practice-ui-design.md), [BAND-76](2026-12-26-band-76-speaking-room-design.md), ADR-004, 005, 006, 008
+**27/12/2026** · Kaneo BAND-53 · Dựa trên [spec BAND-22](2026-12-23-band-22-practice-attempt-design.md), [BAND-52](2026-12-24-band-52-exam-screens-design.md), [BAND-76](2026-12-26-band-76-speaking-room-design.md), ADR-004, 005, 006, 008
 
 ## Task này làm gì
 
