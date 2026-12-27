@@ -1,5 +1,6 @@
 'use client';
 
+import { useQueryClient } from '@tanstack/react-query';
 import {
     KeyRound,
     Mail,
@@ -24,6 +25,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { useErrorMessage } from '@/lib/hooks/use-error-message';
 import type { DeviceSession } from '../api/auth';
 import { useAccount } from '@/lib/auth/use-account';
+import { sessionKey } from '@/providers/query-client';
 import { useSecurityOverview } from '../hooks/use-security';
 import { useToast } from '../hooks/use-toast';
 import { describeDevice } from '../utils/device';
@@ -56,20 +58,26 @@ export function Security({ providers }: { providers: string[] }) {
     const [dialog, setDialog] = useState<ReactNode>(null);
     const [showsCodes, setShowsCodes] = useState(false);
     const [allSessions, setAllSessions] = useState(false);
+    const queries = useQueryClient();
 
     function show(content: ReactNode) {
         setShowsCodes(false);
         setDialog(content);
         setOpen(true);
     }
+    // Two-factor decides what an administrator may do, so the session is read again too.
+    function changed() {
+        void refetch();
+        void queries.invalidateQueries({ queryKey: sessionKey });
+    }
     function done(...what: Parameters<typeof toast.success>) {
         setOpen(false);
         toast.success(...what);
-        void refetch();
+        changed();
     }
     function codesShown() {
         setShowsCodes(true);
-        void refetch();
+        changed();
     }
 
     if (!data)
