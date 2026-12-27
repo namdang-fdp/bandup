@@ -1,14 +1,17 @@
 package com.bandup.modules.billing.service;
 
 import com.bandup.modules.billing.dto.response.AdminOrderResponse;
+import com.bandup.modules.billing.dto.response.MoneyResponse;
 import com.bandup.modules.billing.dto.response.OrderPreviewResponse;
 import com.bandup.modules.billing.dto.response.OrderResponse;
 import com.bandup.modules.billing.dto.response.RefundCheckResponse;
 import com.bandup.modules.billing.entity.PaymentOrder;
 import com.bandup.modules.billing.enumType.OrderStatus;
+import com.bandup.modules.billing.enumType.PaymentProblem;
 
 import org.springframework.data.domain.Page;
 
+import java.time.LocalDate;
 import java.util.UUID;
 
 public interface OrderService {
@@ -38,6 +41,15 @@ public interface OrderService {
      * order was closed, but not after a refund.
      */
     void settle(UUID orderId);
+
+    /** Notes that somebody has to look, unless the order is paid by now. */
+    void flag(UUID orderId, PaymentProblem problem);
+
+    /** Asks payOS about any order and brings an unpaid one in line. */
+    AdminOrderResponse recheck(UUID actorId, UUID orderId);
+
+    /** What came in and went back on each Vietnamese day, both ends included. */
+    MoneyResponse money(LocalDate from, LocalDate to);
 
     /** Brings an open order in line with what payOS says about it. */
     void reconcile(PaymentOrder order);

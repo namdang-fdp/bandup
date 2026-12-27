@@ -20,7 +20,8 @@ import java.time.Instant;
 
 /**
  * Looks for ended phases every second, too often for JobRunr. Everything is in the database, so the
- * first look after a restart catches up.
+ * first look after a restart catches up. It also runs while rooms are switched off, so that what
+ * was going on then comes to an end.
  */
 @Component
 @RequiredArgsConstructor
@@ -37,7 +38,6 @@ public class StudyClockJob {
 
     @PostConstruct
     void start() {
-        if (!policy.enabled()) return;
         scheduler.every(TICK, () -> timers.tick(Instant.now()));
         scheduler.every(
                 policy.sweep(),

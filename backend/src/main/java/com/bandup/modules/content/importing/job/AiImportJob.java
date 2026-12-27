@@ -198,6 +198,8 @@ public class AiImportJob {
                         null,
                         row.getSourceType(),
                         row.getSourceRef(),
+                        null,
+                        null,
                         sections);
         // Drafts may be incomplete, but no longer than the editor allows.
         if (!validator.validate(test).isEmpty()) throw new Failed(ImportFailure.AI_FAILED, null);

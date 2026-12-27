@@ -4,6 +4,7 @@ import com.bandup.infrastructure.realtime.RealtimeChannel;
 import com.bandup.modules.community.api.CommunityApi;
 import com.bandup.modules.room.enumType.RoomActivity;
 import com.bandup.modules.room.enumType.RoomPart;
+import com.bandup.modules.room.policy.RoomSwitchPolicy;
 import com.bandup.modules.room.repository.RoomMemberRepository;
 import com.bandup.modules.room.repository.RoomRepository;
 import com.bandup.modules.room.service.FocusService;
@@ -30,6 +31,7 @@ import java.util.UUID;
 @RequiredArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class RoomChannelServiceImpl implements RealtimeChannel {
+    RoomSwitchPolicy switches;
     RoomRepository rooms;
     RoomMemberRepository members;
     RoomLiveService live;
@@ -44,7 +46,7 @@ public class RoomChannelServiceImpl implements RealtimeChannel {
 
     @Override
     public boolean mayJoin(UUID userId, UUID id) {
-        return members.isActive(id, userId);
+        return switches.open(userId) && members.isActive(id, userId);
     }
 
     @Override

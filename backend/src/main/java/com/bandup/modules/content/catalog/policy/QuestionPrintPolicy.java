@@ -27,7 +27,7 @@ import java.util.stream.Collectors;
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class QuestionPrintPolicy {
-    /** Raise it when the rules change; QuestionPrintJob then prints every published test again. */
+    /** Raise it when the rules change; QuestionPrintJob then prints every test again. */
     public static final int VERSION = 1;
 
     /** Shorter ones, like "Choose A or B", say nothing. */

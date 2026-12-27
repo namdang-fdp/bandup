@@ -5,8 +5,7 @@ import { NextIntlClientProvider } from 'next-intl';
 import { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-import { SidebarProvider } from '@/components/ui/sidebar';
-import { AdminUsers } from '@/features/identity/components/admin-users';
+import { AccountActions } from '@/features/identity/components/account-actions';
 import { AccountContext } from '@/lib/auth/use-account';
 import { apiClient } from '@/lib/api/client';
 import { makeQueryClient, sessionKey } from '@/providers/query-client';
@@ -34,7 +33,7 @@ let container: HTMLElement;
 let client: ReturnType<typeof makeQueryClient>;
 let sent: { url?: string; data: unknown }[];
 let refusal: { status: number; code: string } | null;
-const plans: object[] = [
+const plans = [
     {
         userId: 'active',
         planCode: 'PRO',
@@ -71,13 +70,16 @@ beforeEach(async () => {
         const response = (status: number, data: object) =>
             ({ config, data, status, statusText: '', headers: {} }) as never;
         if (config.url === '/admin/billing/plans')
-            return response(200, { data: plans });
+            return response(200, {
+                data: plans.filter(
+                    ({ userId }) => userId === config.params.userIds,
+                ),
+            });
         if (config.url === '/billing/plans')
             return response(200, { data: [{ code: 'PRO', name: 'Pro' }] });
         if (config.method === 'get')
             return response(200, {
-                data: users,
-                meta: { page: 0, size: 20, total: users.length },
+                data: users.filter(({ id }) => id === config.params?.ids),
             });
         sent.push({
             url: config.url,
@@ -109,9 +111,11 @@ async function render(permissions: string[]) {
             <NextIntlClientProvider locale="vi" messages={messages}>
                 <QueryClientProvider client={client}>
                     <AccountContext.Provider value={account}>
-                        <SidebarProvider>
-                            <AdminUsers />
-                        </SidebarProvider>
+                        {users.map(({ id }) => (
+                            <section key={id} id={id}>
+                                <AccountActions userId={id} />
+                            </section>
+                        ))}
                     </AccountContext.Provider>
                 </QueryClientProvider>
             </NextIntlClientProvider>,
@@ -202,7 +206,7 @@ it.each([
     expect(await menu(user)).toEqual(expected);
 });
 
-it('has no menu on your own row', () => {
+it('has no menu for your own account', () => {
     expect(trigger('active')).not.toBeNull();
     expect(trigger('me')).toBeNull();
 });
@@ -269,31 +273,39 @@ const press = (label: string) =>
     });
 
 it('grants and takes plans only with the billing permission', async () => {
-    expect(container.textContent).not.toContain(billing.free);
+    const editPlan = (user: string) =>
+        [...container.querySelectorAll(`#${user} button`)].find(
+            (item) => item.textContent === billing.editPlan,
+        ) as HTMLElement | undefined;
+    const open = (user: string) =>
+        act(async () => {
+            editPlan(user)!.click();
+            await wait();
+        });
+    expect(editPlan('active')).toBeUndefined();
     await render(['user:manage', 'billing:manage']);
     await vi.waitFor(async () => {
         await act(wait);
-        expect(container.textContent).toContain(billing.free);
+        // Your own account can have a plan, but not another role.
+        expect(editPlan('me')).toBeDefined();
+        expect(editPlan('active')).toBeDefined();
     });
-    // Your own account can have a plan, but not another role.
-    expect(await menu('me')).toEqual([billing.editPlan]);
-    await key(items()[0], 'Escape');
 
-    await choose('active', billing.editPlan);
+    await open('active');
     await press(billing.takeAway);
     expect(sent).toEqual([
         { url: '/admin/billing/users/active/plan', data: undefined },
     ]);
     expect(dialog()).toBeNull();
 
-    await choose('active', billing.editPlan);
+    await open('active');
     await press(billing.grant);
     expect(sent[1]).toEqual({
         url: '/admin/billing/users/active/plan',
         data: { planCode: 'PRO', endsAt: '2099-04-10T23:59:59+07:00' },
     });
 
-    await choose('me', billing.editPlan);
+    await open('me');
     expect(dialog()!.textContent).not.toContain(billing.takeAway);
     await press(billing.grant);
     expect(sent[2].data).toEqual({ planCode: 'PRO_LIFETIME' });

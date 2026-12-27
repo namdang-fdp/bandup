@@ -48,7 +48,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 @RequestMapping(
         path = ApiConfiguration.V1 + "/rooms/{roomId}/call",
         version = ApiConfiguration.VERSION)
-@PreAuthorize("isAuthenticated() and @roomSwitchPolicy.calling()")
+@PreAuthorize("isAuthenticated() and @roomSwitchPolicy.calling(principal.id())")
 @Tag(name = "Room call", description = "Voice, camera and screen in a study room")
 @io.swagger.v3.oas.annotations.responses.ApiResponse(
         responseCode = "401",

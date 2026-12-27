@@ -72,7 +72,7 @@ export const useRefundCheck = (orderId: string) =>
 function useRefresh() {
     const queries = useQueryClient();
     return () => {
-        for (const key of [[ordersKey], [plansKey], planKey])
+        for (const key of [[ordersKey], [plansKey], planKey, ['admin']])
             void queries.invalidateQueries({ queryKey: key });
     };
 }
@@ -83,6 +83,18 @@ export const useRecordRefund = () =>
             apiClient.post(
                 `${root}/orders/${encodeURIComponent(orderId)}/refund`,
             ),
+        onSettled: useRefresh(),
+    });
+
+/** Asks payOS what became of an order, for when its message never came. */
+export const useRecheck = () =>
+    useMutation({
+        mutationFn: (orderId: string) =>
+            apiClient
+                .post<{ data: AdminOrder }>(
+                    `${root}/orders/${encodeURIComponent(orderId)}/check`,
+                )
+                .then(({ data }) => data.data),
         onSettled: useRefresh(),
     });
 

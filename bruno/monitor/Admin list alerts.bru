@@ -1,0 +1,15 @@
+meta {
+  name: Admin list alerts
+  type: http
+  seq: 658
+}
+
+get {
+  url: http://localhost:3000/api/v1/admin/alerts
+  body: none
+  auth: none
+}
+
+docs {
+  Those that go on first, then the latest. meta holds page, size, total.
+}

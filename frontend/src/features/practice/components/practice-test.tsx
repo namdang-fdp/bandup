@@ -17,6 +17,7 @@ import { Label } from '@/components/ui/label';
 import { MorphButton } from '@/components/ui/morph-button';
 import { Switch } from '@/components/ui/switch';
 import { Workspace } from '@/components/workspace';
+import { useOpen } from '@/lib/control/use-pulse';
 import { ApiError } from '@/lib/api/errors';
 import {
     minutesOf,
@@ -71,7 +72,8 @@ function Parts({
     const start = useStart();
     // Speaking has a room of its own.
     const sections = test.sections.filter(({ skill }) => skill !== 'SPEAKING');
-    const speaking = sections.length < test.sections.length;
+    const talks = useOpen('SPEAKING_ROOM');
+    const speaking = talks && sections.length < test.sections.length;
     const skills = [...new Set(sections.map(({ skill }) => skill))];
     const [chosen, choose] = useState(() => {
         const first = skills.find((skill) => skill === wanted) ?? skills[0];

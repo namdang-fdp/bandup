@@ -2,7 +2,7 @@ package com.bandup.modules.practice.speaking.service.impl;
 
 import com.bandup.common.exception.ApiException;
 import com.bandup.common.exception.CommonError;
-import com.bandup.infrastructure.ai.AiServiceAdapter;
+import com.bandup.infrastructure.ai.AiGate;
 import com.bandup.infrastructure.ratelimit.RateLimit;
 import com.bandup.infrastructure.ratelimit.RateLimiter;
 import com.bandup.infrastructure.storage.ObjectStorage;
@@ -10,6 +10,7 @@ import com.bandup.modules.billing.api.BillingApi;
 import com.bandup.modules.billing.api.dto.FeatureAccess;
 import com.bandup.modules.content.api.ContentApi;
 import com.bandup.modules.content.api.dto.TestOutline;
+import com.bandup.modules.control.api.ControlApi;
 import com.bandup.modules.identity.api.IdentityApi;
 import com.bandup.modules.practice.enumType.ExamCode;
 import com.bandup.modules.practice.enumType.Skill;
@@ -73,6 +74,8 @@ public class SpeakingServiceImpl implements SpeakingService {
     static final int MAX_SECONDS = 15 * 60;
     static final int TRIAL_SECONDS = 4 * 60;
 
+    ControlApi control;
+    AiGate gate;
     SpeakingSessionRepository sessions;
     SpeakingAnswerRepository answers;
     SpeakingGradingService gradings;
@@ -81,7 +84,6 @@ public class SpeakingServiceImpl implements SpeakingService {
     ContentApi content;
     BillingApi billing;
     IdentityApi identity;
-    AiServiceAdapter ai;
     ObjectStorage storage;
     RateLimiter limiter;
     VoiceService voices;
@@ -127,7 +129,7 @@ public class SpeakingServiceImpl implements SpeakingService {
     }
 
     private SpeakingSessionResponse save(SpeakingOrder order, String feature) {
-        if (!ai.configured()) throw new ApiException(SpeakingError.SPEAKING_UNAVAILABLE, null);
+        requireSwitchedOn(order.userId());
         var outline = content.outline(order.testId());
         if (!outline.open()) throw new ApiException(PracticeError.TEST_NOT_OPEN, null);
         var exam = ExamCode.valueOf(outline.examCode());
@@ -198,6 +200,8 @@ public class SpeakingServiceImpl implements SpeakingService {
         var asked = mine(actorId, sessionId);
         requireOpen(asked);
         checkSeal(asked);
+        // Whoever is already inside may come back after a lost connection.
+        if (asked.getStatus() == SpeakingStatus.CREATED) requireSwitchedOn(actorId);
         String loginId = identity.loginId(login);
         String ticket = RoomTicketPolicy.create();
         var expiresAt = Instant.now().plus(RoomTicketPolicy.LIFETIME);
@@ -215,6 +219,11 @@ public class SpeakingServiceImpl implements SpeakingService {
     private void checkSeal(SpeakingSession session) {
         if (session.getAttemptSectionId() == null)
             content.checkSpeakingSeal(session.getUserId(), session.getTestId());
+    }
+
+    private void requireSwitchedOn(UUID userId) {
+        if (!gate.accepting() || !control.open(ControlApi.SPEAKING_ROOM, userId))
+            throw new ApiException(SpeakingError.SPEAKING_UNAVAILABLE, null);
     }
 
     private static void requireOpen(SpeakingSession session) {
@@ -295,7 +304,7 @@ public class SpeakingServiceImpl implements SpeakingService {
     @Override
     @Transactional
     public SpeakingSessionResponse grade(UUID actorId, UUID sessionId) {
-        if (!ai.configured()) throw new ApiException(SpeakingError.SPEAKING_UNAVAILABLE, null);
+        requireSwitchedOn(actorId);
         var session = locked(actorId, sessionId);
         var last = gradings.latest(List.of(sessionId)).get(sessionId);
         // The use was settled when the session ended, so asking again is free.

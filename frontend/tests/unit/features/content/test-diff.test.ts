@@ -12,6 +12,8 @@ const names = {
     type: (code: string) => code,
     exam: (code: string) => code,
     source: (code: string) => code,
+    topic: (code: string) => code,
+    difficulty: (code: string) => code,
 };
 
 let id = 0;

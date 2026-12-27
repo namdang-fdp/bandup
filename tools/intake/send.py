@@ -171,10 +171,10 @@ def say(ref, state, findings):
         print(f"  {'lỗi' if one['blocking'] else 'lưu ý'}: {' '.join(word for word in words if word)}")
 
 
-def read(folder):
+def read(folder, notes=None):
     items = {}
     for path in sorted(folder.glob("*.json")):
-        if path.name.startswith("."):
+        if path.name.startswith(".") or notes and path.resolve() == notes.resolve():
             continue
         try:
             items[path.name] = json.loads(path.read_text())
@@ -185,8 +185,25 @@ def read(folder):
     return items
 
 
+def read_notes(path, refs):
+    """{"file.json": [{"text": "...", "part": "READING_PASSAGE_1", "question": 7}]}"""
+    if not path:
+        return {}
+    try:
+        notes = json.loads(path.read_text())
+    except ValueError as error:
+        sys.exit(f"{path} không phải JSON: {error}")
+    if not isinstance(notes, dict):
+        sys.exit(f"{path} phải là một object, mỗi khoá là tên một file.")
+    unknown = sorted(set(notes) - set(refs))
+    if unknown:
+        sys.exit(f"{path} nói về mục không có trong thư mục: {', '.join(unknown)}")
+    return {ref: some for ref, some in notes.items() if some}
+
+
 def run(app, args):
-    items = read(args.folder)
+    items = read(args.folder, args.notes)
+    notes = read_notes(args.notes, items)
     query = urllib.parse.urlencode({"senderRef": args.ref})
     known = not args.check and bool(app.call("GET", f"/packages?{query}"))
     files = Files(app, args.folder, args.type, known)
@@ -197,7 +214,11 @@ def run(app, args):
         "title": args.title,
         "senderRef": args.ref,
         "submit": args.submit,
-        "items": [{"ref": ref, "data": files.replace(data, key)} for ref, data in items.items()],
+        "items": [
+            # Without notes the field stays away, so a package from before it existed is still the same.
+            {"ref": ref, "data": files.replace(data, key)} | ({"notes": notes[ref]} if ref in notes else {})
+            for ref, data in items.items()
+        ],
     }
     if args.source:
         body["source"] = {"kind": args.source, "name": args.source_name}
@@ -238,6 +259,7 @@ def main(argv=None):
     parser.add_argument("--source", choices=["OFFICIAL_SAMPLE", "BOOK", "COMMUNITY", "AI_GENERATED", "CRAWLED"])
     parser.add_argument("--source-name", help="tên sách, trang web hoặc công cụ")
     parser.add_argument("--source-url")
+    parser.add_argument("--notes", type=pathlib.Path, help="file JSON ghi chỗ không chắc của từng mục")
     parser.add_argument("--submit", action="store_true", help="xin duyệt luôn; không có thì chỉ là bản nháp của bạn")
     parser.add_argument("--check", action="store_true", help="chỉ hỏi BandUp có nhận không, không gửi")
     args = parser.parse_args(argv)
@@ -245,6 +267,8 @@ def main(argv=None):
         parser.error("--source và --source-name đi cùng nhau")
     if not args.folder.is_dir():
         parser.error(f"không có thư mục {args.folder}")
+    if args.notes and not args.notes.is_file():
+        parser.error(f"không có file {args.notes}")
     url, token = os.environ.get("BANDUP_URL"), os.environ.get("BANDUP_TOKEN")
     if not url or not token:
         sys.exit("Cần BANDUP_URL và BANDUP_TOKEN trong môi trường. Tạo token ở /account/tokens.")

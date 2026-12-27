@@ -1,0 +1,20 @@
+meta {
+  name: Admin ask payOS about an order again
+  type: http
+  seq: 663
+}
+
+post {
+  url: http://localhost:3000/api/v1/admin/billing/orders/{{orderId}}/check
+  body: none
+  auth: none
+}
+
+headers {
+  Origin: http://localhost:3000
+  X-XSRF-TOKEN: {{xsrf}}
+}
+
+docs {
+  Brings an unpaid order in line with the answer. Never makes or changes an order at payOS. Needs Origin and X-XSRF-TOKEN.
+}

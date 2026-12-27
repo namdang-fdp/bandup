@@ -6,14 +6,11 @@ type SecurityRequest = components['schemas']['SecurityActionRequest'];
 export type SecurityAction = SecurityRequest['action'];
 export type Role = 'USER' | 'ADMIN' | 'CONTENT_REVIEWER';
 
-/** One page of users, with the total next to it. */
-export const getUsers = (page: number, size: number) =>
+export const getMember = (id: string) =>
     apiClient
-        .get<{
-            data: Member[];
-            meta: { total: number };
-        }>('/admin/users', { params: { page, size } })
-        .then(({ data }) => data);
+        .get<{ data: Member[] }>('/admin/users', { params: { ids: id } })
+        // Null, as a query may not answer with nothing.
+        .then(({ data }) => data.data[0] ?? null);
 
 const rolePath = (userId: string, role: Role) =>
     `/admin/users/${encodeURIComponent(userId)}/roles/${role}`;

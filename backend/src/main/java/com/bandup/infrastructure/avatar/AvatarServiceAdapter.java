@@ -10,7 +10,11 @@ import tools.jackson.core.JacksonException;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 
+import java.io.IOException;
+import java.net.URI;
 import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
 import java.time.Duration;
 import java.util.Map;
 import java.util.UUID;
@@ -62,6 +66,21 @@ public class AvatarServiceAdapter {
     /** Takes a picture of a face that was converted before. Links and errors as above. */
     public long portrait(UUID id, String source, String target) {
         return make("/internal/v1/portraits", Map.of("id", id, "source", source, "target", target));
+    }
+
+    public boolean ready() {
+        var request =
+                HttpRequest.newBuilder(URI.create(properties.url() + "/readyz"))
+                        .timeout(Duration.ofSeconds(5))
+                        .build();
+        try {
+            return http.send(request, HttpResponse.BodyHandlers.discarding()).statusCode() == 200;
+        } catch (IOException e) {
+            return false;
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            return false;
+        }
     }
 
     private long make(String path, Map<String, ?> order) {

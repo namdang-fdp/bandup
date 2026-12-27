@@ -1,0 +1,15 @@
+meta {
+  name: Admin list what a user was chosen for
+  type: http
+  seq: 689
+}
+
+get {
+  url: http://localhost:3000/api/v1/admin/users/{{userId}}/features
+  body: none
+  auth: none
+}
+
+docs {
+  The same rows as the lists of the features.
+}

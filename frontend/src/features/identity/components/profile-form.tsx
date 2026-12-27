@@ -197,7 +197,7 @@ export function ProfileForm() {
                 <AnimatePresence>
                     {isDirty && (
                         <motion.div
-                            className="bg-card sticky bottom-4 z-10 grid gap-3 rounded-3xl border p-3 shadow-lg"
+                            className="bg-card sticky bottom-4 z-10 grid max-w-2xl gap-3 rounded-3xl border p-3 shadow-lg"
                             initial={{ opacity: 0, y: 24 }}
                             animate={{ opacity: 1, y: 0 }}
                             exit={{ opacity: 0, y: 24 }}

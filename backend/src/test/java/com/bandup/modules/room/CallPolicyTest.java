@@ -1,7 +1,6 @@
 package com.bandup.modules.room;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.bandup.modules.room.enumType.CallMode;
 import com.bandup.modules.room.enumType.CallQuality;
@@ -17,24 +16,17 @@ import java.time.LocalDate;
 class CallPolicyTest {
     private static final Duration HOUR = Duration.ofHours(1);
 
-    private static CallPolicy caps(long video, long audio) {
-        var any = Duration.ofMinutes(1);
-        return new CallPolicy(true, 12, 6, any, 180, video, audio, any, any, any, any);
+    private static CallMode mode(long bytes) {
+        return CallPolicy.mode(bytes, 900 * CallPolicy.GB, 980 * CallPolicy.GB);
     }
 
     @Test
     void picturesStopFirstAndVoicesLater() {
-        var policy = caps(900, 980);
-        assertThat(policy.mode(0)).isEqualTo(CallMode.FULL);
-        assertThat(policy.mode(900 * CallPolicy.GB - 1)).isEqualTo(CallMode.FULL);
-        assertThat(policy.mode(900 * CallPolicy.GB)).isEqualTo(CallMode.AUDIO_ONLY);
-        assertThat(policy.mode(980 * CallPolicy.GB - 1)).isEqualTo(CallMode.AUDIO_ONLY);
-        assertThat(policy.mode(980 * CallPolicy.GB)).isEqualTo(CallMode.OFF);
-    }
-
-    @Test
-    void refusesCapsInTheWrongOrder() {
-        assertThatThrownBy(() -> caps(990, 980)).isInstanceOf(IllegalArgumentException.class);
+        assertThat(mode(0)).isEqualTo(CallMode.FULL);
+        assertThat(mode(900 * CallPolicy.GB - 1)).isEqualTo(CallMode.FULL);
+        assertThat(mode(900 * CallPolicy.GB)).isEqualTo(CallMode.AUDIO_ONLY);
+        assertThat(mode(980 * CallPolicy.GB - 1)).isEqualTo(CallMode.AUDIO_ONLY);
+        assertThat(mode(980 * CallPolicy.GB)).isEqualTo(CallMode.OFF);
     }
 
     @Test

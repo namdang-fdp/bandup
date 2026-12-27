@@ -55,4 +55,12 @@ public interface DeckReviewService {
      * @param except a deck that does not count, or null
      */
     List<DeckCopy> findCopies(Collection<String> terms, UUID except);
+
+    /**
+     * The same among the decks of one person, shared or not. Only that person may read the answer.
+     *
+     * @param exceptItems decks from these items do not count
+     */
+    List<DeckCopy> findOwnCopies(
+            Collection<String> terms, UUID ownerId, Collection<UUID> exceptItems);
 }

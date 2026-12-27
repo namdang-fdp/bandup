@@ -13,6 +13,7 @@ import com.bandup.modules.content.exception.AiWorkError;
 import com.bandup.modules.content.generation.service.PartSolvingService;
 import com.bandup.modules.content.importing.entity.ImportMark;
 import com.bandup.modules.content.service.AiWorkService;
+import com.bandup.modules.control.api.ControlApi;
 import com.bandup.modules.intake.api.IntakeSolver;
 import com.bandup.modules.intake.api.dto.IntakeCost;
 import com.bandup.modules.intake.api.dto.IntakeFinding;
@@ -102,7 +103,7 @@ public class TestSolverServiceImpl implements IntakeSolver {
 
     @Override
     public void requireReady(UUID actorId) {
-        work.requireReady(actorId);
+        work.requireReady(actorId, ControlApi.AI);
         if (work.leftForPackages().signum() == 0)
             throw new ApiException(AiWorkError.AI_BUDGET_SPENT, null);
     }

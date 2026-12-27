@@ -1,6 +1,7 @@
 package com.bandup.common.security;
 
 import com.bandup.common.exception.CommonError;
+import com.bandup.common.request.RequestLogFilter;
 
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
@@ -66,6 +67,7 @@ class SessionFilter extends OncePerRequestFilter {
                 errors.write(response, session.error(), null);
                 return;
             }
+            RequestLogFilter.user(request, session.user().id());
             if (limits.userRefused(request, response, session.user().id())) return;
             var context = SecurityContextHolder.createEmptyContext();
             context.setAuthentication(

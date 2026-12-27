@@ -348,7 +348,12 @@
         "EXAM_CLOSED": "Lượt thi này đã kết thúc.",
         "EXAM_NOT_SUBMITTED": "Bạn chưa nộp xong bài thi.",
         "AUDIO_PASSED": "Audio này đã phát xong.",
-        "AUDIO_NOT_YET": "Chưa tới lượt audio này."
+        "AUDIO_NOT_YET": "Chưa tới lượt audio này.",
+        "SIGN_UP_CLOSED": "BandUp đang tạm ngưng nhận tài khoản mới. Bạn quay lại sau nhé.",
+        "FEATURE_CLOSED": "Tính năng này hiện chưa mở cho bạn.",
+        "LEVEL_NOT_POSSIBLE": "Mục này chỉ bật hoặc tắt cho mọi người.",
+        "CAPS_CROSSED": "Mức tắt hình phải nhỏ hơn hoặc bằng mức tắt cả cuộc gọi.",
+        "AI_COSTS_UNAVAILABLE": "Chưa đọc được sổ chi phí AI. Vui lòng thử lại sau."
     },
     "status": {
         "notFoundTitle": "Ối, trang này lạc mất rồi",
@@ -411,7 +416,8 @@
         "signInProblem": {
             "oauth": "Đăng nhập mạng xã hội không thành công. Thử lại hoặc dùng email nhé.",
             "limited": "Bạn thao tác quá nhanh. Thử lại sau ít phút nhé.",
-            "unavailable": "Dịch vụ đang gián đoạn. Thử lại sau nhé."
+            "unavailable": "Dịch vụ đang gián đoạn. Thử lại sau nhé.",
+            "closed": "BandUp đang tạm ngưng nhận tài khoản mới. Bạn đã có tài khoản thì vẫn đăng nhập được."
         },
         "orUseEmail": "hoặc dùng email",
         "email": "Email",
@@ -522,7 +528,7 @@
         "targetBand": "Điểm mục tiêu",
         "examDate": "Ngày thi dự kiến (không bắt buộc)",
         "chooseDate": "Chọn ngày",
-        "clearDate": "Xoá ngày thi",
+        "clearDate": "Xoá ngày",
         "skip": "Để sau",
         "finish": "Xong",
         "studyGoal": "Mục tiêu",
@@ -788,7 +794,11 @@
             "together": "Thi đua",
             "write": "Soạn đề",
             "manage": "Quản trị",
-            "blog": "Blog"
+            "blog": "Blog",
+            "people": "Người dùng",
+            "money": "Tiền",
+            "site": "Vận hành",
+            "content": "Nội dung"
         },
         "privacyLink": "Chính sách riêng tư",
         "settings": "Cài đặt",
@@ -1329,7 +1339,10 @@
             "title": "Tên đề",
             "sourceType": "Đề lấy từ đâu?",
             "sourceRef": "Tên nguồn, không bắt buộc",
-            "sourceRefExample": "Tên sách hoặc trang web"
+            "sourceRefExample": "Tên sách hoặc trang web",
+            "topic": "Chủ đề",
+            "difficulty": "Độ khó",
+            "unsaid": "Không ghi"
         },
         "source": {
             "COMMUNITY": "Tự soạn",
@@ -1337,6 +1350,26 @@
             "OFFICIAL_SAMPLE": "Đề mẫu chính thức",
             "AI_GENERATED": "AI tạo",
             "CRAWLED": "Thu thập"
+        },
+        "topic": {
+            "EDUCATION": "Giáo dục",
+            "ENVIRONMENT": "Môi trường",
+            "TECHNOLOGY": "Công nghệ",
+            "HEALTH": "Sức khoẻ",
+            "TRAVEL": "Du lịch",
+            "FAMILY": "Gia đình",
+            "WORK": "Công việc",
+            "SOCIETY": "Xã hội",
+            "CULTURE": "Văn hoá",
+            "SCIENCE": "Khoa học",
+            "HISTORY": "Lịch sử",
+            "NATURE": "Thiên nhiên",
+            "OTHER": "Chủ đề khác"
+        },
+        "difficulty": {
+            "EASY": "Dễ",
+            "MEDIUM": "Vừa",
+            "HARD": "Khó"
         },
         "validation": {
             "title": "Tên đề cần từ 1 đến 200 ký tự."
@@ -1691,7 +1724,9 @@
                 "answers": "Đáp án",
                 "explanationVi": "Lời giải tiếng Việt",
                 "explanationEn": "Lời giải tiếng Anh",
-                "media": "Audio và ảnh"
+                "media": "Audio và ảnh",
+                "topic": "Chủ đề",
+                "difficulty": "Độ khó"
             }
         },
         "flags": {
@@ -1745,7 +1780,9 @@
             "emptyTitle": "Chưa có đề nào",
             "emptyText": "Đề nào được duyệt là hiện ở đây ngay.",
             "noExam": "Chưa có đề {exam} nào.",
-            "allExams": "Xem mọi kỳ thi"
+            "allExams": "Xem mọi kỳ thi",
+            "anyTopic": "Mọi chủ đề",
+            "anyDifficulty": "Mọi độ khó"
         },
         "marks": "{marks} câu",
         "estimate": "ước tính",
@@ -2369,7 +2406,9 @@
             "allParts": "Cả bài",
             "makeOwn": "Tạo giám khảo",
             "room": "Phòng",
-            "recorded": "Buổi nói được ghi âm"
+            "recorded": "Buổi nói được ghi âm",
+            "closedTitle": "Phòng nói đang đóng",
+            "closedText": "Bạn vẫn xem lại được các buổi đã nói."
         },
         "voice": {
             "label": "Giọng của giám khảo",
@@ -2834,6 +2873,18 @@
                         [
                             "Nhật ký bảo mật: việc đã làm (đăng nhập, đổi mật khẩu…), kết quả, địa chỉ IP, trình duyệt. Lần thử không gắn được với tài khoản nào thì lưu email dạng đã băm",
                             "Phát hiện đăng nhập lạ, chống dò mật khẩu"
+                        ],
+                        [
+                            "Khi bạn mở web: loại trang (ví dụ “trang làm bài”), mở lúc nào, bao lâu. Không ghi bạn mở đề, bài hay phòng nào, và không ghi khi bạn chưa đăng nhập",
+                            "Biết phần nào được dùng, giờ nào đông và có ai quay lại, để cải thiện web"
+                        ],
+                        [
+                            "Nhật ký máy chủ: mỗi lượt gọi tới máy chủ ghi loại yêu cầu, kết quả, thời gian xử lý và mã tài khoản. Không ghi email, địa chỉ IP, nội dung bạn viết hay từ khoá tìm kiếm. Khi máy chủ lỗi, ghi thêm loại lỗi",
+                            "Tìm và sửa lỗi"
+                        ],
+                        [
+                            "Tính năng quản trị viên mở riêng cho bạn, lượt được tặng, kèm ngày hết hạn và ghi chú; những gì quản trị viên đã đổi trên tài khoản của bạn",
+                            "Mở đúng tính năng cho đúng người, và biết ai đã làm gì"
                         ]
                     ]
                 },
@@ -2887,7 +2938,7 @@
                     "Người học khác không thấy huy hiệu, kỷ lục, điểm, điểm thi cũ, mục tiêu và ngày thi của bạn. Người bạn từ chối hoặc chặn không được báo.",
                     "Trong phòng học: người trong phòng thấy tên hiển thị, ảnh đại diện, bạn có đang ở đó không, phút tập trung tuần này trong phòng và việc bạn đang làm (bạn ẩn được). Họ đọc được tin nhắn của bạn, và nghe, thấy bạn khi bạn bật mic, camera hay chia sẻ màn hình trong cuộc gọi. Điểm chỉ hiện khi bạn bấm chia sẻ. Ai cũng tìm được phòng công khai và thấy tên phòng, mô tả, tên chủ phòng.",
                     "Quản trị viên phòng học thấy danh sách phòng và xử lý báo cáo. Họ chỉ đọc được tin nhắn bị báo cáo, và thấy ai báo cáo. Người bị báo cáo không biết ai đã báo.",
-                    "Quản trị viên xem được tên, vai trò, trạng thái, ngày tạo tài khoản, gói và đơn mua gói. Họ có thể khoá tài khoản, đăng xuất mọi thiết bị hoặc đặt lại xác thực hai bước; mỗi lần đều ghi lý do và gửi email cho bạn.",
+                    "Quản trị viên xem được tên, email, vai trò, trạng thái, ngày tạo tài khoản, gói, đơn mua gói, thiết bị đang đăng nhập, loại trang bạn đã mở và bao lâu, số lượt và chi phí AI, lỗi bạn gặp. Họ không xem bài làm, bài viết hay bản ghi của bạn ở đó. Họ có thể khoá tài khoản, đăng xuất mọi thiết bị hoặc đặt lại xác thực hai bước; mỗi lần đều ghi lý do và gửi email cho bạn.",
                     "Người vận hành máy chủ truy cập được cơ sở dữ liệu để chạy dịch vụ và sửa lỗi."
                 ]
             },
@@ -2941,6 +2992,7 @@
                     "Tài khoản và những gì bạn tạo: đến khi bạn xoá hoặc yêu cầu xoá. Đề nháp bạn tự xoá được.",
                     "Bài viết và bình luận: đến khi bạn xoá. Bình luận đã có người trả lời thì chữ bị xoá, chỉ còn chỗ trống. Báo cáo đã xử lý: sau 90 ngày không còn ghi ai gửi.",
                     "Nhật ký bảo mật: 90 ngày.",
+                    "Loại trang bạn đã mở, thời gian dùng web mỗi ngày và lỗi bạn gặp: 90 ngày. Sau đó chỉ còn các con số tổng theo ngày, không gắn với ai. Nhật ký máy chủ: bị ghi đè khi đầy.",
                     "Thông báo trong web: 90 ngày.",
                     "Tin nhắn trong phòng học: 90 ngày. Tin bạn xoá biến khỏi phòng ngay.",
                     "Lịch học một lần: 7 ngày sau buổi học. Điểm bạn chia sẻ: 30 ngày, hoặc tới khi bạn gỡ.",
@@ -3036,7 +3088,8 @@
         "errors": {
             "required": "Hãy điền ô này.",
             "long": "Dài quá giới hạn của ô này.",
-            "collocations": "Tối đa 20 cụm, mỗi cụm không quá 200 ký tự."
+            "collocations": "Tối đa 20 cụm, mỗi cụm không quá 200 ký tự.",
+            "level": "Ghi A1, A2, B1, B2, C1 hoặc C2, hay để trống."
         },
         "delete": {
             "deckTitle": "Xoá bộ thẻ này?",
@@ -3103,7 +3156,20 @@
             "exampleEn": "Câu ví dụ",
             "exampleVi": "Dịch câu ví dụ",
             "collocations": "Cụm hay đi kèm, mỗi dòng một cụm",
-            "goesWith": "Hay đi với: {list}"
+            "goesWith": "Hay đi với: {list}",
+            "wordFamily": "Họ từ, mỗi dòng một từ",
+            "synonyms": "Đồng nghĩa, mỗi dòng một từ",
+            "antonyms": "Trái nghĩa, mỗi dòng một từ",
+            "level": "Bậc, từ A1 đến C2",
+            "topic": "Chủ đề",
+            "sourceSentence": "Câu gốc trong bài",
+            "sourceRef": "Lấy từ đâu",
+            "list": {
+                "wordFamily": "Họ từ: {list}",
+                "synonyms": "Đồng nghĩa: {list}",
+                "antonyms": "Trái nghĩa: {list}",
+                "source": "Gặp ở: {text}"
+            }
         },
         "add": {
             "title": "Thêm thẻ",
@@ -3950,7 +4016,14 @@
         "endsOn": "Dùng đến hết ngày",
         "replacesAtOnce": "Cấp hoặc thu gói có hiệu lực ngay và bỏ gói hiện tại, kể cả gói đã mua.",
         "takeAway": "Thu gói",
-        "grant": "Cấp gói"
+        "grant": "Cấp gói",
+        "problem": {
+            "PAID_IN_PART": "Trả thiếu",
+            "MISMATCH": "Số tiền không khớp"
+        },
+        "recheck": "Hỏi lại payOS",
+        "recheckedTitle": "payOS đã trả lời",
+        "recheckedText": "Đơn {code}: {status}."
     },
     "billing": {
         "title": "Gói của tôi",
@@ -4046,7 +4119,9 @@
             "REFUNDED": "Đơn đã được hoàn tiền",
             "refundedText": "Ghi nhận ngày {date}. Thời gian đã mua được trừ lại.",
             "back": "Về Gói của tôi"
-        }
+        },
+        "given": "+{count} được tặng",
+        "givenOnly": "{count} được tặng"
     },
     "purchasePolicy": {
         "title": "Chính sách mua gói và hoàn tiền",
@@ -5183,6 +5258,8 @@
             "INVALID_REQUEST": "BandUp không nhận mục này. {text}",
             "NOT_PROCESSED": "Không xử lý được trong một ngày. Hãy gửi lại bằng mã lô khác.",
             "DUPLICATE": "Trùng với nội dung đã đăng. {text}",
+            "DUPLICATE_OWN": "Trùng với nội dung bạn đã có. {text}",
+            "SENDER_NOTE": "Người gửi ghi chú: {text}",
             "DUPLICATE_IN_PACKAGE": "Trùng với mục khác trong cùng lô. {text}",
             "DUPLICATE_TERM": "Từ này có nhiều lần trong bộ: {text}",
             "DECK_EMPTY": "Bộ thẻ xin chia sẻ cần có ít nhất một thẻ.",
@@ -5306,6 +5383,537 @@
             "POST": "Bài viết",
             "LESSON": "Bài nghe",
             "IDEA_QUESTION": "Câu ý tưởng"
+        }
+    },
+    "announcement": {
+        "close": "Đóng thông báo"
+    },
+    "admin": {
+        "menu": {
+            "overview": "Tổng quan",
+            "traffic": "Lượt truy cập",
+            "money": "Thu chi",
+            "features": "Công tắc",
+            "alerts": "Cảnh báo",
+            "system": "Hệ thống",
+            "history": "Nhật ký"
+        },
+        "title": "Quản trị",
+        "unit": {
+            "ms": "{count} ms",
+            "seconds": "{count} giây",
+            "underMinute": "dưới 1 phút",
+            "minutes": "{count} phút",
+            "hours": "{count} giờ",
+            "hoursMinutes": "{hours} giờ {minutes} phút",
+            "now": "vừa xong",
+            "short": "{count, number}p"
+        },
+        "chart": {
+            "asTable": "Xem dạng bảng",
+            "day": "Ngày"
+        },
+        "range": {
+            "label": "Khoảng thời gian",
+            "month": "Tháng này",
+            "last": "{count} ngày"
+        },
+        "part": {
+            "home": "Trang chủ",
+            "practice": "Luyện đề",
+            "attempts": "Làm bài và kết quả",
+            "listening": "Kho bài nghe",
+            "dictation": "Chép chính tả",
+            "speaking": "Phòng nói",
+            "progress": "Tiến độ",
+            "placement": "Bài đầu vào",
+            "review": "Ôn từ",
+            "decks": "Bộ thẻ",
+            "ideas": "Ý tưởng",
+            "achievements": "Thành tích",
+            "league": "Bảng xếp hạng",
+            "friends": "Bạn bè",
+            "rooms": "Phòng học",
+            "blog": "Blog",
+            "my": "Soạn nội dung",
+            "account": "Tài khoản",
+            "admin": "Quản trị",
+            "u": "Trang cá nhân"
+        },
+        "aiGroup": {
+            "writing": "Chấm viết",
+            "speaking": "Phòng nói",
+            "tests": "Nhập và tạo đề",
+            "pronunciation": "Phát âm",
+            "ideas": "Nhận xét ý tưởng",
+            "other": "Khác"
+        },
+        "todo": {
+            "title": "Việc cần xử lý",
+            "none": "Không có gì chờ bạn.",
+            "failed": "Có mục chưa đọc được. Con số ở trên có thể thiếu.",
+            "alerts": "cảnh báo đang mở",
+            "payments": "thanh toán không khớp",
+            "jobs": "việc nền bị hỏng",
+            "tests": "đề chờ duyệt",
+            "packages": "gói nội dung chờ duyệt",
+            "decks": "bộ thẻ chờ duyệt",
+            "posts": "bài blog chờ duyệt",
+            "flags": "báo lỗi đề",
+            "deckFlags": "báo lỗi bộ thẻ",
+            "comments": "báo cáo ở blog",
+            "rooms": "báo cáo phòng học"
+        },
+        "overview": {
+            "title": "Tổng quan",
+            "more": "Xem kỹ",
+            "people": "Người dùng",
+            "online": "đang online",
+            "today": "hôm nay",
+            "week": "7 ngày",
+            "month": "30 ngày",
+            "perDay": "Người dùng mỗi ngày",
+            "visitors": "Người vào web",
+            "joined": "Tài khoản mới",
+            "ai": "Tiền AI",
+            "aiMonth": "tháng này",
+            "budget": "Ngân sách {amount}",
+            "cap": "Mức tự dừng {amount}",
+            "calls": "{calls, number} lượt gọi, {failed, number} lượt lỗi",
+            "income": "Doanh thu",
+            "orders": "Đơn hàng",
+            "incomeText": "30 ngày qua, đã trừ hoàn tiền",
+            "paid": "Đã thu",
+            "buyers": "{count, plural, =0 {Chưa có ai đang dùng gói trả tiền} other {# người đang dùng gói đã mua}}",
+            "health": "Sức khoẻ hệ thống",
+            "used": "Phần được dùng nhiều nhất",
+            "usedHint": "Tổng thời gian mở trang trong 30 ngày qua.",
+            "time": "Thời gian",
+            "visits": "Lượt mở",
+            "noVisits": "Chưa có lượt truy cập nào được ghi lại.",
+            "funnel": "Từ đăng ký đến trả tiền",
+            "last30": "Người đăng ký trong 30 ngày qua.",
+            "noJoined": "30 ngày qua chưa có ai đăng ký. <link>Xem mọi tài khoản</link>"
+        },
+        "funnel": {
+            "joined": "Đăng ký",
+            "learned": "Học lần đầu",
+            "paid": "Mua gói"
+        },
+        "service": {
+            "sum": "{down, plural, =0 {Mọi thứ đang chạy} other {# dịch vụ không trả lời}}",
+            "notYet": "Đang kiểm tra lần đầu",
+            "DOWN": "không trả lời",
+            "OFF": "chưa cài",
+            "name": {
+                "AUTH": "Đăng nhập",
+                "STORAGE": "Kho file",
+                "AI": "Dịch vụ AI",
+                "AVATAR": "Gương mặt 3D"
+            }
+        },
+        "features": {
+            "title": "Công tắc và hạn mức",
+            "close": "Đóng",
+            "ai": "AI",
+            "aiHint": "Tắt mục đầu tiên là tắt mọi tính năng AI cùng lúc.",
+            "rooms": "Phòng học",
+            "signUp": "Tài khoản mới",
+            "aiLimits": "Tiền AI",
+            "aiLimitsHint": "Ngân sách chỉ dùng để cảnh báo ở 50, 80 và 100%. Tới mức tự dừng thì AI ngưng nhận việc mới đến hết tháng.",
+            "freeLimits": "Lượt miễn phí mỗi ngày",
+            "freeLimitsHint": "Tính chung cho mọi người dùng gói miễn phí.",
+            "callLimits": "Cuộc gọi trong phòng học",
+            "callLimitsHint": "Cloudflare cho 1.000 GB miễn phí mỗi tháng. Tới mức đầu thì tắt hình, tới mức sau thì ngắt cuộc gọi.",
+            "rate": "Tỷ giá",
+            "rateHint": "Dùng để đổi tiền AI ra đồng ở trang Thu chi.",
+            "people": "{count, plural, =0 {Chọn người} other {# người}}",
+            "peopleHint": "Người trong danh sách dùng được khi mức là \"Chọn người\". Quản trị viên luôn dùng được.",
+            "openTo": "Mở cho {name}",
+            "unknown": "Không rõ",
+            "until": "đến hết {date}",
+            "forever": "không hết hạn",
+            "remove": "Bỏ {name}",
+            "nobody": "Chưa chọn ai.",
+            "closedBy": "Đang tắt theo {parent}.",
+            "notChanged": "Chưa đổi được",
+            "level": {
+                "OFF": "Tắt",
+                "CHOSEN": "Chọn người",
+                "EVERYONE": "Mọi người",
+                "ON": "Bật"
+            },
+            "now": {
+                "OFF": "Đã tắt. Người dùng thấy thay đổi sau vài giây.",
+                "CHOSEN": "Chỉ người trong danh sách dùng được.",
+                "EVERYONE": "Đã mở cho mọi người."
+            },
+            "name": {
+                "ROOMS": "Phòng học",
+                "CALLS": "Gọi trong phòng",
+                "AI": "Toàn bộ AI",
+                "SPEAKING_ROOM": "Phòng nói với giám khảo AI",
+                "WRITING_GRADING": "Chấm bài viết",
+                "IDEA_FEEDBACK": "Nhận xét ý tưởng",
+                "SHADOWING": "Chấm phát âm khi nhại",
+                "TEST_IMPORT": "Đọc đề từ file",
+                "TEST_GENERATION": "Tạo đề bằng AI",
+                "TRANSCRIPT_DRAFT": "Chép lời bài nghe",
+                "SIGN_UP": "Nhận đăng ký"
+            },
+            "text": {
+                "ROOMS": "Phòng tự học chung, đồng hồ, trò chuyện và bảng.",
+                "CALLS": "Micro và camera trong phòng học. Tắt thì cuộc gọi dừng ngay.",
+                "AI": "Tắt khi chi phí tăng bất thường. Việc đang chạy vẫn làm cho xong.",
+                "SPEAKING_ROOM": "Buổi thi nói thử. Tắt thì buổi đang chạy vẫn nói hết.",
+                "WRITING_GRADING": "Chấm và nhận xét bài viết.",
+                "IDEA_FEEDBACK": "Nhận xét câu trả lời ở trang Ý tưởng.",
+                "SHADOWING": "Chấm phát âm từng câu. Dùng giờ miễn phí của Azure Speech.",
+                "TEST_IMPORT": "Người dùng gửi file, BandUp chép thành đề nháp.",
+                "TEST_GENERATION": "Dành cho người duyệt nội dung.",
+                "TRANSCRIPT_DRAFT": "Chép lời audio khi soạn bài nghe.",
+                "SIGN_UP": "Tắt thì không ai tạo được tài khoản mới. Người đã có tài khoản vẫn đăng nhập."
+            }
+        },
+        "choose": {
+            "endsOn": "Dùng đến hết ngày (không bắt buộc)",
+            "note": "Ghi chú (không bắt buộc)",
+            "noteExample": "Ví dụ: dùng thử trước khi mở",
+            "cancel": "Huỷ",
+            "saving": "Đang lưu",
+            "open": "Mở cho người này"
+        },
+        "picker": {
+            "label": "Tìm theo tên hoặc email",
+            "none": "Không tìm thấy ai.",
+            "noEmail": "Chưa rõ email"
+        },
+        "limit": {
+            "none": "Chưa đặt",
+            "save": "Lưu",
+            "saving": "Đang lưu",
+            "saved": "Đã lưu hạn mức",
+            "savedText": "Áp dụng trong vài giây.",
+            "needed": "Điền một số.",
+            "notNumber": "Chỉ điền số.",
+            "range": "Từ {min, number} đến {max, number}.",
+            "whole": "Điền số nguyên.",
+            "cents": "Tối đa hai chữ số thập phân.",
+            "name": {
+                "AI_BUDGET_USD": "Ngân sách tháng",
+                "AI_CAP_USD": "Tự dừng khi tháng tới",
+                "AI_DAY_USD": "Tối đa mỗi ngày cho người dùng",
+                "AI_DAY_PACKAGES_USD": "Tối đa mỗi ngày cho giải đề nhập",
+                "FREE_WRITING_DAY": "Chấm viết",
+                "FREE_SPEAKING_DAY": "Phòng nói",
+                "FREE_IMPORT_DAY": "Đọc đề từ file",
+                "CALL_VIDEO_GB": "Tắt hình khi tới",
+                "CALL_AUDIO_GB": "Ngắt cuộc gọi khi tới",
+                "USD_VND": "1 USD",
+                "ALERT_CALL_PERCENT": "Cuộc gọi dùng hết",
+                "SPEECH_HOURS": "Giờ Azure Speech miễn phí mỗi tháng",
+                "ALERT_SPEECH_PERCENT": "Azure Speech dùng hết",
+                "ALERT_ERRORS": "Lỗi trong 5 phút",
+                "ALERT_SLOW_MS": "Route chậm hơn",
+                "ALERT_SIGN_INS": "Đăng nhập sai trong 5 phút",
+                "ALERT_JOBS": "Việc nền bị hỏng"
+            },
+            "unit": {
+                "AI_BUDGET_USD": "USD",
+                "AI_CAP_USD": "USD",
+                "AI_DAY_USD": "USD",
+                "AI_DAY_PACKAGES_USD": "USD",
+                "FREE_WRITING_DAY": "lượt",
+                "FREE_SPEAKING_DAY": "lượt",
+                "FREE_IMPORT_DAY": "lượt",
+                "CALL_VIDEO_GB": "GB",
+                "CALL_AUDIO_GB": "GB",
+                "USD_VND": "đồng",
+                "ALERT_CALL_PERCENT": "%",
+                "SPEECH_HOURS": "giờ",
+                "ALERT_SPEECH_PERCENT": "%",
+                "ALERT_ERRORS": "lỗi",
+                "ALERT_SLOW_MS": "ms",
+                "ALERT_SIGN_INS": "lượt",
+                "ALERT_JOBS": "việc"
+            }
+        },
+        "money": {
+            "title": "Thu chi",
+            "kept": "Còn lại",
+            "keptText": "sau hoàn tiền và tiền AI",
+            "withoutAi": "sau hoàn tiền, chưa trừ tiền AI",
+            "paid": "Đã thu",
+            "refunded": "Đã hoàn",
+            "aiCost": "Tiền AI",
+            "unknown": "chưa đọc được",
+            "rate": "Tính 1 USD = {rate} đồng. Chưa gồm tiền máy chủ.",
+            "changeRate": "Đổi tỷ giá",
+            "aiDays": "Tiền AI mỗi ngày",
+            "aiParts": "Tiền AI theo tính năng",
+            "total": "Tổng cộng",
+            "cost": "Chi phí",
+            "share": "Tỷ lệ",
+            "calls": "{calls} lượt gọi, {failed} lượt lỗi ({share})",
+            "noAi": "Chưa có lượt gọi AI nào trong khoảng này.",
+            "income": "Tiền vào mỗi ngày",
+            "orders": "Đơn hàng",
+            "noIncome": "Chưa có đơn nào được trả trong khoảng này.",
+            "aiUsers": "Ai dùng AI nhiều nhất",
+            "aiUsersHint": "Tối đa 10 người, tốn nhất trước.",
+            "callCount": "{count, number} lượt",
+            "plans": "Người theo gói",
+            "plansHint": "Ai đang có gói lúc này, gồm cả gói bạn tặng.",
+            "gifts": "trong đó {count} người được tặng",
+            "noPlans": "Chưa ai có gói.",
+            "free": "Phần miễn phí của tháng",
+            "freeHint": "Dùng quá là bắt đầu tính tiền.",
+            "speech": "Azure Speech",
+            "hoursOf": "{used} / {free} giờ",
+            "callVideo": "Cuộc gọi, tới mức tắt hình",
+            "callAudio": "Cuộc gọi, tới mức ngắt"
+        },
+        "traffic": {
+            "title": "Lượt truy cập",
+            "now": "Đang online",
+            "nowText": "người mở web trong 5 phút qua",
+            "people": "Người dùng mỗi ngày",
+            "peopleHint": "Mỗi người tính một lần trong ngày.",
+            "visitors": "Người vào web",
+            "joined": "Tài khoản mới",
+            "hours": "Giờ đông người",
+            "hoursHint": "Cộng 4 tuần gần nhất, giờ Việt Nam.",
+            "funnel": "Từ đăng ký đến trả tiền",
+            "funnelHint": "Người đăng ký trong khoảng này, tính đến hôm nay.",
+            "return": "Có quay lại không",
+            "returnHint": "Mỗi dòng là những người đăng ký trong một tuần.",
+            "week": "Tuần từ",
+            "joinedShort": "Đăng ký",
+            "first": "Tuần đầu",
+            "after": "+{count} tuần",
+            "came": "{back} trên {joined} người có vào",
+            "pages": "Trang được mở nhiều",
+            "pagesHint": "Chỉ ghi loại trang, không ghi mở đề hay bài nào.",
+            "page": "Trang",
+            "visits": "Lượt mở",
+            "time": "Thời gian",
+            "noVisits": "Chưa có lượt truy cập nào trong khoảng này.",
+            "noJoined": "Chưa có ai đăng ký trong khoảng này.",
+            "calls": "Lượt gọi API",
+            "callsText": "lượt gọi",
+            "failedText": "lỗi máy chủ ({count} lượt)",
+            "routes": "Từng route",
+            "routesHint": "Gọi nhiều nhất trước. Lỗi là máy chủ hỏng (5xx), từ chối là yêu cầu không hợp lệ hoặc không đủ quyền (4xx).",
+            "route": "Route",
+            "noCalls": "Chưa có lượt gọi nào trong khoảng này.",
+            "column": {
+                "calls": "Lượt gọi",
+                "errors": "Lỗi",
+                "refused": "Từ chối",
+                "half": "Một nửa dưới",
+                "most": "95% dưới",
+                "slowest": "Chậm nhất"
+            }
+        },
+        "hours": {
+            "label": "Số người theo giờ trong tuần",
+            "people": "{count, number} người",
+            "when": "{day}, từ {from} đến {to} giờ",
+            "most": "đông nhất",
+            "cell": "{hour} giờ: {people} người"
+        },
+        "people": {
+            "title": "Người dùng",
+            "count": "{count, number} tài khoản",
+            "search": "Tìm theo tên hoặc email",
+            "none": "Không có ai khớp.",
+            "clear": "Bỏ bộ lọc",
+            "noEmail": "Chưa rõ email",
+            "never": "Chưa ghi nhận",
+            "plan": {
+                "label": "Gói",
+                "ALL": "Mọi gói",
+                "PAID": "Có gói",
+                "FREE": "Miễn phí"
+            },
+            "seen": {
+                "label": "Hoạt động",
+                "ALL": "Mọi lúc",
+                "active-1": "Vào hôm nay",
+                "active-7": "Vào trong 7 ngày",
+                "active-30": "Vào trong 30 ngày",
+                "away-7": "Vắng hơn 7 ngày",
+                "away-30": "Vắng hơn 30 ngày"
+            },
+            "status": {
+                "label": "Trạng thái",
+                "ALL": "Mọi trạng thái",
+                "ACTIVE": "Bình thường",
+                "SUSPENDED": "Bị khoá",
+                "DELETED": "Đã xoá"
+            },
+            "role": {
+                "label": "Vai trò",
+                "ALL": "Mọi vai trò",
+                "ADMIN": "Quản trị viên",
+                "CONTENT_REVIEWER": "Người duyệt nội dung"
+            },
+            "column": {
+                "person": "Người dùng",
+                "plan": "Gói",
+                "seen": "Vào gần nhất",
+                "time": "Dùng 30 ngày qua",
+                "joined": "Tham gia"
+            }
+        },
+        "person": {
+            "title": "Người dùng",
+            "time": "Thời gian trên BandUp",
+            "timeHint": "Lúc có trang đang mở trên màn hình.",
+            "last30": "trong 30 ngày",
+            "seen": "vào gần nhất",
+            "joined": "tham gia",
+            "onSite": "Trên web",
+            "visits": "Đã mở gì",
+            "visitsHint": "Gần nhất trước, giữ 90 ngày.",
+            "noVisits": "Chưa có lượt truy cập nào được ghi.",
+            "ai": "AI đã dùng",
+            "aiText": "cho {count, number} lượt gọi trong 30 ngày",
+            "noAi": "30 ngày qua chưa dùng AI.",
+            "devices": "Thiết bị đang đăng nhập",
+            "devicesHint": "Đăng xuất hết ở nút ba chấm phía trên.",
+            "signedIn": "vào {time}",
+            "renewed": "dùng gần nhất {time}",
+            "noDevices": "Không đăng nhập ở đâu cả.",
+            "changes": "Thay đổi trên tài khoản này",
+            "changesHint": "Quản trị viên đã làm gì.",
+            "noChanges": "Chưa có thay đổi nào.",
+            "failures": "Lỗi người này gặp",
+            "failuresHint": "Tìm mã req trong Dozzle để đọc cả câu chuyện."
+        },
+        "openFeatures": {
+            "title": "Tính năng mở riêng",
+            "hint": "Dùng được cả khi tính năng chỉ mở cho người được chọn.",
+            "add": "Mở thêm",
+            "none": "Chưa mở riêng gì cho người này.",
+            "off": "Công tắc đang tắt nên chưa dùng được.",
+            "everyone": "Hiện mở cho mọi người."
+        },
+        "given": {
+            "title": "Lượt được tặng",
+            "hint": "Cộng thêm ngoài gói, dùng sau khi hết lượt của gói.",
+            "give": "Tặng lượt",
+            "used": "đã dùng {used}/{granted}",
+            "until": "đến hết {date}",
+            "withdraw": "Thu lại lượt {name} chưa dùng",
+            "none": "Chưa tặng lượt nào.",
+            "close": "Đóng",
+            "doneTitle": "Đã tặng lượt",
+            "doneText": "Dùng được ngay.",
+            "feature": "Dùng cho",
+            "count": "Số lượt",
+            "countRange": "Từ 1 đến 1000 lượt.",
+            "noteExample": "Ví dụ: bù cho buổi nói bị lỗi"
+        },
+        "action": {
+            "by": "bởi {name}",
+            "FEATURE_LEVEL": "Đổi công tắc",
+            "FEATURE_PERSON_ADDED": "Mở tính năng",
+            "FEATURE_PERSON_REMOVED": "Bỏ mở tính năng",
+            "SETTING": "Đổi hạn mức",
+            "ANNOUNCEMENT": "Đăng thông báo",
+            "ANNOUNCEMENT_WITHDRAWN": "Gỡ thông báo",
+            "PLAN_GRANTED": "Cấp gói",
+            "PLAN_REVOKED": "Thu gói",
+            "USES_GIVEN": "Tặng lượt",
+            "USES_WITHDRAWN": "Thu lượt tặng",
+            "ORDER_REFUNDED": "Ghi nhận hoàn tiền",
+            "ORDER_CHECKED": "Hỏi lại payOS",
+            "ROLE_GRANTED": "Cấp vai trò",
+            "ROLE_REVOKED": "Gỡ vai trò",
+            "ACCOUNT_LOCK": "Khoá tài khoản",
+            "ACCOUNT_UNLOCK": "Mở khoá tài khoản",
+            "ACCOUNT_REVOKE_SESSIONS": "Đăng xuất mọi thiết bị",
+            "ACCOUNT_RESET_TWO_FACTOR": "Đặt lại xác thực hai bước",
+            "JOB_RETRIED": "Chạy lại việc nền",
+            "JOB_DISMISSED": "Bỏ việc nền"
+        },
+        "failure": {
+            "when": "Lúc",
+            "what": "Lỗi",
+            "req": "Mã req",
+            "who": "Người gặp",
+            "open": "Xem người này",
+            "guest": "Khách"
+        },
+        "history": {
+            "title": "Nhật ký quản trị",
+            "text": "Mọi thay đổi do quản trị viên làm. Không ai sửa được.",
+            "none": "Chưa có thay đổi nào."
+        },
+        "alerts": {
+            "title": "Cảnh báo",
+            "discord": "Cũng gửi vào Discord.",
+            "noDiscord": "Discord chưa được cài trên máy chủ này, nên chỉ hiện ở đây.",
+            "open": "Đang mở",
+            "noneOpen": "Không có gì bất thường.",
+            "past": "Đã qua",
+            "pastHint": "Tự đóng khi mọi thứ bình thường lại.",
+            "nonePast": "Chưa có cảnh báo nào.",
+            "look": "Xem",
+            "limits": "Báo khi nào",
+            "limitsHint": "Chạm mức này là báo, một lần cho mỗi sự việc.",
+            "budget": "Cảnh báo tiền AI đi theo <link>ngân sách tháng</link>.",
+            "kind": {
+                "AI_MONEY": "Tiền AI tới mốc của ngân sách",
+                "CALL_GB": "Cuộc gọi sắp hết phần miễn phí",
+                "SPEECH_HOURS": "Azure Speech sắp hết giờ miễn phí",
+                "ERRORS": "Web lỗi nhiều bất thường",
+                "SLOW_ROUTE": "Route chậm",
+                "JOBS": "Có việc nền bị hỏng",
+                "SIGN_INS": "Nhiều lượt đăng nhập sai",
+                "SERVICE": "Dịch vụ không trả lời",
+                "PAYMENT": "Thanh toán không khớp"
+            }
+        },
+        "system": {
+            "title": "Hệ thống",
+            "services": "Dịch vụ",
+            "servicesHint": "Hỏi lại mỗi phút.",
+            "version": "Máy chủ",
+            "built": "bản đang chạy được dựng lúc này",
+            "started": "khởi động lần cuối",
+            "database": "dữ liệu trong database",
+            "work": "Việc nền",
+            "failed": "việc bị hỏng",
+            "waiting": "Đang chờ",
+            "running": "Đang chạy",
+            "succeeded": "Đã xong",
+            "failedWork": "Việc nền bị hỏng",
+            "failedWorkHint": "Đã thử nhiều lần mà không được.",
+            "retry": "Chạy lại",
+            "giveUp": "Bỏ",
+            "notice": "Thông báo toàn web",
+            "noticeHint": "Hiện ở đầu mọi trang cho người đã đăng nhập.",
+            "errors": "Lỗi gần đây",
+            "errorsHint": "Lỗi không lường trước, giữ 90 ngày. Mã req có trong mọi dòng log của lượt gọi đó.",
+            "searchReq": "Tìm theo mã req",
+            "noMatch": "Không có lỗi nào mang mã này.",
+            "noErrors": "Chưa có lỗi nào."
+        },
+        "notice": {
+            "text": "Nội dung",
+            "textEn": "Bản tiếng Anh (không bắt buộc)",
+            "textExample": "Ví dụ: Tối nay BandUp bảo trì từ 23 giờ đến 23 giờ 30.",
+            "textEnExample": "BandUp is down for maintenance from 11 pm tonight.",
+            "endsOn": "Hiện đến hết ngày (không bắt buộc)",
+            "needed": "Viết nội dung trước đã.",
+            "show": "Đăng",
+            "replace": "Đăng bản mới",
+            "takeDown": "Gỡ xuống",
+            "saving": "Đang đăng",
+            "shown": "Đã đăng thông báo",
+            "shownText": "Mọi người thấy trong vài giây."
         }
     }
 }

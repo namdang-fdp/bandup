@@ -1,0 +1,25 @@
+meta {
+  name: Admin change limits
+  type: http
+  seq: 676
+}
+
+put {
+  url: http://localhost:3000/api/v1/admin/settings
+  body: json
+  auth: none
+}
+
+headers {
+  Origin: http://localhost:3000
+  Content-Type: application/json
+  X-XSRF-TOKEN: {{xsrf}}
+}
+
+body:json {
+  {"amounts": {"AI_MONTH_USD": 50}}
+}
+
+docs {
+  All together or none. What is left out stays as it is.
+}

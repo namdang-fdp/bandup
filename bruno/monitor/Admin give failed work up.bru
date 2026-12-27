@@ -1,0 +1,20 @@
+meta {
+  name: Admin give failed work up
+  type: http
+  seq: 679
+}
+
+delete {
+  url: http://localhost:3000/api/v1/admin/system/jobs/{{jobId}}
+  body: none
+  auth: none
+}
+
+headers {
+  Origin: http://localhost:3000
+  X-XSRF-TOKEN: {{xsrf}}
+}
+
+docs {
+  It stays undone. Needs Origin and X-XSRF-TOKEN.
+}

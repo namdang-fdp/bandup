@@ -91,6 +91,7 @@ abstract class BillingTestBase {
         for (String table :
                 List.of(
                         "feature_hold",
+                        "bonus_use",
                         "feature_usage",
                         "free_ai_claim",
                         "free_ai_day",

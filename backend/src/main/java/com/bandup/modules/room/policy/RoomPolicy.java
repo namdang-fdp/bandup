@@ -7,7 +7,6 @@ import java.time.Duration;
 /**
  * The numbers of docs/superpowers/specs/2026-12-26-band-28-study-room-design.md.
  *
- * @param enabled without it every room API refuses and the web hides the menu
  * @param hosted how many open rooms one learner may run
  * @param joined how many rooms one learner may be in
  * @param seatKept how long a member of a full public room may stay away before losing the seat
@@ -18,7 +17,6 @@ import java.time.Duration;
  */
 @ConfigurationProperties("bandup.room")
 public record RoomPolicy(
-        boolean enabled,
         int hosted,
         int joined,
         Duration seatKept,

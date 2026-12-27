@@ -53,6 +53,8 @@ services:
       <<: *auth-db
       AUTH_SERVICE_KEY: ${AUTH_SERVICE_KEY}
       APP_URL: http://localhost:${PROXY_PORT:-3000}
+      # Asked whether new accounts are open. Without it they always are.
+      BACKEND_URL: http://backend:8080
       MAILPIT_HOST: mailpit
     depends_on:
       migrate:
@@ -147,6 +149,10 @@ services:
       # Set to blank to turn AI grading off.
       AI_SERVICE_URL: ${AI_SERVICE_URL-http://ai-service:8000}
       AI_SERVICE_KEY: ${AI_SERVICE_KEY:-}
+      # The first budget of a new database, then the admin pages keep it.
+      AI_MONTHLY_ALERT_USD: ${AI_MONTHLY_ALERT_USD:-10}
+      # A Discord webhook for every alert. Blank: alerts only show on the admin pages.
+      AI_ALERT_WEBHOOK_URL: ${AI_ALERT_WEBHOOK_URL:-}
       # http://avatar-service:8000 with the profile "avatar". Blank: nobody makes new examiners.
       AVATAR_SERVICE_URL: ${AVATAR_SERVICE_URL:-}
       ROOM_ENABLED: ${ROOM_ENABLED:-false}
@@ -197,8 +203,6 @@ services:
       GROQ_API_KEY: ${GROQ_API_KEY:-}
       CLOUDFLARE_ACCOUNT_ID: ${CLOUDFLARE_ACCOUNT_ID:-}
       CLOUDFLARE_AI_API_TOKEN: ${CLOUDFLARE_AI_API_TOKEN:-}
-      AI_MONTHLY_ALERT_USD: ${AI_MONTHLY_ALERT_USD:-}
-      AI_ALERT_WEBHOOK_URL: ${AI_ALERT_WEBHOOK_URL:-}
     depends_on:
       ai-migrate:
         condition: service_completed_successfully

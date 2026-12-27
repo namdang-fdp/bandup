@@ -10,14 +10,17 @@ import com.bandup.modules.content.catalog.enumType.ExamCode;
 import com.bandup.modules.content.catalog.enumType.MediaKind;
 import com.bandup.modules.content.catalog.enumType.QuestionType;
 import com.bandup.modules.content.catalog.enumType.SourceType;
+import com.bandup.modules.content.catalog.enumType.TestDifficulty;
 import com.bandup.modules.content.catalog.enumType.TestKind;
 import com.bandup.modules.content.catalog.enumType.TestStatus;
+import com.bandup.modules.content.catalog.enumType.TestTopic;
 import com.bandup.modules.content.catalog.service.DuplicateService;
 import com.bandup.modules.content.catalog.service.TestDraftService;
 import com.bandup.modules.content.importing.exception.ImportError;
 import com.bandup.modules.content.review.service.TestReviewService;
 import com.bandup.modules.intake.api.IntakeHandler;
 import com.bandup.modules.intake.api.dto.IntakeActor;
+import com.bandup.modules.intake.api.dto.IntakeCheck;
 import com.bandup.modules.intake.api.dto.IntakeContent;
 import com.bandup.modules.intake.api.dto.IntakeFinding;
 import com.bandup.modules.intake.api.dto.IntakeUpload;
@@ -107,6 +110,8 @@ public class TestIntakeServiceImpl implements IntakeHandler<SaveTestRequest> {
                 600,
                 SourceType.COMMUNITY,
                 "Written for this example",
+                TestTopic.SOCIETY,
+                TestDifficulty.EASY,
                 List.of(section));
     }
 
@@ -121,8 +126,8 @@ public class TestIntakeServiceImpl implements IntakeHandler<SaveTestRequest> {
     }
 
     @Override
-    public List<List<IntakeFinding>> check(boolean submit, List<SaveTestRequest> items) {
-        var findings = items.stream().map(test -> check(submit, test)).toList();
+    public List<List<IntakeFinding>> check(IntakeCheck check, List<SaveTestRequest> items) {
+        var findings = items.stream().map(test -> check(check.submit(), test)).toList();
         // A refused test will not exist, so nothing is a copy of it.
         var kept =
                 IntStream.range(0, items.size())
@@ -130,16 +135,28 @@ public class TestIntakeServiceImpl implements IntakeHandler<SaveTestRequest> {
                         .boxed()
                         .toList();
         var copies = duplicates.find(kept.stream().map(items::get).toList());
-        for (int i = 0; i < kept.size(); i++)
-            findings.get(kept.get(i))
-                    .addAll(copies.get(i).stream().map(TestIntakeServiceImpl::finding).toList());
+        for (int i = 0; i < kept.size(); i++) {
+            var found = findings.get(kept.get(i));
+            copies.get(i).stream().map(TestIntakeServiceImpl::finding).forEach(found::add);
+            // A published copy says enough.
+            if (check.ownerId() != null
+                    && copies.get(i).stream().allMatch(copy -> copy.testId() == null))
+                duplicates
+                        .findOwn(items.get(kept.get(i)), check.ownerId(), check.itemIds())
+                        .map(copy -> finding("DUPLICATE_OWN", copy))
+                        .ifPresent(found::add);
+        }
         return findings;
     }
 
     private static IntakeFinding finding(DuplicateResponse copy) {
+        return finding(copy.testId() == null ? "DUPLICATE_IN_PACKAGE" : "DUPLICATE", copy);
+    }
+
+    private static IntakeFinding finding(String code, DuplicateResponse copy) {
         return new IntakeFinding(
                 false,
-                copy.testId() == null ? "DUPLICATE_IN_PACKAGE" : "DUPLICATE",
+                code,
                 null,
                 null,
                 null,

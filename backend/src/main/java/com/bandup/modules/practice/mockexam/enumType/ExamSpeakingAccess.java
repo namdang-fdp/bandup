@@ -3,7 +3,7 @@ package com.bandup.modules.practice.mockexam.enumType;
 /** Whether a learner may open the speaking room, and if not, why. */
 public enum ExamSpeakingAccess {
     AVAILABLE,
-    /** No AI on this installation. */
+    /** No AI here, or the room is switched off for this learner. */
     OFF,
     /** The plan has no whole speaking session. */
     LOCKED,

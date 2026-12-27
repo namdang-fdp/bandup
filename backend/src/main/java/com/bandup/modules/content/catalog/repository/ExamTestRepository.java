@@ -6,8 +6,10 @@ import com.bandup.modules.content.catalog.entity.SharedQuestions;
 import com.bandup.modules.content.catalog.entity.TestSkill;
 import com.bandup.modules.content.catalog.enumType.ExamCode;
 import com.bandup.modules.content.catalog.enumType.Skill;
+import com.bandup.modules.content.catalog.enumType.TestDifficulty;
 import com.bandup.modules.content.catalog.enumType.TestKind;
 import com.bandup.modules.content.catalog.enumType.TestStatus;
+import com.bandup.modules.content.catalog.enumType.TestTopic;
 import com.bandup.modules.content.review.entity.TestReview;
 
 import jakarta.persistence.LockModeType;
@@ -38,13 +40,21 @@ public interface ExamTestRepository extends JpaRepository<ExamTest, UUID> {
             WHERE t.status = PUBLISHED
               AND (:examCode IS NULL OR t.examCode = :examCode)
               AND (:kind IS NULL OR t.kind = :kind)
+              AND (:topic IS NULL OR t.topic = :topic)
+              AND (:difficulty IS NULL OR t.difficulty = :difficulty)
               AND (:skill IS NULL
                    OR EXISTS (SELECT 1 FROM TestSection s WHERE s.test = t AND s.skill = :skill))
               AND LOCATE(LOWER(:title), LOWER(t.title)) > 0
             ORDER BY t.publishedAt DESC, t.id DESC
             """)
     Page<ExamTest> findPublished(
-            ExamCode examCode, TestKind kind, Skill skill, String title, Pageable page);
+            ExamCode examCode,
+            TestKind kind,
+            Skill skill,
+            TestTopic topic,
+            TestDifficulty difficulty,
+            String title,
+            Pageable page);
 
     @Query("SELECT t.derivedFromTestId FROM ExamTest t WHERE t.id = :id")
     Optional<UUID> findDerivedFrom(UUID id);
@@ -92,10 +102,27 @@ public interface ExamTestRepository extends JpaRepository<ExamTest, UUID> {
             """)
     List<SharedQuestions> findSharing(Collection<UUID> prints, Limit limit);
 
+    /**
+     * The same among what one person has not published yet.
+     *
+     * @param exceptItems tests made from these items of a package do not count
+     */
+    @Query(
+            """
+            SELECT t.id, t.title, COUNT(p) FROM ExamTest t
+            JOIN t.prints p
+            WHERE t.createdBy = :ownerId AND t.status IN (DRAFT, IN_REVIEW) AND p IN :prints
+              AND (t.intakeItemId IS NULL OR t.intakeItemId NOT IN :exceptItems)
+            GROUP BY t.id, t.title
+            ORDER BY COUNT(p) DESC, t.id
+            """)
+    List<SharedQuestions> findOwnSharing(
+            Collection<UUID> prints, UUID ownerId, Collection<UUID> exceptItems, Limit limit);
+
     @Query(
             """
             SELECT t.id FROM ExamTest t
-            WHERE t.status = PUBLISHED AND t.printsVersion < :version
+            WHERE t.status <> ARCHIVED AND t.printsVersion < :version
             ORDER BY t.id
             """)
     List<UUID> findUnprinted(int version, Limit limit);

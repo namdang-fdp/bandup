@@ -54,6 +54,8 @@ public class TestCatalogServiceImpl implements TestCatalogService {
                         request.examCode(),
                         request.kind(),
                         request.skill(),
+                        request.topic(),
+                        request.difficulty(),
                         request.title(),
                         PageRequest.of(request.page(), request.size()));
         // Read apart from the sections, whose passages are long.

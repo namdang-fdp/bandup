@@ -1,0 +1,20 @@
+meta {
+  name: Admin take a person off the list
+  type: http
+  seq: 670
+}
+
+delete {
+  url: http://localhost:3000/api/v1/admin/features/{{feature}}/people/{{userId}}
+  body: none
+  auth: none
+}
+
+headers {
+  Origin: http://localhost:3000
+  X-XSRF-TOKEN: {{xsrf}}
+}
+
+docs {
+  Repeating it changes nothing.
+}

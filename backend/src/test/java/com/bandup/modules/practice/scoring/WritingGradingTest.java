@@ -36,6 +36,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.Callable;
+import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.CyclicBarrier;
 import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
@@ -508,5 +509,34 @@ class WritingGradingTest extends PracticeApiTestBase {
         assertThat(jdbc.queryForObject("SELECT count(*) FROM billing.feature_hold", Integer.class))
                 .isZero();
         assertThat(AI.calls).isEmpty();
+    }
+
+    @Test
+    void switchingOffStopsNewWorkButNotWhatWasAccepted() {
+        var go = new CountDownLatch(1);
+        AI.answer =
+                call -> {
+                    try {
+                        go.await(20, TimeUnit.SECONDS);
+                    } catch (InterruptedException e) {
+                        Thread.currentThread().interrupt();
+                    }
+                    return AiServer.ok(grade(6, 6, 6, 6));
+                };
+        var attempt = submitted(vstep(TestKind.SKILL, Skill.WRITING), "WRITING", ESSAY, ESSAY);
+        var questions = questions(attempt);
+        assertThat(ask("learner", id(attempt), questions.get(0)).status()).isEqualTo(202);
+        level("WRITING_GRADING", "CHOSEN");
+        assertThat(ask("learner", id(attempt), questions.get(1)).error())
+                .isEqualTo("GRADING_UNAVAILABLE");
+        assertThat(refusal(attempt, 1)).isEqualTo("GRADING_UNAVAILABLE");
+        go.countDown();
+        ended(attempt, 0, "SUCCEEDED");
+        awaitHolds("COMMITTED");
+        choose("WRITING_GRADING", "learner");
+        assertThat(ask("learner", id(attempt), questions.get(1)).status()).isEqualTo(202);
+        level("AI", "OFF");
+        ended(attempt, 1, "SUCCEEDED");
+        assertThat(used()).isEqualTo(2);
     }
 }

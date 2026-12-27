@@ -1,0 +1,15 @@
+meta {
+  name: Admin list the people chosen for a feature
+  type: http
+  seq: 669
+}
+
+get {
+  url: http://localhost:3000/api/v1/admin/features/{{feature}}/people
+  body: none
+  auth: none
+}
+
+docs {
+  The latest first, those whose time ran out included.
+}

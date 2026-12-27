@@ -5,6 +5,7 @@ from typing import Any
 from uuid import UUID, uuid4
 
 import pytest
+from conftest import spend
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncEngine
 
@@ -237,11 +238,27 @@ async def test_shared_orders(ledger: Ledger) -> None:
     assert await ledger.prices({*FAST, *SMALL})
 
 
-async def test_alert_is_recorded_once(ledger: Ledger) -> None:
-    month, threshold = date(2026, 12, 1), Decimal("5")
-    assert not await ledger.alert_sent(month, threshold)
-    await ledger.record_alert(month, threshold)
-    await ledger.record_alert(month, threshold)
-    assert await ledger.alert_sent(month, threshold)
-    assert not await ledger.alert_sent(month, Decimal("10"))
-    assert not await ledger.alert_sent(date(2027, 1, 1), threshold)
+async def test_usage_by_vietnamese_day(ledger: Ledger, engine: AsyncEngine) -> None:
+    # The last second of December and the first of January there.
+    await spend(engine, "1", datetime(2026, 12, 31, 16, 59, 59, tzinfo=UTC))
+    await spend(engine, None, datetime(2026, 12, 31, 17, 0, tzinfo=UTC))
+    window = (datetime(2026, 12, 1, tzinfo=UTC), datetime(2027, 1, 2, tzinfo=UTC))
+    first, second = await ledger.usage(*window, None)
+    assert (first.day, first.calls, first.failed, first.cost) == (
+        date(2026, 12, 31),
+        1,
+        0,
+        Decimal(1),
+    )
+    assert (second.day, second.calls, second.failed, second.cost) == (
+        date(2027, 1, 1),
+        1,
+        1,
+        Decimal(5),
+    )
+    dearest, other = await ledger.top_users(*window, 5)
+    assert (dearest.cost, other.cost) == (Decimal(5), Decimal(1))
+    assert await ledger.top_users(*window, 1) == [dearest]
+    [only] = await ledger.usage(*window, other.user_id)
+    assert only == first
+    assert await ledger.usage(*window, uuid4()) == []

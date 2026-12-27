@@ -39,7 +39,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 @RequestMapping(
         path = ApiConfiguration.V1 + "/rooms/{roomId}/plans",
         version = ApiConfiguration.VERSION)
-@PreAuthorize("isAuthenticated() and @roomSwitchPolicy.open()")
+@PreAuthorize("isAuthenticated() and @roomSwitchPolicy.open(principal.id())")
 @Tag(
         name = "Room plans",
         description = "Times a room studies together, reminders, and the scores of a shared test")

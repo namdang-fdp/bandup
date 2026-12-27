@@ -1,5 +1,7 @@
 package com.bandup.modules.vocabulary.dto.request;
 
+import com.bandup.modules.vocabulary.enumType.WordLevel;
+
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
@@ -22,7 +24,28 @@ public record VocabItemRequest(
         @Size(max = 1000) @Pattern(regexp = TEXT) String exampleEn,
         @Size(max = 1000) @Pattern(regexp = TEXT) String exampleVi,
         @Size(max = 20) @Schema(description = "Phrases the word is often part of")
-                List<@NotBlank @Size(max = 200) @Pattern(regexp = TEXT) String> collocations) {
+                List<@NotBlank @Size(max = 200) @Pattern(regexp = TEXT) String> collocations,
+        @Size(max = 20)
+                @Schema(
+                        description =
+                                "Words made from the same root, such as decision and decisive for decide")
+                List<@NotBlank @Size(max = 200) @Pattern(regexp = TEXT) String> wordFamily,
+        @Size(max = 20) List<@NotBlank @Size(max = 200) @Pattern(regexp = TEXT) String> synonyms,
+        @Size(max = 20) List<@NotBlank @Size(max = 200) @Pattern(regexp = TEXT) String> antonyms,
+        @Schema(description = "On the CEFR scale. Leave it out when the source does not say")
+                WordLevel level,
+        @Size(max = 100)
+                @Pattern(regexp = TEXT)
+                @Schema(description = "In a word or two", example = "Environment")
+                String topic,
+        @Size(max = 1000)
+                @Pattern(regexp = TEXT)
+                @Schema(description = "The sentence the word was met in, word for word")
+                String sourceSentence,
+        @Size(max = 300)
+                @Pattern(regexp = TEXT)
+                @Schema(description = "Where that is", example = "Book X, test 2, passage 1")
+                String sourceRef) {
     /** Postgres stores neither NUL nor half a surrogate pair. */
     static final String TEXT = "[^\\x00\\p{Cs}]*";
 
@@ -33,10 +56,17 @@ public record VocabItemRequest(
         ipa = strip(ipa);
         exampleEn = strip(exampleEn);
         exampleVi = strip(exampleVi);
-        collocations =
-                collocations == null
-                        ? List.of()
-                        : collocations.stream().map(VocabItemRequest::strip).toList();
+        collocations = strip(collocations);
+        wordFamily = strip(wordFamily);
+        synonyms = strip(synonyms);
+        antonyms = strip(antonyms);
+        topic = strip(topic);
+        sourceSentence = strip(sourceSentence);
+        sourceRef = strip(sourceRef);
+    }
+
+    private static List<String> strip(List<String> texts) {
+        return texts == null ? List.of() : texts.stream().map(VocabItemRequest::strip).toList();
     }
 
     /**

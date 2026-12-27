@@ -22,7 +22,7 @@ and auth reject writes from any other origin. Set
 
 Open `/auth/login` or `/auth/register` on the proxy. Use Mailpit for local verification
 and password reset. Signing in leads to `/home`. Account settings live under `/account` and `/account/security`.
-The server checks `user:manage` before rendering `/admin/users` using
+The server checks `user:manage` before rendering the pages under `/admin` using
 `SPRING_INTERNAL_URL` (default `http://backend:8080`). Set it only to a trusted
 internal Spring origin. The sign-in, sign-up and security pages ask
 `AUTH_INTERNAL_URL` (default `http://auth:3001`) which social providers have

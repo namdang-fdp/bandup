@@ -19,13 +19,14 @@
 - Bảng "trỏ tới đúng một trong nhiều cha" dùng các cột FK nullable + `CHECK (num_nonnulls(...) = 1)` (`content.media_asset`, `practice.ai_grading`).
 - `room` và `community` theo cùng quy ước. `room` đã phát triển ở BAND-28, `community` có bạn bè từ BAND-94 và blog từ BAND-29.
 
-## Tổng quan: 10 module, 130 bảng
+## Tổng quan: 12 module, 142 bảng
 
 | Module | Số bảng | Bảng |
 |---|---|---|
 | identity | 8 | app_user, learner_profile, role, permission, role_permission, user_role, plan_mail, api_token |
+| control | 5 | feature, feature_person, setting, announcement, admin_action |
 | intake | 4 | package, item, item_view, package_action |
-| billing | 10 | plan, plan_feature, subscription, payment_order, payment_webhook_event, feature_usage, feature_hold, free_ai_claim, free_ai_day, plan_notice |
+| billing | 11 | plan, plan_feature, subscription, payment_order, payment_webhook_event, feature_usage, feature_hold, free_ai_claim, free_ai_day, plan_notice, bonus_use |
 | content | 22 | test, question_print, section, question_group, question, media_asset, test_snapshot, test_snapshot_file, test_review, question_flag, import_job, import_file, generation_job, generation_try, generation_audio, running_ai_work, topic, topic_prompt, topic_idea, topic_expression, sentence_frame, lesson |
 | practice | 15 | attempt, attempt_section, answer, mock_exam_run, score_result, ai_grading, speaking_session, speaking_answer, examiner, voice_sample, clip, clip_sentence, sentence_practice, sentence_try, placement_paper |
 | vocabulary | 12 | deck, deck_submission, deck_submission_card, deck_review, deck_flag, vocab_item, review_state, review_log, vocab_import, idea_question, idea_exercise, missing_term |
@@ -33,8 +34,9 @@
 | engagement | 14 | goal_setting, activity, daily_activity, xp_item, xp_total, badge, league_week, league_member, league_place, friend_pair, reminder, notification, notification_comment, push_device |
 | room | 22 | room, room_member, room_ban, room_invite, room_message, message_reaction, study_timer, study_session, study_interval, study_task, call_seat, call_track, call_view, call_hidden, call_lock, call_usage, call_measure, call_minutes, study_plan, plan_reminder, plan_score, room_report |
 | community | 16 | post, post_publication, post_slug, post_review, post_image, tag, post_tag, post_reaction, saved_post, post_view_key, post_view, post_day_view, comment, report, friendship, block |
+| monitor | 6 | visit, user_day, day_total, route_hour, failure, alert |
 
-Không tính trong 130 bảng:
+Không tính trong 142 bảng:
 
 - Schema `auth` của Better Auth (`user`, `session`, `account`, `verification` + bảng plugin), do service auth quản lý.
 - Schema `ai_cost` của ai-service (BAND-16): `price`, `operation`, `attempt`, cùng bảng `migration_history`.
@@ -80,6 +82,7 @@ Không tính trong 130 bảng:
 - V12 của content (BAND-97) thêm loại file `COVER` vào `media_asset`: ảnh bìa của một phần, tối đa một ảnh mỗi phần nhờ index duy nhất một phần. Bìa của đề là ảnh của phần đầu tiên có ảnh. API đề cho người làm bài không trả file này.
 - V13 của content (BAND-100) thêm `test.intake_item_id`: đề vào từ mục nào của lô. Không có FK vì là module khác. Bản mới của đề giữ nguyên cột này, nên unique chỉ áp cho bản đầu: job nhận lô chạy hai lần vẫn chỉ ra một đề.
 - V15 của content (BAND-102) thêm vào `lesson`: `intake_item_id`, `review_revision` (chỉ có khi bài từ lô đang chờ duyệt, đổi mỗi lần sửa) và `edit_version`.
+- V16 của content (BAND-105) thêm `test.topic` và `CHECK` cho `test.difficulty`, cột có từ V1 mà chưa dùng. Cả hai do người soạn ghi và được để trống, nghĩa là chưa ai nói. Bản chụp cũ trong `test_snapshot` không có hai trường này, đọc ra là trống.
 - V14 của content (BAND-100) thêm `question_print`: băm chữ của từng câu trong đề đã đăng, để báo câu trùng. Không chứa chữ của câu hỏi. `test.prints_version` là phiên bản luật băm; đề đăng trước đó là 0 và `QuestionPrintJob` băm dần. Đổi luật thì tăng `QuestionPrintPolicy.VERSION`.
 - V11 của content (BAND-54) cho `question_flag.reporter_id` trống khi báo lỗi đã đóng. `ReporterForgetJob` xoá người báo sau 90 ngày kể từ lúc đóng, giữ lại câu, lý do và ghi chú. Báo lỗi đang mở luôn có người báo.
 - V2 của practice (BAND-22) thêm index `attempt.user_id` và cho phép `scaled_score`, `scale` trống: hai cột cùng có hoặc cùng trống. V3 thêm bảng `dictation_sentence`, V5 đã xoá.
@@ -103,6 +106,7 @@ Không tính trong 130 bảng:
 - V5 của vocabulary (BAND-82) thêm bảng `idea_question` với 24 câu hỏi tự soạn. Câu đã có không sửa chữ, vì bài viết trỏ tới nó: muốn đổi thì thêm câu mới. `idea_exercise.question_id` thay `topic_prompt_id`, thêm ngôn ngữ giải thích, model, phiên bản chỉ dẫn và mã lỗi. Index duy nhất một phần cho mỗi người học tối đa một bài đang chờ AI. FK `missing_term → vocab_item` là `ON DELETE SET NULL`: xoá thẻ hoặc cả bộ thì từ trở lại chưa lưu. FK `missing_term → idea_exercise` là `ON DELETE CASCADE`.
 - V7 của vocabulary (BAND-102) thêm chia sẻ có duyệt. `deck_submission` và `deck_submission_card` là bản chụp lúc gửi duyệt; người học chỉ đọc bản `PUBLISHED`, không đọc `vocab_item` của chủ bộ. Hai unique index một phần giữ mỗi bộ một bản chờ và một bản đã quyết định. `deck_review` là lịch sử, `deck_flag` là báo lỗi, `DeckReporterForgetJob` xoá người báo 90 ngày sau khi đóng. Bộ đang chia sẻ được chép thành bản đã duyệt, giữ nguyên id thẻ.
 - V8 của vocabulary (BAND-102) thêm `idea_question.status` và `intake_item_id`. Câu đang có thành `PUBLISHED`. Gỡ câu là `ARCHIVED`, không xoá, vì bài viết của người học trỏ tới nó.
+- V9 của vocabulary (BAND-105) thêm vào `vocab_item` và `deck_submission_card`: họ từ, đồng nghĩa, trái nghĩa, bậc A1 đến C2, chủ đề, câu gốc. `source_ref` là chữ, ví dụ tên sách và trang: không có liên kết thật từ thẻ tới bài đọc.
 - `deck.visibility = PUBLIC` là bộ trong kho chung (BAND-69); nội dung mọi người thấy nằm ở `deck_submission` từ V7. Người học chép về thành bộ riêng, nên mỗi bộ vẫn chỉ có một người ôn và lịch sử không dùng chung. Câu mới của `idea_question` được thêm qua API: người thêm khoá dòng đầu tiên để `position` không trùng, và FK từ `idea_exercise` chặn xoá câu đã có người trả lời.
 - V9 của engagement (BAND-102) thêm `notification.deck_id` và ba loại `DECK_PUBLISHED`, `DECK_RETURNED`, `DECK_ARCHIVED`.
 - V2 của analytics (BAND-26) thêm bảng `attempt_analysis`, một dòng mỗi bài làm: khoá dòng này thì mọi lần tính của bài chạy lần lượt. `attempt_event` thêm `schema_version`, `session_id`, `seq`, `elapsed_ms`, đổi `attempt_section_id` thành `section_id` và thay danh sách loại sự kiện; `id` do trình duyệt đặt nên gửi lại không tính hai lần. `question_signal` thêm `part_code`, `reasons`; `inferred_confidence` được phép trống khi thiếu dữ liệu. `question_type` ở đây là dạng trả lời (`ONE`, `MANY`, `TEXT`, `OPEN`), thứ duy nhất `ContentApi` cho biết.

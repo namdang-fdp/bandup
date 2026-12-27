@@ -11,6 +11,9 @@
     "description" : "What readers reported about articles and comments. Needs blog:review. Only administrators decide about their own content.",
     "name" : "Blog reports"
   }, {
+    "description" : "Public",
+    "name" : "Sign-up"
+  }, {
     "description" : "Answer a question in English, with Vietnamese where a word is missing. AI fills the gaps in, and the missing words can become cards.",
     "name" : "Ideas"
   }, {
@@ -112,6 +115,9 @@
   }, {
     "description" : "Needs billing:manage: the ADMIN role with MFA and a sign-in under 12 hours old",
     "name" : "Admin billing"
+  }, {
+    "description" : "Needs user:manage: the ADMIN role with MFA and a sign-in under 12 hours old. Every change is in the history.",
+    "name" : "Admin control"
   }, {
     "description" : "Send content in packages, from a script or an agent. Give the token in Authorization: Bearer; these routes then need no cookie, Origin or X-XSRF-TOKEN. Reading also works with a session. Learners see nothing before a reviewer publishes it",
     "name" : "Intake"
@@ -357,6 +363,564 @@
         "tags" : [ "Achievements" ]
       }
     },
+    "/api/v1/admin/ai/free-tier" : {
+      "get" : {
+        "description" : "Calls by month of UTC, speech by month of Vietnam.",
+        "operationId" : "freeTier",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseFreeTierResponse"
+                }
+              }
+            },
+            "description" : "This month"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseFreeTierResponse"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseFreeTierResponse"
+                }
+              }
+            },
+            "description" : "Missing permission"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseFreeTierResponse"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
+          }
+        },
+        "summary" : "What is left of the free parts",
+        "tags" : [ "Admin AI costs" ]
+      }
+    },
+    "/api/v1/admin/ai/usage" : {
+      "get" : {
+        "description" : "At most 184 days. userId keeps one person.",
+        "operationId" : "usage",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "from",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        }, {
+          "in" : "query",
+          "name" : "to",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        }, {
+          "in" : "query",
+          "name" : "userId",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListAiUsageResponse"
+                }
+              }
+            },
+            "description" : "One row per day, feature and model"
+          },
+          "400" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListAiUsageResponse"
+                }
+              }
+            },
+            "description" : "Invalid or too long window"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListAiUsageResponse"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListAiUsageResponse"
+                }
+              }
+            },
+            "description" : "Missing permission"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListAiUsageResponse"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
+          },
+          "503" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListAiUsageResponse"
+                }
+              }
+            },
+            "description" : "AI_COSTS_UNAVAILABLE"
+          }
+        },
+        "summary" : "What AI cost by day and by feature",
+        "tags" : [ "Admin AI costs" ]
+      }
+    },
+    "/api/v1/admin/ai/users" : {
+      "get" : {
+        "description" : "At most 184 days.",
+        "operationId" : "users",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "from",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        }, {
+          "in" : "query",
+          "name" : "to",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListAiUserResponse"
+                }
+              }
+            },
+            "description" : "At most ten, the most expensive first"
+          },
+          "400" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListAiUserResponse"
+                }
+              }
+            },
+            "description" : "Invalid or too long window"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListAiUserResponse"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListAiUserResponse"
+                }
+              }
+            },
+            "description" : "Missing permission"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListAiUserResponse"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
+          },
+          "503" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListAiUserResponse"
+                }
+              }
+            },
+            "description" : "AI_COSTS_UNAVAILABLE"
+          }
+        },
+        "summary" : "Who used AI the most",
+        "tags" : [ "Admin AI costs" ]
+      }
+    },
+    "/api/v1/admin/alerts" : {
+      "get" : {
+        "description" : "Those that go on first, then the latest. meta holds page, size, total.",
+        "operationId" : "list_28",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "page",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 0,
+            "maximum" : 10000,
+            "minimum" : 0
+          }
+        }, {
+          "in" : "query",
+          "name" : "size",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 20,
+            "maximum" : 100,
+            "minimum" : 1
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListAlertResponse"
+                }
+              }
+            },
+            "description" : "One page of alerts"
+          },
+          "400" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListAlertResponse"
+                }
+              }
+            },
+            "description" : "Invalid page or size"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListAlertResponse"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListAlertResponse"
+                }
+              }
+            },
+            "description" : "Missing permission"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListAlertResponse"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
+          }
+        },
+        "summary" : "List alerts",
+        "tags" : [ "Admin alerts" ]
+      }
+    },
+    "/api/v1/admin/announcement" : {
+      "delete" : {
+        "description" : "Repeating it changes nothing.",
+        "operationId" : "withdraw",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            },
+            "description" : "Gone"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            },
+            "description" : "Missing permission, or a write with a wrong Origin or CSRF token"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
+          }
+        },
+        "summary" : "Take the announcement down",
+        "tags" : [ "Admin control" ]
+      },
+      "get" : {
+        "description" : "data is null when there is none, or when its time ran out.",
+        "operationId" : "announcement",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseAnnouncementResponse"
+                }
+              }
+            },
+            "description" : "What learners see now"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseAnnouncementResponse"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseAnnouncementResponse"
+                }
+              }
+            },
+            "description" : "Missing permission, or a write with a wrong Origin or CSRF token"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseAnnouncementResponse"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
+          }
+        },
+        "summary" : "Read the announcement",
+        "tags" : [ "Admin control" ]
+      },
+      "put" : {
+        "description" : "Replaces the one before.",
+        "operationId" : "announce",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/AnnounceRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseAnnouncementResponse"
+                }
+              }
+            },
+            "description" : "The announcement"
+          },
+          "400" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseAnnouncementResponse"
+                }
+              }
+            },
+            "description" : "No text, or an end in the past"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseAnnouncementResponse"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseAnnouncementResponse"
+                }
+              }
+            },
+            "description" : "Missing permission, or a write with a wrong Origin or CSRF token"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseAnnouncementResponse"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
+          }
+        },
+        "summary" : "Announce something to everybody who is signed in",
+        "tags" : [ "Admin control" ]
+      }
+    },
+    "/api/v1/admin/billing/money" : {
+      "get" : {
+        "description" : "One row per Vietnamese day, both ends included, at most 401. Also how many people have each plan now.",
+        "operationId" : "money",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "from",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        }, {
+          "in" : "query",
+          "name" : "to",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseMoneyResponse"
+                }
+              }
+            },
+            "description" : "Days, plans and orders with a problem"
+          },
+          "400" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseMoneyResponse"
+                }
+              }
+            },
+            "description" : "Invalid or too long a time"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseMoneyResponse"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseMoneyResponse"
+                }
+              }
+            },
+            "description" : "Missing permission"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseMoneyResponse"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
+          }
+        },
+        "summary" : "Read what came in and went back",
+        "tags" : [ "Admin billing" ]
+      }
+    },
     "/api/v1/admin/billing/orders" : {
       "get" : {
         "description" : "Newest first. meta holds page, size, total.",
@@ -454,6 +1018,85 @@
           }
         },
         "summary" : "List orders of all users",
+        "tags" : [ "Admin billing" ]
+      }
+    },
+    "/api/v1/admin/billing/orders/{orderId}/check" : {
+      "post" : {
+        "description" : "Brings an unpaid order in line with the answer. Never makes or changes an order at payOS. Needs Origin and X-XSRF-TOKEN.",
+        "operationId" : "recheck",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "orderId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseAdminOrderResponse"
+                }
+              }
+            },
+            "description" : "The order as it is now"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseAdminOrderResponse"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseAdminOrderResponse"
+                }
+              }
+            },
+            "description" : "Missing permission"
+          },
+          "404" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseAdminOrderResponse"
+                }
+              }
+            },
+            "description" : "Unknown order"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseAdminOrderResponse"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
+          },
+          "503" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseAdminOrderResponse"
+                }
+              }
+            },
+            "description" : "PAYMENT_UNAVAILABLE"
+          }
+        },
+        "summary" : "Ask payOS about an order again",
         "tags" : [ "Admin billing" ]
       }
     },
@@ -885,10 +1528,223 @@
         "tags" : [ "Admin billing" ]
       }
     },
+    "/api/v1/admin/billing/users/{userId}/uses" : {
+      "get" : {
+        "description" : "Newest first, those used up or ended included.",
+        "operationId" : "uses",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "userId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListGivenUsesResponse"
+                }
+              }
+            },
+            "description" : "The gifts"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListGivenUsesResponse"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListGivenUsesResponse"
+                }
+              }
+            },
+            "description" : "Missing permission"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListGivenUsesResponse"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
+          }
+        },
+        "summary" : "List the uses given to a user",
+        "tags" : [ "Admin billing" ]
+      },
+      "post" : {
+        "description" : "Taken once the plan has none left, or does not have the feature. The user id is not checked. Needs Origin and X-XSRF-TOKEN.",
+        "operationId" : "give",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "userId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/GiveUsesRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListGivenUsesResponse"
+                }
+              }
+            },
+            "description" : "The gifts"
+          },
+          "400" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListGivenUsesResponse"
+                }
+              }
+            },
+            "description" : "Unknown feature, a number outside 1 to 1000, or an end in the past"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListGivenUsesResponse"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListGivenUsesResponse"
+                }
+              }
+            },
+            "description" : "Missing permission"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListGivenUsesResponse"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
+          }
+        },
+        "summary" : "Give uses on top of the plan",
+        "tags" : [ "Admin billing" ]
+      }
+    },
+    "/api/v1/admin/billing/users/{userId}/uses/{bonusId}" : {
+      "delete" : {
+        "description" : "A running request keeps its use. Needs Origin and X-XSRF-TOKEN.",
+        "operationId" : "withdraw_4",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "userId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "bonusId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListGivenUsesResponse"
+                }
+              }
+            },
+            "description" : "The gifts"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListGivenUsesResponse"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListGivenUsesResponse"
+                }
+              }
+            },
+            "description" : "Missing permission"
+          },
+          "404" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListGivenUsesResponse"
+                }
+              }
+            },
+            "description" : "Unknown gift"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListGivenUsesResponse"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
+          }
+        },
+        "summary" : "Take back what is not used yet",
+        "tags" : [ "Admin billing" ]
+      }
+    },
     "/api/v1/admin/blog/posts" : {
       "get" : {
         "description" : "What waits longest comes first, then the last changed.",
-        "operationId" : "list_26",
+        "operationId" : "list_27",
         "parameters" : [ {
           "in" : "query",
           "name" : "status",
@@ -1524,7 +2380,7 @@
     "/api/v1/admin/blog/reports" : {
       "get" : {
         "description" : "Oldest first, with what they are about.",
-        "operationId" : "list_25",
+        "operationId" : "list_26",
         "parameters" : [ {
           "description" : "First page is 0; default 0",
           "in" : "query",
@@ -2090,7 +2946,7 @@
     "/api/v1/admin/deck-flags" : {
       "get" : {
         "description" : "COPYRIGHT and INAPPROPRIATE first, then the oldest. Says nowhere who sent them. meta holds page, size, total.",
-        "operationId" : "list_24",
+        "operationId" : "list_25",
         "parameters" : [ {
           "description" : "First page is 0; default 0",
           "in" : "query",
@@ -2331,7 +3187,7 @@
     "/api/v1/admin/decks" : {
       "get" : {
         "description" : "Oldest first. meta holds page, size, total.",
-        "operationId" : "list_23",
+        "operationId" : "list_24",
         "parameters" : [ {
           "description" : "First page is 0; default 0",
           "in" : "query",
@@ -2414,7 +3270,7 @@
     "/api/v1/admin/decks/{deckId}" : {
       "get" : {
         "description" : "The copy that waits, else the one learners see or saw.",
-        "operationId" : "get_6",
+        "operationId" : "get_8",
         "parameters" : [ {
           "in" : "path",
           "name" : "deckId",
@@ -2747,10 +3603,356 @@
         "tags" : [ "Deck review" ]
       }
     },
+    "/api/v1/admin/features" : {
+      "get" : {
+        "description" : "Every feature with its level.",
+        "operationId" : "features_1",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListFeatureResponse"
+                }
+              }
+            },
+            "description" : "All features"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListFeatureResponse"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListFeatureResponse"
+                }
+              }
+            },
+            "description" : "Missing permission, or a write with a wrong Origin or CSRF token"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListFeatureResponse"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
+          }
+        },
+        "summary" : "List the switches",
+        "tags" : [ "Admin control" ]
+      }
+    },
+    "/api/v1/admin/features/{feature}" : {
+      "put" : {
+        "description" : "Holds from the next request on. Work already accepted still finishes. The list of people stays.",
+        "operationId" : "setLevel",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "feature",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/SetLevelRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListFeatureResponse"
+                }
+              }
+            },
+            "description" : "All features"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListFeatureResponse"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListFeatureResponse"
+                }
+              }
+            },
+            "description" : "Missing permission, or a write with a wrong Origin or CSRF token"
+          },
+          "409" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListFeatureResponse"
+                }
+              }
+            },
+            "description" : "LEVEL_NOT_POSSIBLE"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListFeatureResponse"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
+          }
+        },
+        "summary" : "Set who may use a feature",
+        "tags" : [ "Admin control" ]
+      }
+    },
+    "/api/v1/admin/features/{feature}/people" : {
+      "get" : {
+        "description" : "The latest first, those whose time ran out included.",
+        "operationId" : "people_1",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "feature",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListFeaturePersonResponse"
+                }
+              }
+            },
+            "description" : "The list"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListFeaturePersonResponse"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListFeaturePersonResponse"
+                }
+              }
+            },
+            "description" : "Missing permission, or a write with a wrong Origin or CSRF token"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListFeaturePersonResponse"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
+          }
+        },
+        "summary" : "List the people chosen for a feature",
+        "tags" : [ "Admin control" ]
+      }
+    },
+    "/api/v1/admin/features/{feature}/people/{userId}" : {
+      "delete" : {
+        "description" : "Repeating it changes nothing.",
+        "operationId" : "drop",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "feature",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "path",
+          "name" : "userId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListFeaturePersonResponse"
+                }
+              }
+            },
+            "description" : "The list"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListFeaturePersonResponse"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListFeaturePersonResponse"
+                }
+              }
+            },
+            "description" : "Missing permission, or a write with a wrong Origin or CSRF token"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListFeaturePersonResponse"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
+          }
+        },
+        "summary" : "Take a person off the list",
+        "tags" : [ "Admin control" ]
+      },
+      "put" : {
+        "description" : "Or change the end and the note. The user id is not checked.",
+        "operationId" : "choose_1",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "feature",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "path",
+          "name" : "userId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ChoosePersonRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListFeaturePersonResponse"
+                }
+              }
+            },
+            "description" : "The list"
+          },
+          "400" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListFeaturePersonResponse"
+                }
+              }
+            },
+            "description" : "An end in the past, or a note over 200 characters"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListFeaturePersonResponse"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListFeaturePersonResponse"
+                }
+              }
+            },
+            "description" : "Missing permission, or a write with a wrong Origin or CSRF token"
+          },
+          "409" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListFeaturePersonResponse"
+                }
+              }
+            },
+            "description" : "LEVEL_NOT_POSSIBLE"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListFeaturePersonResponse"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
+          }
+        },
+        "summary" : "Choose a person for a feature",
+        "tags" : [ "Admin control" ]
+      }
+    },
     "/api/v1/admin/flags" : {
       "get" : {
         "description" : "COPYRIGHT and INAPPROPRIATE first, then the oldest. Says nowhere who sent them. meta holds page, size, total.",
-        "operationId" : "list_22",
+        "operationId" : "list_23",
         "parameters" : [ {
           "description" : "First page is 0; default 0",
           "in" : "query",
@@ -2988,10 +4190,99 @@
         "tags" : [ "Test reports" ]
       }
     },
+    "/api/v1/admin/history" : {
+      "get" : {
+        "description" : "Newest first. meta holds page, size, total.",
+        "operationId" : "history_3",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "targetId",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "page",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "maximum" : 10000,
+            "minimum" : 0
+          }
+        }, {
+          "in" : "query",
+          "name" : "size",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "maximum" : 100,
+            "minimum" : 1
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListAdminActionResponse"
+                }
+              }
+            },
+            "description" : "One page"
+          },
+          "400" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListAdminActionResponse"
+                }
+              }
+            },
+            "description" : "Invalid page or size"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListAdminActionResponse"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListAdminActionResponse"
+                }
+              }
+            },
+            "description" : "Missing permission, or a write with a wrong Origin or CSRF token"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListAdminActionResponse"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
+          }
+        },
+        "summary" : "List what administrators did",
+        "tags" : [ "Admin control" ]
+      }
+    },
     "/api/v1/admin/idea-questions/{questionId}" : {
       "get" : {
         "description" : "Whatever its status is.",
-        "operationId" : "get_5",
+        "operationId" : "get_7",
         "parameters" : [ {
           "in" : "path",
           "name" : "questionId",
@@ -3208,7 +4499,7 @@
     "/api/v1/admin/intake/packages" : {
       "get" : {
         "description" : "Newest first, also those that are done. meta holds page, size, total.",
-        "operationId" : "list_21",
+        "operationId" : "list_22",
         "parameters" : [ {
           "in" : "query",
           "name" : "page",
@@ -3289,7 +4580,7 @@
     "/api/v1/admin/intake/packages/{id}" : {
       "get" : {
         "description" : "Every item with what the machine noticed, your samples and the last action. While processing is true or action.status is RUNNING, ask again in a few seconds.",
-        "operationId" : "get_4",
+        "operationId" : "get_6",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -4687,6 +5978,209 @@
         "tags" : [ "Admin lessons" ]
       }
     },
+    "/api/v1/admin/people" : {
+      "get" : {
+        "description" : "The newest first, with address, plan and last visit. meta holds page, size, total.",
+        "operationId" : "list_21",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "q",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "maxLength" : 100,
+            "minLength" : 0
+          }
+        }, {
+          "in" : "query",
+          "name" : "status",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "pattern" : "ACTIVE|SUSPENDED|DELETED"
+          }
+        }, {
+          "in" : "query",
+          "name" : "role",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "pattern" : "USER|CONTENT_REVIEWER|ADMIN"
+          }
+        }, {
+          "in" : "query",
+          "name" : "plan",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "enum" : [ "FREE", "PAID" ]
+          }
+        }, {
+          "in" : "query",
+          "name" : "active",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "maximum" : 90,
+            "minimum" : 1
+          }
+        }, {
+          "in" : "query",
+          "name" : "away",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "maximum" : 90,
+            "minimum" : 1
+          }
+        }, {
+          "in" : "query",
+          "name" : "page",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "maximum" : 10000,
+            "minimum" : 0
+          }
+        }, {
+          "in" : "query",
+          "name" : "size",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "maximum" : 100,
+            "minimum" : 1
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListPersonRowResponse"
+                }
+              }
+            },
+            "description" : "One page of accounts"
+          },
+          "400" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListPersonRowResponse"
+                }
+              }
+            },
+            "description" : "Invalid filter, page or size"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListPersonRowResponse"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListPersonRowResponse"
+                }
+              }
+            },
+            "description" : "Missing permission"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListPersonRowResponse"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
+          }
+        },
+        "summary" : "Search accounts",
+        "tags" : [ "Admin people" ]
+      }
+    },
+    "/api/v1/admin/people/{userId}" : {
+      "get" : {
+        "description" : "With its devices, active days and last pages. Never what they wrote.",
+        "operationId" : "get_5",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "userId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseAccountViewResponse"
+                }
+              }
+            },
+            "description" : "The account"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseAccountViewResponse"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseAccountViewResponse"
+                }
+              }
+            },
+            "description" : "Missing permission"
+          },
+          "404" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseAccountViewResponse"
+                }
+              }
+            },
+            "description" : "Unknown user"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseAccountViewResponse"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
+          }
+        },
+        "summary" : "Read one account",
+        "tags" : [ "Admin people" ]
+      }
+    },
     "/api/v1/admin/rooms" : {
       "get" : {
         "description" : "The latest active first. meta holds page, size, total.",
@@ -5323,6 +6817,371 @@
         },
         "summary" : "Close the room of somebody",
         "tags" : [ "Admin rooms" ]
+      }
+    },
+    "/api/v1/admin/settings" : {
+      "get" : {
+        "description" : "Null means no limit.",
+        "operationId" : "settings",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListSettingResponse"
+                }
+              }
+            },
+            "description" : "All limits"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListSettingResponse"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListSettingResponse"
+                }
+              }
+            },
+            "description" : "Missing permission, or a write with a wrong Origin or CSRF token"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListSettingResponse"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
+          }
+        },
+        "summary" : "List the limits",
+        "tags" : [ "Admin control" ]
+      },
+      "put" : {
+        "description" : "All together or none. What is left out stays as it is.",
+        "operationId" : "save_5",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/SaveSettingsRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListSettingResponse"
+                }
+              }
+            },
+            "description" : "All limits"
+          },
+          "400" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListSettingResponse"
+                }
+              }
+            },
+            "description" : "An amount outside its range; details names the setting"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListSettingResponse"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListSettingResponse"
+                }
+              }
+            },
+            "description" : "Missing permission, or a write with a wrong Origin or CSRF token"
+          },
+          "409" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListSettingResponse"
+                }
+              }
+            },
+            "description" : "CAPS_CROSSED"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListSettingResponse"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
+          }
+        },
+        "summary" : "Change limits",
+        "tags" : [ "Admin control" ]
+      }
+    },
+    "/api/v1/admin/system" : {
+      "get" : {
+        "description" : "Services are asked every minute.",
+        "operationId" : "get_4",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseSystemResponse"
+                }
+              }
+            },
+            "description" : "Services, database and background work"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseSystemResponse"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseSystemResponse"
+                }
+              }
+            },
+            "description" : "Missing permission"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseSystemResponse"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
+          }
+        },
+        "summary" : "How the site is doing",
+        "tags" : [ "Admin system" ]
+      }
+    },
+    "/api/v1/admin/system/jobs" : {
+      "get" : {
+        "operationId" : "jobs",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListFailedJobResponse"
+                }
+              }
+            },
+            "description" : "At most 50, the latest first"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListFailedJobResponse"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListFailedJobResponse"
+                }
+              }
+            },
+            "description" : "Missing permission"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListFailedJobResponse"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
+          }
+        },
+        "summary" : "Background work that failed for good",
+        "tags" : [ "Admin system" ]
+      }
+    },
+    "/api/v1/admin/system/jobs/{jobId}" : {
+      "delete" : {
+        "description" : "It stays undone. Needs Origin and X-XSRF-TOKEN.",
+        "operationId" : "dismiss_3",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "jobId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListFailedJobResponse"
+                }
+              }
+            },
+            "description" : "What is still failed"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListFailedJobResponse"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListFailedJobResponse"
+                }
+              }
+            },
+            "description" : "Missing permission"
+          },
+          "404" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListFailedJobResponse"
+                }
+              }
+            },
+            "description" : "Not among the failed ones"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListFailedJobResponse"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
+          }
+        },
+        "summary" : "Give failed work up",
+        "tags" : [ "Admin system" ]
+      }
+    },
+    "/api/v1/admin/system/jobs/{jobId}/retry" : {
+      "post" : {
+        "description" : "Needs Origin and X-XSRF-TOKEN.",
+        "operationId" : "retry_2",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "jobId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListFailedJobResponse"
+                }
+              }
+            },
+            "description" : "What is still failed"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListFailedJobResponse"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListFailedJobResponse"
+                }
+              }
+            },
+            "description" : "Missing permission"
+          },
+          "404" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListFailedJobResponse"
+                }
+              }
+            },
+            "description" : "Not among the failed ones"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListFailedJobResponse"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
+          }
+        },
+        "summary" : "Try failed work again",
+        "tags" : [ "Admin system" ]
       }
     },
     "/api/v1/admin/tests" : {
@@ -6137,6 +7996,561 @@
         "tags" : [ "Test source" ]
       }
     },
+    "/api/v1/admin/traffic/days" : {
+      "get" : {
+        "description" : "At most a year. Days are those of Vietnam.",
+        "operationId" : "days",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "from",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        }, {
+          "in" : "query",
+          "name" : "to",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListTrafficDayResponse"
+                }
+              }
+            },
+            "description" : "One row per day"
+          },
+          "400" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListTrafficDayResponse"
+                }
+              }
+            },
+            "description" : "Invalid or too long window"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListTrafficDayResponse"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListTrafficDayResponse"
+                }
+              }
+            },
+            "description" : "Missing permission"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListTrafficDayResponse"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
+          }
+        },
+        "summary" : "People and calls by day",
+        "tags" : [ "Admin traffic" ]
+      }
+    },
+    "/api/v1/admin/traffic/failures" : {
+      "get" : {
+        "description" : "The latest first, kept for 14 days, without what was sent. req finds the one whose X-Request-Id somebody reports. meta holds page, size, total.",
+        "operationId" : "failures",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "req",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "maxLength" : 36,
+            "minLength" : 0
+          }
+        }, {
+          "in" : "query",
+          "name" : "userId",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "page",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "maximum" : 10000,
+            "minimum" : 0
+          }
+        }, {
+          "in" : "query",
+          "name" : "size",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "maximum" : 100,
+            "minimum" : 1
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListFailureResponse"
+                }
+              }
+            },
+            "description" : "One page of failures"
+          },
+          "400" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListFailureResponse"
+                }
+              }
+            },
+            "description" : "Invalid filter, page or size"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListFailureResponse"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListFailureResponse"
+                }
+              }
+            },
+            "description" : "Missing permission"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListFailureResponse"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
+          }
+        },
+        "summary" : "Find unexpected failures",
+        "tags" : [ "Admin traffic" ]
+      }
+    },
+    "/api/v1/admin/traffic/funnel" : {
+      "get" : {
+        "description" : "At most a year, by the day of joining.",
+        "operationId" : "funnel",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "from",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        }, {
+          "in" : "query",
+          "name" : "to",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseFunnelResponse"
+                }
+              }
+            },
+            "description" : "How far they came"
+          },
+          "400" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseFunnelResponse"
+                }
+              }
+            },
+            "description" : "Invalid or too long window"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseFunnelResponse"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseFunnelResponse"
+                }
+              }
+            },
+            "description" : "Missing permission"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseFunnelResponse"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
+          }
+        },
+        "summary" : "From joining to paying",
+        "tags" : [ "Admin traffic" ]
+      }
+    },
+    "/api/v1/admin/traffic/hours" : {
+      "get" : {
+        "description" : "The last four weeks together. Hours without anybody are left out.",
+        "operationId" : "hours",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListBusyHourResponse"
+                }
+              }
+            },
+            "description" : "People by weekday and hour"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListBusyHourResponse"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListBusyHourResponse"
+                }
+              }
+            },
+            "description" : "Missing permission"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListBusyHourResponse"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
+          }
+        },
+        "summary" : "When people come",
+        "tags" : [ "Admin traffic" ]
+      }
+    },
+    "/api/v1/admin/traffic/online" : {
+      "get" : {
+        "operationId" : "online",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseOnlineResponse"
+                }
+              }
+            },
+            "description" : "People and their pages"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseOnlineResponse"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseOnlineResponse"
+                }
+              }
+            },
+            "description" : "Missing permission"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseOnlineResponse"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
+          }
+        },
+        "summary" : "Who is on the site now",
+        "tags" : [ "Admin traffic" ]
+      }
+    },
+    "/api/v1/admin/traffic/pages" : {
+      "get" : {
+        "description" : "At most 90 days.",
+        "operationId" : "pages",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "from",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        }, {
+          "in" : "query",
+          "name" : "to",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListPageUseResponse"
+                }
+              }
+            },
+            "description" : "At most 30 pages"
+          },
+          "400" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListPageUseResponse"
+                }
+              }
+            },
+            "description" : "Invalid or too long window"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListPageUseResponse"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListPageUseResponse"
+                }
+              }
+            },
+            "description" : "Missing permission"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListPageUseResponse"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
+          }
+        },
+        "summary" : "The most opened pages",
+        "tags" : [ "Admin traffic" ]
+      }
+    },
+    "/api/v1/admin/traffic/retention" : {
+      "get" : {
+        "description" : "The last eight weeks by the week of joining. back starts with that week itself.",
+        "operationId" : "retention",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListRetentionResponse"
+                }
+              }
+            },
+            "description" : "The oldest week first"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListRetentionResponse"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListRetentionResponse"
+                }
+              }
+            },
+            "description" : "Missing permission"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListRetentionResponse"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
+          }
+        },
+        "summary" : "Who comes back",
+        "tags" : [ "Admin traffic" ]
+      }
+    },
+    "/api/v1/admin/traffic/routes" : {
+      "get" : {
+        "description" : "At most 90 days. Written down every minute.",
+        "operationId" : "routes",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "from",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        }, {
+          "in" : "query",
+          "name" : "to",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListRouteUseResponse"
+                }
+              }
+            },
+            "description" : "The most called first"
+          },
+          "400" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListRouteUseResponse"
+                }
+              }
+            },
+            "description" : "Invalid or too long window"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListRouteUseResponse"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListRouteUseResponse"
+                }
+              }
+            },
+            "description" : "Missing permission"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListRouteUseResponse"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
+          }
+        },
+        "summary" : "Calls by route",
+        "tags" : [ "Admin traffic" ]
+      }
+    },
     "/api/v1/admin/users" : {
       "get" : {
         "description" : "Newest first. meta holds page, size, total.",
@@ -6234,6 +8648,65 @@
         },
         "summary" : "List users",
         "tags" : [ "Admin users" ]
+      }
+    },
+    "/api/v1/admin/users/{userId}/features" : {
+      "get" : {
+        "description" : "The same rows as the lists of the features.",
+        "operationId" : "of",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "userId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListFeaturePersonResponse"
+                }
+              }
+            },
+            "description" : "The rows of this user"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListFeaturePersonResponse"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListFeaturePersonResponse"
+                }
+              }
+            },
+            "description" : "Missing permission, or a write with a wrong Origin or CSRF token"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListFeaturePersonResponse"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
+          }
+        },
+        "summary" : "List what a user was chosen for",
+        "tags" : [ "Admin control" ]
       }
     },
     "/api/v1/admin/users/{userId}/public-page" : {
@@ -10876,7 +13349,7 @@
     "/api/v1/decks/{deckId}/withdraw" : {
       "post" : {
         "description" : "What learners see already stays. Needs Origin and X-XSRF-TOKEN.",
-        "operationId" : "withdraw_2",
+        "operationId" : "withdraw_3",
         "parameters" : [ {
           "in" : "path",
           "name" : "deckId",
@@ -11986,7 +14459,7 @@
     "/api/v1/ideas/{ideaId}/terms/{termId}/card" : {
       "post" : {
         "description" : "Into the deck that got the last one, or a new deck. Safe to repeat. Needs Origin and X-XSRF-TOKEN.",
-        "operationId" : "save_5",
+        "operationId" : "save_6",
         "parameters" : [ {
           "in" : "path",
           "name" : "ideaId",
@@ -15101,7 +17574,7 @@
     "/api/v1/my/posts/{postId}/withdraw" : {
       "post" : {
         "description" : "It is a draft again. Needs Origin and X-XSRF-TOKEN.",
-        "operationId" : "withdraw_1",
+        "operationId" : "withdraw_2",
         "parameters" : [ {
           "in" : "path",
           "name" : "postId",
@@ -17326,7 +19799,7 @@
     "/api/v1/my/tests/{testId}/withdraw" : {
       "post" : {
         "description" : "It becomes a draft you can change and submit again. Needs Origin and X-XSRF-TOKEN.",
-        "operationId" : "withdraw",
+        "operationId" : "withdraw_1",
         "parameters" : [ {
           "in" : "path",
           "name" : "testId",
@@ -18573,6 +21046,76 @@
         },
         "summary" : "Show or hide own public page",
         "tags" : [ "Profile" ]
+      }
+    },
+    "/api/v1/pulse" : {
+      "post" : {
+        "description" : "Every 20 seconds while the tab is visible. The answer says which features are open to this person and whether there is a notice for everybody. Visits of administrators are not counted. Needs Origin and X-XSRF-TOKEN.",
+        "operationId" : "pulse",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/PulseRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponsePulseResponse"
+                }
+              }
+            },
+            "description" : "What is open now"
+          },
+          "400" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponsePulseResponse"
+                }
+              }
+            },
+            "description" : "Not the pattern of a page"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponsePulseResponse"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponsePulseResponse"
+                }
+              }
+            },
+            "description" : "Missing Origin or X-XSRF-TOKEN"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponsePulseResponse"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
+          }
+        },
+        "summary" : "Say that a page is open",
+        "tags" : [ "Pulse" ]
       }
     },
     "/api/v1/reminders/unsubscribe" : {
@@ -23459,6 +26002,29 @@
         "tags" : [ "Shared decks" ]
       }
     },
+    "/api/v1/sign-up" : {
+      "get" : {
+        "description" : "The auth service asks before it makes one, and the page before it shows the form.",
+        "operationId" : "signUp",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseSignUpResponse"
+                }
+              }
+            },
+            "description" : "Open or not"
+          },
+          "429" : {
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
+          }
+        },
+        "summary" : "Ask whether new accounts are possible",
+        "tags" : [ "Sign-up" ]
+      }
+    },
     "/api/v1/speaking/examiners" : {
       "get" : {
         "description" : "The shared ones and mine, and how many more I can make. Read it again while one is CONVERTING.",
@@ -25069,6 +27635,22 @@
             "enum" : [ "LISTENING", "READING", "WRITING", "SPEAKING" ]
           }
         }, {
+          "in" : "query",
+          "name" : "topic",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "enum" : [ "EDUCATION", "ENVIRONMENT", "TECHNOLOGY", "HEALTH", "TRAVEL", "FAMILY", "WORK", "SOCIETY", "CULTURE", "SCIENCE", "HISTORY", "NATURE", "OTHER" ]
+          }
+        }, {
+          "in" : "query",
+          "name" : "difficulty",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "enum" : [ "EASY", "MEDIUM", "HARD" ]
+          }
+        }, {
           "description" : "Part of the title, in any case",
           "in" : "query",
           "name" : "title",
@@ -25407,6 +27989,35 @@
   },
   "components" : {
     "schemas" : {
+      "AccountViewResponse" : {
+        "type" : "object",
+        "properties" : {
+          "days" : {
+            "type" : "array",
+            "description" : "Days with a visit, the oldest first",
+            "items" : {
+              "$ref" : "#/components/schemas/ActiveDay"
+            }
+          },
+          "devices" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/Device"
+            }
+          },
+          "person" : {
+            "$ref" : "#/components/schemas/PersonRowResponse"
+          },
+          "stays" : {
+            "type" : "array",
+            "description" : "The latest first",
+            "items" : {
+              "$ref" : "#/components/schemas/Stay"
+            }
+          }
+        },
+        "required" : [ "days", "devices", "person", "stays" ]
+      },
       "AchievementsResponse" : {
         "type" : "object",
         "properties" : {
@@ -25438,6 +28049,20 @@
           }
         },
         "required" : [ "badges", "records", "rules", "xpThisWeek", "xpToday", "xpTotal" ]
+      },
+      "ActiveDay" : {
+        "type" : "object",
+        "properties" : {
+          "day" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "seconds" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        },
+        "required" : [ "day", "seconds" ]
       },
       "AddCommentRequest" : {
         "type" : "object",
@@ -25503,6 +28128,34 @@
         },
         "required" : [ "items" ]
       },
+      "AdminActionResponse" : {
+        "type" : "object",
+        "properties" : {
+          "action" : {
+            "type" : "string"
+          },
+          "actorId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "detail" : {
+            "type" : [ "string", "null" ]
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "targetId" : {
+            "type" : [ "string", "null" ],
+            "format" : "uuid"
+          }
+        },
+        "required" : [ "action", "actorId", "createdAt", "detail", "id", "targetId" ]
+      },
       "AdminOrderResponse" : {
         "type" : "object",
         "properties" : {
@@ -25535,6 +28188,11 @@
           "planName" : {
             "type" : "string"
           },
+          "problem" : {
+            "type" : [ "string", "null" ],
+            "description" : "Money arrived that does not fit the order",
+            "enum" : [ "PAID_IN_PART", "MISMATCH" ]
+          },
           "refundedAt" : {
             "type" : [ "string", "null" ],
             "format" : "date-time"
@@ -25548,7 +28206,7 @@
             "format" : "uuid"
           }
         },
-        "required" : [ "amountVnd", "createdAt", "id", "orderCode", "paidAt", "planCode", "planName", "refundedAt", "status", "userId" ]
+        "required" : [ "amountVnd", "createdAt", "id", "orderCode", "paidAt", "planCode", "planName", "problem", "refundedAt", "status", "userId" ]
       },
       "AdminReportResponse" : {
         "type" : "object",
@@ -25777,6 +28435,141 @@
         },
         "required" : [ "createdAt", "error", "errorFile", "examCode", "id", "status", "step", "stepsDone", "stepsTotal", "testId", "title" ]
       },
+      "AiUsageResponse" : {
+        "type" : "object",
+        "properties" : {
+          "calls" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "day" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "failed" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "feature" : {
+            "type" : "string"
+          },
+          "input" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "model" : {
+            "type" : "string"
+          },
+          "output" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "provider" : {
+            "type" : "string"
+          },
+          "unit" : {
+            "type" : "string",
+            "description" : "TOKEN, SECOND or CHARACTER"
+          },
+          "usd" : {
+            "type" : "number"
+          }
+        },
+        "required" : [ "calls", "day", "failed", "feature", "input", "model", "output", "provider", "unit", "usd" ]
+      },
+      "AiUserResponse" : {
+        "type" : "object",
+        "properties" : {
+          "calls" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "usd" : {
+            "type" : "number"
+          },
+          "userId" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        },
+        "required" : [ "calls", "name", "usd", "userId" ]
+      },
+      "AlertResponse" : {
+        "type" : "object",
+        "properties" : {
+          "closedAt" : {
+            "type" : [ "string", "null" ],
+            "format" : "date-time",
+            "description" : "Null while it goes on"
+          },
+          "detail" : {
+            "type" : [ "string", "null" ]
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "kind" : {
+            "type" : "string",
+            "enum" : [ "AI_MONEY", "CALL_GB", "SPEECH_HOURS", "ERRORS", "SLOW_ROUTE", "JOBS", "SIGN_INS", "SERVICE", "PAYMENT" ]
+          },
+          "openedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "subject" : {
+            "type" : "string"
+          },
+          "told" : {
+            "type" : "boolean",
+            "description" : "Whether Discord took it"
+          }
+        },
+        "required" : [ "closedAt", "detail", "id", "kind", "openedAt", "subject", "told" ]
+      },
+      "AnnounceRequest" : {
+        "type" : "object",
+        "properties" : {
+          "endsAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "text" : {
+            "type" : "string",
+            "maxLength" : 300,
+            "minLength" : 0
+          },
+          "textEn" : {
+            "type" : "string",
+            "maxLength" : 300,
+            "minLength" : 0
+          }
+        },
+        "required" : [ "text" ]
+      },
+      "AnnouncementResponse" : {
+        "type" : "object",
+        "properties" : {
+          "endsAt" : {
+            "type" : [ "string", "null" ],
+            "format" : "date-time"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "text" : {
+            "type" : "string"
+          },
+          "textEn" : {
+            "type" : [ "string", "null" ]
+          }
+        },
+        "required" : [ "endsAt", "id", "text", "textEn" ]
+      },
       "AnswerItemRequest" : {
         "type" : "object",
         "description" : "Without choices and text the saved answer is cleared",
@@ -25819,6 +28612,21 @@
           "details" : { },
           "message" : {
             "type" : "string"
+          }
+        }
+      },
+      "ApiResponseAccountViewResponse" : {
+        "type" : "object",
+        "properties" : {
+          "data" : {
+            "$ref" : "#/components/schemas/AccountViewResponse"
+          },
+          "error" : {
+            "$ref" : "#/components/schemas/ApiError"
+          },
+          "meta" : { },
+          "success" : {
+            "type" : "boolean"
           }
         }
       },
@@ -25872,6 +28680,21 @@
         "properties" : {
           "data" : {
             "$ref" : "#/components/schemas/AiImportResponse"
+          },
+          "error" : {
+            "$ref" : "#/components/schemas/ApiError"
+          },
+          "meta" : { },
+          "success" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "ApiResponseAnnouncementResponse" : {
+        "type" : "object",
+        "properties" : {
+          "data" : {
+            "$ref" : "#/components/schemas/AnnouncementResponse"
           },
           "error" : {
             "$ref" : "#/components/schemas/ApiError"
@@ -26167,11 +28990,41 @@
           }
         }
       },
+      "ApiResponseFreeTierResponse" : {
+        "type" : "object",
+        "properties" : {
+          "data" : {
+            "$ref" : "#/components/schemas/FreeTierResponse"
+          },
+          "error" : {
+            "$ref" : "#/components/schemas/ApiError"
+          },
+          "meta" : { },
+          "success" : {
+            "type" : "boolean"
+          }
+        }
+      },
       "ApiResponseFriendResponse" : {
         "type" : "object",
         "properties" : {
           "data" : {
             "$ref" : "#/components/schemas/FriendResponse"
+          },
+          "error" : {
+            "$ref" : "#/components/schemas/ApiError"
+          },
+          "meta" : { },
+          "success" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "ApiResponseFunnelResponse" : {
+        "type" : "object",
+        "properties" : {
+          "data" : {
+            "$ref" : "#/components/schemas/FunnelResponse"
           },
           "error" : {
             "$ref" : "#/components/schemas/ApiError"
@@ -26362,6 +29215,24 @@
           }
         }
       },
+      "ApiResponseListAdminActionResponse" : {
+        "type" : "object",
+        "properties" : {
+          "data" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/AdminActionResponse"
+            }
+          },
+          "error" : {
+            "$ref" : "#/components/schemas/ApiError"
+          },
+          "meta" : { },
+          "success" : {
+            "type" : "boolean"
+          }
+        }
+      },
       "ApiResponseListAdminOrderResponse" : {
         "type" : "object",
         "properties" : {
@@ -26416,6 +29287,60 @@
           }
         }
       },
+      "ApiResponseListAiUsageResponse" : {
+        "type" : "object",
+        "properties" : {
+          "data" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/AiUsageResponse"
+            }
+          },
+          "error" : {
+            "$ref" : "#/components/schemas/ApiError"
+          },
+          "meta" : { },
+          "success" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "ApiResponseListAiUserResponse" : {
+        "type" : "object",
+        "properties" : {
+          "data" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/AiUserResponse"
+            }
+          },
+          "error" : {
+            "$ref" : "#/components/schemas/ApiError"
+          },
+          "meta" : { },
+          "success" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "ApiResponseListAlertResponse" : {
+        "type" : "object",
+        "properties" : {
+          "data" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/AlertResponse"
+            }
+          },
+          "error" : {
+            "$ref" : "#/components/schemas/ApiError"
+          },
+          "meta" : { },
+          "success" : {
+            "type" : "boolean"
+          }
+        }
+      },
       "ApiResponseListAttemptSummaryResponse" : {
         "type" : "object",
         "properties" : {
@@ -26423,6 +29348,24 @@
             "type" : "array",
             "items" : {
               "$ref" : "#/components/schemas/AttemptSummaryResponse"
+            }
+          },
+          "error" : {
+            "$ref" : "#/components/schemas/ApiError"
+          },
+          "meta" : { },
+          "success" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "ApiResponseListBusyHourResponse" : {
+        "type" : "object",
+        "properties" : {
+          "data" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/BusyHourResponse"
             }
           },
           "error" : {
@@ -26560,6 +29503,78 @@
           }
         }
       },
+      "ApiResponseListFailedJobResponse" : {
+        "type" : "object",
+        "properties" : {
+          "data" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/FailedJobResponse"
+            }
+          },
+          "error" : {
+            "$ref" : "#/components/schemas/ApiError"
+          },
+          "meta" : { },
+          "success" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "ApiResponseListFailureResponse" : {
+        "type" : "object",
+        "properties" : {
+          "data" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/FailureResponse"
+            }
+          },
+          "error" : {
+            "$ref" : "#/components/schemas/ApiError"
+          },
+          "meta" : { },
+          "success" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "ApiResponseListFeaturePersonResponse" : {
+        "type" : "object",
+        "properties" : {
+          "data" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/FeaturePersonResponse"
+            }
+          },
+          "error" : {
+            "$ref" : "#/components/schemas/ApiError"
+          },
+          "meta" : { },
+          "success" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "ApiResponseListFeatureResponse" : {
+        "type" : "object",
+        "properties" : {
+          "data" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/FeatureResponse"
+            }
+          },
+          "error" : {
+            "$ref" : "#/components/schemas/ApiError"
+          },
+          "meta" : { },
+          "success" : {
+            "type" : "boolean"
+          }
+        }
+      },
       "ApiResponseListFlagResponse" : {
         "type" : "object",
         "properties" : {
@@ -26585,6 +29600,24 @@
             "type" : "array",
             "items" : {
               "$ref" : "#/components/schemas/FriendResponse"
+            }
+          },
+          "error" : {
+            "$ref" : "#/components/schemas/ApiError"
+          },
+          "meta" : { },
+          "success" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "ApiResponseListGivenUsesResponse" : {
+        "type" : "object",
+        "properties" : {
+          "data" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/GivenUsesResponse"
             }
           },
           "error" : {
@@ -26794,6 +29827,42 @@
           }
         }
       },
+      "ApiResponseListPageUseResponse" : {
+        "type" : "object",
+        "properties" : {
+          "data" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/PageUseResponse"
+            }
+          },
+          "error" : {
+            "$ref" : "#/components/schemas/ApiError"
+          },
+          "meta" : { },
+          "success" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "ApiResponseListPersonRowResponse" : {
+        "type" : "object",
+        "properties" : {
+          "data" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/PersonRowResponse"
+            }
+          },
+          "error" : {
+            "$ref" : "#/components/schemas/ApiError"
+          },
+          "meta" : { },
+          "success" : {
+            "type" : "boolean"
+          }
+        }
+      },
       "ApiResponseListPlanResponse" : {
         "type" : "object",
         "properties" : {
@@ -26873,6 +29942,24 @@
             "type" : "array",
             "items" : {
               "$ref" : "#/components/schemas/ReportResponse"
+            }
+          },
+          "error" : {
+            "$ref" : "#/components/schemas/ApiError"
+          },
+          "meta" : { },
+          "success" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "ApiResponseListRetentionResponse" : {
+        "type" : "object",
+        "properties" : {
+          "data" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/RetentionResponse"
             }
           },
           "error" : {
@@ -26981,6 +30068,42 @@
             "type" : "array",
             "items" : {
               "$ref" : "#/components/schemas/RoomRankResponse"
+            }
+          },
+          "error" : {
+            "$ref" : "#/components/schemas/ApiError"
+          },
+          "meta" : { },
+          "success" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "ApiResponseListRouteUseResponse" : {
+        "type" : "object",
+        "properties" : {
+          "data" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/RouteUseResponse"
+            }
+          },
+          "error" : {
+            "$ref" : "#/components/schemas/ApiError"
+          },
+          "meta" : { },
+          "success" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "ApiResponseListSettingResponse" : {
+        "type" : "object",
+        "properties" : {
+          "data" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/SettingResponse"
             }
           },
           "error" : {
@@ -27179,6 +30302,24 @@
             "type" : "array",
             "items" : {
               "$ref" : "#/components/schemas/TokenResponse"
+            }
+          },
+          "error" : {
+            "$ref" : "#/components/schemas/ApiError"
+          },
+          "meta" : { },
+          "success" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "ApiResponseListTrafficDayResponse" : {
+        "type" : "object",
+        "properties" : {
+          "data" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/TrafficDayResponse"
             }
           },
           "error" : {
@@ -27430,11 +30571,41 @@
           }
         }
       },
+      "ApiResponseMoneyResponse" : {
+        "type" : "object",
+        "properties" : {
+          "data" : {
+            "$ref" : "#/components/schemas/MoneyResponse"
+          },
+          "error" : {
+            "$ref" : "#/components/schemas/ApiError"
+          },
+          "meta" : { },
+          "success" : {
+            "type" : "boolean"
+          }
+        }
+      },
       "ApiResponseMyPlanResponse" : {
         "type" : "object",
         "properties" : {
           "data" : {
             "$ref" : "#/components/schemas/MyPlanResponse"
+          },
+          "error" : {
+            "$ref" : "#/components/schemas/ApiError"
+          },
+          "meta" : { },
+          "success" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "ApiResponseOnlineResponse" : {
+        "type" : "object",
+        "properties" : {
+          "data" : {
+            "$ref" : "#/components/schemas/OnlineResponse"
           },
           "error" : {
             "$ref" : "#/components/schemas/ApiError"
@@ -27730,6 +30901,21 @@
           }
         }
       },
+      "ApiResponsePulseResponse" : {
+        "type" : "object",
+        "properties" : {
+          "data" : {
+            "$ref" : "#/components/schemas/PulseResponse"
+          },
+          "error" : {
+            "$ref" : "#/components/schemas/ApiError"
+          },
+          "meta" : { },
+          "success" : {
+            "type" : "boolean"
+          }
+        }
+      },
       "ApiResponseRefundCheckResponse" : {
         "type" : "object",
         "properties" : {
@@ -27895,6 +31081,21 @@
           }
         }
       },
+      "ApiResponseSignUpResponse" : {
+        "type" : "object",
+        "properties" : {
+          "data" : {
+            "$ref" : "#/components/schemas/SignUpResponse"
+          },
+          "error" : {
+            "$ref" : "#/components/schemas/ApiError"
+          },
+          "meta" : { },
+          "success" : {
+            "type" : "boolean"
+          }
+        }
+      },
       "ApiResponseSolveCostResponse" : {
         "type" : "object",
         "properties" : {
@@ -28005,6 +31206,21 @@
         "properties" : {
           "data" : {
             "$ref" : "#/components/schemas/SubscribeResponse"
+          },
+          "error" : {
+            "$ref" : "#/components/schemas/ApiError"
+          },
+          "meta" : { },
+          "success" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "ApiResponseSystemResponse" : {
+        "type" : "object",
+        "properties" : {
+          "data" : {
+            "$ref" : "#/components/schemas/SystemResponse"
           },
           "error" : {
             "$ref" : "#/components/schemas/ApiError"
@@ -28774,6 +31990,27 @@
         },
         "required" : [ "reason" ]
       },
+      "BusyHourResponse" : {
+        "type" : "object",
+        "properties" : {
+          "hour" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "0 to 23, in Vietnam"
+          },
+          "people" : {
+            "type" : "integer",
+            "format" : "int64",
+            "description" : "People on the site, all weeks together"
+          },
+          "weekday" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "1 is Monday"
+          }
+        },
+        "required" : [ "hour", "people", "weekday" ]
+      },
       "CallBudgetResponse" : {
         "type" : "object",
         "properties" : {
@@ -28959,6 +32196,20 @@
             "type" : [ "string", "null" ],
             "format" : "uuid",
             "description" : "A published VSTEP test of one part; null for none"
+          }
+        }
+      },
+      "ChoosePersonRequest" : {
+        "type" : "object",
+        "properties" : {
+          "endsAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "note" : {
+            "type" : "string",
+            "maxLength" : 200,
+            "minLength" : 0
           }
         }
       },
@@ -29764,6 +33015,23 @@
         },
         "required" : [ "coverTerm", "coverUrl", "createdAt", "description", "id", "inReview", "itemCount", "knownCount", "title", "visibility" ]
       },
+      "Device" : {
+        "type" : "object",
+        "properties" : {
+          "name" : {
+            "type" : "string"
+          },
+          "renewedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "signedInAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          }
+        },
+        "required" : [ "name", "renewedAt", "signedInAt" ]
+      },
       "DueWordResponse" : {
         "type" : "object",
         "properties" : {
@@ -29908,9 +33176,68 @@
         },
         "required" : [ "expiresAt", "fields", "key", "url" ]
       },
+      "FailedJobResponse" : {
+        "type" : "object",
+        "properties" : {
+          "error" : {
+            "type" : [ "string", "null" ]
+          },
+          "failedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "name" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "error", "failedAt", "id", "name" ]
+      },
+      "FailureResponse" : {
+        "type" : "object",
+        "properties" : {
+          "failedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "kind" : {
+            "type" : "string"
+          },
+          "method" : {
+            "type" : "string"
+          },
+          "place" : {
+            "type" : "string",
+            "description" : "Our own lines, the innermost first"
+          },
+          "requestId" : {
+            "type" : "string"
+          },
+          "route" : {
+            "type" : "string"
+          },
+          "userId" : {
+            "type" : [ "string", "null" ],
+            "format" : "uuid"
+          }
+        },
+        "required" : [ "failedAt", "id", "kind", "method", "place", "requestId", "route", "userId" ]
+      },
       "FeatureAccess" : {
         "type" : "object",
         "properties" : {
+          "bonus" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Uses given on top of the plan, taken once the plan has none"
+          },
           "feature" : {
             "type" : "string",
             "example" : "AI_WRITING_GRADING"
@@ -29935,7 +33262,65 @@
             "description" : "Includes uses held by running requests"
           }
         },
-        "required" : [ "feature", "quota", "resetsAt", "status", "used" ]
+        "required" : [ "bonus", "feature", "quota", "resetsAt", "status", "used" ]
+      },
+      "FeaturePersonResponse" : {
+        "type" : "object",
+        "properties" : {
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "endsAt" : {
+            "type" : [ "string", "null" ],
+            "format" : "date-time"
+          },
+          "feature" : {
+            "type" : "string",
+            "enum" : [ "ROOMS", "CALLS", "AI", "SPEAKING_ROOM", "WRITING_GRADING", "IDEA_FEEDBACK", "SHADOWING", "TEST_IMPORT", "TEST_GENERATION", "TRANSCRIPT_DRAFT", "SIGN_UP" ]
+          },
+          "note" : {
+            "type" : [ "string", "null" ]
+          },
+          "userId" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        },
+        "required" : [ "createdAt", "endsAt", "feature", "note", "userId" ]
+      },
+      "FeatureResponse" : {
+        "type" : "object",
+        "properties" : {
+          "code" : {
+            "type" : "string",
+            "enum" : [ "ROOMS", "CALLS", "AI", "SPEAKING_ROOM", "WRITING_GRADING", "IDEA_FEEDBACK", "SHADOWING", "TEST_IMPORT", "TEST_GENERATION", "TRANSCRIPT_DRAFT", "SIGN_UP" ]
+          },
+          "level" : {
+            "type" : "string",
+            "enum" : [ "OFF", "CHOSEN", "EVERYONE" ]
+          },
+          "parent" : {
+            "type" : [ "string", "null" ],
+            "enum" : [ "ROOMS", "CALLS", "AI", "SPEAKING_ROOM", "WRITING_GRADING", "IDEA_FEEDBACK", "SHADOWING", "TEST_IMPORT", "TEST_GENERATION", "TRANSCRIPT_DRAFT", "SIGN_UP" ]
+          },
+          "people" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "personal" : {
+            "type" : "boolean"
+          },
+          "updatedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "updatedBy" : {
+            "type" : [ "string", "null" ],
+            "format" : "uuid"
+          }
+        },
+        "required" : [ "code", "level", "parent", "people", "personal", "updatedAt", "updatedBy" ]
       },
       "FindingResponse" : {
         "type" : "object",
@@ -30075,6 +33460,38 @@
         },
         "required" : [ "reason" ]
       },
+      "FreeTierResponse" : {
+        "type" : "object",
+        "properties" : {
+          "callAudioCap" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "callBytes" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "callMonth" : {
+            "type" : "string",
+            "format" : "date",
+            "description" : "First day, in UTC like the provider's bill"
+          },
+          "callVideoCap" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "speechSeconds" : {
+            "type" : [ "integer", "null" ],
+            "format" : "int64",
+            "description" : "Null while the ledger does not answer"
+          },
+          "speechSecondsFree" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        },
+        "required" : [ "callAudioCap", "callBytes", "callMonth", "callVideoCap", "speechSeconds", "speechSecondsFree" ]
+      },
       "FriendResponse" : {
         "type" : "object",
         "properties" : {
@@ -30099,6 +33516,24 @@
           }
         },
         "required" : [ "avatarUrl", "displayName", "handle", "id", "relation" ]
+      },
+      "FunnelResponse" : {
+        "type" : "object",
+        "properties" : {
+          "joined" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "learned" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "paid" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        },
+        "required" : [ "joined", "learned", "paid" ]
       },
       "GenerationEstimateResponse" : {
         "type" : "object",
@@ -30195,6 +33630,64 @@
           }
         },
         "required" : [ "createdAt", "error", "examCode", "id", "level", "partCode", "status", "step", "stepsDone", "stepsTotal", "testId", "topic" ]
+      },
+      "GiveUsesRequest" : {
+        "type" : "object",
+        "properties" : {
+          "endsAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "feature" : {
+            "type" : "string",
+            "example" : "AI_WRITING_GRADING",
+            "pattern" : "AI_WRITING_GRADING|AI_SPEAKING_LIVE|AI_TEST_IMPORT"
+          },
+          "note" : {
+            "type" : "string",
+            "maxLength" : 200,
+            "minLength" : 0
+          },
+          "uses" : {
+            "type" : "integer",
+            "format" : "int32",
+            "maximum" : 1000,
+            "minimum" : 1
+          }
+        },
+        "required" : [ "feature", "uses" ]
+      },
+      "GivenUsesResponse" : {
+        "type" : "object",
+        "properties" : {
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "endsAt" : {
+            "type" : [ "string", "null" ],
+            "format" : "date-time"
+          },
+          "feature" : {
+            "type" : "string"
+          },
+          "granted" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "note" : {
+            "type" : [ "string", "null" ]
+          },
+          "used" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        },
+        "required" : [ "createdAt", "endsAt", "feature", "granted", "id", "note", "used" ]
       },
       "GradingCorrection" : {
         "type" : "object",
@@ -30735,6 +34228,28 @@
           }
         },
         "required" : [ "expiresAt", "fields", "key", "url" ]
+      },
+      "Jobs" : {
+        "type" : "object",
+        "properties" : {
+          "failed" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "running" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "succeeded" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "waiting" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        },
+        "required" : [ "failed", "running", "succeeded", "waiting" ]
       },
       "JoinRoomRequest" : {
         "type" : "object",
@@ -31453,6 +34968,50 @@
         },
         "required" : [ "access", "deadlineAt", "endReason", "sessionId", "state" ]
       },
+      "MoneyDay" : {
+        "type" : "object",
+        "properties" : {
+          "day" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "orders" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "paidVnd" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "refundedVnd" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        },
+        "required" : [ "day", "orders", "paidVnd", "refundedVnd" ]
+      },
+      "MoneyResponse" : {
+        "type" : "object",
+        "properties" : {
+          "days" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/MoneyDay"
+            }
+          },
+          "plans" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/PlanPeople"
+            }
+          },
+          "problems" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        },
+        "required" : [ "days", "plans", "problems" ]
+      },
       "MyPlanResponse" : {
         "type" : "object",
         "properties" : {
@@ -31595,6 +35154,26 @@
         },
         "required" : [ "kind", "promptEn", "promptVi", "topic" ]
       },
+      "Notice" : {
+        "type" : "object",
+        "properties" : {
+          "endsAt" : {
+            "type" : [ "string", "null" ],
+            "format" : "date-time"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "text" : {
+            "type" : "string"
+          },
+          "textEn" : {
+            "type" : [ "string", "null" ]
+          }
+        },
+        "required" : [ "endsAt", "id", "text", "textEn" ]
+      },
       "NotificationResponse" : {
         "type" : "object",
         "properties" : {
@@ -31684,6 +35263,38 @@
           }
         },
         "required" : [ "amount", "deckId", "endsAt", "id", "itemCount", "note", "occurredAt", "packageId", "personName", "planName", "postId", "postSlug", "read", "roomId", "roomName", "startsAt", "testId", "title", "type" ]
+      },
+      "OnlineResponse" : {
+        "type" : "object",
+        "properties" : {
+          "month" : {
+            "type" : "integer",
+            "format" : "int64",
+            "description" : "In the last 30 days, today included"
+          },
+          "online" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "people" : {
+            "type" : "array",
+            "description" : "At most 100, the latest first",
+            "items" : {
+              "$ref" : "#/components/schemas/Someone"
+            }
+          },
+          "today" : {
+            "type" : "integer",
+            "format" : "int64",
+            "description" : "Different people today, in Vietnam"
+          },
+          "week" : {
+            "type" : "integer",
+            "format" : "int64",
+            "description" : "In the last 7 days, today included"
+          }
+        },
+        "required" : [ "month", "online", "people", "today", "week" ]
       },
       "OpenExamSpeakingRequest" : {
         "type" : "object",
@@ -31964,11 +35575,54 @@
         },
         "required" : [ "contentId", "state", "title" ]
       },
+      "PackageItemNoteRequest" : {
+        "type" : "object",
+        "properties" : {
+          "group" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Counted from 0 within the part",
+            "maximum" : 100,
+            "minimum" : 0
+          },
+          "part" : {
+            "type" : "string",
+            "description" : "Code of the part, for a test",
+            "example" : "READING_PASSAGE_1",
+            "maxLength" : 60,
+            "minLength" : 0,
+            "pattern" : "[^\\p{Cntrl}\\p{Cs}]*"
+          },
+          "question" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "The number printed in the test",
+            "maximum" : 1000,
+            "minimum" : 1
+          },
+          "text" : {
+            "type" : "string",
+            "maxLength" : 500,
+            "minLength" : 0,
+            "pattern" : "[^\\p{Cntrl}\\p{Cs}]*"
+          }
+        },
+        "required" : [ "text" ]
+      },
       "PackageItemRequest" : {
         "type" : "object",
         "properties" : {
           "data" : {
             "description" : "In the shape of GET /intake/types/{code}"
+          },
+          "notes" : {
+            "type" : "array",
+            "description" : "What a person has to look at, such as an answer you are not sure of. An item with a note is never published together with a whole package",
+            "items" : {
+              "$ref" : "#/components/schemas/PackageItemNoteRequest"
+            },
+            "maxItems" : 50,
+            "minItems" : 0
           },
           "ref" : {
             "type" : "string",
@@ -32135,6 +35789,27 @@
         },
         "required" : [ "archived", "createdAt", "drafts", "id", "inReview", "pending", "published", "rejected", "senderRef", "submit", "title", "total", "type" ]
       },
+      "PageUseResponse" : {
+        "type" : "object",
+        "properties" : {
+          "page" : {
+            "type" : "string"
+          },
+          "people" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "seconds" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "visits" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        },
+        "required" : [ "page", "people", "seconds", "visits" ]
+      },
       "PersonResponse" : {
         "type" : "object",
         "properties" : {
@@ -32155,6 +35830,50 @@
           }
         },
         "required" : [ "avatarUrl", "displayName", "handle", "id" ]
+      },
+      "PersonRowResponse" : {
+        "type" : "object",
+        "properties" : {
+          "email" : {
+            "type" : [ "string", "null" ],
+            "description" : "Null while the auth service does not answer"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "joinedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "planCode" : {
+            "type" : [ "string", "null" ],
+            "description" : "Null without a running plan"
+          },
+          "roles" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "seconds" : {
+            "type" : "integer",
+            "format" : "int64",
+            "description" : "Time on the site within 90 days"
+          },
+          "seenAt" : {
+            "type" : [ "string", "null" ],
+            "format" : "date-time",
+            "description" : "Null when not seen within 90 days"
+          },
+          "status" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "email", "id", "joinedAt", "name", "planCode", "roles", "seconds", "seenAt", "status" ]
       },
       "PersonalBest" : {
         "type" : "object",
@@ -32308,6 +36027,26 @@
           }
         },
         "required" : [ "feature", "quota" ]
+      },
+      "PlanPeople" : {
+        "type" : "object",
+        "properties" : {
+          "gifts" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "paid" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "planCode" : {
+            "type" : "string"
+          },
+          "planName" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "gifts", "paid", "planCode", "planName" ]
       },
       "PlanResponse" : {
         "type" : "object",
@@ -32781,6 +36520,10 @@
           "description" : {
             "type" : [ "string", "null" ]
           },
+          "difficulty" : {
+            "type" : [ "string", "null" ],
+            "enum" : [ "EASY", "MEDIUM", "HARD" ]
+          },
           "durationSeconds" : {
             "type" : [ "integer", "null" ],
             "format" : "int32"
@@ -32808,9 +36551,13 @@
           },
           "title" : {
             "type" : "string"
+          },
+          "topic" : {
+            "type" : [ "string", "null" ],
+            "enum" : [ "EDUCATION", "ENVIRONMENT", "TECHNOLOGY", "HEALTH", "TRAVEL", "FAMILY", "WORK", "SOCIETY", "CULTURE", "SCIENCE", "HISTORY", "NATURE", "OTHER" ]
           }
         },
-        "required" : [ "at", "description", "durationSeconds", "examCode", "kind", "sections", "sourceRef", "sourceType", "title" ]
+        "required" : [ "at", "description", "difficulty", "durationSeconds", "examCode", "kind", "sections", "sourceRef", "sourceType", "title", "topic" ]
       },
       "Principal" : {
         "type" : "object",
@@ -33066,6 +36813,37 @@
           }
         },
         "required" : [ "mid", "source" ]
+      },
+      "PulseRequest" : {
+        "type" : "object",
+        "properties" : {
+          "page" : {
+            "type" : "string",
+            "pattern" : "/[A-Za-z0-9_/\\[\\].-]{0,119}"
+          }
+        },
+        "required" : [ "page" ]
+      },
+      "PulseResponse" : {
+        "type" : "object",
+        "properties" : {
+          "announcement" : {
+            "anyOf" : [ {
+              "$ref" : "#/components/schemas/Notice"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "features" : {
+            "type" : "array",
+            "description" : "Codes of everything open to this person",
+            "items" : {
+              "type" : "string"
+            },
+            "uniqueItems" : true
+          }
+        },
+        "required" : [ "announcement", "features" ]
       },
       "QuestionSignalResponse" : {
         "type" : "object",
@@ -33382,6 +37160,28 @@
           }
         },
         "required" : [ "note", "submissionId" ]
+      },
+      "RetentionResponse" : {
+        "type" : "object",
+        "properties" : {
+          "back" : {
+            "type" : "array",
+            "items" : {
+              "type" : "integer",
+              "format" : "int32"
+            }
+          },
+          "joined" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "week" : {
+            "type" : "string",
+            "format" : "date",
+            "description" : "Its Monday"
+          }
+        },
+        "required" : [ "back", "joined", "week" ]
       },
       "RetractPackageRequest" : {
         "type" : "object",
@@ -34077,6 +37877,48 @@
         },
         "required" : [ "calling", "calls", "focusSeconds", "members", "openReports", "openRooms", "present" ]
       },
+      "RouteUseResponse" : {
+        "type" : "object",
+        "properties" : {
+          "averageMs" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "calls" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "failed" : {
+            "type" : "integer",
+            "format" : "int64",
+            "description" : "Answered 5xx"
+          },
+          "maxMs" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "method" : {
+            "type" : "string"
+          },
+          "p50Ms" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "p95Ms" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "refused" : {
+            "type" : "integer",
+            "format" : "int64",
+            "description" : "Answered 4xx"
+          },
+          "route" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "averageMs", "calls", "failed", "maxMs", "method", "p50Ms", "p95Ms", "refused", "route" ]
+      },
       "SaveAnswersRequest" : {
         "type" : "object",
         "properties" : {
@@ -34239,6 +38081,19 @@
         },
         "required" : [ "name", "privacy" ]
       },
+      "SaveSettingsRequest" : {
+        "type" : "object",
+        "properties" : {
+          "amounts" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "number"
+            },
+            "minProperties" : 1
+          }
+        },
+        "required" : [ "amounts" ]
+      },
       "SaveTagRequest" : {
         "type" : "object",
         "properties" : {
@@ -34259,6 +38114,11 @@
             "maxLength" : 50000,
             "minLength" : 0,
             "pattern" : "[^\\x00\\p{Cs}]*"
+          },
+          "difficulty" : {
+            "type" : "string",
+            "description" : "Among tests of the same exam. Leave it out when you cannot tell",
+            "enum" : [ "EASY", "MEDIUM", "HARD" ]
           },
           "durationSeconds" : {
             "type" : "integer",
@@ -34297,6 +38157,11 @@
             "maxLength" : 200,
             "minLength" : 0,
             "pattern" : "[^\\p{Cntrl}\\p{Cs}]*"
+          },
+          "topic" : {
+            "type" : "string",
+            "description" : "What most of it is about. Leave it out when it has no single topic",
+            "enum" : [ "EDUCATION", "ENVIRONMENT", "TECHNOLOGY", "HEALTH", "TRAVEL", "FAMILY", "WORK", "SOCIETY", "CULTURE", "SCIENCE", "HISTORY", "NATURE", "OTHER" ]
           }
         },
         "required" : [ "examCode", "kind", "sourceType", "title" ]
@@ -34669,6 +38534,64 @@
         },
         "required" : [ "ipa", "text" ]
       },
+      "Service" : {
+        "type" : "object",
+        "properties" : {
+          "ms" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "state" : {
+            "type" : "string",
+            "description" : "UP, DOWN, or OFF when it is not set up"
+          }
+        },
+        "required" : [ "ms", "name", "state" ]
+      },
+      "SetLevelRequest" : {
+        "type" : "object",
+        "properties" : {
+          "level" : {
+            "type" : "string",
+            "enum" : [ "OFF", "CHOSEN", "EVERYONE" ]
+          }
+        },
+        "required" : [ "level" ]
+      },
+      "SettingResponse" : {
+        "type" : "object",
+        "properties" : {
+          "amount" : {
+            "type" : [ "number", "null" ]
+          },
+          "code" : {
+            "type" : "string",
+            "enum" : [ "AI_BUDGET_USD", "AI_CAP_USD", "AI_DAY_USD", "AI_DAY_PACKAGES_USD", "FREE_WRITING_DAY", "FREE_SPEAKING_DAY", "FREE_IMPORT_DAY", "CALL_VIDEO_GB", "CALL_AUDIO_GB", "USD_VND", "ALERT_CALL_PERCENT", "SPEECH_HOURS", "ALERT_SPEECH_PERCENT", "ALERT_ERRORS", "ALERT_SLOW_MS", "ALERT_SIGN_INS", "ALERT_JOBS" ]
+          },
+          "max" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "min" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "optional" : {
+            "type" : "boolean"
+          },
+          "updatedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "whole" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "amount", "code", "max", "min", "optional", "updatedAt", "whole" ]
+      },
       "ShareExaminerRequest" : {
         "type" : "object",
         "properties" : {
@@ -34690,6 +38613,12 @@
       "SharedCard" : {
         "type" : "object",
         "properties" : {
+          "antonyms" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
           "collocations" : {
             "type" : "array",
             "items" : {
@@ -34709,17 +38638,42 @@
           "ipa" : {
             "type" : [ "string", "null" ]
           },
+          "level" : {
+            "type" : [ "string", "null" ],
+            "enum" : [ "A1", "A2", "B1", "B2", "C1", "C2" ]
+          },
           "meaningVi" : {
             "type" : "string"
           },
           "partOfSpeech" : {
             "type" : [ "string", "null" ]
           },
+          "sourceRef" : {
+            "type" : [ "string", "null" ]
+          },
+          "sourceSentence" : {
+            "type" : [ "string", "null" ]
+          },
+          "synonyms" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
           "term" : {
             "type" : "string"
+          },
+          "topic" : {
+            "type" : [ "string", "null" ]
+          },
+          "wordFamily" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
           }
         },
-        "required" : [ "collocations", "exampleEn", "exampleVi", "id", "ipa", "meaningVi", "partOfSpeech", "term" ]
+        "required" : [ "antonyms", "collocations", "exampleEn", "exampleVi", "id", "ipa", "level", "meaningVi", "partOfSpeech", "sourceRef", "sourceSentence", "synonyms", "term", "topic", "wordFamily" ]
       },
       "SharedDeckResponse" : {
         "type" : "object",
@@ -34798,6 +38752,15 @@
           }
         },
         "required" : [ "displayName", "done", "id", "title", "userId" ]
+      },
+      "SignUpResponse" : {
+        "type" : "object",
+        "properties" : {
+          "open" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "open" ]
       },
       "SilenceRequest" : {
         "type" : "object",
@@ -34890,6 +38853,31 @@
           }
         },
         "required" : [ "expected", "left", "most" ]
+      },
+      "Someone" : {
+        "type" : "object",
+        "properties" : {
+          "name" : {
+            "type" : "string"
+          },
+          "page" : {
+            "type" : "string"
+          },
+          "seenAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "since" : {
+            "type" : "string",
+            "format" : "date-time",
+            "description" : "When they opened this page"
+          },
+          "userId" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        },
+        "required" : [ "name", "page", "seenAt", "since", "userId" ]
       },
       "SoundToFixResponse" : {
         "type" : "object",
@@ -35478,6 +39466,23 @@
         },
         "required" : [ "exam", "score", "source", "takenOn" ]
       },
+      "Stay" : {
+        "type" : "object",
+        "properties" : {
+          "page" : {
+            "type" : "string"
+          },
+          "seconds" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "startedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          }
+        },
+        "required" : [ "page", "seconds", "startedAt" ]
+      },
       "StudyDayResponse" : {
         "type" : "object",
         "properties" : {
@@ -35781,6 +39786,38 @@
         },
         "required" : [ "on" ]
       },
+      "SystemResponse" : {
+        "type" : "object",
+        "properties" : {
+          "builtAt" : {
+            "type" : [ "string", "null" ],
+            "format" : "date-time"
+          },
+          "databaseBytes" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "discord" : {
+            "type" : "boolean",
+            "description" : "Whether alerts reach Discord"
+          },
+          "jobs" : {
+            "$ref" : "#/components/schemas/Jobs"
+          },
+          "services" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/Service"
+            }
+          },
+          "startedAt" : {
+            "type" : "string",
+            "format" : "date-time",
+            "description" : "When the backend started"
+          }
+        },
+        "required" : [ "builtAt", "databaseBytes", "discord", "jobs", "services", "startedAt" ]
+      },
       "TagResponse" : {
         "type" : "object",
         "properties" : {
@@ -35989,6 +40026,10 @@
           "description" : {
             "type" : [ "string", "null" ]
           },
+          "difficulty" : {
+            "type" : [ "string", "null" ],
+            "enum" : [ "EASY", "MEDIUM", "HARD" ]
+          },
           "durationSeconds" : {
             "type" : [ "integer", "null" ],
             "format" : "int32"
@@ -36040,9 +40081,13 @@
           },
           "title" : {
             "type" : "string"
+          },
+          "topic" : {
+            "type" : [ "string", "null" ],
+            "enum" : [ "EDUCATION", "ENVIRONMENT", "TECHNOLOGY", "HEALTH", "TRAVEL", "FAMILY", "WORK", "SOCIETY", "CULTURE", "SCIENCE", "HISTORY", "NATURE", "OTHER" ]
           }
         },
-        "required" : [ "createdBy", "createdByName", "derivedFromTestId", "description", "durationSeconds", "editVersion", "examCode", "id", "kind", "problems", "publishedAt", "sections", "sourceRef", "sourceType", "status", "title" ]
+        "required" : [ "createdBy", "createdByName", "derivedFromTestId", "description", "difficulty", "durationSeconds", "editVersion", "examCode", "id", "kind", "problems", "publishedAt", "sections", "sourceRef", "sourceType", "status", "title", "topic" ]
       },
       "TestDraftSection" : {
         "type" : "object",
@@ -36228,6 +40273,10 @@
           "description" : {
             "type" : [ "string", "null" ]
           },
+          "difficulty" : {
+            "type" : [ "string", "null" ],
+            "enum" : [ "EASY", "MEDIUM", "HARD" ]
+          },
           "durationSeconds" : {
             "type" : "integer",
             "format" : "int32"
@@ -36263,9 +40312,13 @@
           },
           "title" : {
             "type" : "string"
+          },
+          "topic" : {
+            "type" : [ "string", "null" ],
+            "enum" : [ "EDUCATION", "ENVIRONMENT", "TECHNOLOGY", "HEALTH", "TRAVEL", "FAMILY", "WORK", "SOCIETY", "CULTURE", "SCIENCE", "HISTORY", "NATURE", "OTHER" ]
           }
         },
-        "required" : [ "aiGenerated", "coverUrl", "description", "durationSeconds", "examCode", "id", "kind", "publishedAt", "sections", "skills", "title" ]
+        "required" : [ "aiGenerated", "coverUrl", "description", "difficulty", "durationSeconds", "examCode", "id", "kind", "publishedAt", "sections", "skills", "title", "topic" ]
       },
       "TestOverviewSection" : {
         "type" : "object",
@@ -36757,6 +40810,10 @@
             "type" : [ "string", "null" ],
             "description" : "The uploaded picture of its first part with one. Signed; works for one hour"
           },
+          "difficulty" : {
+            "type" : [ "string", "null" ],
+            "enum" : [ "EASY", "MEDIUM", "HARD" ]
+          },
           "durationSeconds" : {
             "type" : "integer",
             "format" : "int32"
@@ -36786,9 +40843,13 @@
           },
           "title" : {
             "type" : "string"
+          },
+          "topic" : {
+            "type" : [ "string", "null" ],
+            "enum" : [ "EDUCATION", "ENVIRONMENT", "TECHNOLOGY", "HEALTH", "TRAVEL", "FAMILY", "WORK", "SOCIETY", "CULTURE", "SCIENCE", "HISTORY", "NATURE", "OTHER" ]
           }
         },
-        "required" : [ "aiGenerated", "coverUrl", "durationSeconds", "examCode", "id", "kind", "publishedAt", "skills", "title" ]
+        "required" : [ "aiGenerated", "coverUrl", "difficulty", "durationSeconds", "examCode", "id", "kind", "publishedAt", "skills", "title", "topic" ]
       },
       "TimerActionRequest" : {
         "type" : "object",
@@ -36953,6 +41014,40 @@
           }
         },
         "required" : [ "muted" ]
+      },
+      "TrafficDayResponse" : {
+        "type" : "object",
+        "properties" : {
+          "calls" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "day" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "failed" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "joined" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "people" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "seconds" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "visits" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        },
+        "required" : [ "calls", "day", "failed", "joined", "people", "seconds", "visits" ]
       },
       "TransferHostRequest" : {
         "type" : "object",
@@ -37268,6 +41363,17 @@
       "VocabItemRequest" : {
         "type" : "object",
         "properties" : {
+          "antonyms" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "maxLength" : 200,
+              "minLength" : 0,
+              "pattern" : "[^\\x00\\p{Cs}]*"
+            },
+            "maxItems" : 20,
+            "minItems" : 0
+          },
           "collocations" : {
             "type" : "array",
             "description" : "Phrases the word is often part of",
@@ -37298,6 +41404,11 @@
             "minLength" : 0,
             "pattern" : "[^\\x00\\p{Cs}]*"
           },
+          "level" : {
+            "type" : "string",
+            "description" : "On the CEFR scale. Leave it out when the source does not say",
+            "enum" : [ "A1", "A2", "B1", "B2", "C1", "C2" ]
+          },
           "meaningVi" : {
             "type" : "string",
             "maxLength" : 1000,
@@ -37310,12 +41421,58 @@
             "minLength" : 0,
             "pattern" : "[^\\x00\\p{Cs}]*"
           },
+          "sourceRef" : {
+            "type" : "string",
+            "description" : "Where that is",
+            "example" : "Book X, test 2, passage 1",
+            "maxLength" : 300,
+            "minLength" : 0,
+            "pattern" : "[^\\x00\\p{Cs}]*"
+          },
+          "sourceSentence" : {
+            "type" : "string",
+            "description" : "The sentence the word was met in, word for word",
+            "maxLength" : 1000,
+            "minLength" : 0,
+            "pattern" : "[^\\x00\\p{Cs}]*"
+          },
+          "synonyms" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "maxLength" : 200,
+              "minLength" : 0,
+              "pattern" : "[^\\x00\\p{Cs}]*"
+            },
+            "maxItems" : 20,
+            "minItems" : 0
+          },
           "term" : {
             "type" : "string",
             "description" : "The English word or phrase",
             "maxLength" : 200,
             "minLength" : 0,
             "pattern" : "[^\\x00\\p{Cs}]*"
+          },
+          "topic" : {
+            "type" : "string",
+            "description" : "In a word or two",
+            "example" : "Environment",
+            "maxLength" : 100,
+            "minLength" : 0,
+            "pattern" : "[^\\x00\\p{Cs}]*"
+          },
+          "wordFamily" : {
+            "type" : "array",
+            "description" : "Words made from the same root, such as decision and decisive for decide",
+            "items" : {
+              "type" : "string",
+              "maxLength" : 200,
+              "minLength" : 0,
+              "pattern" : "[^\\x00\\p{Cs}]*"
+            },
+            "maxItems" : 20,
+            "minItems" : 0
           }
         },
         "required" : [ "meaningVi", "term" ]
@@ -37323,6 +41480,12 @@
       "VocabItemResponse" : {
         "type" : "object",
         "properties" : {
+          "antonyms" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
           "collocations" : {
             "type" : "array",
             "items" : {
@@ -37342,6 +41505,10 @@
           "ipa" : {
             "type" : [ "string", "null" ]
           },
+          "level" : {
+            "type" : [ "string", "null" ],
+            "enum" : [ "A1", "A2", "B1", "B2", "C1", "C2" ]
+          },
           "meaningVi" : {
             "type" : "string"
           },
@@ -37355,11 +41522,32 @@
               "$ref" : "#/components/schemas/ReviewProgress"
             }
           },
+          "sourceRef" : {
+            "type" : [ "string", "null" ]
+          },
+          "sourceSentence" : {
+            "type" : [ "string", "null" ]
+          },
+          "synonyms" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
           "term" : {
             "type" : "string"
+          },
+          "topic" : {
+            "type" : [ "string", "null" ]
+          },
+          "wordFamily" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
           }
         },
-        "required" : [ "collocations", "exampleEn", "exampleVi", "id", "ipa", "meaningVi", "partOfSpeech", "reviews", "term" ]
+        "required" : [ "antonyms", "collocations", "exampleEn", "exampleVi", "id", "ipa", "level", "meaningVi", "partOfSpeech", "reviews", "sourceRef", "sourceSentence", "synonyms", "term", "topic", "wordFamily" ]
       },
       "WaitingDeckResponse" : {
         "type" : "object",

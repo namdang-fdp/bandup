@@ -4,6 +4,7 @@ import com.bandup.common.exception.ApiException;
 import com.bandup.common.exception.CommonError;
 import com.bandup.modules.intake.api.IntakeHandler;
 import com.bandup.modules.intake.api.dto.IntakeActor;
+import com.bandup.modules.intake.api.dto.IntakeCheck;
 import com.bandup.modules.intake.api.dto.IntakeContent;
 import com.bandup.modules.intake.api.dto.IntakeFinding;
 import com.bandup.modules.intake.api.dto.IntakeUpload;
@@ -167,9 +168,9 @@ public class IdeaQuestionServiceImpl
     @Override
     @Transactional(readOnly = true)
     public List<List<IntakeFinding>> check(
-            boolean submit, List<AddIdeaQuestionsRequest.Question> items) {
+            IntakeCheck check, List<AddIdeaQuestionsRequest.Question> items) {
         // Nobody but reviewers sees a question before it is published, not even its sender.
-        if (!submit)
+        if (!check.submit())
             return items.stream()
                     .map(item -> List.of(finding(true, "SUBMIT_REQUIRED", null)))
                     .toList();

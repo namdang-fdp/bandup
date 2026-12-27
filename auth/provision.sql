@@ -28,7 +28,7 @@ DECLARE
 BEGIN
   FOREACH s IN ARRAY ARRAY[
     'auth', 'identity', 'intake', 'billing', 'content', 'practice', 'vocabulary',
-    'analytics', 'engagement', 'room', 'community', 'platform'
+    'analytics', 'engagement', 'room', 'community', 'control', 'monitor', 'platform'
   ] LOOP
     IF NOT EXISTS (SELECT FROM pg_namespace WHERE nspname = s) THEN
       EXECUTE format('CREATE SCHEMA %I AUTHORIZATION bandup_app', s);

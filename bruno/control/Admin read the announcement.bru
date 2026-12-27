@@ -1,0 +1,15 @@
+meta {
+  name: Admin read the announcement
+  type: http
+  seq: 660
+}
+
+get {
+  url: http://localhost:3000/api/v1/admin/announcement
+  body: none
+  auth: none
+}
+
+docs {
+  data is null when there is none, or when its time ran out.
+}

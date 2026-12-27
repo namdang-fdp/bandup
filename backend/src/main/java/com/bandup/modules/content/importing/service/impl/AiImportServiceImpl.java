@@ -2,7 +2,7 @@ package com.bandup.modules.content.importing.service.impl;
 
 import com.bandup.common.exception.ApiException;
 import com.bandup.common.exception.CommonError;
-import com.bandup.infrastructure.ai.AiServiceAdapter;
+import com.bandup.infrastructure.ai.AiGate;
 import com.bandup.infrastructure.job.JobIds;
 import com.bandup.infrastructure.ratelimit.RateLimit;
 import com.bandup.infrastructure.ratelimit.RateLimiter;
@@ -32,6 +32,7 @@ import com.bandup.modules.content.importing.repository.ImportFileRepository;
 import com.bandup.modules.content.importing.repository.TestImportRepository;
 import com.bandup.modules.content.importing.service.AiImportService;
 import com.bandup.modules.content.service.AiWorkService;
+import com.bandup.modules.control.api.ControlApi;
 
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
@@ -82,13 +83,14 @@ public class AiImportServiceImpl implements AiImportService {
     /** Longer than any single step and the pauses between tries. Each step resets the clock. */
     private static final Duration HANGING = Duration.ofMinutes(30);
 
+    ControlApi control;
+    AiGate gate;
     TestImportRepository imports;
     ImportFileRepository files;
     AiWorkService work;
     TestDraftService drafts;
     BillingApi billing;
     ObjectStorage storage;
-    AiServiceAdapter ai;
     RateLimiter limiter;
     JobScheduler jobs;
     AiImportMapper mapper;
@@ -97,7 +99,7 @@ public class AiImportServiceImpl implements AiImportService {
     @Override
     public AiImportOverviewResponse overview(UUID actorId, boolean limited) {
         return new AiImportOverviewResponse(
-                ai.configured(),
+                gate.accepting() && control.open(ControlApi.TEST_IMPORT, actorId),
                 limited ? billing.access(actorId, BillingApi.TEST_IMPORT) : null,
                 imports.findFirstByRequestedByAndExamCodeNotNullAndStatusInOrderByIdDesc(
                                 actorId, Set.of(ImportStatus.EXTRACTING, ImportStatus.FAILED))
@@ -189,7 +191,7 @@ public class AiImportServiceImpl implements AiImportService {
 
     /** What can be refused before anything is stored. */
     private void requireReady(UUID actorId, boolean limited) {
-        work.requireReady(actorId);
+        work.requireReady(actorId, ControlApi.TEST_IMPORT);
         if (limited) drafts.requireRoom(actorId);
     }
 

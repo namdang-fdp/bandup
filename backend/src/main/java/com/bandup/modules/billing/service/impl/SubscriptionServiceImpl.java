@@ -4,10 +4,12 @@ import com.bandup.common.exception.ApiException;
 import com.bandup.common.exception.CommonError;
 import com.bandup.modules.billing.api.dto.FeatureAccess;
 import com.bandup.modules.billing.dto.request.GrantPlanRequest;
+import com.bandup.modules.billing.dto.response.MoneyResponse;
 import com.bandup.modules.billing.dto.response.MyPlanResponse;
 import com.bandup.modules.billing.dto.response.OrderPreviewResponse;
 import com.bandup.modules.billing.dto.response.PlanResponse;
 import com.bandup.modules.billing.dto.response.UserPlanResponse;
+import com.bandup.modules.billing.entity.BonusUse;
 import com.bandup.modules.billing.entity.PaymentOrder;
 import com.bandup.modules.billing.entity.Plan;
 import com.bandup.modules.billing.entity.PlanFeature;
@@ -17,11 +19,13 @@ import com.bandup.modules.billing.enumType.SubscriptionSource;
 import com.bandup.modules.billing.enumType.SubscriptionStatus;
 import com.bandup.modules.billing.mapper.PlanMapper;
 import com.bandup.modules.billing.policy.PlanPolicy;
+import com.bandup.modules.billing.repository.BonusUseRepository;
 import com.bandup.modules.billing.repository.FeatureUsageRepository;
 import com.bandup.modules.billing.repository.FreeAiClaimRepository;
 import com.bandup.modules.billing.repository.PlanRepository;
 import com.bandup.modules.billing.repository.SubscriptionRepository;
 import com.bandup.modules.billing.service.SubscriptionService;
+import com.bandup.modules.control.api.ControlApi;
 
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
@@ -35,10 +39,13 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
+import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
+import java.util.TreeMap;
 import java.util.UUID;
 import java.util.function.Function;
 import java.util.stream.Collectors;
@@ -52,6 +59,8 @@ public class SubscriptionServiceImpl implements SubscriptionService {
     SubscriptionRepository subscriptions;
     FeatureUsageRepository usages;
     FreeAiClaimRepository claims;
+    BonusUseRepository bonuses;
+    ControlApi control;
     PlanMapper mapper;
 
     @Override
@@ -118,14 +127,30 @@ public class SubscriptionServiceImpl implements SubscriptionService {
         var plan = plan(current);
         var startsAt = current.map(Subscription::getStartsAt).orElse(null);
         boolean unclaimed = plan.isFree() && !claims.existsById(userId);
+        var bonus =
+                bonuses.findLeft(userId, now).stream()
+                        .collect(
+                                Collectors.groupingBy(
+                                        BonusUse::getFeatureCode,
+                                        TreeMap::new,
+                                        Collectors.summingInt(gift ->
+                                                gift.getGrantedCount() - gift.getUsedCount())));
+        var features = new ArrayList<FeatureAccess>();
+        for (var feature : plan.getFeatures()) {
+            var left = bonus.remove(feature.getFeatureCode());
+            features.add(
+                    access(userId, feature, startsAt, now, unclaimed)
+                            .withBonus(left == null ? 0 : left));
+        }
+        // What the plan does not have, but somebody gave.
+        bonus.forEach((code, left) ->
+                features.add(new FeatureAccess(code, FeatureAccess.AVAILABLE, 0, 0, null, left)));
         return new MyPlanResponse(
                 plan.getCode(),
                 plan.getName(),
                 startsAt,
                 current.map(Subscription::getEndsAt).orElse(null),
-                plan.getFeatures().stream()
-                        .map(feature -> access(userId, feature, startsAt, now, unclaimed))
-                        .toList());
+                features);
     }
 
     @Override
@@ -200,6 +225,30 @@ public class SubscriptionServiceImpl implements SubscriptionService {
     }
 
     @Override
+    @Transactional(readOnly = true)
+    public List<MoneyResponse.PlanPeople> people() {
+        var now = Instant.now();
+        var running =
+                subscriptions.findByStatus(SubscriptionStatus.ACTIVE).stream()
+                        .filter(subscription -> subscription.isRunning(now))
+                        .collect(Collectors.groupingBy(found -> found.getPlan().getCode()));
+        return plans.findAll().stream()
+                .filter(plan -> !plan.isFree())
+                .sorted(Comparator.comparing(Plan::getPriceVnd))
+                .map(plan -> {
+                    var of = running.getOrDefault(plan.getCode(), List.of());
+                    long gifts =
+                            of.stream()
+                                    .filter(found ->
+                                            found.getSource() == SubscriptionSource.MANUAL_GRANT)
+                                    .count();
+                    return new MoneyResponse.PlanPeople(
+                            plan.getCode(), plan.getName(), of.size() - gifts, gifts);
+                })
+                .toList();
+    }
+
+    @Override
     @Transactional
     public MyPlanResponse grant(UUID actorId, UUID userId, GrantPlanRequest request) {
         var plan =
@@ -218,6 +267,11 @@ public class SubscriptionServiceImpl implements SubscriptionService {
             if (current != null) close(current, SubscriptionStatus.CANCELLED);
             start(userId, plan, now(), endsAt, null);
             log.info("User {} granted {} to user {}", actorId, plan.getCode(), userId);
+            control.record(
+                    actorId,
+                    "PLAN_GRANTED",
+                    userId,
+                    plan.getCode() + (endsAt == null ? "" : " → " + endsAt));
         }
         return mine(userId);
     }
@@ -233,6 +287,7 @@ public class SubscriptionServiceImpl implements SubscriptionService {
                             actorId,
                             current.getPlan().getCode(),
                             userId);
+                    control.record(actorId, "PLAN_REVOKED", userId, current.getPlan().getCode());
                 });
         return mine(userId);
     }
@@ -275,6 +330,6 @@ public class SubscriptionServiceImpl implements SubscriptionService {
         else if (used >= feature.getQuota()) status = FeatureAccess.EXHAUSTED;
         else status = FeatureAccess.AVAILABLE;
         return new FeatureAccess(
-                feature.getFeatureCode(), status, feature.getQuota(), used, period.end());
+                feature.getFeatureCode(), status, feature.getQuota(), used, period.end(), 0);
     }
 }

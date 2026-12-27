@@ -1,0 +1,25 @@
+meta {
+  name: Admin choose a person for a feature
+  type: http
+  seq: 671
+}
+
+put {
+  url: http://localhost:3000/api/v1/admin/features/{{feature}}/people/{{userId}}
+  body: json
+  auth: none
+}
+
+headers {
+  Origin: http://localhost:3000
+  Content-Type: application/json
+  X-XSRF-TOKEN: {{xsrf}}
+}
+
+body:json {
+  {"endsAt": "2027-01-31T00:00:00Z", "note": "Early tester"}
+}
+
+docs {
+  Or change the end and the note. The user id is not checked.
+}

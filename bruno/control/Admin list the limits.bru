@@ -1,0 +1,15 @@
+meta {
+  name: Admin list the limits
+  type: http
+  seq: 675
+}
+
+get {
+  url: http://localhost:3000/api/v1/admin/settings
+  body: none
+  auth: none
+}
+
+docs {
+  Null means no limit.
+}

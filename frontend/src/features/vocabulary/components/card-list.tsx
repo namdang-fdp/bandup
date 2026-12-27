@@ -1,7 +1,7 @@
 import { useTranslations } from 'next-intl';
 import { Card } from '@/components/ui/card';
 import type { SharedDeck } from '../api/decks';
-import { Example } from './flip-card';
+import { Example, WordDetails } from './flip-card';
 
 /** All cards of a deck that is not one's own. */
 export function CardList({ cards }: { cards: SharedDeck['items'] }) {
@@ -21,7 +21,12 @@ export function CardList({ cards }: { cards: SharedDeck['items'] }) {
                                     {card.term}
                                 </span>{' '}
                                 <span className="text-muted-foreground text-sm">
-                                    {[card.partOfSpeech, card.ipa]
+                                    {[
+                                        card.partOfSpeech,
+                                        card.ipa,
+                                        card.level,
+                                        card.topic,
+                                    ]
                                         .filter(Boolean)
                                         .join(' · ')}
                                 </span>
@@ -40,6 +45,7 @@ export function CardList({ cards }: { cards: SharedDeck['items'] }) {
                                     {card.collocations.join(' · ')}
                                 </span>
                             )}
+                            <WordDetails card={card} />
                         </div>
                     </li>
                 ))}

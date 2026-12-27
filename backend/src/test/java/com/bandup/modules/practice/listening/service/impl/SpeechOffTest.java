@@ -8,7 +8,7 @@ import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 import com.bandup.common.exception.ApiException;
-import com.bandup.infrastructure.ai.AiServiceAdapter;
+import com.bandup.infrastructure.ai.AiGate;
 import com.bandup.infrastructure.ratelimit.RateLimiter;
 import com.bandup.modules.content.api.ContentApi;
 import com.bandup.modules.content.api.dto.ClipMedia;
@@ -39,8 +39,8 @@ class SpeechOffTest {
     private final RateLimiter limiter = mock();
     private final JobScheduler jobs = mock();
 
-    /** A mock says that it is not configured. */
-    private final AiServiceAdapter ai = mock();
+    /** A mock says that it takes nothing. */
+    private final AiGate gate = mock();
 
     @Test
     void saysSoAndTakesNoTurn() {
@@ -51,12 +51,14 @@ class SpeechOffTest {
         when(content.clipMedia(any(), any())).thenReturn(new ClipMedia(List.of(), null));
         var service =
                 new ListeningServiceImpl(
+                        null,
+                        gate,
                         clips,
                         sentences,
                         mock(SentencePracticeRepository.class),
                         null,
                         content,
-                        ai,
+                        null,
                         limiter,
                         Mappers.getMapper(ListeningMapper.class),
                         null,
@@ -72,7 +74,8 @@ class SpeechOffTest {
 
     @Test
     void preparesNothing() {
-        new ClipServiceImpl(clips, sentences, null, content, ai, jobs, null, null).enqueueWaiting();
+        new ClipServiceImpl(null, gate, clips, sentences, null, content, jobs, null, null)
+                .enqueueWaiting();
         verifyNoInteractions(clips, jobs);
     }
 }

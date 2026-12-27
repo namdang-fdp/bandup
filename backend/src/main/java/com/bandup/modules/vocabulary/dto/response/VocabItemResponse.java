@@ -2,6 +2,7 @@ package com.bandup.modules.vocabulary.dto.response;
 
 import com.bandup.modules.vocabulary.enumType.ReviewDirection;
 import com.bandup.modules.vocabulary.enumType.ReviewStatus;
+import com.bandup.modules.vocabulary.enumType.WordLevel;
 
 import java.time.Instant;
 import java.util.List;
@@ -18,6 +19,13 @@ public record VocabItemResponse(
         @Schema(types = {"string", "null"}) String exampleEn,
         @Schema(types = {"string", "null"}) String exampleVi,
         List<String> collocations,
+        List<String> wordFamily,
+        List<String> synonyms,
+        List<String> antonyms,
+        @Schema(types = {"string", "null"}) WordLevel level,
+        @Schema(types = {"string", "null"}) String topic,
+        @Schema(types = {"string", "null"}) String sourceSentence,
+        @Schema(types = {"string", "null"}) String sourceRef,
         @Schema(description = "EN_VI, then VI_EN") List<Progress> reviews) {
     @Schema(name = "ReviewProgress")
     public record Progress(

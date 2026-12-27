@@ -1,0 +1,25 @@
+meta {
+  name: Admin announce something to everybody who is signed in
+  type: http
+  seq: 661
+}
+
+put {
+  url: http://localhost:3000/api/v1/admin/announcement
+  body: json
+  auth: none
+}
+
+headers {
+  Origin: http://localhost:3000
+  Content-Type: application/json
+  X-XSRF-TOKEN: {{xsrf}}
+}
+
+body:json {
+  {"text": "Tối nay web bảo trì lúc 23 giờ.", "textEn": "Maintenance tonight at 11 pm.", "endsAt": "2027-01-31T00:00:00Z"}
+}
+
+docs {
+  Replaces the one before.
+}

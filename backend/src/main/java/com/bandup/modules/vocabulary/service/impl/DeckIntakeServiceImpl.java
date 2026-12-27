@@ -4,6 +4,7 @@ import com.bandup.common.exception.ApiException;
 import com.bandup.common.exception.CommonError;
 import com.bandup.modules.intake.api.IntakeHandler;
 import com.bandup.modules.intake.api.dto.IntakeActor;
+import com.bandup.modules.intake.api.dto.IntakeCheck;
 import com.bandup.modules.intake.api.dto.IntakeContent;
 import com.bandup.modules.intake.api.dto.IntakeFinding;
 import com.bandup.modules.intake.api.dto.IntakeUpload;
@@ -16,6 +17,7 @@ import com.bandup.modules.vocabulary.entity.DeckSubmission;
 import com.bandup.modules.vocabulary.entity.SubmittedCard;
 import com.bandup.modules.vocabulary.enumType.DeckReviewAction;
 import com.bandup.modules.vocabulary.enumType.SubmissionStatus;
+import com.bandup.modules.vocabulary.enumType.WordLevel;
 import com.bandup.modules.vocabulary.exception.VocabularyError;
 import com.bandup.modules.vocabulary.repository.DeckRepository;
 import com.bandup.modules.vocabulary.repository.DeckReviewRepository;
@@ -81,7 +83,14 @@ public class DeckIntakeServiceImpl implements IntakeHandler<CreateDeckRequest> {
                                 "/ˈplætfɔːm/",
                                 "The train leaves from platform two.",
                                 "Tàu chạy từ sân ga số hai.",
-                                List.of("railway platform")),
+                                List.of("railway platform"),
+                                List.of(),
+                                List.of(),
+                                List.of(),
+                                WordLevel.A2,
+                                "Travel",
+                                null,
+                                null),
                         new VocabItemRequest(
                                 "delay",
                                 "sự chậm trễ",
@@ -89,7 +98,14 @@ public class DeckIntakeServiceImpl implements IntakeHandler<CreateDeckRequest> {
                                 "/dɪˈleɪ/",
                                 "There is a delay of ten minutes.",
                                 "Tàu bị chậm mười phút.",
-                                List.of("a long delay", "without delay"))));
+                                List.of("a long delay", "without delay"),
+                                List.of("delayed"),
+                                List.of("hold-up"),
+                                List.of(),
+                                WordLevel.B1,
+                                "Travel",
+                                "We are sorry for the delay to your train.",
+                                "Written for this example")));
     }
 
     @Override
@@ -103,7 +119,7 @@ public class DeckIntakeServiceImpl implements IntakeHandler<CreateDeckRequest> {
     }
 
     @Override
-    public List<List<IntakeFinding>> check(boolean submit, List<CreateDeckRequest> items) {
+    public List<List<IntakeFinding>> check(IntakeCheck check, List<CreateDeckRequest> items) {
         var words =
                 items.stream()
                         .map(deck ->
@@ -116,7 +132,7 @@ public class DeckIntakeServiceImpl implements IntakeHandler<CreateDeckRequest> {
             var own = words.get(i);
             if (own.isEmpty()) {
                 findings.add(
-                        submit
+                        check.submit()
                                 ? List.of(
                                         finding(
                                                 true,
@@ -128,9 +144,15 @@ public class DeckIntakeServiceImpl implements IntakeHandler<CreateDeckRequest> {
             }
             var found = new ArrayList<IntakeFinding>();
             for (var term : repeated(deck)) found.add(finding(false, "DUPLICATE_TERM", term, null));
-            reviews.findCopies(own, null).stream()
-                    .map(copy -> finding(copy, own.size()))
-                    .forEach(found::add);
+            var copies = reviews.findCopies(own, null);
+            copies.forEach(copy -> found.add(finding("DUPLICATE", copy, own.size())));
+            if (check.ownerId() != null)
+                reviews.findOwnCopies(own, check.ownerId(), check.itemIds()).stream()
+                        // The shared one says it already.
+                        .filter(mine ->
+                                copies.stream()
+                                        .noneMatch(copy -> copy.deckId().equals(mine.deckId())))
+                        .forEach(mine -> found.add(finding("DUPLICATE_OWN", mine, own.size())));
             for (int j = 0; j < i; j++) {
                 long same = own.stream().filter(words.get(j)::contains).count();
                 if (same * 2 > own.size())
@@ -160,12 +182,9 @@ public class DeckIntakeServiceImpl implements IntakeHandler<CreateDeckRequest> {
                 .toList();
     }
 
-    private static IntakeFinding finding(DeckCopy copy, int total) {
+    private static IntakeFinding finding(String code, DeckCopy copy, int total) {
         return finding(
-                false,
-                "DUPLICATE",
-                copy.same() + "/" + total + " · " + copy.title(),
-                copy.deckId());
+                false, code, copy.same() + "/" + total + " · " + copy.title(), copy.deckId());
     }
 
     private static IntakeFinding finding(
@@ -241,7 +260,7 @@ public class DeckIntakeServiceImpl implements IntakeHandler<CreateDeckRequest> {
                                 .map(SubmittedCard::getTerm)
                                 .toList());
         return reviews.findCopies(words, deckId).stream()
-                .map(other -> finding(other, words.size()))
+                .map(other -> finding("DUPLICATE", other, words.size()))
                 .toList();
     }
 

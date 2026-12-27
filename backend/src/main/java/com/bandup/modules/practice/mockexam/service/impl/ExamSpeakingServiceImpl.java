@@ -1,10 +1,11 @@
 package com.bandup.modules.practice.mockexam.service.impl;
 
 import com.bandup.common.exception.ApiException;
-import com.bandup.infrastructure.ai.AiServiceAdapter;
+import com.bandup.infrastructure.ai.AiGate;
 import com.bandup.infrastructure.ratelimit.RateLimit;
 import com.bandup.infrastructure.ratelimit.RateLimiter;
 import com.bandup.modules.billing.api.BillingApi;
+import com.bandup.modules.control.api.ControlApi;
 import com.bandup.modules.practice.attempt.entity.Attempt;
 import com.bandup.modules.practice.attempt.entity.AttemptSection;
 import com.bandup.modules.practice.attempt.enumType.AttemptStatus;
@@ -52,7 +53,8 @@ public class ExamSpeakingServiceImpl implements ExamSpeakingService {
     SpeakingService speaking;
     VoiceService voices;
     BillingApi billing;
-    AiServiceAdapter ai;
+    ControlApi control;
+    AiGate gate;
     RateLimiter limiter;
     TransactionTemplate transaction;
 
@@ -97,7 +99,7 @@ public class ExamSpeakingServiceImpl implements ExamSpeakingService {
 
     @Override
     public ExamSpeakingAccess access(UUID userId) {
-        return ai.configured()
+        return gate.accepting() && control.open(ControlApi.SPEAKING_ROOM, userId)
                 ? ExamSpeakingAccess.valueOf(
                         billing.access(userId, BillingApi.SPEAKING_LIVE).status())
                 : ExamSpeakingAccess.OFF;

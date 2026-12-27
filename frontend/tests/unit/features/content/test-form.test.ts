@@ -24,6 +24,8 @@ it('keeps the fields the editor does not show', () => {
         description: 'About it',
         durationSeconds: 3600,
         sourceRef: 'A book',
+        topic: 'HEALTH',
+        difficulty: 'HARD',
     });
     expect(listening).toMatchObject({
         title: 'Part title',

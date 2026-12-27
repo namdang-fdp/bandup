@@ -202,6 +202,8 @@ class TestDraftTest extends CatalogApiTestBase {
         changes.put("blank title", r -> r.put("title", "  "));
         changes.put("long title", r -> r.put("title", "x".repeat(201)));
         changes.put("unknown exam", r -> r.put("examCode", "TOEFL"));
+        changes.put("unknown topic", r -> r.put("topic", "FOOTBALL"));
+        changes.put("unknown difficulty", r -> r.put("difficulty", "B2"));
         changes.put("zero duration", r -> r.put("durationSeconds", 0));
         changes.put("null section", r -> ((ArrayNode) r.path("sections")).addNull());
         changes.put("21 sections", r -> repeat(r.path("sections"), 21));

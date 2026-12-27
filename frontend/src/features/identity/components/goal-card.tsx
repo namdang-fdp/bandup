@@ -12,7 +12,7 @@ import {
 } from '@/components/ui/card';
 import { Dialog, DialogContent } from '@/components/ui/dialog';
 import { useAccount } from '@/lib/auth/use-account';
-import { daysUntil, fromIsoDate } from '../utils/date';
+import { daysUntil, fromIsoDate } from '@/lib/dates';
 import { GoalDialog } from './goal-dialog';
 
 /** Shows the goal. Changing it takes a click more, for it is chosen once and rarely after that. */

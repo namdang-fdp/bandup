@@ -24,6 +24,10 @@ public interface FeatureHoldRepository extends JpaRepository<FeatureHold, UUID> 
     int insertIfAbsent(
             UUID requestId, UUID userId, String featureCode, Instant periodStart, Instant now);
 
+    @Modifying
+    @Query("UPDATE FeatureHold h SET h.bonusId = :bonusId WHERE h.requestId = :requestId")
+    int chargeTo(UUID requestId, UUID bonusId);
+
     /** Returns 0 unless the use was still held. */
     @Modifying
     @Query(
@@ -34,11 +38,12 @@ public interface FeatureHoldRepository extends JpaRepository<FeatureHold, UUID> 
             """)
     int close(UUID requestId, HoldStatus status, Instant now);
 
-    /** Uses since then, without those given back. */
+    /** Uses of the plan since then, without those given back. */
     @Query(
             """
             SELECT count(h) FROM FeatureHold h
             WHERE h.userId = :userId AND h.createdAt >= :since AND h.status <> RELEASED
+              AND h.bonusId IS NULL
             """)
     long countUsedSince(UUID userId, Instant since);
 

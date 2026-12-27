@@ -3,6 +3,7 @@ import { database, ready } from "./db";
 import { createService } from "./auth";
 import { cleanup } from "./audit";
 import { mailer } from "./email/mailer";
+import { logged } from "./http/log";
 async function start() {
   const c = config(process.env);
   const pool = database(process.env.BETTER_AUTH_DATABASE_URL!);
@@ -28,7 +29,7 @@ async function start() {
       if (path === "/readyz")
         return new Response(null, { status: (await available()) ? 200 : 503 });
       if (!app) return new Response(null, { status: 503 });
-      return app(req);
+      return logged(req, app);
     },
     error() {
       return new Response(null, { status: 503 });

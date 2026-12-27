@@ -18,7 +18,9 @@ import com.bandup.modules.content.catalog.enumType.QuestionType;
 import com.bandup.modules.content.catalog.enumType.QuestionType.Shape;
 import com.bandup.modules.content.catalog.enumType.Skill;
 import com.bandup.modules.content.catalog.enumType.SourceType;
+import com.bandup.modules.content.catalog.enumType.TestDifficulty;
 import com.bandup.modules.content.catalog.enumType.TestKind;
+import com.bandup.modules.content.catalog.enumType.TestTopic;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;
@@ -97,6 +99,8 @@ public final class TestFixtures {
         test.setDurationSeconds(3600);
         test.setSourceType(SourceType.COMMUNITY);
         test.setSourceRef("Tự soạn");
+        test.setTopic(TestTopic.ENVIRONMENT);
+        test.setDifficulty(TestDifficulty.MEDIUM);
         test.setCreatedBy(UUID.randomUUID());
         List<TestSection> sections = new ArrayList<>();
         Skill current = null;
@@ -218,6 +222,8 @@ public final class TestFixtures {
                 test.getDurationSeconds(),
                 test.getSourceType(),
                 test.getSourceRef(),
+                test.getTopic(),
+                test.getDifficulty(),
                 test.getSections().stream().map(TestFixtures::toRequest).toList());
     }
 

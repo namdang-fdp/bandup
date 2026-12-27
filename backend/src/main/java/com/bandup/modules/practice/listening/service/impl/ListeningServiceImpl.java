@@ -2,12 +2,14 @@ package com.bandup.modules.practice.listening.service.impl;
 
 import com.bandup.common.exception.ApiException;
 import com.bandup.common.exception.CommonError;
+import com.bandup.infrastructure.ai.AiGate;
 import com.bandup.infrastructure.ai.AiRefusedException;
 import com.bandup.infrastructure.ai.AiServiceAdapter;
 import com.bandup.infrastructure.ai.AiUnavailableException;
 import com.bandup.infrastructure.ratelimit.RateLimit;
 import com.bandup.infrastructure.ratelimit.RateLimiter;
 import com.bandup.modules.content.api.ContentApi;
+import com.bandup.modules.control.api.ControlApi;
 import com.bandup.modules.practice.event.SentencePracticedEvent;
 import com.bandup.modules.practice.exception.PracticeError;
 import com.bandup.modules.practice.listening.dto.request.ListClipsRequest;
@@ -80,6 +82,8 @@ public class ListeningServiceImpl implements ListeningService {
 
     private record Recording(SpokenText sentence, String audio) {}
 
+    ControlApi control;
+    AiGate gate;
     ClipRepository clips;
     ClipSentenceRepository sentences;
     SentencePracticeRepository practices;
@@ -157,7 +161,7 @@ public class ListeningServiceImpl implements ListeningService {
                 clip.getSourceName(),
                 clip.getSourceUrl(),
                 clip.isBurnedInCaptions(),
-                ai.configured(),
+                gate.accepting() && control.open(ControlApi.SHADOWING, actorId),
                 all.stream()
                         .map(sentence -> {
                             var written = dictation.get(sentence.getSentenceIndex());
@@ -236,7 +240,8 @@ public class ListeningServiceImpl implements ListeningService {
     public SentenceShadowingResponse shadowing(
             UUID actorId, UUID clipId, int index, InputStream recording) throws IOException {
         var target = target(actorId, clipId, index);
-        if (!ai.configured()) throw new ApiException(PracticeError.SPEECH_OFF, null);
+        if (!gate.accepting() || !control.open(ControlApi.SHADOWING, actorId))
+            throw new ApiException(PracticeError.SPEECH_OFF, null);
         limiter.check(SHADOWING, actorId);
         byte[] wav = recording.readNBytes(RecordingPolicy.MAX_BYTES + 1);
         if (!RecordingPolicy.accepts(wav))

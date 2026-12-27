@@ -1,6 +1,7 @@
 package com.bandup.modules.intake.api;
 
 import com.bandup.modules.intake.api.dto.IntakeActor;
+import com.bandup.modules.intake.api.dto.IntakeCheck;
 import com.bandup.modules.intake.api.dto.IntakeContent;
 import com.bandup.modules.intake.api.dto.IntakeFinding;
 import com.bandup.modules.intake.api.dto.IntakeUpload;
@@ -47,7 +48,7 @@ public interface IntakeHandler<T> {
     String publishPermission();
 
     /** Free checks. One list of findings for each item, in the order given. Stores nothing. */
-    List<List<IntakeFinding>> check(boolean submit, List<T> items);
+    List<List<IntakeFinding>> check(IntakeCheck check, List<T> items);
 
     /**
      * Makes a private draft. Does nothing when the item already has one.

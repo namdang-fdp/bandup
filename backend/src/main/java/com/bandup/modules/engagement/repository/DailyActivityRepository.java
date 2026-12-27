@@ -14,6 +14,7 @@ import java.time.LocalDate;
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 
 public interface DailyActivityRepository extends JpaRepository<DailyActivity, UUID> {
@@ -36,6 +37,14 @@ public interface DailyActivityRepository extends JpaRepository<DailyActivity, UU
 
     List<DailyActivity> findByUserIdInAndActivityDateBetween(
             Collection<UUID> userIds, LocalDate first, LocalDate last);
+
+    @Query(
+            """
+            SELECT DISTINCT d.userId FROM DailyActivity d
+            WHERE d.userId IN :userIds
+              AND (d.minutes > 0 OR d.reviewsDone > 0 OR d.exercisesDone > 0)
+            """)
+    Set<UUID> findActive(Collection<UUID> userIds);
 
     @Query("SELECT coalesce(sum(d.xp), 0) FROM DailyActivity d WHERE d.userId = :userId")
     long sumXp(UUID userId);

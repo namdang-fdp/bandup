@@ -20,6 +20,7 @@ it('saves a change', () => {
     expect(JSON.parse(localStorage.getItem(key)!).state).toEqual({
         sidebarCollapsed: false,
         closedGroups: [],
+        closedNotice: null,
     });
 });
 

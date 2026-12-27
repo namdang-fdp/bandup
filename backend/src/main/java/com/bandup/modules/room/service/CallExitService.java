@@ -39,6 +39,9 @@ public interface CallExitService {
     /** Tells the provider what still has to end. Repeating it is fine. */
     void cut();
 
+    /** Seats of people who may no longer call: switched off, or taken off the list. */
+    void leaveClosed();
+
     /** Seats of pages that vanished. */
     void leaveSilent(Instant now);
 }
