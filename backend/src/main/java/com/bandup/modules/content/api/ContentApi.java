@@ -55,6 +55,18 @@ public interface ContentApi {
      */
     List<UUID> versions(UUID testId);
 
+    /**
+     * Refuses with TEST_UNDER_EXAM while this learner is taking any version of the test as a mock
+     * exam. For everything that shows answers, or questions the learner has not reached.
+     */
+    void checkExamSeal(UUID userId, UUID testId);
+
+    /** Whether {@link #checkExamSeal} would refuse, for a list where only one entry is affected. */
+    boolean underExam(UUID userId, UUID testId);
+
+    /** Like {@link #checkExamSeal}, until the speaking part of that exam is over too. */
+    void checkSpeakingSeal(UUID userId, UUID testId);
+
     /** Every open test with a listening part and every published lesson. */
     List<ListeningSource> listeningSources();
 

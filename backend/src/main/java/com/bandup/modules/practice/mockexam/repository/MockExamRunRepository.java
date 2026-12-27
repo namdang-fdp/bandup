@@ -9,6 +9,7 @@ import org.springframework.data.jpa.repository.Query;
 import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 
 public interface MockExamRunRepository extends JpaRepository<MockExamRun, UUID> {
@@ -22,6 +23,26 @@ public interface MockExamRunRepository extends JpaRepository<MockExamRun, UUID> 
               AND a.status = com.bandup.modules.practice.attempt.enumType.AttemptStatus.IN_PROGRESS
             """)
     Optional<UUID> findRunning(UUID userId);
+
+    @Query(
+            """
+            SELECT a.testId FROM Attempt a
+            WHERE a.userId = :userId
+              AND a.mode = com.bandup.modules.practice.attempt.enumType.AttemptMode.MOCK_EXAM
+              AND a.status = com.bandup.modules.practice.attempt.enumType.AttemptStatus.IN_PROGRESS
+            """)
+    Set<UUID> findRunningTests(UUID userId);
+
+    /** Handed in, but the speaking part may still come. */
+    @Query(
+            """
+            SELECT a.testId FROM MockExamRun r JOIN Attempt a ON a.id = r.attemptId
+            WHERE a.userId = :userId
+              AND r.speakingDeadlineAt > :now
+              AND r.spokenAt IS NULL
+              AND r.speakingSkippedAt IS NULL
+            """)
+    Set<UUID> findUnspokenTests(UUID userId, Instant now);
 
     /** Exams with a part that ended before {@code time}, the longest wait first. */
     @Query(

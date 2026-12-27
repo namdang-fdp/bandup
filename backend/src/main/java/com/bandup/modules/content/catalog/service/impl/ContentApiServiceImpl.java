@@ -24,6 +24,7 @@ import com.bandup.modules.content.catalog.enumType.TestStatus;
 import com.bandup.modules.content.catalog.mapper.TestMapper;
 import com.bandup.modules.content.catalog.repository.ExamTestRepository;
 import com.bandup.modules.content.catalog.repository.MediaAssetRepository;
+import com.bandup.modules.content.catalog.service.ExamSealService;
 import com.bandup.modules.content.lesson.service.LessonClipService;
 import com.bandup.modules.content.review.enumType.FlagReason;
 import com.bandup.modules.content.review.service.QuestionFlagService;
@@ -63,6 +64,7 @@ public class ContentApiServiceImpl implements ContentApi {
     MediaAssetRepository media;
     LessonClipService lessons;
     QuestionFlagService flags;
+    ExamSealService seals;
     ObjectStorage storage;
     TestMapper mapper;
 
@@ -230,6 +232,21 @@ public class ContentApiServiceImpl implements ContentApi {
         Map<UUID, String> posters = new HashMap<>(lessons.posters(clipIds));
         media.clipCoversOf(clipIds).forEach((clip, key) -> posters.put(clip, sign(key)));
         return posters;
+    }
+
+    @Override
+    public void checkExamSeal(UUID userId, UUID testId) {
+        seals.check(userId, testId);
+    }
+
+    @Override
+    public boolean underExam(UUID userId, UUID testId) {
+        return seals.sealed(userId, testId);
+    }
+
+    @Override
+    public void checkSpeakingSeal(UUID userId, UUID testId) {
+        seals.checkUntilSpoken(userId, testId);
     }
 
     private Optional<ExamTest> open(UUID testId) {
