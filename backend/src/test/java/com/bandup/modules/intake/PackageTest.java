@@ -81,6 +81,18 @@ class PackageTest extends IntakeTestBase {
     }
 
     @Test
+    void theListSaysWhereItemsAreNow() {
+        sent(token, notes("kept", "one"));
+        sent(token, submitted(notes("asked", "two", "three")));
+        var list = call("GET", PACKAGES + "?type=NOTE", token, null).data();
+        assertThat(list).hasSize(2);
+        assertThat(list.at("/0/inReview").asInt()).isEqualTo(2);
+        assertThat(list.at("/0/drafts").asInt()).isZero();
+        assertThat(list.at("/1/drafts").asInt()).isEqualTo(1);
+        assertThat(call("GET", PACKAGES + "?type=TEST", token, null).data()).isEmpty();
+    }
+
+    @Test
     void oneBadItemLeavesTheOthers() {
         var sent =
                 sent(

@@ -39,7 +39,15 @@ public interface PackageMapper {
     PackageResponse toResponse(
             IntakePackage sent, boolean processing, List<PackageResponse.Item> items);
 
-    PackageSummaryResponse toResponse(IntakePackage sent, int total, int pending, int rejected);
+    PackageSummaryResponse toResponse(
+            IntakePackage sent,
+            int total,
+            int pending,
+            int rejected,
+            int drafts,
+            int inReview,
+            int published,
+            int archived);
 
     SolveCostResponse toResponse(IntakeCost cost);
 

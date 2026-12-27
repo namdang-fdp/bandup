@@ -31,12 +31,14 @@ public interface IntakePackageRepository extends JpaRepository<IntakePackage, UU
 
     /**
      * @param senderRef null for all
+     * @param type null for all
      */
     @Query(
             """
             SELECT p FROM IntakePackage p
             WHERE p.senderId = :senderId AND (:senderRef IS NULL OR p.senderRef = :senderRef)
+                AND (:type IS NULL OR p.type = :type)
             ORDER BY p.id DESC
             """)
-    Page<IntakePackage> findOf(UUID senderId, String senderRef, Pageable page);
+    Page<IntakePackage> findOf(UUID senderId, String senderRef, String type, Pageable page);
 }

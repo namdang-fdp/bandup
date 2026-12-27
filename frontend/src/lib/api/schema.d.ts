@@ -8078,12 +8078,26 @@ export interface components {
             url: string | null;
         };
         PackageSummaryResponse: {
+            /**
+             * Format: int32
+             * @description Taken down
+             */
+            archived: number;
             /** Format: date-time */
             createdAt: string;
+            /**
+             * Format: int32
+             * @description With their sender: kept, withdrawn or given back
+             */
+            drafts: number;
             /** Format: uuid */
             id: string;
             /** Format: int32 */
+            inReview: number;
+            /** Format: int32 */
             pending: number;
+            /** Format: int32 */
+            published: number;
             /** Format: int32 */
             rejected: number;
             senderRef: string;
@@ -20193,6 +20207,7 @@ export interface operations {
         parameters: {
             query?: {
                 senderRef?: string;
+                type?: string;
                 page?: number;
                 size?: number;
             };

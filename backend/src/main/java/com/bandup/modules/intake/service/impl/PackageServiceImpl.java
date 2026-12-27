@@ -216,17 +216,27 @@ public class PackageServiceImpl implements PackageService {
                 packages.findOf(
                         senderId,
                         request.senderRef(),
+                        request.type(),
                         PageRequest.of(request.page(), request.size()));
         Map<UUID, List<ItemSummary>> inside =
                 items.summaries(found.map(IntakePackage::getId).getContent()).stream()
                         .collect(Collectors.groupingBy(ItemSummary::packageId));
         return found.map(sent -> {
             var all = inside.getOrDefault(sent.getId(), List.of());
+            Map<String, Long> now =
+                    contents(sent, all).values().stream()
+                            .collect(
+                                    Collectors.groupingBy(
+                                            IntakeContent::state, Collectors.counting()));
             return responses.toResponse(
                     sent,
                     all.size(),
                     count(all, ItemState.PENDING),
-                    count(all, ItemState.REJECTED));
+                    count(all, ItemState.REJECTED),
+                    now.getOrDefault("DRAFT", 0L).intValue(),
+                    now.getOrDefault("IN_REVIEW", 0L).intValue(),
+                    now.getOrDefault("PUBLISHED", 0L).intValue(),
+                    now.getOrDefault("ARCHIVED", 0L).intValue());
         });
     }
 
@@ -241,15 +251,18 @@ public class PackageServiceImpl implements PackageService {
                         .orElseThrow(() -> new ApiException(CommonError.NOT_FOUND, null)));
     }
 
+    private Map<UUID, IntakeContent> contents(IntakePackage sent, List<ItemSummary> all) {
+        return types.require(sent.getType())
+                .contents(
+                        all.stream()
+                                .filter(item -> item.state() == ItemState.CREATED)
+                                .map(ItemSummary::id)
+                                .toList());
+    }
+
     private PackageResponse response(IntakePackage sent) {
         var all = items.summaries(sent.getId());
-        Map<UUID, IntakeContent> contents =
-                types.require(sent.getType())
-                        .contents(
-                                all.stream()
-                                        .filter(item -> item.state() == ItemState.CREATED)
-                                        .map(ItemSummary::id)
-                                        .toList());
+        var contents = contents(sent, all);
         return responses.toResponse(
                 sent,
                 count(all, ItemState.PENDING) > 0,

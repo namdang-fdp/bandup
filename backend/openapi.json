@@ -12172,6 +12172,15 @@
           }
         }, {
           "in" : "query",
+          "name" : "type",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "maxLength" : 50,
+            "minLength" : 0
+          }
+        }, {
+          "in" : "query",
           "name" : "page",
           "required" : false,
           "schema" : {
@@ -30627,15 +30636,33 @@
       "PackageSummaryResponse" : {
         "type" : "object",
         "properties" : {
+          "archived" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Taken down"
+          },
           "createdAt" : {
             "type" : "string",
             "format" : "date-time"
+          },
+          "drafts" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "With their sender: kept, withdrawn or given back"
           },
           "id" : {
             "type" : "string",
             "format" : "uuid"
           },
+          "inReview" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
           "pending" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "published" : {
             "type" : "integer",
             "format" : "int32"
           },
@@ -30660,7 +30687,7 @@
             "type" : "string"
           }
         },
-        "required" : [ "createdAt", "id", "pending", "rejected", "senderRef", "submit", "title", "total", "type" ]
+        "required" : [ "archived", "createdAt", "drafts", "id", "inReview", "pending", "published", "rejected", "senderRef", "submit", "title", "total", "type" ]
       },
       "PersonResponse" : {
         "type" : "object",
