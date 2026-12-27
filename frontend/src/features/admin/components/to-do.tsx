@@ -118,18 +118,14 @@ export function ToDo() {
                     ))}
                 </ul>
             ) : (
-                !failed && (
-                    <>
-                        <p className="text-lg font-semibold">{t('none')}</p>
-                        <Bu className="mt-auto ml-auto size-24" />
-                    </>
-                )
+                !failed && <p className="text-lg font-semibold">{t('none')}</p>
             )}
             {failed && (
                 <p role="alert" className="text-sm font-semibold">
                     {t('failed')}
                 </p>
             )}
+            <Bu className="mt-auto ml-auto size-24" />
         </Card>
     );
 }

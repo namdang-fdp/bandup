@@ -162,7 +162,7 @@ function People({ people }: { people: PersonRow[] }) {
                     <TableHead className="text-right">
                         {t('column.time')}
                     </TableHead>
-                    <TableHead>{t('column.joined')}</TableHead>
+                    <TableHead className="pl-8">{t('column.joined')}</TableHead>
                 </TableRow>
             </TableHeader>
             <TableBody>
@@ -206,7 +206,7 @@ function People({ people }: { people: PersonRow[] }) {
                         <TableCell className="text-right tabular-nums">
                             {person.seconds ? span(person.seconds) : '—'}
                         </TableCell>
-                        <TableCell className="tabular-nums">
+                        <TableCell className="pl-8 tabular-nums">
                             {date(person.joinedAt)}
                         </TableCell>
                     </TableRow>
