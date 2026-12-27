@@ -92,10 +92,27 @@ public interface ExamTestRepository extends JpaRepository<ExamTest, UUID> {
             """)
     List<SharedQuestions> findSharing(Collection<UUID> prints, Limit limit);
 
+    /**
+     * The same among what one person has not published yet.
+     *
+     * @param exceptItems tests made from these items of a package do not count
+     */
+    @Query(
+            """
+            SELECT t.id, t.title, COUNT(p) FROM ExamTest t
+            JOIN t.prints p
+            WHERE t.createdBy = :ownerId AND t.status IN (DRAFT, IN_REVIEW) AND p IN :prints
+              AND (t.intakeItemId IS NULL OR t.intakeItemId NOT IN :exceptItems)
+            GROUP BY t.id, t.title
+            ORDER BY COUNT(p) DESC, t.id
+            """)
+    List<SharedQuestions> findOwnSharing(
+            Collection<UUID> prints, UUID ownerId, Collection<UUID> exceptItems, Limit limit);
+
     @Query(
             """
             SELECT t.id FROM ExamTest t
-            WHERE t.status = PUBLISHED AND t.printsVersion < :version
+            WHERE t.status <> ARCHIVED AND t.printsVersion < :version
             ORDER BY t.id
             """)
     List<UUID> findUnprinted(int version, Limit limit);

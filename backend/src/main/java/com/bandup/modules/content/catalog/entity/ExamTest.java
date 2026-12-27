@@ -70,7 +70,7 @@ public class ExamTest extends BaseEntity {
     @Setter(AccessLevel.NONE)
     private List<TestSection> sections = new ArrayList<>();
 
-    /** See QuestionPrintPolicy. Empty before the test is published. */
+    /** See QuestionPrintPolicy. */
     @ElementCollection
     @CollectionTable(
             schema = "content",

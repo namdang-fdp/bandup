@@ -26,6 +26,7 @@ import com.bandup.modules.content.catalog.enumType.TestStatus;
 import com.bandup.modules.content.catalog.exception.CatalogError;
 import com.bandup.modules.content.catalog.mapper.TestMapper;
 import com.bandup.modules.content.catalog.policy.ExamPolicy;
+import com.bandup.modules.content.catalog.policy.QuestionPrintPolicy;
 import com.bandup.modules.content.catalog.repository.ExamTestRepository;
 import com.bandup.modules.content.catalog.repository.MediaAssetRepository;
 import com.bandup.modules.content.catalog.repository.TestSnapshotRepository;
@@ -402,6 +403,8 @@ public class TestDraftServiceImpl implements TestDraftService {
         test.replaceSections(List.of());
         tests.saveAndFlush(test);
         test.replaceSections(sections);
+        // For the author, who is told when they send the same questions again.
+        test.setPrints(QuestionPrintPolicy.prints(test), QuestionPrintPolicy.VERSION);
         requireSize(test);
         tests.flush();
         Set<String> dropped =
