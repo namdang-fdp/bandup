@@ -2,7 +2,7 @@ package com.bandup.modules.content.lesson.service.impl;
 
 import com.bandup.common.exception.ApiException;
 import com.bandup.common.exception.CommonError;
-import com.bandup.infrastructure.ai.AiServiceAdapter;
+import com.bandup.infrastructure.ai.AiGate;
 import com.bandup.infrastructure.ratelimit.RateLimit;
 import com.bandup.infrastructure.ratelimit.RateLimiter;
 import com.bandup.infrastructure.storage.ObjectStorage;
@@ -22,6 +22,7 @@ import com.bandup.modules.content.lesson.job.TranscriptDraftJob;
 import com.bandup.modules.content.lesson.mapper.LessonMapper;
 import com.bandup.modules.content.lesson.repository.LessonRepository;
 import com.bandup.modules.content.lesson.service.LessonService;
+import com.bandup.modules.control.api.ControlApi;
 
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
@@ -72,9 +73,10 @@ public class LessonServiceImpl implements LessonService {
     private static final RateLimit DRAFT_LIMIT = new RateLimit("content-lesson-draft", 20, 100);
     private static final Duration READ_TTL = Duration.ofHours(1);
 
+    ControlApi control;
+    AiGate gate;
     LessonRepository lessons;
     ObjectStorage storage;
-    AiServiceAdapter ai;
     RateLimiter limiter;
     JobScheduler jobs;
     LessonMapper mapper;
@@ -166,7 +168,8 @@ public class LessonServiceImpl implements LessonService {
                         lessonId,
                         found -> {
                             requireNotPublished(found);
-                            if (!ai.configured())
+                            if (!gate.accepting()
+                                    || !control.open(ControlApi.TRANSCRIPT_DRAFT, actorId))
                                 throw new ApiException(LessonError.DRAFTING_UNAVAILABLE, null);
                             limiter.check(DRAFT_LIMIT, actorId);
                             found.setTranscriptStatus(TranscriptStatus.DRAFTING);
