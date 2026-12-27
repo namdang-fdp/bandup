@@ -64,7 +64,13 @@ export function PlanMeters({
                                 </strong>
                             </p>
                             <Progress
-                                value={quota ? (left / quota) * 100 : bonus ? 100 : 0}
+                                value={
+                                    quota
+                                        ? (left / quota) * 100
+                                        : bonus
+                                          ? 100
+                                          : 0
+                                }
                                 aria-label={t(`features.${feature}.name`)}
                                 aria-valuetext={words}
                                 className={cn(large && 'bg-card h-3')}
