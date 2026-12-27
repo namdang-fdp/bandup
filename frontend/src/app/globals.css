@@ -389,3 +389,11 @@
         display: none !important;
     }
 }
+
+/* A mock exam: nothing on the page moves but the clock. */
+html[data-still] *,
+html[data-still] *::before,
+html[data-still] *::after {
+    animation: none !important;
+    transition: none !important;
+}
