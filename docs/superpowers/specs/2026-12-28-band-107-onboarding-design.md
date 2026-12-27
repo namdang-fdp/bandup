@@ -33,6 +33,7 @@ Lấy dòng đầu tiên khớp:
 | Khi | Gợi ý |
 |---|---|
 | Vừa nhập điểm cũ | Luyện đề, lọc sẵn kỹ năng thấp điểm nhất. Bằng điểm thì theo thứ tự Nghe, Đọc, Viết, Nói |
+| Vừa nhập điểm cũ, thấp nhất là Nói | Phòng nói, vì Luyện đề không có phần Nói. Phòng nói đang tắt thì xét các dòng dưới |
 | Còn từ 30 ngày trở xuống tới ngày thi, Thi thử đang mở và có đề | Thi thử |
 | Có mục tiêu | Luyện đề, lọc sẵn phần Đọc |
 | Còn lại, hoặc danh sách định gợi ý đang trống | Kho bộ thẻ |
@@ -85,7 +86,7 @@ Bản đầu chỉ vào từng nút trên trang. Owner bỏ hướng đó: nút 
 
 - Tự hiện một lần cho mỗi tài khoản, trên mọi máy. **Ghi mốc ngay khi dialog mở**, nên rời trang giữa chừng cũng không bị nhắc lại.
 - Nút **?** cạnh tiêu đề trang mở lại từ hình đầu.
-- "Bỏ qua", dấu đóng, Esc và "Bắt đầu" đều chỉ đóng dialog, người học đứng ngay ở trang đó.
+- "Bỏ qua", dấu đóng, Esc và "Bắt đầu" đều chỉ đóng dialog, người học đứng ngay ở trang đó. Điện thoại không có dấu đóng vì nó che mất hình.
 - Tính năng đang tắt với người đó (`SPEAKING_ROOM`, `IDEA_FEEDBACK`, `ROOMS`, `MOCK_EXAM`) thì không có dialog và không có nút ?. Chờ máy chủ trả lời xong rồi mới xét, vì `useOpen` tạm coi là mở. Riêng từng hình cũng vậy: `WRITING_GRADING` tắt thì bỏ hình bài Viết, `SHADOWING` tắt thì bỏ hình phát âm, `CALLS` tắt thì lời không nhắc gọi nhóm.
 - Dialog chỉ gắn vào 9 trang danh sách. Trang làm bài, thi thử, phòng nói và phòng học không có nên không thể hiện nhầm.
 
