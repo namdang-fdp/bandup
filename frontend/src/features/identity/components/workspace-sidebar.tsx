@@ -84,6 +84,7 @@ export function WorkspaceSidebar({ bell }: { bell?: ReactNode }) {
     const ideas = useTranslations('ideas');
     const library = useTranslations('practice.library');
     const speaking = useTranslations('speaking');
+    const mockExam = useTranslations('mockExam');
     const lessons = useTranslations('content.lessons');
     const billing = useTranslations('adminBilling');
     const blog = useTranslations('blog');
@@ -102,6 +103,11 @@ export function WorkspaceSidebar({ bell }: { bell?: ReactNode }) {
             key: 'exam' as const,
             items: [
                 { href: '/practice', text: t('practice'), icon: BookTextIcon },
+                {
+                    href: '/mock-exams',
+                    text: mockExam('title'),
+                    icon: ClipboardCheckIcon,
+                },
                 { href: '/listening', text: library('title'), icon: EarIcon },
                 { href: '/speaking', text: speaking('title'), icon: MicIcon },
                 { href: '/attempts', text: t('history'), icon: HistoryIcon },

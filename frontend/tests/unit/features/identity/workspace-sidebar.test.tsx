@@ -173,6 +173,7 @@ it('starts with the home page, for everyone', async () => {
     expect(links()).toEqual([
         '/home',
         '/practice',
+        '/mock-exams',
         '/listening',
         '/speaking',
         '/attempts',
@@ -207,7 +208,7 @@ const groups = () =>
     ]);
 const learner = [
     [undefined, 1],
-    ['Luyện thi', 5],
+    ['Luyện thi', 6],
     ['Từ vựng', 3],
     ['Thi đua', 3],
     ['Blog', 1],
