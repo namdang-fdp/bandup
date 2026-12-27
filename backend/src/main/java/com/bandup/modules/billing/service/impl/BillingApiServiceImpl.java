@@ -14,16 +14,17 @@ import com.bandup.modules.billing.repository.FeatureUsageRepository;
 import com.bandup.modules.billing.repository.FreeAiClaimRepository;
 import com.bandup.modules.billing.repository.FreeAiDayRepository;
 import com.bandup.modules.billing.service.SubscriptionService;
+import com.bandup.modules.control.api.ControlApi;
 
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import lombok.extern.slf4j.Slf4j;
 
-import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.math.BigDecimal;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.util.Collections;
@@ -31,7 +32,6 @@ import java.util.UUID;
 
 @Slf4j
 @Service
-@EnableConfigurationProperties(FreeAiPolicy.class)
 @RequiredArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class BillingApiServiceImpl implements BillingApi {
@@ -40,7 +40,7 @@ public class BillingApiServiceImpl implements BillingApi {
     FeatureUsageRepository usages;
     FreeAiClaimRepository claims;
     FreeAiDayRepository freeDays;
-    FreeAiPolicy freeAi;
+    ControlApi control;
 
     @Override
     @Transactional(readOnly = true)
@@ -94,8 +94,13 @@ public class BillingApiServiceImpl implements BillingApi {
 
     private void takeFromToday(String featureCode, Instant now) {
         var today = LocalDate.ofInstant(now, PlanPolicy.ZONE);
+        int limit =
+                FreeAiPolicy.limitOf(featureCode)
+                        .flatMap(control::amount)
+                        .map(BigDecimal::intValueExact)
+                        .orElse(0);
         freeDays.insertIfAbsent(today, featureCode);
-        if (freeDays.take(today, featureCode, freeAi.perDay(featureCode)) == 0)
+        if (freeDays.take(today, featureCode, limit) == 0)
             throw new ApiException(BillingError.FREE_AI_SOLD_OUT, null);
     }
 
