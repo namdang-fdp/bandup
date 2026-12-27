@@ -4,12 +4,16 @@ import com.bandup.common.config.ApiConfiguration;
 import com.bandup.common.response.ApiResponse;
 import com.bandup.common.response.PageResponse;
 import com.bandup.common.security.SessionAuthenticator.Principal;
+import com.bandup.modules.billing.dto.request.GiveUsesRequest;
 import com.bandup.modules.billing.dto.request.GrantPlanRequest;
 import com.bandup.modules.billing.dto.request.ListOrdersRequest;
 import com.bandup.modules.billing.dto.response.AdminOrderResponse;
+import com.bandup.modules.billing.dto.response.GivenUsesResponse;
+import com.bandup.modules.billing.dto.response.MoneyResponse;
 import com.bandup.modules.billing.dto.response.MyPlanResponse;
 import com.bandup.modules.billing.dto.response.RefundCheckResponse;
 import com.bandup.modules.billing.dto.response.UserPlanResponse;
+import com.bandup.modules.billing.service.BonusService;
 import com.bandup.modules.billing.service.OrderService;
 import com.bandup.modules.billing.service.SubscriptionService;
 
@@ -34,6 +38,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
@@ -55,6 +60,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 public class AdminBillingController {
     SubscriptionService subscriptions;
     OrderService orders;
+    BonusService bonuses;
 
     @GetMapping("/orders")
     @Operation(
@@ -225,5 +231,127 @@ public class AdminBillingController {
             @Parameter(hidden = true) @AuthenticationPrincipal Principal actor,
             @PathVariable UUID userId) {
         return ApiResponse.ok(subscriptions.revoke(actor.id(), userId));
+    }
+
+    @GetMapping("/money")
+    @Operation(
+            summary = "Read what came in and went back",
+            description =
+                    "One row per Vietnamese day, both ends included, at most 401. Also how many people have each plan now.")
+    @ApiResponses({
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                responseCode = "200",
+                description = "Days, plans and orders with a problem"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                responseCode = "400",
+                description = "Invalid or too long a time"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                responseCode = "401",
+                description = "Invalid session"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                responseCode = "403",
+                description = "Missing permission")
+    })
+    public ApiResponse<MoneyResponse> money(
+            @RequestParam LocalDate from, @RequestParam LocalDate to) {
+        return ApiResponse.ok(orders.money(from, to));
+    }
+
+    @PostMapping("/orders/{orderId}/check")
+    @Operation(
+            summary = "Ask payOS about an order again",
+            description =
+                    "Brings an unpaid order in line with the answer. Never makes or changes an order at payOS. Needs Origin and X-XSRF-TOKEN.")
+    @ApiResponses({
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                responseCode = "200",
+                description = "The order as it is now"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                responseCode = "404",
+                description = "Unknown order"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                responseCode = "503",
+                description = "PAYMENT_UNAVAILABLE"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                responseCode = "401",
+                description = "Invalid session"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                responseCode = "403",
+                description = "Missing permission")
+    })
+    public ApiResponse<AdminOrderResponse> recheck(
+            @Parameter(hidden = true) @AuthenticationPrincipal Principal actor,
+            @PathVariable UUID orderId) {
+        return ApiResponse.ok(orders.recheck(actor.id(), orderId));
+    }
+
+    @GetMapping("/users/{userId}/uses")
+    @Operation(
+            summary = "List the uses given to a user",
+            description = "Newest first, those used up or ended included.")
+    @ApiResponses({
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                responseCode = "200",
+                description = "The gifts"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                responseCode = "401",
+                description = "Invalid session"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                responseCode = "403",
+                description = "Missing permission")
+    })
+    public ApiResponse<List<GivenUsesResponse>> uses(@PathVariable UUID userId) {
+        return ApiResponse.ok(bonuses.of(userId));
+    }
+
+    @PostMapping("/users/{userId}/uses")
+    @Operation(
+            summary = "Give uses on top of the plan",
+            description =
+                    "Taken once the plan has none left, or does not have the feature. The user id is not checked. Needs Origin and X-XSRF-TOKEN.")
+    @ApiResponses({
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                responseCode = "200",
+                description = "The gifts"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                responseCode = "400",
+                description = "Unknown feature, a number outside 1 to 1000, or an end in the past"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                responseCode = "401",
+                description = "Invalid session"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                responseCode = "403",
+                description = "Missing permission")
+    })
+    public ApiResponse<List<GivenUsesResponse>> give(
+            @Parameter(hidden = true) @AuthenticationPrincipal Principal actor,
+            @PathVariable UUID userId,
+            @Valid @RequestBody GiveUsesRequest request) {
+        return ApiResponse.ok(bonuses.give(actor.id(), userId, request));
+    }
+
+    @DeleteMapping("/users/{userId}/uses/{bonusId}")
+    @Operation(
+            summary = "Take back what is not used yet",
+            description = "A running request keeps its use. Needs Origin and X-XSRF-TOKEN.")
+    @ApiResponses({
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                responseCode = "200",
+                description = "The gifts"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                responseCode = "404",
+                description = "Unknown gift"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                responseCode = "401",
+                description = "Invalid session"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                responseCode = "403",
+                description = "Missing permission")
+    })
+    public ApiResponse<List<GivenUsesResponse>> withdraw(
+            @Parameter(hidden = true) @AuthenticationPrincipal Principal actor,
+            @PathVariable UUID userId,
+            @PathVariable UUID bonusId) {
+        return ApiResponse.ok(bonuses.withdraw(actor.id(), userId, bonusId));
     }
 }

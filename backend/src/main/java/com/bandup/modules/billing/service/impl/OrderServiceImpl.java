@@ -7,6 +7,7 @@ import com.bandup.infrastructure.payment.PayOsUnavailableException;
 import com.bandup.infrastructure.ratelimit.RateLimit;
 import com.bandup.infrastructure.ratelimit.RateLimiter;
 import com.bandup.modules.billing.dto.response.AdminOrderResponse;
+import com.bandup.modules.billing.dto.response.MoneyResponse;
 import com.bandup.modules.billing.dto.response.OrderPreviewResponse;
 import com.bandup.modules.billing.dto.response.OrderResponse;
 import com.bandup.modules.billing.dto.response.RefundCheckResponse;
@@ -14,6 +15,8 @@ import com.bandup.modules.billing.entity.PaymentOrder;
 import com.bandup.modules.billing.entity.Plan;
 import com.bandup.modules.billing.entity.Subscription;
 import com.bandup.modules.billing.enumType.OrderStatus;
+import com.bandup.modules.billing.enumType.PaymentProblem;
+import com.bandup.modules.billing.event.PaymentProblemEvent;
 import com.bandup.modules.billing.exception.BillingError;
 import com.bandup.modules.billing.mapper.OrderMapper;
 import com.bandup.modules.billing.policy.PlanPolicy;
@@ -22,12 +25,14 @@ import com.bandup.modules.billing.repository.PaymentOrderRepository;
 import com.bandup.modules.billing.repository.PlanRepository;
 import com.bandup.modules.billing.service.OrderService;
 import com.bandup.modules.billing.service.SubscriptionService;
+import com.bandup.modules.control.api.ControlApi;
 
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import lombok.extern.slf4j.Slf4j;
 
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -37,6 +42,8 @@ import org.springframework.transaction.support.TransactionTemplate;
 
 import java.time.Duration;
 import java.time.Instant;
+import java.time.LocalDate;
+import java.util.TreeMap;
 import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
 
@@ -45,6 +52,7 @@ import java.util.concurrent.ThreadLocalRandom;
 @RequiredArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class OrderServiceImpl implements OrderService {
+    private static final int MOST_DAYS = 400;
     private static final RateLimit LIMIT = new RateLimit("billing-order", 5, 30);
     private static final RateLimit CHECK_LIMIT = new RateLimit("billing-order-check", 10, 500);
     private static final Duration GRACE = Duration.ofMinutes(5);
@@ -57,6 +65,8 @@ public class OrderServiceImpl implements OrderService {
     PaymentOrderRepository orders;
     PlanRepository plans;
     FeatureHoldRepository holds;
+    ControlApi control;
+    ApplicationEventPublisher events;
     SubscriptionService subscriptions;
     PayOsAdapter payOs;
     RateLimiter limiter;
@@ -191,6 +201,7 @@ public class OrderServiceImpl implements OrderService {
             order.setRefundedAt(Instant.now());
             subscriptions.refund(order);
             log.info("User {} recorded a refund of order {}", actorId, orderId);
+            control.record(actorId, "ORDER_REFUNDED", order.getUserId(), "" + order.getOrderCode());
         } else if (order.getStatus() != OrderStatus.REFUNDED) {
             throw new ApiException(BillingError.ORDER_NOT_PAID, null);
         }
@@ -214,6 +225,7 @@ public class OrderServiceImpl implements OrderService {
             return;
         order.setStatus(OrderStatus.PAID);
         order.setPaidAt(Instant.now());
+        order.setProblem(null);
         subscriptions.pay(order);
         log.info("Order {} was paid", orderId);
     }
@@ -224,7 +236,10 @@ public class OrderServiceImpl implements OrderService {
         switch (link.status()) {
             case PAID -> {
                 if (link.amountPaid() >= order.getAmountVnd()) settle(order.getId());
-                else log.error("Order {} was paid in part; check by hand", order.getId());
+                else {
+                    log.error("Order {} was paid in part; check by hand", order.getId());
+                    flag(order.getId(), PaymentProblem.PAID_IN_PART);
+                }
             }
             case CANCELLED -> close(order.getId(), OrderStatus.CANCELLED);
             case EXPIRED -> close(order.getId(), OrderStatus.EXPIRED);
@@ -234,6 +249,71 @@ public class OrderServiceImpl implements OrderService {
                     close(order.getId(), OrderStatus.EXPIRED);
             }
         }
+    }
+
+    @Override
+    public void flag(UUID orderId, PaymentProblem problem) {
+        transaction.executeWithoutResult(tx -> {
+            var order = orders.findLockedById(orderId).orElseThrow();
+            // Two payments of a paid order also need a look, but there the time was given.
+            if (order.getProblem() != null || order.getStatus() == OrderStatus.REFUNDED) return;
+            order.setProblem(problem);
+            events.publishEvent(new PaymentProblemEvent(orderId, order.getOrderCode()));
+        });
+    }
+
+    @Override
+    public AdminOrderResponse recheck(UUID actorId, UUID orderId) {
+        var order =
+                orders.findById(orderId)
+                        .orElseThrow(() -> new ApiException(CommonError.NOT_FOUND, null));
+        if (!payOs.configured()) throw new ApiException(BillingError.PAYMENT_UNAVAILABLE, null);
+        limiter.check(CHECK_LIMIT, actorId);
+        if (order.getStatus() != OrderStatus.PAID && order.getStatus() != OrderStatus.REFUNDED) {
+            try {
+                reconcile(order);
+            } catch (PayOsUnavailableException e) {
+                log.warn("Order {} was not checked: {}", orderId, e.getMessage());
+                throw new ApiException(BillingError.PAYMENT_UNAVAILABLE, null);
+            }
+        }
+        control.record(actorId, "ORDER_CHECKED", order.getUserId(), "" + order.getOrderCode());
+        return transaction.execute(
+                tx -> mapper.toAdminResponse(orders.findById(orderId).orElseThrow()));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public MoneyResponse money(LocalDate from, LocalDate to) {
+        if (to.isBefore(from) || from.plusDays(MOST_DAYS).isBefore(to))
+            throw new ApiException(CommonError.INVALID_REQUEST, null);
+        var start = from.atStartOfDay(PlanPolicy.ZONE).toInstant();
+        var end = to.plusDays(1).atStartOfDay(PlanPolicy.ZONE).toInstant();
+        var paid = new TreeMap<LocalDate, Long>();
+        var count = new TreeMap<LocalDate, Integer>();
+        // shortcut: every order of the time in memory, sum in the database after some 10,000.
+        for (var order : orders.findByPaidAtGreaterThanEqualAndPaidAtLessThan(start, end)) {
+            var day = LocalDate.ofInstant(order.getPaidAt(), PlanPolicy.ZONE);
+            paid.merge(day, order.getAmountVnd(), Long::sum);
+            count.merge(day, 1, Integer::sum);
+        }
+        var refunded = new TreeMap<LocalDate, Long>();
+        for (var order : orders.findByRefundedAtGreaterThanEqualAndRefundedAtLessThan(start, end))
+            refunded.merge(
+                    LocalDate.ofInstant(order.getRefundedAt(), PlanPolicy.ZONE),
+                    order.getAmountVnd(),
+                    Long::sum);
+        return new MoneyResponse(
+                from.datesUntil(to.plusDays(1))
+                        .map(day ->
+                                new MoneyResponse.Day(
+                                        day,
+                                        paid.getOrDefault(day, 0L),
+                                        refunded.getOrDefault(day, 0L),
+                                        count.getOrDefault(day, 0)))
+                        .toList(),
+                subscriptions.people(),
+                orders.countByProblemNotNull());
     }
 
     @Override

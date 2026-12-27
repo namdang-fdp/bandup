@@ -47,6 +47,13 @@ public interface PaymentOrderRepository extends JpaRepository<PaymentOrder, UUID
     List<PaymentOrder> findByStatusAndCreatedAtBeforeOrderByCreatedAt(
             OrderStatus status, Instant before, Limit limit);
 
+    List<PaymentOrder> findByPaidAtGreaterThanEqualAndPaidAtLessThan(Instant from, Instant to);
+
+    List<PaymentOrder> findByRefundedAtGreaterThanEqualAndRefundedAtLessThan(
+            Instant from, Instant to);
+
+    long countByProblemNotNull();
+
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     Optional<PaymentOrder> findLockedById(UUID id);
 }
