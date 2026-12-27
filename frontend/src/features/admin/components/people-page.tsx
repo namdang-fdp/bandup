@@ -85,34 +85,36 @@ export function PeoplePage() {
                         onChange={({ target }) => filters.search(target.value)}
                     />
                 </div>
-                {names.map((name) => (
-                    <Select
-                        key={name}
-                        value={chosen(name) ?? 'ALL'}
-                        onValueChange={(next) =>
-                            filters.filter({
-                                [name]: next === 'ALL' ? undefined : next,
-                            })
-                        }
-                    >
-                        <SelectTrigger
-                            aria-label={t(`${name}.label`)}
-                            className="data-[state=open]:bg-accent hover:bg-accent h-11 rounded-full border-0 bg-transparent font-semibold shadow-none"
+                <div className="flex max-w-full min-w-0 overflow-x-auto">
+                    {names.map((name) => (
+                        <Select
+                            key={name}
+                            value={chosen(name) ?? 'ALL'}
+                            onValueChange={(next) =>
+                                filters.filter({
+                                    [name]: next === 'ALL' ? undefined : next,
+                                })
+                            }
                         >
-                            <SelectValue />
-                        </SelectTrigger>
-                        <SelectContent align="end">
-                            <SelectItem value="ALL">
-                                {t(`${name}.ALL`)}
-                            </SelectItem>
-                            {choices[name].map((value) => (
-                                <SelectItem key={value} value={value}>
-                                    {t(`${name}.${value}` as 'plan.PAID')}
+                            <SelectTrigger
+                                aria-label={t(`${name}.label`)}
+                                className="data-[state=open]:bg-accent hover:bg-accent h-11 rounded-full border-0 bg-transparent font-semibold shadow-none"
+                            >
+                                <SelectValue />
+                            </SelectTrigger>
+                            <SelectContent align="end">
+                                <SelectItem value="ALL">
+                                    {t(`${name}.ALL`)}
                                 </SelectItem>
-                            ))}
-                        </SelectContent>
-                    </Select>
-                ))}
+                                {choices[name].map((value) => (
+                                    <SelectItem key={value} value={value}>
+                                        {t(`${name}.${value}` as 'plan.PAID')}
+                                    </SelectItem>
+                                ))}
+                            </SelectContent>
+                        </Select>
+                    ))}
+                </div>
             </div>
             <ListState query={people}>
                 {({ data, meta }) =>
