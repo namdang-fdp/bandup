@@ -108,7 +108,12 @@ function EssayRow({
     const graded = stateOf(essay) === 'graded';
     const words = t('attempt.words', { count: countWords(essay.text ?? '') });
     return (
-        <section className={cn(row, 'md:grid-cols-[9rem_minmax(0,1fr)_auto]')}>
+        <section
+            className={cn(
+                row,
+                'grid-cols-[auto_minmax(0,1fr)] md:grid-cols-[9rem_minmax(0,1fr)_auto]',
+            )}
+        >
             <h3 className="font-sans text-base font-extrabold">{name}</h3>
             <p className="text-muted-foreground text-right font-semibold md:text-left">
                 {`${type(group.questionType)} · ${words}`}
