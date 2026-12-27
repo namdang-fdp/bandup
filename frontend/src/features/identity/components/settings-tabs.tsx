@@ -5,12 +5,13 @@ import { usePathname } from 'next/navigation';
 const pages = [
     { href: '/account/settings', text: 'general' },
     { href: '/account/security', text: 'security' },
+    { href: '/account/tokens', text: 'tokens.tab' },
 ] as const;
 
 export const isSettings = (path: string) =>
     pages.some(({ href }) => href === path);
 
-/** Two pages that read as one. Security keeps its address, for mails point there. */
+/** Pages that read as one. Security keeps its address, for mails point there. */
 export function SettingsTabs() {
     const t = useTranslations('identity');
     const path = usePathname();

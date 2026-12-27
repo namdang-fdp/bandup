@@ -1,0 +1,16 @@
+{
+  "path": "/internal/v1/part-check-estimates",
+  "input": {
+    "sizes": [
+      4200
+    ]
+  },
+  "result": {
+    "parts": [
+      {
+        "expected": "0.02",
+        "most": "0.06"
+      }
+    ]
+  }
+}

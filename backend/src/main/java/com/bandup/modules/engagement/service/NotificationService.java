@@ -20,6 +20,27 @@ public interface NotificationService {
             String note,
             Instant occurredAt);
 
+    /** As above. */
+    void addDeck(
+            UUID id,
+            UUID ownerId,
+            NotificationType type,
+            UUID deckId,
+            String title,
+            String note,
+            Instant occurredAt);
+
+    /** As above, for many items at once. */
+    void addPackage(
+            UUID id,
+            UUID senderId,
+            NotificationType type,
+            UUID packageId,
+            String title,
+            int itemCount,
+            String note,
+            Instant occurredAt);
+
     /** As above. The slug is null while the article is not public. */
     void addPost(
             UUID id,

@@ -15,7 +15,10 @@ import java.util.UUID;
 public interface LessonService {
     Page<LessonResponse> list(ListLessonsRequest request);
 
-    UploadResponse createUpload(UUID actorId, CreateLessonUploadRequest request);
+    /**
+     * @param bulk whether the actor may send large amounts
+     */
+    UploadResponse createUpload(UUID actorId, boolean bulk, CreateLessonUploadRequest request);
 
     LessonResponse create(UUID actorId, CreateLessonRequest request);
 
@@ -25,7 +28,21 @@ public interface LessonService {
 
     LessonResponse draftTranscript(UUID actorId, UUID lessonId);
 
-    LessonResponse publish(UUID lessonId);
+    LessonResponse publish(UUID lessonId, UUID revision);
 
     LessonResponse archive(UUID lessonId);
+
+    /** The lesson of one item of a package. Does nothing when the item has one already. */
+    void createFromIntake(UUID actorId, UUID itemId, CreateLessonRequest request);
+
+    /** Asks for a review. Does nothing unless it is a draft that is not waiting yet. */
+    void submit(UUID lessonId);
+
+    /**
+     * @param revision what the reviewer read; LESSON_CHANGED when it is no longer what waits
+     */
+    void publishReviewed(UUID lessonId, UUID revision);
+
+    /** It stays a draft that editors can finish. */
+    void giveBack(UUID lessonId, UUID revision);
 }

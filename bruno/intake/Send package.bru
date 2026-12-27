@@ -1,0 +1,24 @@
+meta {
+  name: Send package
+  type: http
+  seq: 626
+}
+
+post {
+  url: http://localhost:3000/api/v1/intake/packages
+  body: json
+  auth: none
+}
+
+headers {
+  Content-Type: application/json
+  Authorization: Bearer {{token}}
+}
+
+body:json {
+  {"type":"TEST","title":"Sample tests","senderRef":"samples-1","source":{"kind":"COMMUNITY","name":"Own samples","url":null},"submit":false,"items":[{"ref":"one","data":{}}]}
+}
+
+docs {
+  Needs a token. Then read the package until processing is false.
+}

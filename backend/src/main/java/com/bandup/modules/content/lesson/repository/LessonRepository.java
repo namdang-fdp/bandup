@@ -24,6 +24,13 @@ public interface LessonRepository extends JpaRepository<Lesson, UUID> {
 
     boolean existsByMediaObjectKey(String mediaObjectKey);
 
+    boolean existsByIntakeItemId(UUID intakeItemId);
+
+    List<Lesson> findByIntakeItemIdIn(Collection<UUID> intakeItemIds);
+
+    /** Learners have what these pages show already. */
+    List<Lesson> findByStatusAndSourceUrlIn(LessonStatus status, Collection<String> sourceUrls);
+
     /** Newest first. A null status matches everything. */
     @Query(
             """

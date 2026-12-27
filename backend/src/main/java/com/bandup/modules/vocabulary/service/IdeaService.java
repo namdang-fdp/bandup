@@ -1,6 +1,5 @@
 package com.bandup.modules.vocabulary.service;
 
-import com.bandup.modules.vocabulary.dto.request.AddIdeaQuestionsRequest;
 import com.bandup.modules.vocabulary.dto.request.ListMissingTermsRequest;
 import com.bandup.modules.vocabulary.dto.request.SubmitIdeaRequest;
 import com.bandup.modules.vocabulary.dto.response.IdeaOverviewResponse;
@@ -11,7 +10,6 @@ import com.bandup.modules.vocabulary.entity.IdeaWork;
 
 import org.springframework.data.domain.Page;
 
-import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -19,15 +17,6 @@ import java.util.UUID;
 public interface IdeaService {
     /** The questions, without any hint. */
     IdeaOverviewResponse overview(UUID actorId);
-
-    /**
-     * Skips questions that are there already and returns the others. Callers check the
-     * content:publish permission.
-     */
-    List<IdeaOverviewResponse.Question> addQuestions(AddIdeaQuestionsRequest request);
-
-    /** Only while nobody has answered it. Callers check the content:publish permission. */
-    void deleteQuestion(UUID questionId);
 
     /** Trying again after a failure is a new answer too. */
     IdeaResponse submit(UUID actorId, SubmitIdeaRequest request);

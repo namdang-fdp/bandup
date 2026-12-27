@@ -7,6 +7,7 @@ import com.bandup.modules.content.catalog.entity.ExamTest;
 import com.bandup.modules.content.catalog.enumType.TestStatus;
 import com.bandup.modules.content.catalog.exception.CatalogError;
 import com.bandup.modules.content.catalog.policy.ExamPolicy;
+import com.bandup.modules.content.catalog.policy.QuestionPrintPolicy;
 import com.bandup.modules.content.catalog.repository.ExamTestRepository;
 import com.bandup.modules.content.catalog.service.TestDraftService;
 import com.bandup.modules.content.catalog.service.TestPublishingService;
@@ -93,6 +94,7 @@ public class TestPublishingServiceImpl implements TestPublishingService {
         }
         test.setStatus(TestStatus.PUBLISHED);
         test.setPublishedAt(Instant.now());
+        test.setPrints(QuestionPrintPolicy.prints(test), QuestionPrintPolicy.VERSION);
         snapshots.clear(testId);
         return test;
     }

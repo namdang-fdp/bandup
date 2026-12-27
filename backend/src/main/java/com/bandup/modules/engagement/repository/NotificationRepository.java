@@ -33,6 +33,39 @@ public interface NotificationRepository extends JpaRepository<Notification, UUID
     @Modifying
     @Query(
             """
+            INSERT INTO Notification (id, userId, type, deckId, title, note, occurredAt)
+            VALUES (:id, :userId, :type, :deckId, :title, :note, :occurredAt)
+            ON CONFLICT DO NOTHING
+            """)
+    int insertAboutDeck(
+            UUID id,
+            UUID userId,
+            NotificationType type,
+            UUID deckId,
+            String title,
+            String note,
+            Instant occurredAt);
+
+    @Modifying
+    @Query(
+            """
+            INSERT INTO Notification (id, userId, type, packageId, title, itemCount, note, occurredAt)
+            VALUES (:id, :userId, :type, :packageId, :title, :itemCount, :note, :occurredAt)
+            ON CONFLICT DO NOTHING
+            """)
+    int insertAboutPackage(
+            UUID id,
+            UUID userId,
+            NotificationType type,
+            UUID packageId,
+            String title,
+            int itemCount,
+            String note,
+            Instant occurredAt);
+
+    @Modifying
+    @Query(
+            """
             INSERT INTO Notification (id, userId, type, planName, endsAt, occurredAt)
             VALUES (:id, :userId, PLAN_ENDING, :planName, :endsAt, :occurredAt)
             ON CONFLICT DO NOTHING

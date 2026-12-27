@@ -4,6 +4,50 @@
  */
 
 export interface paths {
+    "/api/v1/account/tokens": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List own tokens
+         * @description Newest first, without the tokens themselves. Revoked ones are left out.
+         */
+        get: operations["list_11"];
+        put?: never;
+        /**
+         * Create a token
+         * @description The answer is the only time the token is shown. Lasts 90 days unless days says otherwise, 365 at most. Ten usable tokens a person. bulk needs user:manage now, and the ADMIN role at every use. Needs Origin and X-XSRF-TOKEN.
+         */
+        post: operations["create_9"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/account/tokens/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Revoke a token
+         * @description Stops it at once. Needs Origin and X-XSRF-TOKEN.
+         */
+        delete: operations["revoke_2"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/achievements": {
         parameters: {
             query?: never;
@@ -159,7 +203,7 @@ export interface paths {
          * List submitted, public and removed articles
          * @description What waits longest comes first, then the last changed.
          */
-        get: operations["list_21"];
+        get: operations["list_26"];
         put?: never;
         post?: never;
         delete?: never;
@@ -241,7 +285,7 @@ export interface paths {
          * Publish an article
          * @description Everyone reads this version at once. Only administrators publish their own. Needs Origin and X-XSRF-TOKEN.
          */
-        post: operations["publish_3"];
+        post: operations["publish_6"];
         delete?: never;
         options?: never;
         head?: never;
@@ -299,7 +343,7 @@ export interface paths {
          * List open reports
          * @description Oldest first, with what they are about.
          */
-        get: operations["list_20"];
+        get: operations["list_25"];
         put?: never;
         post?: never;
         delete?: never;
@@ -321,7 +365,7 @@ export interface paths {
          * Close a report without a reason to act
          * @description Needs Origin and X-XSRF-TOKEN.
          */
-        post: operations["dismiss_1"];
+        post: operations["dismiss_2"];
         delete?: never;
         options?: never;
         head?: never;
@@ -341,7 +385,7 @@ export interface paths {
          * Close a report as handled
          * @description Taking the article down or hiding the comment does it too. Needs Origin and X-XSRF-TOKEN.
          */
-        post: operations["resolve_1"];
+        post: operations["resolve_2"];
         delete?: never;
         options?: never;
         head?: never;
@@ -412,6 +456,166 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/deck-flags": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List open reports about decks
+         * @description COPYRIGHT and INAPPROPRIATE first, then the oldest. Says nowhere who sent them. meta holds page, size, total.
+         */
+        get: operations["list_24"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/deck-flags/{flagId}/dismiss": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Dismiss a report about a deck
+         * @description There is nothing to fix. Needs Origin and X-XSRF-TOKEN.
+         */
+        post: operations["dismiss_1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/deck-flags/{flagId}/resolve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Mark a report about a deck as handled
+         * @description The mistake was real and is dealt with. Needs Origin and X-XSRF-TOKEN.
+         */
+        post: operations["resolve_1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/decks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List decks that wait for a review
+         * @description Oldest first. meta holds page, size, total.
+         */
+        get: operations["list_23"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/decks/{deckId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read a submitted deck
+         * @description The copy that waits, else the one learners see or saw.
+         */
+        get: operations["get_6"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/decks/{deckId}/archive": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Take down a shared deck
+         * @description At once. The deck stays with its owner, and copies stay with their learners. Needs content:publish, Origin and X-XSRF-TOKEN.
+         */
+        post: operations["archive_3"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/decks/{deckId}/publish": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Publish a submitted deck
+         * @description Learners see this copy from now on, instead of an older one. Needs content:publish, Origin and X-XSRF-TOKEN.
+         */
+        post: operations["publish_5"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/decks/{deckId}/return": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Give a submitted deck back
+         * @description What learners see already stays. Needs Origin and X-XSRF-TOKEN.
+         */
+        post: operations["giveBack_1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/flags": {
         parameters: {
             query?: never;
@@ -423,7 +627,7 @@ export interface paths {
          * List open reports
          * @description COPYRIGHT and INAPPROPRIATE first, then the oldest. Says nowhere who sent them. meta holds page, size, total.
          */
-        get: operations["list_19"];
+        get: operations["list_22"];
         put?: never;
         post?: never;
         delete?: never;
@@ -472,6 +676,226 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/idea-questions/{questionId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read a question
+         * @description Whatever its status is.
+         */
+        get: operations["get_5"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/idea-questions/{questionId}/archive": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Take down a question
+         * @description Also when learners have answered it: they can still read their answers. Needs Origin and X-XSRF-TOKEN.
+         */
+        post: operations["archive_2"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/idea-questions/{questionId}/publish": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Publish a question
+         * @description Learners see it from now on. Safe to repeat. Needs Origin and X-XSRF-TOKEN.
+         */
+        post: operations["publish_4"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/intake/packages": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List packages that ask for a review
+         * @description Newest first, also those that are done. meta holds page, size, total.
+         */
+        get: operations["list_21"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/intake/packages/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read a package as a reviewer
+         * @description Every item with what the machine noticed, your samples and the last action. While processing is true or action.status is RUNNING, ask again in a few seconds.
+         */
+        get: operations["get_4"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/intake/packages/{id}/items/{itemId}/view": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Say that you opened an item
+         * @description Counts for your samples. Opening another revision of the same item counts apart.
+         */
+        post: operations["view_1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/intake/packages/{id}/publish": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Publish many items
+         * @description Runs in the background. Only items the machine had nothing to say about are published; everything else is left behind with a reason. Needs what the type asks for, content:publish for a test.
+         */
+        post: operations["publish_3"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/intake/packages/{id}/retract": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Take down a package
+         * @description Runs in the background. Takes down everything learners see of it, newer versions included. Attempts stay. Needs what the type asks for, content:publish for a test.
+         */
+        post: operations["retract"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/intake/packages/{id}/return": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Return many items with one note
+         * @description Runs in the background. They become drafts of the sender again, who gets one notification.
+         */
+        post: operations["giveBack"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/intake/packages/{id}/solve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Have AI solve items again
+         * @description Runs in the background, for money. AI does not see the key; where it disagrees the item needs a review. It stops when packages have cost 1 USD today.
+         */
+        post: operations["solve"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/intake/packages/{id}/solve-cost": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Ask what solving items again would cost
+         * @description Free, and nothing starts. At most 30 a minute and 500 a day.
+         */
+        post: operations["solveCost"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/lessons": {
         parameters: {
             query?: never;
@@ -483,7 +907,7 @@ export interface paths {
          * List lessons
          * @description Newest first. meta holds page, size, total.
          */
-        get: operations["list_9"];
+        get: operations["list_10"];
         put?: never;
         /**
          * Add a lesson
@@ -527,7 +951,7 @@ export interface paths {
          * Read a lesson
          * @description In any status, with a link to its file.
          */
-        get: operations["read_7"];
+        get: operations["read_6"];
         /**
          * Change a lesson
          * @description Everything but its files. A published lesson must be archived first. Needs Origin and X-XSRF-TOKEN.
@@ -571,7 +995,7 @@ export interface paths {
         put?: never;
         /**
          * Publish a lesson
-         * @description A draft or an archived lesson. Learners see it within about five minutes. Your own lessons are allowed. Needs Origin and X-XSRF-TOKEN.
+         * @description A draft or an archived lesson. One that waits for a review needs the reviewRevision that was read. Learners see it within about five minutes. Your own lessons are allowed. Needs Origin and X-XSRF-TOKEN.
          */
         post: operations["publish_2"];
         delete?: never;
@@ -775,7 +1199,7 @@ export interface paths {
          * List submitted tests
          * @description Every test but drafts, newest first. meta holds page, size, total.
          */
-        get: operations["list_18"];
+        get: operations["list_20"];
         put?: never;
         post?: never;
         delete?: never;
@@ -895,7 +1319,7 @@ export interface paths {
          * Read the review history
          * @description Oldest first.
          */
-        get: operations["history_1"];
+        get: operations["history_2"];
         put?: never;
         post?: never;
         delete?: never;
@@ -955,7 +1379,7 @@ export interface paths {
          * List users
          * @description Newest first. meta holds page, size, total.
          */
-        get: operations["list_17"];
+        get: operations["list_19"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1121,7 +1545,7 @@ export interface paths {
          * Report the scores of an earlier exam
          * @description They become my starting point and replace what I reported for this exam before. Send any of the four skills. At most 10 a minute and 50 a day. Needs Origin and X-XSRF-TOKEN.
          */
-        post: operations["report_3"];
+        post: operations["report_4"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1139,7 +1563,7 @@ export interface paths {
          * List my attempts
          * @description Newest first, open ones included. meta holds page, size, total.
          */
-        get: operations["list_8"];
+        get: operations["list_9"];
         put?: never;
         /**
          * Start an attempt
@@ -1305,7 +1729,7 @@ export interface paths {
          * Submit an attempt
          * @description Grades listening and reading from the saved answers, also after the deadline. Submitting again returns the same result. Writing waits until the learner asks for it. Needs Origin and X-XSRF-TOKEN.
          */
-        post: operations["submit_3"];
+        post: operations["submit_4"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1383,7 +1807,7 @@ export interface paths {
          * List my orders
          * @description Newest first. meta holds page, size, total.
          */
-        get: operations["list_7"];
+        get: operations["list_8"];
         put?: never;
         /**
          * Buy one month of a plan
@@ -1449,7 +1873,7 @@ export interface paths {
          * Ask payOS about my order now
          * @description For the return from payOS: an order that was cancelled or paid shows it at once. When payOS does not answer the order comes back unchanged. Needs Origin and X-XSRF-TOKEN.
          */
-        post: operations["check"];
+        post: operations["check_1"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1527,7 +1951,7 @@ export interface paths {
          * List public articles
          * @description Newest first. Filters add up.
          */
-        get: operations["list_16"];
+        get: operations["list_18"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1617,7 +2041,7 @@ export interface paths {
          * Report an article
          * @description Reviewers see it. Reporting it again changes nothing. 20 reports a day. Needs Origin and X-XSRF-TOKEN.
          */
-        post: operations["report_2"];
+        post: operations["report_3"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1785,7 +2209,7 @@ export interface paths {
          * Report a comment
          * @description Reviewers see it. Reporting it again changes nothing. 20 reports a day. Needs Origin and X-XSRF-TOKEN.
          */
-        post: operations["report_1"];
+        post: operations["report_2"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1803,7 +2227,7 @@ export interface paths {
          * List my decks
          * @description Newest first. meta holds page, size, total.
          */
-        get: operations["list_6"];
+        get: operations["list_7"];
         put?: never;
         /**
          * Create a deck
@@ -1847,7 +2271,7 @@ export interface paths {
          * Read my deck
          * @description With all its cards.
          */
-        get: operations["read_6"];
+        get: operations["read_5"];
         /**
          * Rename my deck
          * @description Replaces title and description and keeps the cards. Needs Origin and X-XSRF-TOKEN.
@@ -1959,13 +2383,57 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get?: never;
+        /**
+         * Read what became of my deck
+         * @description Every step oldest first, with what reviewers wrote but not who they are.
+         */
+        get: operations["history"];
         put?: never;
         /**
          * Record answers
          * @description Up to 100 answers in the order they were given. Records all of them or none; send them in batches. An answerId that was already recorded is skipped, so a batch without a reply can be sent again. Needs Origin and X-XSRF-TOKEN.
          */
         post: operations["review"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/decks/{deckId}/submit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Ask to share my deck
+         * @description Takes a copy of the deck as it is now. Once a reviewer publishes it, everybody sees that copy, without my name. I can go on changing my deck, and submit it again later. Needs Origin and X-XSRF-TOKEN.
+         */
+        post: operations["submit_3"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/decks/{deckId}/withdraw": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Take my deck back from review
+         * @description What learners see already stays. Needs Origin and X-XSRF-TOKEN.
+         */
+        post: operations["withdraw_2"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1983,7 +2451,7 @@ export interface paths {
          * List friends, requests and blocked learners
          * @description Friends first, then the newest requests, then blocked learners. Whoever is hidden is left out until they show themselves again.
          */
-        get: operations["list_15"];
+        get: operations["list_17"];
         put?: never;
         post?: never;
         delete?: never;
@@ -2175,7 +2643,7 @@ export interface paths {
         put?: never;
         /**
          * Add questions
-         * @description Learners see them at once, after the questions that are there. A question whose English text is there already is skipped, so a request without a reply can be sent again. Saves all of the others or none. Needs content:publish, Origin and X-XSRF-TOKEN.
+         * @description Learners see them at once, after the questions that are there. A question whose English text is there already is skipped, so a request without a reply can be sent again. Saves all of the others or none. Needs idea:manage, Origin and X-XSRF-TOKEN.
          */
         post: operations["addQuestions"];
         delete?: never;
@@ -2196,7 +2664,7 @@ export interface paths {
         post?: never;
         /**
          * Delete a question
-         * @description Only while nobody has answered it. Needs content:publish, Origin and X-XSRF-TOKEN.
+         * @description Only while nobody has answered it. Needs idea:manage, Origin and X-XSRF-TOKEN.
          */
         delete: operations["deleteQuestion"];
         options?: never;
@@ -2258,6 +2726,130 @@ export interface paths {
          * @description Into the deck that got the last one, or a new deck. Safe to repeat. Needs Origin and X-XSRF-TOKEN.
          */
         post: operations["save_5"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/intake/check": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Check a package without sending it
+         * @description Stores nothing. Takes the body of a package and says for each item whether it would be accepted and what the machine noticed. At most 20 a minute and 500 a day.
+         */
+        post: operations["check"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/intake/packages": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List own packages
+         * @description Newest first. senderRef finds one. meta holds page, size, total.
+         */
+        get: operations["list_6"];
+        put?: never;
+        /**
+         * Send a package
+         * @description Works in the background: read the package again until processing is false. A bad item does not stop the others. The same senderRef with the same content gives the package that is already there. An ordinary token sends 20 items and 2 MB a package and 20 packages a day; a bulk token 200 items, 10 MB and 500.
+         */
+        post: operations["send_1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/intake/packages/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read an own package
+         * @description What became of every item, as it is now.
+         */
+        get: operations["get_3"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/intake/types": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List the types of content
+         * @description allowed says whether you may send it.
+         */
+        get: operations["types"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/intake/types/{code}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read the shape of a type
+         * @description JSON Schema of the data of one item, and an example that is accepted.
+         */
+        get: operations["type"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/intake/uploads": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Prepare the upload of a file
+         * @description Returns a form, valid for 10 minutes, that posts one file straight to storage. An unused file is deleted after a day. An ordinary token shares 20 a minute and 30 a day with the web; a bulk token has 100 and 1000.
+         */
+        post: operations["upload_1"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2339,7 +2931,7 @@ export interface paths {
          * List clips
          * @description Lessons and the listening parts of published tests, newest first, with my progress. meta holds page, size, total.
          */
-        get: operations["list_14"];
+        get: operations["list_16"];
         put?: never;
         post?: never;
         delete?: never;
@@ -2723,7 +3315,7 @@ export interface paths {
          * Read the own copy of an article
          * @description With links to its pictures that work for an hour.
          */
-        get: operations["read_5"];
+        get: operations["read_4"];
         /**
          * Save an article
          * @description What everyone reads stays until a reviewer publishes the new version; only ONLY_ME takes it back at once. Needs Origin and X-XSRF-TOKEN.
@@ -3151,7 +3743,7 @@ export interface paths {
          * Read my test
          * @description Any status, with answers, transcripts and problems.
          */
-        get: operations["read_4"];
+        get: operations["read_3"];
         /**
          * Replace a draft
          * @description Replaces everything, so ids inside the test change. editVersion is the one you last read. Needs Origin and X-XSRF-TOKEN.
@@ -3199,7 +3791,7 @@ export interface paths {
          * Places to check in your generated test
          * @description Where solving it again did not agree. Same form as the source of an imported test, without files. Empty once the test is published.
          */
-        get: operations["check_1"];
+        get: operations["check_2"];
         put?: never;
         post?: never;
         delete?: never;
@@ -3219,7 +3811,7 @@ export interface paths {
          * Read the review history of my test
          * @description Oldest first, with the notes of reviewers.
          */
-        get: operations["history"];
+        get: operations["history_1"];
         put?: never;
         post?: never;
         delete?: never;
@@ -3319,7 +3911,7 @@ export interface paths {
          * List own notifications
          * @description What happened last comes first. meta holds page, size, total.
          */
-        get: operations["list_13"];
+        get: operations["list_15"];
         put?: never;
         post?: never;
         delete?: never;
@@ -3378,7 +3970,7 @@ export interface paths {
          * Mark one notification as read
          * @description Again does no harm. Needs Origin and X-XSRF-TOKEN.
          */
-        post: operations["read_8"];
+        post: operations["read_7"];
         delete?: never;
         options?: never;
         head?: never;
@@ -3456,7 +4048,7 @@ export interface paths {
          * Read own profile
          * @description Returns defaults when nothing was saved yet.
          */
-        get: operations["read_3"];
+        get: operations["read_2"];
         /**
          * Replace own profile
          * @description Replaces every listed field; the UI locale is untouched. Needs Origin and X-XSRF-TOKEN.
@@ -3792,7 +4384,7 @@ export interface paths {
          * Read a room
          * @description Only for members.
          */
-        get: operations["read_1"];
+        get: operations["read"];
         /**
          * Change a room
          * @description Only the host. A stricter privacy does not send anybody away.
@@ -4367,13 +4959,13 @@ export interface paths {
          * Show the own score
          * @description One submitted attempt at the planned test, no older than an hour before the start. Another one replaces it.
          */
-        put: operations["share_2"];
+        put: operations["share_1"];
         post?: never;
         /**
          * Take the own score back
          * @description The room no longer sees it. Repeating it changes nothing.
          */
-        delete: operations["unshare_1"];
+        delete: operations["unshare"];
         options?: never;
         head?: never;
         patch?: never;
@@ -4431,7 +5023,7 @@ export interface paths {
          * Note what has been read
          * @description Never goes back to an older message.
          */
-        put: operations["read_2"];
+        put: operations["read_1"];
         post?: never;
         delete?: never;
         options?: never;
@@ -4452,7 +5044,7 @@ export interface paths {
          * Report the room, somebody in it or a message
          * @description Administrators look at it. The reader no longer hears and sees a reported person, or sees a reported message or room. The room itself can be reported from outside.
          */
-        post: operations["report"];
+        post: operations["report_1"];
         delete?: never;
         options?: never;
         head?: never;
@@ -4518,7 +5110,7 @@ export interface paths {
          * List shared decks
          * @description Newest first. meta holds page, size, total.
          */
-        get: operations["list_12"];
+        get: operations["list_14"];
         put?: never;
         post?: never;
         delete?: never;
@@ -4538,18 +5130,14 @@ export interface paths {
          * Read a shared deck
          * @description With all its cards.
          */
-        get: operations["read"];
-        /**
-         * Share my deck
-         * @description Shows it to everybody at once, without my name. Safe to repeat. Needs content:publish, Origin and X-XSRF-TOKEN.
-         */
-        put: operations["share_1"];
+        get: operations["read_10"];
+        put?: never;
         post?: never;
         /**
-         * Take down a shared deck
-         * @description Anyone's. The deck stays with its owner, and copies stay with their learners. Needs content:publish, Origin and X-XSRF-TOKEN.
+         * Take my deck out of the library
+         * @description At once. My deck stays with me, and copies stay with their learners. Reviewers use /admin/decks. Needs Origin and X-XSRF-TOKEN.
          */
-        delete: operations["unshare"];
+        delete: operations["unshare_1"];
         options?: never;
         head?: never;
         patch?: never;
@@ -4569,6 +5157,26 @@ export interface paths {
          * @description Makes a deck of my own with the same cards and no progress. Later changes to the shared deck do not reach it. Every call makes one more copy. Needs Origin and X-XSRF-TOKEN.
          */
         post: operations["copy"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/shared-decks/{deckId}/flags": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Report a shared deck
+         * @description Reviewers read it; the owner learns nothing. The same report again changes nothing while the first is open. Needs Origin and X-XSRF-TOKEN.
+         */
+        post: operations["report"];
         delete?: never;
         options?: never;
         head?: never;
@@ -4698,7 +5306,7 @@ export interface paths {
          * Read a session
          * @description What was asked and said, with the scores once the grading has SUCCEEDED. Read it again while the session is LIVE or the grading QUEUED.
          */
-        get: operations["read_10"];
+        get: operations["read_9"];
         put?: never;
         post?: never;
         delete?: never;
@@ -4798,7 +5406,7 @@ export interface paths {
          * List the voices
          * @description Every standard English voice of Azure. When Azure is away, a few.
          */
-        get: operations["list_11"];
+        get: operations["list_13"];
         put?: never;
         post?: never;
         delete?: never;
@@ -4950,7 +5558,7 @@ export interface paths {
          * List tests
          * @description Newest first, without replaced versions. meta holds page, size, total.
          */
-        get: operations["list_10"];
+        get: operations["list_12"];
         put?: never;
         post?: never;
         delete?: never;
@@ -4970,7 +5578,7 @@ export interface paths {
          * Describe a test
          * @description Parts, times and question counts, never the questions. Replaced versions stay readable.
          */
-        get: operations["read_9"];
+        get: operations["read_8"];
         put?: never;
         post?: never;
         delete?: never;
@@ -5280,14 +5888,32 @@ export interface components {
             meta?: unknown;
             success?: boolean;
         };
+        ApiResponseCreatedTokenResponse: {
+            data?: components["schemas"]["CreatedTokenResponse"];
+            error?: components["schemas"]["ApiError"];
+            meta?: unknown;
+            success?: boolean;
+        };
         ApiResponseDeckCoverUploadResponse: {
             data?: components["schemas"]["DeckCoverUploadResponse"];
             error?: components["schemas"]["ApiError"];
             meta?: unknown;
             success?: boolean;
         };
+        ApiResponseDeckFlagReceiptResponse: {
+            data?: components["schemas"]["DeckFlagReceiptResponse"];
+            error?: components["schemas"]["ApiError"];
+            meta?: unknown;
+            success?: boolean;
+        };
         ApiResponseDeckResponse: {
             data?: components["schemas"]["DeckResponse"];
+            error?: components["schemas"]["ApiError"];
+            meta?: unknown;
+            success?: boolean;
+        };
+        ApiResponseDeckReviewResponse: {
+            data?: components["schemas"]["DeckReviewResponse"];
             error?: components["schemas"]["ApiError"];
             meta?: unknown;
             success?: boolean;
@@ -5364,6 +5990,18 @@ export interface components {
             meta?: unknown;
             success?: boolean;
         };
+        ApiResponseIntakeTypeDetailResponse: {
+            data?: components["schemas"]["IntakeTypeDetailResponse"];
+            error?: components["schemas"]["ApiError"];
+            meta?: unknown;
+            success?: boolean;
+        };
+        ApiResponseIntakeUploadResponse: {
+            data?: components["schemas"]["IntakeUploadResponse"];
+            error?: components["schemas"]["ApiError"];
+            meta?: unknown;
+            success?: boolean;
+        };
         ApiResponseLeagueResponse: {
             data?: components["schemas"]["LeagueResponse"];
             error?: components["schemas"]["ApiError"];
@@ -5418,6 +6056,18 @@ export interface components {
             meta?: unknown;
             success?: boolean;
         };
+        ApiResponseListDeckFlagResponse: {
+            data?: components["schemas"]["DeckFlagResponse"][];
+            error?: components["schemas"]["ApiError"];
+            meta?: unknown;
+            success?: boolean;
+        };
+        ApiResponseListDeckReviewResponse: {
+            data?: components["schemas"]["DeckReviewResponse"][];
+            error?: components["schemas"]["ApiError"];
+            meta?: unknown;
+            success?: boolean;
+        };
         ApiResponseListDeckSummaryResponse: {
             data?: components["schemas"]["DeckSummaryResponse"][];
             error?: components["schemas"]["ApiError"];
@@ -5444,6 +6094,12 @@ export interface components {
         };
         ApiResponseListIdeaQuestion: {
             data?: components["schemas"]["IdeaQuestion"][];
+            error?: components["schemas"]["ApiError"];
+            meta?: unknown;
+            success?: boolean;
+        };
+        ApiResponseListIntakeTypeResponse: {
+            data?: components["schemas"]["IntakeTypeResponse"][];
             error?: components["schemas"]["ApiError"];
             meta?: unknown;
             success?: boolean;
@@ -5496,6 +6152,12 @@ export interface components {
             meta?: unknown;
             success?: boolean;
         };
+        ApiResponseListPackageSummaryResponse: {
+            data?: components["schemas"]["PackageSummaryResponse"][];
+            error?: components["schemas"]["ApiError"];
+            meta?: unknown;
+            success?: boolean;
+        };
         ApiResponseListPlanResponse: {
             data?: components["schemas"]["PlanResponse"][];
             error?: components["schemas"]["ApiError"];
@@ -5522,6 +6184,12 @@ export interface components {
         };
         ApiResponseListReportResponse: {
             data?: components["schemas"]["ReportResponse"][];
+            error?: components["schemas"]["ApiError"];
+            meta?: unknown;
+            success?: boolean;
+        };
+        ApiResponseListReviewPackageSummaryResponse: {
+            data?: components["schemas"]["ReviewPackageSummaryResponse"][];
             error?: components["schemas"]["ApiError"];
             meta?: unknown;
             success?: boolean;
@@ -5616,6 +6284,12 @@ export interface components {
             meta?: unknown;
             success?: boolean;
         };
+        ApiResponseListTokenResponse: {
+            data?: components["schemas"]["TokenResponse"][];
+            error?: components["schemas"]["ApiError"];
+            meta?: unknown;
+            success?: boolean;
+        };
         ApiResponseListUserPlanResponse: {
             data?: components["schemas"]["UserPlanResponse"][];
             error?: components["schemas"]["ApiError"];
@@ -5634,8 +6308,20 @@ export interface components {
             meta?: unknown;
             success?: boolean;
         };
+        ApiResponseListWaitingDeckResponse: {
+            data?: components["schemas"]["WaitingDeckResponse"][];
+            error?: components["schemas"]["ApiError"];
+            meta?: unknown;
+            success?: boolean;
+        };
         ApiResponseListWordResponse: {
             data?: components["schemas"]["WordResponse"][];
+            error?: components["schemas"]["ApiError"];
+            meta?: unknown;
+            success?: boolean;
+        };
+        ApiResponseManagedIdeaQuestionResponse: {
+            data?: components["schemas"]["ManagedIdeaQuestionResponse"];
             error?: components["schemas"]["ApiError"];
             meta?: unknown;
             success?: boolean;
@@ -5714,6 +6400,18 @@ export interface components {
         };
         ApiResponseOrderResponse: {
             data?: components["schemas"]["OrderResponse"];
+            error?: components["schemas"]["ApiError"];
+            meta?: unknown;
+            success?: boolean;
+        };
+        ApiResponsePackageActionResponse: {
+            data?: components["schemas"]["PackageActionResponse"];
+            error?: components["schemas"]["ApiError"];
+            meta?: unknown;
+            success?: boolean;
+        };
+        ApiResponsePackageCheckResponse: {
+            data?: components["schemas"]["PackageCheckResponse"];
             error?: components["schemas"]["ApiError"];
             meta?: unknown;
             success?: boolean;
@@ -5808,6 +6506,12 @@ export interface components {
             meta?: unknown;
             success?: boolean;
         };
+        ApiResponseReviewPackageResponse: {
+            data?: components["schemas"]["ReviewPackageResponse"];
+            error?: components["schemas"]["ApiError"];
+            meta?: unknown;
+            success?: boolean;
+        };
         ApiResponseRoomCardResponse: {
             data?: components["schemas"]["RoomCardResponse"];
             error?: components["schemas"]["ApiError"];
@@ -5838,6 +6542,12 @@ export interface components {
             meta?: unknown;
             success?: boolean;
         };
+        ApiResponseSentPackageResponse: {
+            data?: components["schemas"]["SentPackageResponse"];
+            error?: components["schemas"]["ApiError"];
+            meta?: unknown;
+            success?: boolean;
+        };
         ApiResponseSentenceDictationResponse: {
             data?: components["schemas"]["SentenceDictationResponse"];
             error?: components["schemas"]["ApiError"];
@@ -5852,6 +6562,12 @@ export interface components {
         };
         ApiResponseSharedDeckResponse: {
             data?: components["schemas"]["SharedDeckResponse"];
+            error?: components["schemas"]["ApiError"];
+            meta?: unknown;
+            success?: boolean;
+        };
+        ApiResponseSolveCostResponse: {
+            data?: components["schemas"]["SolveCostResponse"];
             error?: components["schemas"]["ApiError"];
             meta?: unknown;
             success?: boolean;
@@ -5882,6 +6598,12 @@ export interface components {
         };
         ApiResponseStudyStatsResponse: {
             data?: components["schemas"]["StudyStatsResponse"];
+            error?: components["schemas"]["ApiError"];
+            meta?: unknown;
+            success?: boolean;
+        };
+        ApiResponseSubmittedDeckResponse: {
+            data?: components["schemas"]["SubmittedDeckResponse"];
             error?: components["schemas"]["ApiError"];
             meta?: unknown;
             success?: boolean;
@@ -5969,6 +6691,10 @@ export interface components {
             error?: components["schemas"]["ApiError"];
             meta?: unknown;
             success?: boolean;
+        };
+        ArchiveDeckRequest: {
+            /** @description Tells the owner why */
+            note: string;
         };
         AttemptAnalysisResponse: {
             /** Format: uuid */
@@ -6500,6 +7226,20 @@ export interface components {
             /** @example en-US-JennyNeural */
             voice: string;
         };
+        CreateIntakeUploadRequest: {
+            /**
+             * @description For TEST: audio/mpeg or audio/mp4 up to 50 MB; image/png, image/jpeg or image/webp up to 5 MB
+             * @example audio/mpeg
+             */
+            contentType: string;
+            /**
+             * @description For TEST: AUDIO, IMAGE or COVER
+             * @example AUDIO
+             */
+            kind: string;
+            /** @example TEST */
+            type: string;
+        };
         CreateLessonRequest: {
             /** @description The picture shows the words, so the player covers them */
             burnedInCaptions: boolean;
@@ -6551,6 +7291,14 @@ export interface components {
             roomId?: string;
             title: string;
         };
+        CreateTokenRequest: {
+            /** @description Large amounts. Administrators only */
+            bulk?: boolean;
+            /** Format: int32 */
+            days?: number;
+            /** @example Claude Code */
+            name: string;
+        };
         CreateUploadRequest: {
             /**
              * @description AUDIO: audio/mpeg or audio/mp4, up to 50 MB. IMAGE and COVER: image/png, image/jpeg or image/webp, up to 5 MB.
@@ -6559,6 +7307,11 @@ export interface components {
             contentType: string;
             /** @enum {string} */
             kind: "AUDIO" | "IMAGE" | "COVER";
+        };
+        CreatedTokenResponse: {
+            details: components["schemas"]["TokenResponse"];
+            /** @description Shown this once. It cannot be read again */
+            token: string;
         };
         DeckCoverUploadResponse: {
             /** Format: date-time */
@@ -6570,6 +7323,35 @@ export interface components {
             key: string;
             url: string;
         };
+        DeckFlagReceiptResponse: {
+            /** Format: date-time */
+            createdAt: string;
+            /** @enum {string} */
+            reason: "WRONG_MEANING" | "TYPO" | "COPYRIGHT" | "INAPPROPRIATE";
+        };
+        DeckFlagResponse: {
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: uuid */
+            deckId: string;
+            /** @enum {string} */
+            deckStatus: "IN_REVIEW" | "PUBLISHED" | "ARCHIVED";
+            deckTitle: string;
+            /** Format: uuid */
+            id: string;
+            /** @description Plain text of a learner. Null on a deck of your own, unless you are an administrator */
+            note: string | null;
+            /** @description You made the deck */
+            own: boolean;
+            /**
+             * Format: uuid
+             * @description The package the deck came in
+             */
+            packageId: string | null;
+            packageTitle: string | null;
+            /** @enum {string} */
+            reason: "WRONG_MEANING" | "TYPO" | "COPYRIGHT" | "INAPPROPRIATE";
+        };
         DeckResponse: {
             /** @description The uploaded picture. Signed; works for one hour */
             coverUrl: string | null;
@@ -6578,6 +7360,8 @@ export interface components {
             description: string | null;
             /** Format: uuid */
             id: string;
+            /** @description A copy of it waits for a reviewer */
+            inReview: boolean;
             /** @description In the order they were added */
             items: components["schemas"]["VocabItemResponse"][];
             /**
@@ -6587,10 +7371,22 @@ export interface components {
             matchBestMs: number | null;
             title: string;
             /**
-             * @description PUBLIC: everybody can read and copy it
+             * @description PUBLIC: everybody can read and copy what was approved
              * @enum {string}
              */
             visibility: "PRIVATE" | "PUBLIC";
+        };
+        /** @description One step on a deck's way into the library */
+        DeckReviewResponse: {
+            /** @enum {string} */
+            action: "SUBMIT" | "WITHDRAW" | "REQUEST_CHANGES" | "PUBLISH" | "ARCHIVE";
+            /** @description Only in the history reviewers read */
+            actorName: string | null;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: uuid */
+            id: string;
+            note: string | null;
         };
         DeckSummaryResponse: {
             /** @description The first card's term; null for an empty deck */
@@ -6602,6 +7398,8 @@ export interface components {
             description: string | null;
             /** Format: uuid */
             id: string;
+            /** @description A copy of it waits for a reviewer */
+            inReview: boolean;
             /** Format: int64 */
             itemCount: number;
             /**
@@ -6611,7 +7409,7 @@ export interface components {
             knownCount: number;
             title: string;
             /**
-             * @description PUBLIC: everybody can read and copy it
+             * @description PUBLIC: everybody can read and copy what was approved
              * @enum {string}
              */
             visibility: "PRIVATE" | "PUBLIC";
@@ -6705,6 +7503,29 @@ export interface components {
              */
             used: number;
         };
+        /** @description Something the machine noticed. code is stable */
+        FindingResponse: {
+            /** @description The item was refused because of it */
+            blocking: boolean;
+            code: string;
+            /**
+             * Format: uuid
+             * @description Other content it is about
+             */
+            contentId: string | null;
+            /**
+             * Format: int32
+             * @description Counted from 0 within the part
+             */
+            group: number | null;
+            part: string | null;
+            /**
+             * Format: int32
+             * @description The number printed in the test
+             */
+            question: number | null;
+            text: string | null;
+        };
         FinishSkillRequest: {
             /** @description What was not saved yet. Saved in the same step, or not at all */
             answers?: components["schemas"]["AnswerItemRequest"][];
@@ -6718,6 +7539,12 @@ export interface components {
             id: string;
             /** @description Plain text of a learner. Null on a test you wrote yourself, or are taking as a mock exam */
             note: string | null;
+            /**
+             * Format: uuid
+             * @description The package the test came in; its other tests may have the same mistake
+             */
+            packageId: string | null;
+            packageTitle: string | null;
             partCode: string | null;
             /**
              * Format: uuid
@@ -7027,6 +7854,31 @@ export interface components {
             created: boolean;
             test: components["schemas"]["TestDraftResponse"];
         };
+        IntakeTypeDetailResponse: {
+            code: string;
+            /** @description The data of one correct item */
+            example: unknown;
+            /** @description JSON Schema of the data of one item */
+            schema: unknown;
+        };
+        IntakeTypeResponse: {
+            /** @description Whether you may send it */
+            allowed: boolean;
+            /** @description Only a bulk token of an administrator may send it */
+            bulkOnly: boolean;
+            /** @example TEST */
+            code: string;
+        };
+        IntakeUploadResponse: {
+            /** Format: date-time */
+            expiresAt: string;
+            fields: {
+                [key: string]: string;
+            };
+            /** @description Put it in the data of the item as uploadKey, within a day */
+            key: string;
+            url: string;
+        };
         JoinRoomRequest: {
             /** @description Only a private room asks for it */
             code?: string;
@@ -7119,6 +7971,11 @@ export interface components {
             posterUrl: string | null;
             /** Format: date-time */
             publishedAt: string | null;
+            /**
+             * Format: uuid
+             * @description Of a lesson that came in a package and waits; changes with every edit
+             */
+            reviewRevision: string | null;
             sourceName: string;
             sourceUrl: string;
             /** @enum {string} */
@@ -7138,6 +7995,18 @@ export interface components {
             feature: string;
             /** Format: int32 */
             left: number;
+        };
+        ManagedIdeaQuestionResponse: {
+            /** Format: uuid */
+            id: string;
+            /** @enum {string} */
+            kind: "SPEAKING_1" | "SPEAKING_3" | "WRITING";
+            promptEn: string;
+            promptVi: string;
+            /** @enum {string} */
+            status: "DRAFT" | "IN_REVIEW" | "PUBLISHED" | "ARCHIVED";
+            /** @enum {string} */
+            topic: "ENVIRONMENT" | "EDUCATION" | "TECHNOLOGY" | "HEALTH" | "TRAVEL" | "FAMILY";
         };
         ManagedTestResponse: {
             /** @description The uploaded picture of its first part with one. Signed; works for one hour */
@@ -7429,16 +8298,31 @@ export interface components {
              */
             amount: number;
             /**
+             * Format: uuid
+             * @description The deck it is about; it may be gone by now
+             */
+            deckId: string | null;
+            /**
              * Format: date-time
              * @description When the plan or the invitation ends
              */
             endsAt: string | null;
             /** Format: uuid */
             id: string;
+            /**
+             * Format: int32
+             * @description How many items of the package
+             */
+            itemCount: number | null;
             /** @description What the reviewer wrote */
             note: string | null;
             /** Format: date-time */
             occurredAt: string;
+            /**
+             * Format: uuid
+             * @description The package it is about
+             */
+            packageId: string | null;
             /** @description Who invited to the room */
             personName: string | null;
             /** @description The plan that ends */
@@ -7468,10 +8352,10 @@ export interface components {
              * @description The test it is about; it may be gone by now
              */
             testId: string | null;
-            /** @description Title of the test, the article or the study time, at that time */
+            /** @description Title of the test, the article, the deck, the package or the study time, at that time */
             title: string | null;
             /** @enum {string} */
-            type: "TEST_PUBLISHED" | "TEST_RETURNED" | "TEST_ARCHIVED" | "PLAN_ENDING" | "POST_PUBLISHED" | "POST_RETURNED" | "POST_REMOVED" | "POST_COMMENTED" | "COMMENT_ANSWERED" | "ROOM_INVITATION" | "STUDY_REMINDER";
+            type: "TEST_PUBLISHED" | "TEST_RETURNED" | "TEST_ARCHIVED" | "PACKAGE_PUBLISHED" | "PACKAGE_RETURNED" | "PACKAGE_RETRACTED" | "DECK_PUBLISHED" | "DECK_RETURNED" | "DECK_ARCHIVED" | "PLAN_ENDING" | "POST_PUBLISHED" | "POST_RETURNED" | "POST_REMOVED" | "POST_COMMENTED" | "COMMENT_ANSWERED" | "ROOM_INVITATION" | "STUDY_REMINDER";
         };
         OpenExamSpeakingRequest: {
             /**
@@ -7568,6 +8452,124 @@ export interface components {
             /** @enum {string} */
             scale: "IELTS_BAND_9" | "VSTEP_10";
             score: number;
+        };
+        PackageActionResponse: {
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: uuid */
+            id: string;
+            /** @enum {string} */
+            kind: "PUBLISH" | "RETURN" | "RETRACT" | "SOLVE";
+            note: string | null;
+            /** @description Grows while it works */
+            results: components["schemas"]["PackageActionResultResponse"][];
+            /**
+             * @description FAILED: stopped without an answer for some items. Start it again for the rest
+             * @enum {string}
+             */
+            status: "RUNNING" | "COMPLETED" | "FAILED";
+            /**
+             * Format: int32
+             * @description How many items it works on
+             */
+            total: number;
+        };
+        PackageActionResultResponse: {
+            /** @description false: left behind, reason says why */
+            done: boolean;
+            /** Format: uuid */
+            itemId: string;
+            /** @description NEEDS_REVIEW, CHANGED, NOT_WAITING, DELETED, ALREADY_PUBLISHED, DUPLICATE; for SOLVE also ALREADY_SOLVED, NOT_SOLVED (no money left), NO_TRANSCRIPT, AI_FAILED; or the code of the module that owns the content */
+            reason: string | null;
+            text: string | null;
+        };
+        PackageCheckItemResponse: {
+            /** @description false: this item would be refused */
+            accepted: boolean;
+            findings: components["schemas"]["FindingResponse"][];
+            ref: string;
+        };
+        PackageCheckResponse: {
+            items: components["schemas"]["PackageCheckItemResponse"][];
+        };
+        PackageContentResponse: {
+            /** Format: uuid */
+            contentId: string;
+            /**
+             * @description What it is now
+             * @enum {string}
+             */
+            state: "DRAFT" | "IN_REVIEW" | "PUBLISHED" | "ARCHIVED";
+            title: string;
+        };
+        PackageItemRequest: {
+            /** @description In the shape of GET /intake/types/{code} */
+            data: unknown;
+            /** @description Your own name for it, unique in the package */
+            ref: string;
+        };
+        PackageItemResponse: {
+            /** @description What it became. null when refused, or deleted since */
+            content: components["schemas"]["PackageContentResponse"] | null;
+            findings: components["schemas"]["FindingResponse"][];
+            /** Format: uuid */
+            id: string;
+            ref: string;
+            /** @enum {string} */
+            state: "PENDING" | "CREATED" | "REJECTED";
+        };
+        PackageItemsRequest: {
+            items: components["schemas"]["ReviewedItemRequest"][];
+        };
+        /** @description What you must read before publishing */
+        PackageSamplesResponse: {
+            /** Format: int32 */
+            needed: number;
+            /** Format: int32 */
+            read: number;
+        };
+        /** @description Where it comes from */
+        PackageSourceRequest: {
+            /** @enum {string} */
+            kind: "OFFICIAL_SAMPLE" | "BOOK" | "COMMUNITY" | "AI_GENERATED" | "CRAWLED";
+            name: string;
+            url?: string;
+        };
+        PackageSourceResponse: {
+            /** @enum {string} */
+            kind: "OFFICIAL_SAMPLE" | "BOOK" | "COMMUNITY" | "AI_GENERATED" | "CRAWLED";
+            name: string;
+            url: string | null;
+        };
+        PackageSummaryResponse: {
+            /**
+             * Format: int32
+             * @description Taken down
+             */
+            archived: number;
+            /** Format: date-time */
+            createdAt: string;
+            /**
+             * Format: int32
+             * @description With their sender: kept, withdrawn or given back
+             */
+            drafts: number;
+            /** Format: uuid */
+            id: string;
+            /** Format: int32 */
+            inReview: number;
+            /** Format: int32 */
+            pending: number;
+            /** Format: int32 */
+            published: number;
+            /** Format: int32 */
+            rejected: number;
+            senderRef: string;
+            submit: boolean;
+            title: string;
+            /** Format: int32 */
+            total: number;
+            type: string;
         };
         PersonResponse: {
             /** @description Works for five minutes */
@@ -7926,6 +8928,13 @@ export interface components {
              */
             joinedMonth: string;
         };
+        PublishDeckRequest: {
+            /**
+             * Format: uuid
+             * @description submissionId of the deck you read, so you never publish something else
+             */
+            submissionId: string;
+        };
         PublishPostRequest: {
             /**
              * Format: uuid
@@ -8025,6 +9034,12 @@ export interface components {
             /** @description Within 7 days and nothing used. A refund outside it is allowed */
             withinPolicy: boolean;
         };
+        ReportDeckRequest: {
+            /** @description Plain text, such as which card is wrong */
+            note?: string;
+            /** @enum {string} */
+            reason: "WRONG_MEANING" | "TYPO" | "COPYRIGHT" | "INAPPROPRIATE";
+        };
         ReportRequest: {
             /**
              * Format: uuid
@@ -8111,11 +9126,108 @@ export interface components {
              */
             submissionId: string;
         };
+        RetractPackageRequest: {
+            /** @description Tells the sender why */
+            note: string;
+        };
+        ReturnDeckRequest: {
+            /** @description Tells the owner why */
+            note: string;
+            /**
+             * Format: uuid
+             * @description As when publishing
+             */
+            submissionId: string;
+        };
+        ReturnPackageRequest: {
+            items: components["schemas"]["ReviewedItemRequest"][];
+            /** @description Tells the sender why */
+            note: string;
+        };
         ReviewItemsRequest: {
             reviews: components["schemas"]["ReviewRequest"][];
         };
         ReviewNoteRequest: {
             note: string;
+        };
+        ReviewPackageItemResponse: {
+            /** @description What it became. null when refused, or deleted since */
+            content: components["schemas"]["PackageContentResponse"] | null;
+            /** @description Somebody edited it after the machine looked */
+            edited: boolean;
+            findings: components["schemas"]["FindingResponse"][];
+            /** @enum {string} */
+            group: "PENDING" | "REJECTED" | "NEEDS_REVIEW" | "PASSED";
+            /** Format: uuid */
+            id: string;
+            /** @description You opened what waits now */
+            read: boolean;
+            ref: string;
+            /**
+             * Format: uuid
+             * @description Send it back when you decide. Null when nothing waits
+             */
+            revision: string | null;
+            /** @description One of your samples */
+            sample: boolean;
+            /** @description AI solved what waits now; its doubts are findings */
+            solved: boolean;
+        };
+        ReviewPackageResponse: {
+            /** @description The last thing done to many items at once */
+            action: components["schemas"]["PackageActionResponse"] | null;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: uuid */
+            id: string;
+            items: components["schemas"]["ReviewPackageItemResponse"][];
+            /** @description You may publish this type, and this package is not your own */
+            mayPublish: boolean;
+            /** @description You may take it down */
+            mayRetract: boolean;
+            /** @description You sent it */
+            own: boolean;
+            /** @description Some items are still waiting for the machine */
+            processing: boolean;
+            samples: components["schemas"]["PackageSamplesResponse"];
+            senderName: string | null;
+            /** @description AI can solve items of this type again */
+            solvable: boolean;
+            source: components["schemas"]["PackageSourceResponse"];
+            title: string;
+            tokenName: string;
+            type: string;
+        };
+        ReviewPackageSummaryResponse: {
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: uuid */
+            id: string;
+            /**
+             * Format: int32
+             * @description In review, and somebody has to look
+             */
+            needsReview: number;
+            /**
+             * Format: int32
+             * @description In review, and the machine noticed nothing
+             */
+            passed: number;
+            /**
+             * Format: int32
+             * @description The machine is not done with them
+             */
+            pending: number;
+            /** Format: int32 */
+            published: number;
+            /** Format: int32 */
+            rejected: number;
+            senderName: string | null;
+            source: components["schemas"]["PackageSourceResponse"];
+            title: string;
+            /** Format: int32 */
+            total: number;
+            type: string;
         };
         ReviewProgress: {
             /** @enum {string} */
@@ -8191,6 +9303,15 @@ export interface components {
              * @description Due as well, but over the limit of a day, so they wait
              */
             waitingCount: number;
+        };
+        ReviewedItemRequest: {
+            /** Format: uuid */
+            id: string;
+            /**
+             * Format: uuid
+             * @description As you read it. An item sent again since is left behind
+             */
+            revision: string;
         };
         RichNodeAttributes: {
             alt?: string;
@@ -8510,6 +9631,34 @@ export interface components {
              */
             replyToId?: string;
         };
+        SendPackageRequest: {
+            items: components["schemas"]["PackageItemRequest"][];
+            /**
+             * @description Your own name for this package. Sending it again gives the same package
+             * @example book-x-ch1-5
+             */
+            senderRef: string;
+            source?: components["schemas"]["PackageSourceRequest"];
+            /** @description true asks for a review, so everybody can use it. false, the default, keeps it with you */
+            submit?: boolean;
+            title: string;
+            /** @example TEST */
+            type: string;
+        };
+        SentPackageResponse: {
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: uuid */
+            id: string;
+            items: components["schemas"]["PackageItemResponse"][];
+            /** @description Some items are still waiting. Ask again in a few seconds */
+            processing: boolean;
+            senderRef: string;
+            source: components["schemas"]["PackageSourceResponse"] | null;
+            submit: boolean;
+            title: string;
+            type: string;
+        };
         SentenceDictationRequest: {
             /** @enum {string} */
             difficulty: "EASY" | "MEDIUM" | "HARD";
@@ -8670,6 +9819,15 @@ export interface components {
             rawScore: number;
             scaledScore: number | null;
             skill: string;
+        };
+        /** @description USD */
+        SolveCostResponse: {
+            /** @description When everything goes as usual */
+            expected: number;
+            /** @description What may still be spent today. The work stops there */
+            left: number;
+            /** @description When every answer is as long as it may be */
+            most: number;
         };
         SoundToFixResponse: {
             /**
@@ -9020,6 +10178,42 @@ export interface components {
             questionId: string;
             /** @enum {string} */
             targetLevel: "B1" | "B2" | "C1";
+        };
+        SubmittedDeckCopy: {
+            /** Format: uuid */
+            deckId: string;
+            /** Format: int64 */
+            same: number;
+            title: string;
+            /** Format: int64 */
+            total: number;
+        };
+        SubmittedDeckResponse: {
+            /** @description Shared decks with more than half of these words */
+            copies: components["schemas"]["SubmittedDeckCopy"][];
+            /** @description The uploaded picture. Signed; works for one hour */
+            coverUrl: string | null;
+            description: string | null;
+            /** @description Every step, oldest first */
+            history: components["schemas"]["DeckReviewResponse"][];
+            /** Format: uuid */
+            id: string;
+            items: components["schemas"]["SharedCard"][];
+            /** @description You made it */
+            own: boolean;
+            ownerName: string | null;
+            /** @description Learners see a copy now, maybe an older one */
+            shared: boolean;
+            /** @enum {string} */
+            status: "IN_REVIEW" | "PUBLISHED" | "ARCHIVED";
+            /**
+             * Format: uuid
+             * @description Send it back when you decide
+             */
+            submissionId: string;
+            /** Format: date-time */
+            submittedAt: string;
+            title: string;
         };
         SubscribeRequest: {
             tracks: components["schemas"]["WantedTrackRequest"][];
@@ -9457,6 +10651,18 @@ export interface components {
             /** Format: int32 */
             shortBreakMinutes?: number;
         };
+        TokenResponse: {
+            bulk: boolean;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            expiresAt: string;
+            /** Format: uuid */
+            id: string;
+            /** Format: date-time */
+            lastUsedAt: string | null;
+            name: string;
+        };
         TrackStateRequest: {
             muted: boolean;
         };
@@ -9577,6 +10783,10 @@ export interface components {
             /** @enum {string} */
             status: "ACTIVE" | "SUSPENDED" | "DELETED";
         };
+        ViewItemRequest: {
+            /** Format: uuid */
+            revision: string;
+        };
         ViewQualityRequest: {
             /** @enum {string} */
             quality: "HIGH" | "LOW";
@@ -9612,6 +10822,27 @@ export interface components {
             /** @description EN_VI, then VI_EN */
             reviews: components["schemas"]["ReviewProgress"][];
             term: string;
+        };
+        WaitingDeckResponse: {
+            coverTerm: string;
+            /** @description The uploaded picture. Signed; works for one hour */
+            coverUrl: string | null;
+            /** Format: uuid */
+            id: string;
+            /** Format: int32 */
+            itemCount: number;
+            /** @description You made it */
+            own: boolean;
+            ownerName: string | null;
+            /**
+             * Format: uuid
+             * @description The package it came in
+             */
+            packageId: string | null;
+            packageTitle: string | null;
+            /** Format: date-time */
+            submittedAt: string;
+            title: string;
         };
         WantedTrackRequest: {
             /**
@@ -9683,6 +10914,161 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    list_11: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Own tokens */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListTokenResponse"];
+                };
+            };
+            /** @description Invalid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListTokenResponse"];
+                };
+            };
+            /** @description RATE_LIMITED with details.retryAfterSeconds */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListTokenResponse"];
+                };
+            };
+        };
+    };
+    create_9: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateTokenRequest"];
+            };
+        };
+        responses: {
+            /** @description The token and its details */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseCreatedTokenResponse"];
+                };
+            };
+            /** @description INVALID_REQUEST */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseCreatedTokenResponse"];
+                };
+            };
+            /** @description Invalid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseCreatedTokenResponse"];
+                };
+            };
+            /** @description bulk without user:manage, or wrong Origin or CSRF token */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseCreatedTokenResponse"];
+                };
+            };
+            /** @description TOO_MANY_TOKENS */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseCreatedTokenResponse"];
+                };
+            };
+            /** @description RATE_LIMITED with details.retryAfterSeconds */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseCreatedTokenResponse"];
+                };
+            };
+        };
+    };
+    revoke_2: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Revoked */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Invalid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Wrong Origin or CSRF token */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No such token, already revoked, or the token of someone else */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description RATE_LIMITED with details.retryAfterSeconds */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     read_27: {
         parameters: {
             query?: never;
@@ -10137,7 +11523,7 @@ export interface operations {
             };
         };
     };
-    list_21: {
+    list_26: {
         parameters: {
             query?: {
                 status?: "DRAFT" | "IN_REVIEW" | "PUBLISHED" | "REMOVED";
@@ -10401,7 +11787,7 @@ export interface operations {
             };
         };
     };
-    publish_3: {
+    publish_6: {
         parameters: {
             query?: never;
             header?: never;
@@ -10632,7 +12018,7 @@ export interface operations {
             };
         };
     };
-    list_20: {
+    list_25: {
         parameters: {
             query?: {
                 /** @description First page is 0; default 0 */
@@ -10693,7 +12079,7 @@ export interface operations {
             };
         };
     };
-    dismiss_1: {
+    dismiss_2: {
         parameters: {
             query?: never;
             header?: never;
@@ -10760,7 +12146,7 @@ export interface operations {
             };
         };
     };
-    resolve_1: {
+    resolve_2: {
         parameters: {
             query?: never;
             header?: never;
@@ -11096,7 +12482,534 @@ export interface operations {
             };
         };
     };
-    list_19: {
+    list_24: {
+        parameters: {
+            query?: {
+                /** @description First page is 0; default 0 */
+                page?: number;
+                /** @description Default 20 */
+                size?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description One page of reports */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListDeckFlagResponse"];
+                };
+            };
+            /** @description Invalid page or size */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListDeckFlagResponse"];
+                };
+            };
+            /** @description Invalid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListDeckFlagResponse"];
+                };
+            };
+            /** @description Missing permission */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListDeckFlagResponse"];
+                };
+            };
+            /** @description RATE_LIMITED with details.retryAfterSeconds */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListDeckFlagResponse"];
+                };
+            };
+        };
+    };
+    dismiss_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                flagId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Closed; data is null */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseVoid"];
+                };
+            };
+            /** @description Invalid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseVoid"];
+                };
+            };
+            /** @description Missing permission, wrong Origin or CSRF token */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseVoid"];
+                };
+            };
+            /** @description Unknown report */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseVoid"];
+                };
+            };
+            /** @description OWN_DECK_FLAG: you made the deck and are not an administrator. DECK_FLAG_CLOSED: somebody was faster */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseVoid"];
+                };
+            };
+            /** @description RATE_LIMITED with details.retryAfterSeconds */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseVoid"];
+                };
+            };
+        };
+    };
+    resolve_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                flagId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Closed; data is null */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseVoid"];
+                };
+            };
+            /** @description Invalid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseVoid"];
+                };
+            };
+            /** @description Missing permission, wrong Origin or CSRF token */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseVoid"];
+                };
+            };
+            /** @description Unknown report */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseVoid"];
+                };
+            };
+            /** @description OWN_DECK_FLAG: you made the deck and are not an administrator. DECK_FLAG_CLOSED: somebody was faster */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseVoid"];
+                };
+            };
+            /** @description RATE_LIMITED with details.retryAfterSeconds */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseVoid"];
+                };
+            };
+        };
+    };
+    list_23: {
+        parameters: {
+            query?: {
+                /** @description First page is 0; default 0 */
+                page?: number;
+                /** @description Default 20 */
+                size?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description One page of decks */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListWaitingDeckResponse"];
+                };
+            };
+            /** @description Invalid page or size */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListWaitingDeckResponse"];
+                };
+            };
+            /** @description Invalid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListWaitingDeckResponse"];
+                };
+            };
+            /** @description Missing permission */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListWaitingDeckResponse"];
+                };
+            };
+            /** @description RATE_LIMITED with details.retryAfterSeconds */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListWaitingDeckResponse"];
+                };
+            };
+        };
+    };
+    get_6: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                deckId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The deck */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseSubmittedDeckResponse"];
+                };
+            };
+            /** @description Invalid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseSubmittedDeckResponse"];
+                };
+            };
+            /** @description Missing permission */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseSubmittedDeckResponse"];
+                };
+            };
+            /** @description Unknown deck, or never submitted */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseSubmittedDeckResponse"];
+                };
+            };
+            /** @description RATE_LIMITED with details.retryAfterSeconds */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseSubmittedDeckResponse"];
+                };
+            };
+        };
+    };
+    archive_3: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                deckId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ArchiveDeckRequest"];
+            };
+        };
+        responses: {
+            /** @description Taken down; data is null */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseVoid"];
+                };
+            };
+            /** @description Invalid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseVoid"];
+                };
+            };
+            /** @description Missing permission, wrong Origin or CSRF token */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseVoid"];
+                };
+            };
+            /** @description Unknown deck */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseVoid"];
+                };
+            };
+            /** @description DECK_NOT_SHARED */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseVoid"];
+                };
+            };
+            /** @description RATE_LIMITED with details.retryAfterSeconds */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseVoid"];
+                };
+            };
+        };
+    };
+    publish_5: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                deckId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PublishDeckRequest"];
+            };
+        };
+        responses: {
+            /** @description Published; data is null */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseVoid"];
+                };
+            };
+            /** @description Invalid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseVoid"];
+                };
+            };
+            /** @description Missing permission, wrong Origin or CSRF token */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseVoid"];
+                };
+            };
+            /** @description Unknown deck */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseVoid"];
+                };
+            };
+            /** @description DECK_NOT_IN_REVIEW, DECK_OUTDATED when it was sent again, or OWN_DECK */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseVoid"];
+                };
+            };
+            /** @description RATE_LIMITED with details.retryAfterSeconds */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseVoid"];
+                };
+            };
+        };
+    };
+    giveBack_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                deckId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReturnDeckRequest"];
+            };
+        };
+        responses: {
+            /** @description Given back; data is null */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseVoid"];
+                };
+            };
+            /** @description Invalid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseVoid"];
+                };
+            };
+            /** @description Missing permission, wrong Origin or CSRF token */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseVoid"];
+                };
+            };
+            /** @description Unknown deck */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseVoid"];
+                };
+            };
+            /** @description DECK_NOT_IN_REVIEW or DECK_OUTDATED */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseVoid"];
+                };
+            };
+            /** @description RATE_LIMITED with details.retryAfterSeconds */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseVoid"];
+                };
+            };
+        };
+    };
+    list_22: {
         parameters: {
             query?: {
                 /** @description First page is 0; default 0 */
@@ -11291,7 +13204,788 @@ export interface operations {
             };
         };
     };
-    list_9: {
+    get_5: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                questionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The question */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseManagedIdeaQuestionResponse"];
+                };
+            };
+            /** @description Invalid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseManagedIdeaQuestionResponse"];
+                };
+            };
+            /** @description Missing permission */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseManagedIdeaQuestionResponse"];
+                };
+            };
+            /** @description Unknown question */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseManagedIdeaQuestionResponse"];
+                };
+            };
+            /** @description RATE_LIMITED with details.retryAfterSeconds */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseManagedIdeaQuestionResponse"];
+                };
+            };
+        };
+    };
+    archive_2: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                questionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Taken down; data is null */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseVoid"];
+                };
+            };
+            /** @description Invalid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseVoid"];
+                };
+            };
+            /** @description Missing permission, wrong Origin or CSRF token */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseVoid"];
+                };
+            };
+            /** @description Unknown question */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseVoid"];
+                };
+            };
+            /** @description IDEA_QUESTION_DECIDED: learners do not see it */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseVoid"];
+                };
+            };
+            /** @description RATE_LIMITED with details.retryAfterSeconds */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseVoid"];
+                };
+            };
+        };
+    };
+    publish_4: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                questionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Published; data is null */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseVoid"];
+                };
+            };
+            /** @description Invalid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseVoid"];
+                };
+            };
+            /** @description Missing permission, wrong Origin or CSRF token */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseVoid"];
+                };
+            };
+            /** @description Unknown question */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseVoid"];
+                };
+            };
+            /** @description RATE_LIMITED with details.retryAfterSeconds */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseVoid"];
+                };
+            };
+        };
+    };
+    list_21: {
+        parameters: {
+            query?: {
+                page?: number;
+                size?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description One page */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListReviewPackageSummaryResponse"];
+                };
+            };
+            /** @description Invalid page or size */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListReviewPackageSummaryResponse"];
+                };
+            };
+            /** @description Invalid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListReviewPackageSummaryResponse"];
+                };
+            };
+            /** @description Missing permission */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListReviewPackageSummaryResponse"];
+                };
+            };
+            /** @description RATE_LIMITED with details.retryAfterSeconds */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListReviewPackageSummaryResponse"];
+                };
+            };
+        };
+    };
+    get_4: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The package */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseReviewPackageResponse"];
+                };
+            };
+            /** @description Invalid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseReviewPackageResponse"];
+                };
+            };
+            /** @description Missing permission */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseReviewPackageResponse"];
+                };
+            };
+            /** @description Unknown package, or one that asks for no review */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseReviewPackageResponse"];
+                };
+            };
+            /** @description RATE_LIMITED with details.retryAfterSeconds */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseReviewPackageResponse"];
+                };
+            };
+        };
+    };
+    view_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                itemId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ViewItemRequest"];
+            };
+        };
+        responses: {
+            /** @description Remembered */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseVoid"];
+                };
+            };
+            /** @description Invalid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseVoid"];
+                };
+            };
+            /** @description Missing permission, wrong Origin or CSRF token */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseVoid"];
+                };
+            };
+            /** @description Unknown package or item */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseVoid"];
+                };
+            };
+            /** @description ITEM_CHANGED: this revision does not wait any more */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseVoid"];
+                };
+            };
+            /** @description RATE_LIMITED with details.retryAfterSeconds */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseVoid"];
+                };
+            };
+        };
+    };
+    publish_3: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PackageItemsRequest"];
+            };
+        };
+        responses: {
+            /** @description The action, still running */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponsePackageActionResponse"];
+                };
+            };
+            /** @description No items, or more than 200 */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponsePackageActionResponse"];
+                };
+            };
+            /** @description Invalid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponsePackageActionResponse"];
+                };
+            };
+            /** @description Missing permission, wrong Origin or CSRF token */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponsePackageActionResponse"];
+                };
+            };
+            /** @description Unknown package, or one that asks for no review */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponsePackageActionResponse"];
+                };
+            };
+            /** @description SAMPLES_UNREAD with details.needed and details.read. OWN_PACKAGE: you sent it and are not an administrator. PACKAGE_BUSY */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponsePackageActionResponse"];
+                };
+            };
+            /** @description RATE_LIMITED with details.retryAfterSeconds */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponsePackageActionResponse"];
+                };
+            };
+        };
+    };
+    retract: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RetractPackageRequest"];
+            };
+        };
+        responses: {
+            /** @description The action, still running */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponsePackageActionResponse"];
+                };
+            };
+            /** @description Missing or too long note */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponsePackageActionResponse"];
+                };
+            };
+            /** @description Invalid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponsePackageActionResponse"];
+                };
+            };
+            /** @description Missing permission, wrong Origin or CSRF token */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponsePackageActionResponse"];
+                };
+            };
+            /** @description Unknown package, or one that asks for no review */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponsePackageActionResponse"];
+                };
+            };
+            /** @description PACKAGE_BUSY */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponsePackageActionResponse"];
+                };
+            };
+            /** @description RATE_LIMITED with details.retryAfterSeconds */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponsePackageActionResponse"];
+                };
+            };
+        };
+    };
+    giveBack: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReturnPackageRequest"];
+            };
+        };
+        responses: {
+            /** @description The action, still running */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponsePackageActionResponse"];
+                };
+            };
+            /** @description No items, more than 200, or a missing note */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponsePackageActionResponse"];
+                };
+            };
+            /** @description Invalid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponsePackageActionResponse"];
+                };
+            };
+            /** @description Missing permission, wrong Origin or CSRF token */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponsePackageActionResponse"];
+                };
+            };
+            /** @description Unknown package, or one that asks for no review */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponsePackageActionResponse"];
+                };
+            };
+            /** @description PACKAGE_BUSY */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponsePackageActionResponse"];
+                };
+            };
+            /** @description RATE_LIMITED with details.retryAfterSeconds */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponsePackageActionResponse"];
+                };
+            };
+        };
+    };
+    solve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PackageItemsRequest"];
+            };
+        };
+        responses: {
+            /** @description The action, still running */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponsePackageActionResponse"];
+                };
+            };
+            /** @description No items, or more than 200 */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponsePackageActionResponse"];
+                };
+            };
+            /** @description Invalid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponsePackageActionResponse"];
+                };
+            };
+            /** @description Missing permission, wrong Origin or CSRF token */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponsePackageActionResponse"];
+                };
+            };
+            /** @description Unknown package, or AI cannot solve this type */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponsePackageActionResponse"];
+                };
+            };
+            /** @description PACKAGE_BUSY, AI_WORK_RUNNING or AI_BUDGET_SPENT */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponsePackageActionResponse"];
+                };
+            };
+            /** @description RATE_LIMITED with details.retryAfterSeconds */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponsePackageActionResponse"];
+                };
+            };
+            /** @description AI_WORK_UNAVAILABLE */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponsePackageActionResponse"];
+                };
+            };
+        };
+    };
+    solveCost: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PackageItemsRequest"];
+            };
+        };
+        responses: {
+            /** @description USD */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseSolveCostResponse"];
+                };
+            };
+            /** @description No items, or more than 200 */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseSolveCostResponse"];
+                };
+            };
+            /** @description Invalid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseSolveCostResponse"];
+                };
+            };
+            /** @description Missing permission, wrong Origin or CSRF token */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseSolveCostResponse"];
+                };
+            };
+            /** @description Unknown package, or AI cannot solve this type */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseSolveCostResponse"];
+                };
+            };
+            /** @description RATE_LIMITED */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseSolveCostResponse"];
+                };
+            };
+            /** @description AI_WORK_UNAVAILABLE */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseSolveCostResponse"];
+                };
+            };
+        };
+    };
+    list_10: {
         parameters: {
             query?: {
                 status?: "DRAFT" | "PUBLISHED" | "ARCHIVED";
@@ -11509,7 +14203,7 @@ export interface operations {
             };
         };
     };
-    read_7: {
+    read_6: {
         parameters: {
             query?: never;
             header?: never;
@@ -11743,7 +14437,9 @@ export interface operations {
     };
     publish_2: {
         parameters: {
-            query?: never;
+            query?: {
+                revision?: string;
+            };
             header?: never;
             path: {
                 lessonId: string;
@@ -11788,7 +14484,7 @@ export interface operations {
                     "*/*": components["schemas"]["ApiResponseLessonResponse"];
                 };
             };
-            /** @description LESSON_PUBLISHED, LESSON_DRAFTING or LESSON_INCOMPLETE */
+            /** @description LESSON_PUBLISHED, LESSON_CHANGED, LESSON_DRAFTING or LESSON_INCOMPLETE */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -12395,7 +15091,7 @@ export interface operations {
             };
         };
     };
-    list_18: {
+    list_20: {
         parameters: {
             query?: {
                 status?: "DRAFT" | "IN_REVIEW" | "PUBLISHED" | "ARCHIVED";
@@ -12843,7 +15539,7 @@ export interface operations {
             };
         };
     };
-    history_1: {
+    history_2: {
         parameters: {
             query?: never;
             header?: never;
@@ -13044,7 +15740,7 @@ export interface operations {
             };
         };
     };
-    list_17: {
+    list_19: {
         parameters: {
             query?: {
                 /** @description Only these users; unknown ids are left out */
@@ -13649,7 +16345,7 @@ export interface operations {
             };
         };
     };
-    report_3: {
+    report_4: {
         parameters: {
             query?: never;
             header?: never;
@@ -13709,7 +16405,7 @@ export interface operations {
             };
         };
     };
-    list_8: {
+    list_9: {
         parameters: {
             query?: {
                 /** @description One or more; all when left out */
@@ -14304,7 +17000,7 @@ export interface operations {
             };
         };
     };
-    submit_3: {
+    submit_4: {
         parameters: {
             query?: never;
             header?: never;
@@ -14530,7 +17226,7 @@ export interface operations {
             };
         };
     };
-    list_7: {
+    list_8: {
         parameters: {
             query?: {
                 /** @description First page is 0 */
@@ -14766,7 +17462,7 @@ export interface operations {
             };
         };
     };
-    check: {
+    check_1: {
         parameters: {
             query?: never;
             header?: never;
@@ -14938,7 +17634,7 @@ export interface operations {
             };
         };
     };
-    list_16: {
+    list_18: {
         parameters: {
             query?: {
                 /** @description Address of a tag */
@@ -15301,7 +17997,7 @@ export interface operations {
             };
         };
     };
-    report_2: {
+    report_3: {
         parameters: {
             query?: never;
             header?: never;
@@ -15828,7 +18524,7 @@ export interface operations {
             };
         };
     };
-    report_1: {
+    report_2: {
         parameters: {
             query?: never;
             header?: never;
@@ -15899,7 +18595,7 @@ export interface operations {
             };
         };
     };
-    list_6: {
+    list_7: {
         parameters: {
             query?: {
                 /** @description Part of the title, in any case */
@@ -16091,7 +18787,7 @@ export interface operations {
             };
         };
     };
-    read_6: {
+    read_5: {
         parameters: {
             query?: never;
             header?: never;
@@ -16689,6 +19385,55 @@ export interface operations {
             };
         };
     };
+    history: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                deckId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description All steps */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListDeckReviewResponse"];
+                };
+            };
+            /** @description Invalid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListDeckReviewResponse"];
+                };
+            };
+            /** @description Unknown deck, or not yours */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListDeckReviewResponse"];
+                };
+            };
+            /** @description RATE_LIMITED with details.retryAfterSeconds */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListDeckReviewResponse"];
+                };
+            };
+        };
+    };
     review: {
         parameters: {
             query?: never;
@@ -16769,7 +19514,141 @@ export interface operations {
             };
         };
     };
-    list_15: {
+    submit_3: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                deckId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The recorded step */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseDeckReviewResponse"];
+                };
+            };
+            /** @description Invalid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseDeckReviewResponse"];
+                };
+            };
+            /** @description Wrong Origin or CSRF token */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseDeckReviewResponse"];
+                };
+            };
+            /** @description Unknown deck, or not yours */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseDeckReviewResponse"];
+                };
+            };
+            /** @description DECK_EMPTY or DECK_IN_REVIEW */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseDeckReviewResponse"];
+                };
+            };
+            /** @description RATE_LIMITED */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseDeckReviewResponse"];
+                };
+            };
+        };
+    };
+    withdraw_2: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                deckId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The recorded step */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseDeckReviewResponse"];
+                };
+            };
+            /** @description Invalid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseDeckReviewResponse"];
+                };
+            };
+            /** @description Wrong Origin or CSRF token */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseDeckReviewResponse"];
+                };
+            };
+            /** @description Unknown deck, or not yours */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseDeckReviewResponse"];
+                };
+            };
+            /** @description DECK_NOT_IN_REVIEW */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseDeckReviewResponse"];
+                };
+            };
+            /** @description RATE_LIMITED with details.retryAfterSeconds */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseDeckReviewResponse"];
+                };
+            };
+        };
+    };
+    list_17: {
         parameters: {
             query?: never;
             header?: never;
@@ -17459,7 +20338,7 @@ export interface operations {
                     "*/*": components["schemas"]["ApiResponseListIdeaQuestion"];
                 };
             };
-            /** @description No content:publish, wrong Origin or CSRF token */
+            /** @description No idea:manage, wrong Origin or CSRF token */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -17508,7 +20387,7 @@ export interface operations {
                     "*/*": components["schemas"]["ApiResponseVoid"];
                 };
             };
-            /** @description No content:publish, wrong Origin or CSRF token */
+            /** @description No idea:manage, wrong Origin or CSRF token */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -17715,6 +20594,437 @@ export interface operations {
             };
         };
     };
+    check: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SendPackageRequest"];
+            };
+        };
+        responses: {
+            /** @description One result for each item, in the order sent */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponsePackageCheckResponse"];
+                };
+            };
+            /** @description INVALID_REQUEST, TOO_MANY_ITEMS with details.max, DUPLICATE_REF with details.ref, or SOURCE_REQUIRED */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponsePackageCheckResponse"];
+                };
+            };
+            /** @description Invalid token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponsePackageCheckResponse"];
+                };
+            };
+            /** @description Not a token, you may not send this type, or BULK_TOKEN_REQUIRED */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponsePackageCheckResponse"];
+                };
+            };
+            /** @description UNKNOWN_TYPE */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponsePackageCheckResponse"];
+                };
+            };
+            /** @description CONTENT_TOO_LARGE */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponsePackageCheckResponse"];
+                };
+            };
+            /** @description RATE_LIMITED with details.retryAfterSeconds */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponsePackageCheckResponse"];
+                };
+            };
+        };
+    };
+    list_6: {
+        parameters: {
+            query?: {
+                senderRef?: string;
+                type?: string;
+                page?: number;
+                size?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description One page of packages */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListPackageSummaryResponse"];
+                };
+            };
+            /** @description Invalid page or size */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListPackageSummaryResponse"];
+                };
+            };
+            /** @description Invalid token or session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListPackageSummaryResponse"];
+                };
+            };
+            /** @description RATE_LIMITED with details.retryAfterSeconds */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListPackageSummaryResponse"];
+                };
+            };
+        };
+    };
+    send_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SendPackageRequest"];
+            };
+        };
+        responses: {
+            /** @description The package */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseSentPackageResponse"];
+                };
+            };
+            /** @description INVALID_REQUEST, TOO_MANY_ITEMS with details.max, DUPLICATE_REF with details.ref, or SOURCE_REQUIRED */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseSentPackageResponse"];
+                };
+            };
+            /** @description Invalid token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseSentPackageResponse"];
+                };
+            };
+            /** @description Not a token, you may not send this type, or BULK_TOKEN_REQUIRED */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseSentPackageResponse"];
+                };
+            };
+            /** @description UNKNOWN_TYPE */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseSentPackageResponse"];
+                };
+            };
+            /** @description SENDER_REF_USED: sent before with other content */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseSentPackageResponse"];
+                };
+            };
+            /** @description CONTENT_TOO_LARGE */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseSentPackageResponse"];
+                };
+            };
+            /** @description RATE_LIMITED with details.retryAfterSeconds */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseSentPackageResponse"];
+                };
+            };
+        };
+    };
+    get_3: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The package */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseSentPackageResponse"];
+                };
+            };
+            /** @description Invalid token or session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseSentPackageResponse"];
+                };
+            };
+            /** @description No such package, or the package of someone else */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseSentPackageResponse"];
+                };
+            };
+            /** @description RATE_LIMITED with details.retryAfterSeconds */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseSentPackageResponse"];
+                };
+            };
+        };
+    };
+    types: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description All types */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListIntakeTypeResponse"];
+                };
+            };
+            /** @description Invalid token or session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListIntakeTypeResponse"];
+                };
+            };
+            /** @description RATE_LIMITED with details.retryAfterSeconds */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListIntakeTypeResponse"];
+                };
+            };
+        };
+    };
+    type: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                code: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Schema and example */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseIntakeTypeDetailResponse"];
+                };
+            };
+            /** @description Invalid token or session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseIntakeTypeDetailResponse"];
+                };
+            };
+            /** @description UNKNOWN_TYPE */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseIntakeTypeDetailResponse"];
+                };
+            };
+            /** @description RATE_LIMITED with details.retryAfterSeconds */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseIntakeTypeDetailResponse"];
+                };
+            };
+        };
+    };
+    upload_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateIntakeUploadRequest"];
+            };
+        };
+        responses: {
+            /** @description Signed form */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseIntakeUploadResponse"];
+                };
+            };
+            /** @description Unsupported kind or content type */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseIntakeUploadResponse"];
+                };
+            };
+            /** @description Invalid token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseIntakeUploadResponse"];
+                };
+            };
+            /** @description Not a token, you may not send this type, or BULK_TOKEN_REQUIRED */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseIntakeUploadResponse"];
+                };
+            };
+            /** @description UNKNOWN_TYPE */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseIntakeUploadResponse"];
+                };
+            };
+            /** @description RATE_LIMITED with details.retryAfterSeconds */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseIntakeUploadResponse"];
+                };
+            };
+            /** @description STORAGE_UNAVAILABLE */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseIntakeUploadResponse"];
+                };
+            };
+        };
+    };
     read_17: {
         parameters: {
             query?: never;
@@ -17905,7 +21215,7 @@ export interface operations {
             };
         };
     };
-    list_14: {
+    list_16: {
         parameters: {
             query?: {
                 source?: "VSTEP" | "IELTS" | "LESSON";
@@ -19204,7 +22514,7 @@ export interface operations {
             };
         };
     };
-    read_5: {
+    read_4: {
         parameters: {
             query?: never;
             header?: never;
@@ -21040,7 +24350,7 @@ export interface operations {
             };
         };
     };
-    read_4: {
+    read_3: {
         parameters: {
             query?: never;
             header?: never;
@@ -21332,7 +24642,7 @@ export interface operations {
             };
         };
     };
-    check_1: {
+    check_2: {
         parameters: {
             query?: never;
             header?: never;
@@ -21390,7 +24700,7 @@ export interface operations {
             };
         };
     };
-    history: {
+    history_1: {
         parameters: {
             query?: never;
             header?: never;
@@ -21734,7 +25044,7 @@ export interface operations {
             };
         };
     };
-    list_13: {
+    list_15: {
         parameters: {
             query?: {
                 /** @description First page is 0; default 0 */
@@ -21871,7 +25181,7 @@ export interface operations {
             };
         };
     };
-    read_8: {
+    read_7: {
         parameters: {
             query?: never;
             header?: never;
@@ -22116,7 +25426,7 @@ export interface operations {
             };
         };
     };
-    read_3: {
+    read_2: {
         parameters: {
             query?: never;
             header?: never;
@@ -23221,7 +26531,7 @@ export interface operations {
             };
         };
     };
-    read_1: {
+    read: {
         parameters: {
             query?: never;
             header?: never;
@@ -25670,7 +28980,7 @@ export interface operations {
             };
         };
     };
-    share_2: {
+    share_1: {
         parameters: {
             query?: never;
             header?: never;
@@ -25742,7 +29052,7 @@ export interface operations {
             };
         };
     };
-    unshare_1: {
+    unshare: {
         parameters: {
             query?: never;
             header?: never;
@@ -25918,7 +29228,7 @@ export interface operations {
             };
         };
     };
-    read_2: {
+    read_1: {
         parameters: {
             query?: never;
             header?: never;
@@ -25980,7 +29290,7 @@ export interface operations {
             };
         };
     };
-    report: {
+    report_1: {
         parameters: {
             query?: never;
             header?: never;
@@ -26318,7 +29628,7 @@ export interface operations {
             };
         };
     };
-    list_12: {
+    list_14: {
         parameters: {
             query?: {
                 /** @description Part of the title, in any case */
@@ -26372,7 +29682,7 @@ export interface operations {
             };
         };
     };
-    read: {
+    read_10: {
         parameters: {
             query?: never;
             header?: never;
@@ -26421,7 +29731,7 @@ export interface operations {
             };
         };
     };
-    share_1: {
+    unshare_1: {
         parameters: {
             query?: never;
             header?: never;
@@ -26432,7 +29742,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Shared; there is no data */
+            /** @description Taken out; there is no data */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -26450,7 +29760,7 @@ export interface operations {
                     "*/*": components["schemas"]["ApiResponseVoid"];
                 };
             };
-            /** @description No content:publish, wrong Origin or CSRF token */
+            /** @description Wrong Origin or CSRF token */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -26468,66 +29778,8 @@ export interface operations {
                     "*/*": components["schemas"]["ApiResponseVoid"];
                 };
             };
-            /** @description DECK_EMPTY */
+            /** @description DECK_NOT_SHARED */
             409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ApiResponseVoid"];
-                };
-            };
-            /** @description RATE_LIMITED with details.retryAfterSeconds */
-            429: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ApiResponseVoid"];
-                };
-            };
-        };
-    };
-    unshare: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                deckId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Taken down; there is no data */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ApiResponseVoid"];
-                };
-            };
-            /** @description Invalid session */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ApiResponseVoid"];
-                };
-            };
-            /** @description No content:publish, wrong Origin or CSRF token */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ApiResponseVoid"];
-                };
-            };
-            /** @description Unknown deck, or not shared */
-            404: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -26609,6 +29861,77 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["ApiResponseDeckResponse"];
+                };
+            };
+        };
+    };
+    report: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                deckId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReportDeckRequest"];
+            };
+        };
+        responses: {
+            /** @description Received */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseDeckFlagReceiptResponse"];
+                };
+            };
+            /** @description Unknown reason, or a note over 500 characters */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseDeckFlagReceiptResponse"];
+                };
+            };
+            /** @description Invalid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseDeckFlagReceiptResponse"];
+                };
+            };
+            /** @description Wrong Origin or CSRF token */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseDeckFlagReceiptResponse"];
+                };
+            };
+            /** @description Unknown deck, or not shared */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseDeckFlagReceiptResponse"];
+                };
+            };
+            /** @description RATE_LIMITED */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseDeckFlagReceiptResponse"];
                 };
             };
         };
@@ -27107,7 +30430,7 @@ export interface operations {
             };
         };
     };
-    read_10: {
+    read_9: {
         parameters: {
             query?: never;
             header?: never;
@@ -27395,7 +30718,7 @@ export interface operations {
             };
         };
     };
-    list_11: {
+    list_13: {
         parameters: {
             query?: never;
             header?: never;
@@ -28024,7 +31347,7 @@ export interface operations {
             };
         };
     };
-    list_10: {
+    list_12: {
         parameters: {
             query?: {
                 examCode?: "IELTS" | "VSTEP";
@@ -28082,7 +31405,7 @@ export interface operations {
             };
         };
     };
-    read_9: {
+    read_8: {
         parameters: {
             query?: never;
             header?: never;

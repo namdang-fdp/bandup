@@ -5,7 +5,7 @@
 | ADR | Phạm vi | Câu cần duyệt |
 |---|---|---|
 | [001](001-modules.md) | Module và schema | BAND-5/6 đã chốt |
-| [002](002-session.md) | Phiên và quyền live | Phiên đã duyệt tại BAND-13, quyền admin tại BAND-19, khóa tài khoản tại BAND-34, D7 tại BAND-76 |
+| [002](002-session.md) | Phiên và quyền live | Phiên đã duyệt tại BAND-13, quyền admin tại BAND-19, khóa tài khoản tại BAND-34, token tại BAND-100, D7 tại BAND-76 |
 | [003](003-jobs.md) | Event và JobRunr | Đã duyệt (BAND-14) |
 | [004](004-exams.md) | Adapter thi | Đề thi đã duyệt (BAND-20), điểm Nghe/Đọc đã duyệt (BAND-22), rubric Viết đã duyệt (BAND-24), rubric Nói đã duyệt (BAND-76) |
 | [005](005-ai.md) | AI và chi phí | D1, D3, D4 đã duyệt (BAND-16) |
@@ -19,5 +19,6 @@
 | [013](013-community-friends.md) | Bạn bè trong community | Đã duyệt (BAND-78) |
 | [014](014-study-rooms.md) | Phòng học, WebSocket, video | Đã duyệt (BAND-28) |
 | [015](015-blog.md) | Blog và bình luận | Đã duyệt (BAND-29) |
+| [016](016-intake.md) | Cổng nhận nội dung và duyệt theo lô | Đã duyệt (BAND-100) |
 
 F1–F8 theo thứ tự [audit frontend §7](../audit/frontend.md#7-cần-owner-quyết). D1–D8 theo [audit AI và hạ tầng §8](../audit/ai-and-infra.md). Các đề xuất chi tiết nằm tại ADR tương ứng.

@@ -84,7 +84,6 @@ public class AiImportJob {
 
     private static final Duration PART_TIMEOUT = Duration.ofSeconds(275);
     private static final Duration LINK_TTL = Duration.ofMinutes(10);
-    private static final Duration PAUSE = Duration.ofSeconds(5);
 
     record ReadingInput(String mediaUrl, int fromPage, Integer toPage) {}
 
@@ -484,28 +483,14 @@ public class AiImportJob {
             Class<T> type,
             Duration timeout) {
         var requestId = JobIds.stable("content.import:" + path + ":" + detail, row.getId());
-        var end = Instant.now().plus(timeout);
-        while (true) {
-            try {
-                return ai.post(
-                                "/internal/v1/" + path,
-                                requestId,
-                                row.getRequestedBy(),
-                                input,
-                                type,
-                                timeout)
-                        .result();
-            } catch (AiUnavailableException e) {
-                if (!"OPERATION_IN_PROGRESS".equals(e.getMessage()) || Instant.now().isAfter(end))
-                    throw e;
-            }
-            try {
-                Thread.sleep(PAUSE);
-            } catch (InterruptedException e) {
-                Thread.currentThread().interrupt();
-                throw new AiUnavailableException("INTERRUPTED");
-            }
-        }
+        return ai.postOrWait(
+                        "/internal/v1/" + path,
+                        requestId,
+                        row.getRequestedBy(),
+                        input,
+                        type,
+                        timeout)
+                .result();
     }
 
     private void progress(TestImport row, ImportStep step, int done, int total) {

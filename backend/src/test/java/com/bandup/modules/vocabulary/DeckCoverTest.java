@@ -32,7 +32,7 @@ class DeckCoverTest extends DeckApiTestBase {
         String deck = id(created("reviewer", deck("Chung", "a", "b")));
         assertThat(opened("reviewer", deck).path("coverUrl").isNull()).isTrue();
         assertThat(save("reviewer", deck, uploaded("reviewer", "first"))).isEqualTo(200);
-        call("PUT", "reviewer", "/shared-decks/" + deck, null);
+        share("reviewer", deck);
 
         var link = opened("reviewer", deck);
         assertThat(picture(link).text()).isEqualTo("first");
@@ -45,7 +45,7 @@ class DeckCoverTest extends DeckApiTestBase {
         var copy = call("POST", "learner", "/shared-decks/" + deck + "/copy", null).data();
         assertThat(picture(copy).text()).isEqualTo("first");
 
-        // Another picture for the original, then none, then no original.
+        // Another picture for the original, then none, then no original. The library keeps its own.
         assertThat(save("reviewer", deck, uploaded("reviewer", "second"))).isEqualTo(200);
         var second = opened("reviewer", deck);
         assertThat(picture(second).text()).isEqualTo("second");
@@ -54,11 +54,33 @@ class DeckCoverTest extends DeckApiTestBase {
             assertThat(call("DELETE", "reviewer", cover, null).data().path("coverUrl").isNull())
                     .isTrue();
         assertThat(picture(second).status()).isEqualTo(404);
+        assertThat(picture(call("GET", "learner", "/shared-decks/" + deck, null).data()).text())
+                .isEqualTo("first");
         call("DELETE", "reviewer", DECKS + "/" + deck, null);
         assertThat(picture(opened("learner", id(copy))).text()).isEqualTo("first");
 
         call("DELETE", "learner", DECKS + "/" + id(copy), null);
         assertThat(picture(copy).status()).isEqualTo(404);
+    }
+
+    @Test
+    void thePictureOfASubmissionGoesWithIt() throws IOException {
+        String deck = id(created("reviewer", deck("Chung", "a", "b")));
+        save("reviewer", deck, uploaded("reviewer", "first"));
+        share("reviewer", deck);
+        var first = submitted("boss", deck);
+        save("reviewer", deck, uploaded("reviewer", "second"));
+        submit("reviewer", deck);
+        var second = submitted("boss", deck);
+        assertThat(picture(second).text()).isEqualTo("second");
+        assertThat(picture(first).text()).isEqualTo("first");
+        call("DELETE", "reviewer", DECKS + "/" + deck + "/cover", null);
+        assertThat(picture(second).text()).as("still waits").isEqualTo("second");
+
+        decide("boss", deck, "publish", second.path("submissionId").asString(), null);
+        assertThat(picture(first).status()).isEqualTo(404);
+        call("DELETE", "reviewer", DECKS + "/" + deck, null);
+        assertThat(picture(second).status()).isEqualTo(404);
     }
 
     @Test

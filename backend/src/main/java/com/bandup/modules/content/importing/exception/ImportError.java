@@ -10,6 +10,7 @@ import org.springframework.http.HttpStatus;
 public enum ImportError implements ErrorCode {
     IMPORT_FILES_TOO_LARGE(
             HttpStatus.UNPROCESSABLE_CONTENT, "The files of one import exceed 20 MB"),
+    UPLOAD_MISSING(HttpStatus.CONFLICT, "A file was not uploaded, or by someone else"),
     IMPORT_NOT_FAILED(HttpStatus.CONFLICT, "Only a failed import can be repeated or removed");
 
     private final HttpStatus status;

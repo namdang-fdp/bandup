@@ -29,5 +29,10 @@ public record LessonResponse(
         @Schema(description = "DRAFTING while the machine listens; FAILED when it could not")
                 TranscriptStatus transcriptStatus,
         LessonStatus status,
+        @Schema(
+                        types = {"string", "null"},
+                        description =
+                                "Of a lesson that came in a package and waits; changes with every edit")
+                UUID reviewRevision,
         Instant createdAt,
         @Schema(types = {"string", "null"}) Instant publishedAt) {}

@@ -10,7 +10,7 @@ import { cn } from '@/lib/utils';
 import type { VocabCard } from '../api/decks';
 import type { NewAnswer } from '../hooks/use-answer-queue';
 import { useAnswerTime } from '../hooks/use-answer-time';
-import { useKeys } from '../hooks/use-keys';
+import { useKeys } from '@/lib/hooks/use-keys';
 import { useRound } from '../hooks/use-round';
 import { pickRound } from '../utils/progress';
 import { judgeCloze, type Cloze } from '../utils/cloze';

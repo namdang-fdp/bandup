@@ -3,6 +3,7 @@ package com.bandup.modules.content.review.controller;
 import com.bandup.common.config.ApiConfiguration;
 import com.bandup.common.response.ApiResponse;
 import com.bandup.common.security.SessionAuthenticator.Principal;
+import com.bandup.modules.content.catalog.service.TestDraftService;
 import com.bandup.modules.content.review.dto.request.PublishTestRequest;
 import com.bandup.modules.content.review.dto.request.RequestChangesRequest;
 import com.bandup.modules.content.review.dto.request.ReviewNoteRequest;
@@ -75,7 +76,8 @@ public class TestReviewController {
             @PathVariable UUID testId,
             @Valid @RequestBody RequestChangesRequest request) {
         return ApiResponse.ok(
-                reviews.requestChanges(actor.id(), testId, request.submissionId(), request.note()));
+                reviews.requestChanges(
+                        actor.id(), testId, request.submissionId(), request.note(), null));
     }
 
     @PostMapping("/{testId}/publish")
@@ -112,7 +114,10 @@ public class TestReviewController {
             @Parameter(hidden = true) @AuthenticationPrincipal Principal actor,
             @PathVariable UUID testId,
             @Valid @RequestBody PublishTestRequest request) {
-        return ApiResponse.ok(reviews.publish(actor, testId, request.submissionId()));
+        // Only ADMIN has no limits, and only with MFA and a sign-in under 12 hours old.
+        boolean admin = !TestDraftService.limited(actor);
+        return ApiResponse.ok(
+                reviews.publish(actor.id(), admin, testId, request.submissionId(), null));
     }
 
     @PostMapping("/{testId}/archive")
@@ -145,7 +150,7 @@ public class TestReviewController {
             @Parameter(hidden = true) @AuthenticationPrincipal Principal actor,
             @PathVariable UUID testId,
             @Valid @RequestBody ReviewNoteRequest request) {
-        return ApiResponse.ok(reviews.archive(actor.id(), testId, request.note()));
+        return ApiResponse.ok(reviews.archive(actor.id(), testId, request.note(), null));
     }
 
     @GetMapping("/{testId}/reviews")

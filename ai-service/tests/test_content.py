@@ -134,6 +134,8 @@ SAMPLES: dict[str, BaseModel] = {
         {"voice": "en-US-JennyNeural", "uploadUrl": "http://x/y"}
     ),
 }
+# The same work for a test of a package, under its own name in the ledger.
+SAMPLES["test-intake-solution"] = SAMPLES["test-generation-solution"]
 # These send text to a speech service only, never to a language model.
 WITHOUT_MODEL = {
     "transcript-draft",

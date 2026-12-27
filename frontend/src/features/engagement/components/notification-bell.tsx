@@ -36,6 +36,18 @@ const kinds = {
     TEST_PUBLISHED: { icon: CircleCheck, tone: 'bg-success-soft text-success' },
     TEST_RETURNED: { icon: Undo2, tone: 'bg-warning-soft text-warning' },
     TEST_ARCHIVED: { icon: Archive, tone: 'bg-muted text-muted-foreground' },
+    PACKAGE_PUBLISHED: {
+        icon: CircleCheck,
+        tone: 'bg-success-soft text-success',
+    },
+    PACKAGE_RETURNED: { icon: Undo2, tone: 'bg-warning-soft text-warning' },
+    PACKAGE_RETRACTED: {
+        icon: Archive,
+        tone: 'bg-muted text-muted-foreground',
+    },
+    DECK_PUBLISHED: { icon: CircleCheck, tone: 'bg-success-soft text-success' },
+    DECK_RETURNED: { icon: Undo2, tone: 'bg-warning-soft text-warning' },
+    DECK_ARCHIVED: { icon: Archive, tone: 'bg-muted text-muted-foreground' },
     PLAN_ENDING: { icon: CalendarClock, tone: 'bg-info-soft text-info' },
     POST_PUBLISHED: { icon: CircleCheck, tone: 'bg-success-soft text-success' },
     POST_RETURNED: { icon: Undo2, tone: 'bg-warning-soft text-warning' },
@@ -47,7 +59,15 @@ const kinds = {
 };
 
 /** Where it happened. */
-function placeOf({ type, testId, postId, postSlug, roomId }: Notification) {
+function placeOf({
+    type,
+    testId,
+    packageId,
+    deckId,
+    postId,
+    postSlug,
+    roomId,
+}: Notification) {
     switch (type) {
         case 'PLAN_ENDING':
             return '/account/plan';
@@ -63,6 +83,14 @@ function placeOf({ type, testId, postId, postSlug, roomId }: Notification) {
             return '/rooms';
         case 'STUDY_REMINDER':
             return `/rooms/${roomId}`;
+        case 'PACKAGE_PUBLISHED':
+        case 'PACKAGE_RETURNED':
+        case 'PACKAGE_RETRACTED':
+            return `/my/packages/${packageId}`;
+        case 'DECK_PUBLISHED':
+        case 'DECK_RETURNED':
+        case 'DECK_ARCHIVED':
+            return `/decks/${deckId}`;
         default:
             return `/my/tests/${testId}`;
     }
@@ -273,7 +301,7 @@ function Row({
                     >
                         {t(`type.${type}`, {
                             title: notification.title ?? '',
-                            count: notification.amount,
+                            count: notification.itemCount ?? notification.amount,
                             plan: notification.planName ?? '',
                             room: notification.roomName ?? '',
                             person: notification.personName ?? '',

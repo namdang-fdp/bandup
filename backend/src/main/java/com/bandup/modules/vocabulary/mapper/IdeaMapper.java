@@ -2,6 +2,7 @@ package com.bandup.modules.vocabulary.mapper;
 
 import com.bandup.modules.vocabulary.dto.response.IdeaOverviewResponse;
 import com.bandup.modules.vocabulary.dto.response.IdeaResponse;
+import com.bandup.modules.vocabulary.dto.response.ManagedIdeaQuestionResponse;
 import com.bandup.modules.vocabulary.dto.response.MissingTermResponse;
 import com.bandup.modules.vocabulary.entity.IdeaExercise;
 import com.bandup.modules.vocabulary.entity.IdeaLatest;
@@ -21,6 +22,8 @@ public interface IdeaMapper {
 
     @Mapping(target = "id", source = "question.id")
     IdeaOverviewResponse.Question toQuestion(IdeaQuestion question, IdeaLatest latest);
+
+    ManagedIdeaQuestionResponse toManaged(IdeaQuestion question);
 
     @Mapping(target = "exerciseId", source = "exercise.id")
     @Mapping(target = "deckId", source = "item.deck.id")

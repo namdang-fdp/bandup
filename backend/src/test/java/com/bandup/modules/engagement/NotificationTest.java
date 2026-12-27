@@ -12,6 +12,9 @@ import com.bandup.modules.content.event.TestArchivedEvent;
 import com.bandup.modules.content.event.TestPublishedEvent;
 import com.bandup.modules.content.event.TestReturnedEvent;
 import com.bandup.modules.engagement.service.NotificationService;
+import com.bandup.modules.vocabulary.event.DeckArchivedEvent;
+import com.bandup.modules.vocabulary.event.DeckPublishedEvent;
+import com.bandup.modules.vocabulary.event.DeckReturnedEvent;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -108,7 +111,7 @@ class NotificationTest extends HabitTestBase {
 
     TestReturnedEvent returned(Instant at) {
         return new TestReturnedEvent(
-                UUID.randomUUID(), UUID.randomUUID(), learner, "Reading A", NOTE, false, at);
+                UUID.randomUUID(), UUID.randomUUID(), learner, "Reading A", NOTE, false, at, null);
     }
 
     @Test
@@ -135,6 +138,44 @@ class NotificationTest extends HabitTestBase {
     }
 
     @Test
+    void tellsTheOwnerWhatBecameOfADeck() {
+        var deck = UUID.randomUUID();
+        for (var published :
+                List.of(
+                        new DeckPublishedEvent(
+                                UUID.randomUUID(),
+                                deck,
+                                learner,
+                                "Trees",
+                                true,
+                                Instant.now(),
+                                null),
+                        new DeckPublishedEvent(
+                                UUID.randomUUID(),
+                                deck,
+                                learner,
+                                "Trees",
+                                false,
+                                Instant.now(),
+                                UUID.randomUUID()))) publish(published);
+        assertThat(types("learner")).as("their own doing, or news of its package").isEmpty();
+
+        var at = Instant.now();
+        var id = UUID.randomUUID();
+        publish(new DeckReturnedEvent(id, deck, learner, "Trees", NOTE, false, at, null));
+        id = UUID.randomUUID();
+        publish(new DeckPublishedEvent(id, deck, learner, "Trees", false, at.plusSeconds(1), null));
+        id = UUID.randomUUID();
+        at = at.plusSeconds(2);
+        publish(new DeckArchivedEvent(id, deck, learner, "Trees", NOTE, false, at, null));
+        assertThat(types("learner"))
+                .containsExactly("DECK_ARCHIVED", "DECK_PUBLISHED", "DECK_RETURNED");
+        var newest = list("learner").get(0);
+        assertThat(newest.path("deckId").asString()).isEqualTo(deck.toString());
+        assertThat(newest.path("note").asString()).isEqualTo(NOTE);
+    }
+
+    @Test
     void neverSaysWhoReviewed() {
         // A new field here must be thought through: everybody who listens gets it.
         for (var event :
@@ -148,6 +189,7 @@ class NotificationTest extends HabitTestBase {
                             "title",
                             "note",
                             "byAuthor",
+                            "packageId",
                             "publishedAt",
                             "returnedAt",
                             "archivedAt");
@@ -208,7 +250,13 @@ class NotificationTest extends HabitTestBase {
         var now = Instant.now();
         var last =
                 new TestPublishedEvent(
-                        UUID.randomUUID(), UUID.randomUUID(), learner, "Reading A", false, now);
+                        UUID.randomUUID(),
+                        UUID.randomUUID(),
+                        learner,
+                        "Reading A",
+                        false,
+                        now,
+                        null);
         publish(last);
         var early = returned(now.minus(Duration.ofDays(2)));
         publish(early);

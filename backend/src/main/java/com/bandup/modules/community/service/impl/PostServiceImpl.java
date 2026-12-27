@@ -119,8 +119,7 @@ public class PostServiceImpl implements PostService {
     public PostDraftResponse create(UUID actorId) {
         var blank = posts.findFirstByAuthorIdAndStatusAndEditVersion(actorId, PostStatus.DRAFT, 0);
         if (blank.isPresent()) return describe(blank.get(), false);
-        if (posts.countUnpublished(actorId) >= MAX_UNPUBLISHED)
-            throw new ApiException(CommunityError.TOO_MANY_POSTS, null);
+        requireRoom(actorId);
         return describe(posts.saveAndFlush(new Post(actorId)), false);
     }
 
@@ -177,14 +176,56 @@ public class PostServiceImpl implements PostService {
     public PostDraftResponse submit(UUID actorId, UUID postId) {
         var post = own(posts.findLockedById(postId), actorId);
         if (post.getStatus() != PostStatus.DRAFT) throw notEditable();
-        var problems = problems(post);
-        if (!problems.isEmpty())
-            throw new ApiException(CommunityError.POST_INCOMPLETE, Map.of("problems", problems));
-        if (posts.countByAuthorIdAndStatus(actorId, PostStatus.IN_REVIEW) >= MAX_IN_REVIEW)
-            throw new ApiException(CommunityError.TOO_MANY_IN_REVIEW, null);
+        requireReady(post, true);
         limiter.check(SUBMIT_LIMIT, actorId);
         reviews.save(new PostReview(postId, PostReviewAction.SUBMIT, actorId, null));
         return change(post, PostStatus.IN_REVIEW);
+    }
+
+    private void requireReady(Post post, boolean limited) {
+        var problems = problems(post);
+        if (!problems.isEmpty())
+            throw new ApiException(CommunityError.POST_INCOMPLETE, Map.of("problems", problems));
+        if (limited
+                && posts.countByAuthorIdAndStatus(post.getAuthorId(), PostStatus.IN_REVIEW)
+                        >= MAX_IN_REVIEW)
+            throw new ApiException(CommunityError.TOO_MANY_IN_REVIEW, null);
+    }
+
+    @Override
+    @Transactional
+    public void createFromIntake(
+            UUID authorId,
+            boolean limited,
+            UUID itemId,
+            String title,
+            RichNode content,
+            List<UUID> tagIds) {
+        if (posts.existsByIntakeItemId(itemId)) return;
+        if (limited) requireRoom(authorId);
+        var post = new Post(authorId);
+        post.setIntakeItemId(itemId);
+        post.setTitle(title);
+        post.setContent(content);
+        post.setTagIds(tagIds);
+        // An article nobody typed into is handed out again as the next new one.
+        post.changed();
+        posts.saveAndFlush(post);
+    }
+
+    @Override
+    @Transactional
+    public void submitFromIntake(UUID authorId, boolean limited, UUID postId) {
+        var post = own(posts.findLockedById(postId), authorId);
+        if (post.getStatus() != PostStatus.DRAFT) return;
+        requireReady(post, limited);
+        reviews.save(new PostReview(postId, PostReviewAction.SUBMIT, authorId, null));
+        change(post, PostStatus.IN_REVIEW);
+    }
+
+    private void requireRoom(UUID authorId) {
+        if (posts.countUnpublished(authorId) >= MAX_UNPUBLISHED)
+            throw new ApiException(CommunityError.TOO_MANY_POSTS, null);
     }
 
     @Override
@@ -236,15 +277,19 @@ public class PostServiceImpl implements PostService {
     }
 
     private List<PostProblem> problems(Post post) {
-        List<PostProblem> problems = new ArrayList<>();
-        String title = post.getTitle();
-        if (title.codePointCount(0, title.length()) < MIN_TITLE)
-            problems.add(PostProblem.TITLE_LENGTH);
-        if (RichTextPolicy.text(post.getContent()).length() < MIN_TEXT)
-            problems.add(PostProblem.TEXT_SHORT);
+        var problems = problems(post.getTitle(), post.getContent());
         if (tags.findAllById(post.getTagIds()).isEmpty()) problems.add(PostProblem.TAG_MISSING);
         if (post.getVisibility() != PostVisibility.EVERYONE)
             problems.add(PostProblem.NOT_FOR_EVERYONE);
+        return problems;
+    }
+
+    /** What the words alone can be missing. */
+    static List<PostProblem> problems(String title, RichNode content) {
+        List<PostProblem> problems = new ArrayList<>();
+        if (title.codePointCount(0, title.length()) < MIN_TITLE)
+            problems.add(PostProblem.TITLE_LENGTH);
+        if (RichTextPolicy.text(content).length() < MIN_TEXT) problems.add(PostProblem.TEXT_SHORT);
         return problems;
     }
 

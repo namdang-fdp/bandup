@@ -15,9 +15,11 @@ import com.bandup.modules.vocabulary.dto.request.UpdateDeckRequest;
 import com.bandup.modules.vocabulary.dto.request.VocabItemRequest;
 import com.bandup.modules.vocabulary.dto.response.DeckCoverUploadResponse;
 import com.bandup.modules.vocabulary.dto.response.DeckResponse;
+import com.bandup.modules.vocabulary.dto.response.DeckReviewResponse;
 import com.bandup.modules.vocabulary.dto.response.DeckSummaryResponse;
 import com.bandup.modules.vocabulary.dto.response.MatchRecordResponse;
 import com.bandup.modules.vocabulary.dto.response.VocabItemResponse;
+import com.bandup.modules.vocabulary.service.DeckReviewService;
 import com.bandup.modules.vocabulary.service.DeckService;
 
 import jakarta.validation.Valid;
@@ -57,6 +59,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class DeckController {
     DeckService decks;
+    DeckReviewService reviews;
 
     @GetMapping
     @Operation(
@@ -436,5 +439,85 @@ public class DeckController {
             @Parameter(hidden = true) @AuthenticationPrincipal Principal actor,
             @PathVariable UUID deckId) {
         return ApiResponse.ok(decks.deleteCover(actor.id(), deckId));
+    }
+
+    @PostMapping("/{deckId}/submit")
+    @Operation(
+            summary = "Ask to share my deck",
+            description =
+                    "Takes a copy of the deck as it is now. Once a reviewer publishes it, everybody sees that copy, without my name. I can go on changing my deck, and submit it again later. Needs Origin and X-XSRF-TOKEN.")
+    @ApiResponses({
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                responseCode = "200",
+                description = "The recorded step"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                responseCode = "401",
+                description = "Invalid session"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                responseCode = "403",
+                description = "Wrong Origin or CSRF token"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                responseCode = "404",
+                description = "Unknown deck, or not yours"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                responseCode = "409",
+                description = "DECK_EMPTY or DECK_IN_REVIEW"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                responseCode = "429",
+                description = "RATE_LIMITED")
+    })
+    public ApiResponse<DeckReviewResponse> submit(
+            @Parameter(hidden = true) @AuthenticationPrincipal Principal actor,
+            @PathVariable UUID deckId) {
+        return ApiResponse.ok(reviews.submit(actor.id(), deckId));
+    }
+
+    @PostMapping("/{deckId}/withdraw")
+    @Operation(
+            summary = "Take my deck back from review",
+            description = "What learners see already stays. Needs Origin and X-XSRF-TOKEN.")
+    @ApiResponses({
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                responseCode = "200",
+                description = "The recorded step"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                responseCode = "401",
+                description = "Invalid session"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                responseCode = "403",
+                description = "Wrong Origin or CSRF token"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                responseCode = "404",
+                description = "Unknown deck, or not yours"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                responseCode = "409",
+                description = "DECK_NOT_IN_REVIEW")
+    })
+    public ApiResponse<DeckReviewResponse> withdraw(
+            @Parameter(hidden = true) @AuthenticationPrincipal Principal actor,
+            @PathVariable UUID deckId) {
+        return ApiResponse.ok(reviews.withdraw(actor.id(), deckId));
+    }
+
+    @GetMapping("/{deckId}/reviews")
+    @Operation(
+            summary = "Read what became of my deck",
+            description =
+                    "Every step oldest first, with what reviewers wrote but not who they are.")
+    @ApiResponses({
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                responseCode = "200",
+                description = "All steps"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                responseCode = "401",
+                description = "Invalid session"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                responseCode = "404",
+                description = "Unknown deck, or not yours")
+    })
+    public ApiResponse<List<DeckReviewResponse>> history(
+            @Parameter(hidden = true) @AuthenticationPrincipal Principal actor,
+            @PathVariable UUID deckId) {
+        return ApiResponse.ok(reviews.myHistory(actor.id(), deckId));
     }
 }

@@ -56,6 +56,9 @@ public class Post extends BaseEntity {
     /** Goes up with every change, so a save based on an older copy can be refused. */
     private int editVersion;
 
+    /** Null when it was written on the web. */
+    private UUID intakeItemId;
+
     private Instant firstPublishedAt;
     private Instant featuredAt;
     private boolean commentsLocked;

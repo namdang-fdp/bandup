@@ -6,6 +6,7 @@ marks every question where the two disagree. Samples for both sides: tests/contr
 
 import json
 from collections.abc import Mapping, Sequence
+from dataclasses import replace
 from decimal import Decimal
 from hashlib import sha256
 from typing import Annotated, Any, Literal, Self
@@ -483,6 +484,10 @@ PART_SOLUTION = UseCase(
 )
 
 
+# The same work under another name: the backend gives packages a budget of their own.
+PART_CHECK = replace(PART_SOLUTION, feature="test-intake-solution")
+
+
 # What it will cost
 
 # Guesses, reasoning included. shortcut: nobody measured them yet, correct them after the first
@@ -534,6 +539,31 @@ def estimate(wanted: PartBrief, prices: Mapping[str, Price]) -> Estimate:
             most + MAX_SPOKEN_CHARACTERS * voices,
         )
     return Estimate(expected=expected, most=most)
+
+
+class PartSizes(ApiModel):
+    # Bytes of what "part-checks" gets for each part, as JSON. The text itself is not needed.
+    sizes: Annotated[
+        list[Annotated[int, Field(ge=1, le=1_000_000)]], Field(min_length=1, max_length=4000)
+    ]
+
+
+class PartCosts(_Reply):
+    # USD, in the order asked.
+    parts: list[Estimate]
+
+
+def estimate_checks(wanted: PartSizes, price: Price) -> PartCosts:
+    solve = PART_CHECK.routes["solve"]
+
+    def cost(size: int) -> Estimate:
+        request = LlmRequest(
+            SOLVE_INSTRUCTIONS, "x" * size, solve.max_output_tokens, solve_schema()
+        )
+        expected, most = _llm_costs(price, request, SOLVED_TOKENS)
+        return Estimate(expected=expected, most=most)
+
+    return PartCosts(parts=[cost(size) for size in wanted.sizes])
 
 
 # What the fake provider answers: a part that passes every rule, so that the whole way from the
@@ -671,6 +701,21 @@ class SolveRequest(UserRequest):
     input: PartToSolve
 
 
+class SizesRequest(UserRequest):
+    input: PartSizes
+
+
+def _priced(request: UUID, result: BaseModel) -> dict[str, Any]:
+    return ok(
+        {
+            "requestId": str(request),
+            "provider": "bandup",
+            "model": "prices",
+            "result": result.model_dump(mode="json", by_alias=True),
+        }
+    )
+
+
 def generating_router() -> APIRouter:
     router = internal_router()
 
@@ -679,14 +724,7 @@ def generating_router() -> APIRouter:
         """Free, so it is neither in the ledger nor stored."""
         ledger: Ledger = request.app.state.ledger
         found = estimate(body.input, await ledger.prices([FOUNDRY, TTS]))
-        return ok(
-            {
-                "requestId": str(body.request_id),
-                "provider": "bandup",
-                "model": "prices",
-                "result": found.model_dump(mode="json", by_alias=True),
-            }
-        )
+        return _priced(body.request_id, found)
 
     @router.post("/generated-parts")
     async def write(request: Request, body: BriefRequest) -> dict[str, Any]:
@@ -698,6 +736,19 @@ def generating_router() -> APIRouter:
     async def solve(request: Request, body: SolveRequest) -> dict[str, Any]:
         runner: OperationRunner = request.app.state.runner
         answer = await runner.run(PART_SOLUTION, body.request_id, body.user_id, body.input)
+        return ok({"requestId": str(body.request_id), **answer})
+
+    @router.post("/part-check-estimates")
+    async def check_costs(request: Request, body: SizesRequest) -> dict[str, Any]:
+        """Free as well."""
+        ledger: Ledger = request.app.state.ledger
+        prices = await ledger.prices([FOUNDRY])
+        return _priced(body.request_id, estimate_checks(body.input, prices[FOUNDRY]))
+
+    @router.post("/part-checks")
+    async def check(request: Request, body: SolveRequest) -> dict[str, Any]:
+        runner: OperationRunner = request.app.state.runner
+        answer = await runner.run(PART_CHECK, body.request_id, body.user_id, body.input)
         return ok({"requestId": str(body.request_id), **answer})
 
     return router

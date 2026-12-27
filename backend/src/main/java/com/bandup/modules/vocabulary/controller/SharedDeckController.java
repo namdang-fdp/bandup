@@ -5,9 +5,13 @@ import com.bandup.common.response.ApiResponse;
 import com.bandup.common.response.PageResponse;
 import com.bandup.common.security.SessionAuthenticator.Principal;
 import com.bandup.modules.vocabulary.dto.request.ListDecksRequest;
+import com.bandup.modules.vocabulary.dto.request.ReportDeckRequest;
+import com.bandup.modules.vocabulary.dto.response.DeckFlagReceiptResponse;
 import com.bandup.modules.vocabulary.dto.response.DeckResponse;
 import com.bandup.modules.vocabulary.dto.response.SharedDeckResponse;
 import com.bandup.modules.vocabulary.dto.response.SharedDeckSummaryResponse;
+import com.bandup.modules.vocabulary.service.DeckFlagService;
+import com.bandup.modules.vocabulary.service.DeckReviewService;
 import com.bandup.modules.vocabulary.service.DeckService;
 
 import jakarta.validation.Valid;
@@ -25,7 +29,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
@@ -44,11 +48,13 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 @Tag(
         name = "Shared decks",
         description =
-                "Word decks for everybody. Learners study a copy of their own; sharing and taking down need content:publish.")
+                "Word decks for everybody. Learners study a copy of their own. A deck gets here through a review: POST /decks/{deckId}/submit.")
 @RequiredArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class SharedDeckController {
     DeckService decks;
+    DeckReviewService reviews;
+    DeckFlagService flags;
 
     @GetMapping
     @Operation(
@@ -122,58 +128,65 @@ public class SharedDeckController {
         return ApiResponse.ok(decks.copyShared(actor.id(), deckId));
     }
 
-    @PutMapping("/{deckId}")
-    @PreAuthorize("hasAuthority('content:publish')")
+    @DeleteMapping("/{deckId}")
     @Operation(
-            summary = "Share my deck",
+            summary = "Take my deck out of the library",
             description =
-                    "Shows it to everybody at once, without my name. Safe to repeat. Needs content:publish, Origin and X-XSRF-TOKEN.")
+                    "At once. My deck stays with me, and copies stay with their learners. Reviewers use /admin/decks. Needs Origin and X-XSRF-TOKEN.")
     @ApiResponses({
         @io.swagger.v3.oas.annotations.responses.ApiResponse(
                 responseCode = "200",
-                description = "Shared; there is no data"),
+                description = "Taken out; there is no data"),
         @io.swagger.v3.oas.annotations.responses.ApiResponse(
                 responseCode = "401",
                 description = "Invalid session"),
         @io.swagger.v3.oas.annotations.responses.ApiResponse(
                 responseCode = "403",
-                description = "No content:publish, wrong Origin or CSRF token"),
+                description = "Wrong Origin or CSRF token"),
         @io.swagger.v3.oas.annotations.responses.ApiResponse(
                 responseCode = "404",
                 description = "Unknown deck, or not yours"),
         @io.swagger.v3.oas.annotations.responses.ApiResponse(
                 responseCode = "409",
-                description = "DECK_EMPTY")
+                description = "DECK_NOT_SHARED")
     })
-    public ApiResponse<Void> share(
+    public ApiResponse<Void> unshare(
             @Parameter(hidden = true) @AuthenticationPrincipal Principal actor,
             @PathVariable UUID deckId) {
-        decks.share(actor.id(), deckId);
+        reviews.unshare(actor.id(), deckId);
         return ApiResponse.ok(null);
     }
 
-    @DeleteMapping("/{deckId}")
-    @PreAuthorize("hasAuthority('content:publish')")
+    @PostMapping("/{deckId}/flags")
+    @ResponseStatus(HttpStatus.CREATED)
     @Operation(
-            summary = "Take down a shared deck",
+            summary = "Report a shared deck",
             description =
-                    "Anyone's. The deck stays with its owner, and copies stay with their learners. Needs content:publish, Origin and X-XSRF-TOKEN.")
+                    "Reviewers read it; the owner learns nothing. The same report again changes nothing while the first is open. Needs Origin and X-XSRF-TOKEN.")
     @ApiResponses({
         @io.swagger.v3.oas.annotations.responses.ApiResponse(
-                responseCode = "200",
-                description = "Taken down; there is no data"),
+                responseCode = "201",
+                description = "Received"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                responseCode = "400",
+                description = "Unknown reason, or a note over 500 characters"),
         @io.swagger.v3.oas.annotations.responses.ApiResponse(
                 responseCode = "401",
                 description = "Invalid session"),
         @io.swagger.v3.oas.annotations.responses.ApiResponse(
                 responseCode = "403",
-                description = "No content:publish, wrong Origin or CSRF token"),
+                description = "Wrong Origin or CSRF token"),
         @io.swagger.v3.oas.annotations.responses.ApiResponse(
                 responseCode = "404",
-                description = "Unknown deck, or not shared")
+                description = "Unknown deck, or not shared"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                responseCode = "429",
+                description = "RATE_LIMITED")
     })
-    public ApiResponse<Void> unshare(@PathVariable UUID deckId) {
-        decks.unshare(deckId);
-        return ApiResponse.ok(null);
+    public ApiResponse<DeckFlagReceiptResponse> report(
+            @Parameter(hidden = true) @AuthenticationPrincipal Principal actor,
+            @PathVariable UUID deckId,
+            @Valid @RequestBody ReportDeckRequest request) {
+        return ApiResponse.ok(flags.report(actor.id(), deckId, request));
     }
 }

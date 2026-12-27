@@ -59,9 +59,9 @@ class IdeaQuestionTest extends DeckApiTestBase {
     @Test
     void addsQuestionsAfterTheOthersAndSkipsThoseThatAreThere() {
         int before = asked().size();
-        assertThat(prompts(add("reviewer", questions("New one?", "New two?"))))
+        assertThat(prompts(add("boss", questions("New one?", "New two?"))))
                 .containsExactly("New one?", "New two?");
-        assertThat(prompts(add("reviewer", questions(" new TWO? ", "New three?", "New three?"))))
+        assertThat(prompts(add("boss", questions(" new TWO? ", "New three?", "New three?"))))
                 .containsExactly("New three?");
         assertThat(asked().subList(before, before + 3))
                 .containsExactly("New one?", "New two?", "New three?");
@@ -71,7 +71,7 @@ class IdeaQuestionTest extends DeckApiTestBase {
     @Test
     void takesTurnsWhenSeveralPeopleAdd() throws Exception {
         int before = asked().size();
-        Callable<Reply> same = () -> add("reviewer", questions("New a?", "New b?"));
+        Callable<Reply> same = () -> add("boss", questions("New a?", "New b?"));
         try (var threads = Executors.newFixedThreadPool(6)) {
             for (var reply : threads.invokeAll(Collections.nCopies(6, same)))
                 assertThat(reply.get().status()).isEqualTo(201);
@@ -84,23 +84,27 @@ class IdeaQuestionTest extends DeckApiTestBase {
         int before = asked().size();
         var body = questions("New good?", "New bad?");
         ((ObjectNode) body.at("/questions/1")).put("topic", "SPORT");
-        assertThat(add("reviewer", body).status()).isEqualTo(400);
+        assertThat(add("boss", body).status()).isEqualTo(400);
         ((ObjectNode) body.at("/questions/1")).put("topic", "HEALTH").put("promptVi", " ");
-        assertThat(add("reviewer", body).status()).isEqualTo(400);
-        assertThat(add("reviewer", questions()).status()).isEqualTo(400);
+        assertThat(add("boss", body).status()).isEqualTo(400);
+        assertThat(add("boss", questions()).status()).isEqualTo(400);
         assertThat(asked()).hasSize(before);
     }
 
     @Test
-    void onlyStaffAddAndDelete() {
-        assertThat(add("learner", questions("New one?")).status()).isEqualTo(403);
-        assertThat(call("DELETE", "learner", QUESTIONS + "/" + SEEDED, null).status())
-                .isEqualTo(403);
+    void onlyAdministratorsAddAndDelete() {
+        for (String user : List.of("learner", "reviewer")) {
+            assertThat(add(user, questions("New one?")).status()).isEqualTo(403);
+            assertThat(call("DELETE", user, QUESTIONS + "/" + SEEDED, null).status())
+                    .isEqualTo(403);
+            assertThat(call("GET", user, "/admin/idea-questions/" + SEEDED, null).status())
+                    .isEqualTo(403);
+        }
     }
 
     @Test
     void deletesAQuestionUntilSomebodyAnswersIt() {
-        String question = id(add("reviewer", questions("New one?")).data().get(0));
+        String question = id(add("boss", questions("New one?")).data().get(0));
         String path = QUESTIONS + "/" + question;
         jdbc.update(
                 """
@@ -109,14 +113,14 @@ class IdeaQuestionTest extends DeckApiTestBase {
                 VALUES (gen_random_uuid(), gen_random_uuid(), ?::uuid, 'B2', 'vi', 'Hi', 'FAILED', now())
                 """,
                 question);
-        var refused = call("DELETE", "reviewer", path, null);
+        var refused = call("DELETE", "boss", path, null);
         assertThat(refused.status()).isEqualTo(409);
         assertThat(refused.body().toString()).contains("IDEA_QUESTION_ANSWERED");
         assertThat(asked()).contains("New one?");
 
         jdbc.update("DELETE FROM vocabulary.idea_exercise");
-        assertThat(call("DELETE", "reviewer", path, null).status()).isEqualTo(200);
+        assertThat(call("DELETE", "boss", path, null).status()).isEqualTo(200);
         assertThat(asked()).doesNotContain("New one?");
-        assertThat(call("DELETE", "reviewer", path, null).status()).isEqualTo(404);
+        assertThat(call("DELETE", "boss", path, null).status()).isEqualTo(404);
     }
 }

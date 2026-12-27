@@ -94,7 +94,7 @@ class AdminAccessTest {
     void restrictedAdminKeepsLearning() {
         assertThat(grant("owner", "USER")).isEqualTo(1);
         String all =
-                "[\"billing:manage\",\"blog:review\",\"blog:write\",\"content:publish\",\"content:review\",\"content:write\",\"room:moderate\",\"user:manage\"]";
+                "[\"billing:manage\",\"blog:review\",\"blog:write\",\"content:publish\",\"content:review\",\"content:write\",\"idea:manage\",\"room:moderate\",\"user:manage\"]";
         expect("owner", "GRANTED", all);
         mfa = false;
         expect("owner", "MFA_REQUIRED", "[\"blog:write\",\"content:write\"]");

@@ -1,0 +1,20 @@
+meta {
+  name: Archive idea question
+  type: http
+  seq: 654
+}
+
+post {
+  url: http://localhost:3000/api/v1/admin/idea-questions/{{questionId}}/archive
+  body: none
+  auth: none
+}
+
+headers {
+  Origin: http://localhost:3000
+  X-XSRF-TOKEN: {{xsrf}}
+}
+
+docs {
+  Needs idea:manage. Learners keep the answers they gave.
+}

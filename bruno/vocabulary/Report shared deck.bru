@@ -1,0 +1,25 @@
+meta {
+  name: Report shared deck
+  type: http
+  seq: 648
+}
+
+post {
+  url: http://localhost:3000/api/v1/shared-decks/{{deckId}}/flags
+  body: json
+  auth: none
+}
+
+headers {
+  Origin: http://localhost:3000
+  Content-Type: application/json
+  X-XSRF-TOKEN: {{xsrf}}
+}
+
+body:json {
+  {"reason":"WRONG_MEANING","note":"Thẻ 3"}
+}
+
+docs {
+  Needs a session. Reasons: WRONG_MEANING, TYPO, COPYRIGHT, INAPPROPRIATE.
+}

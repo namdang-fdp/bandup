@@ -1,0 +1,19 @@
+meta {
+  name: Read own package
+  type: http
+  seq: 628
+}
+
+get {
+  url: http://localhost:3000/api/v1/intake/packages/{{id}}
+  body: none
+  auth: none
+}
+
+headers {
+  Authorization: Bearer {{token}}
+}
+
+docs {
+  Needs a token or a session. Only the sender's own packages.
+}

@@ -8,14 +8,12 @@ import static com.bandup.modules.content.generation.enumType.GenerationFailure.T
 import com.bandup.common.exception.ApiException;
 import com.bandup.infrastructure.ai.AiRefusedException;
 import com.bandup.infrastructure.ai.AiServiceAdapter;
-import com.bandup.infrastructure.ai.AiUnavailableException;
 import com.bandup.infrastructure.job.JobIds;
 import com.bandup.infrastructure.storage.ObjectStorage;
 import com.bandup.infrastructure.storage.ObjectStorage.StoredObject;
 import com.bandup.modules.content.catalog.dto.request.SaveTestRequest;
 import com.bandup.modules.content.catalog.enumType.ExamCode;
 import com.bandup.modules.content.catalog.enumType.MediaKind;
-import com.bandup.modules.content.catalog.enumType.QuestionType;
 import com.bandup.modules.content.catalog.enumType.QuestionType.Shape;
 import com.bandup.modules.content.catalog.enumType.SourceType;
 import com.bandup.modules.content.catalog.enumType.TestKind;
@@ -30,9 +28,9 @@ import com.bandup.modules.content.generation.policy.PartPlanPolicy;
 import com.bandup.modules.content.generation.policy.SamplePolicy;
 import com.bandup.modules.content.generation.policy.ScriptPolicy;
 import com.bandup.modules.content.generation.policy.ShufflePolicy;
-import com.bandup.modules.content.generation.policy.SolutionPolicy;
 import com.bandup.modules.content.generation.repository.GenerationAudioRepository;
 import com.bandup.modules.content.generation.repository.TestGenerationRepository;
+import com.bandup.modules.content.generation.service.PartSolvingService;
 import com.bandup.modules.content.generation.service.TestGenerationService;
 import com.bandup.modules.content.importing.entity.ImportMark;
 
@@ -51,7 +49,6 @@ import java.time.Duration;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Objects;
 import java.util.UUID;
 
 /**
@@ -79,7 +76,6 @@ public class TestGenerationJob {
     /** A little more than the deadlines of ai-service. */
     private static final Duration WRITING_TIMEOUT = Duration.ofSeconds(275);
 
-    private static final Duration SOLVING_TIMEOUT = Duration.ofSeconds(215);
     private static final Duration SPEAKING_TIMEOUT = Duration.ofSeconds(100);
 
     /** One file at a time in ai-service, about five seconds each. */
@@ -88,20 +84,6 @@ public class TestGenerationJob {
     /** Longer than either of those. GenerationUpkeepJob counts on it being short. */
     private static final Duration LINK_TTL = Duration.ofMinutes(5);
 
-    private static final Duration PAUSE = Duration.ofSeconds(5);
-
-    record SolveInput(ExamCode examCode, String part, String passage, List<OpenGroup> groups) {}
-
-    /** Without a place for answers and explanations. */
-    record OpenGroup(
-            QuestionType questionType,
-            String instructions,
-            String text,
-            List<SaveTestRequest.Option> options,
-            List<OpenQuestion> questions) {}
-
-    record OpenQuestion(int number, String text, List<SaveTestRequest.Option> options) {}
-
     record PieceInput(String text, String speaker, String uploadUrl) {}
 
     record JoinInput(List<JoinPiece> pieces, String uploadUrl) {}
@@ -109,8 +91,6 @@ public class TestGenerationJob {
     record JoinPiece(String url, int pauseMs) {}
 
     record Sound(long sizeBytes) {}
-
-    record Solutions(List<SolutionPolicy.Solution> solutions) {}
 
     /** Trying the same again is useless. */
     private static class Failed extends RuntimeException {
@@ -129,6 +109,7 @@ public class TestGenerationJob {
     GenerationAudioRepository audio;
     TestGenerationService service;
     TestDraftService drafts;
+    PartSolvingService solver;
     AiServiceAdapter ai;
     ObjectStorage storage;
     Validator validator;
@@ -176,7 +157,7 @@ public class TestGenerationJob {
         var part = row.getPart() == null ? write(row, plan) : row.getPart();
         var pieces = audio.findByGenerationIdAndKindOrderByOrderIndex(row.getId(), PIECE);
         String transcript = transcript(pieces);
-        var marks = solve(row, part, transcript);
+        var marks = solve(row, recorded(part.section(), transcript, null));
         var recording = pieces.isEmpty() ? null : record(row, pieces);
         var section = recorded(part.section(), transcript, recording);
         try {
@@ -281,50 +262,15 @@ public class TestGenerationJob {
 
     // Solving
 
-    private List<ImportMark> solve(TestGeneration row, GeneratedPart part, String transcript) {
-        var section = part.section();
-        boolean open =
-                section.groups().stream()
-                        .allMatch(group -> group.questionType().getShape() == Shape.OPEN);
-        if (open) return List.of();
+    private List<ImportMark> solve(TestGeneration row, SaveTestRequest.Section section) {
+        if (!solver.hasKey(section)) return List.of();
         progress(row, GenerationStep.SOLVING, 0, 1);
-        var input =
-                new SolveInput(
-                        row.getExamCode(),
-                        section.partCode(),
-                        transcript.isEmpty() && section.content() != null
-                                ? section.content().passage()
-                                : transcript,
-                        section.groups().stream().map(TestGenerationJob::open).toList());
-        var found =
-                ask(
-                        row,
-                        "part-solutions",
-                        String.valueOf(row.getAttempt()),
-                        input,
-                        Solutions.class,
-                        SOLVING_TIMEOUT);
-        return SolutionPolicy.check(section, found.solutions());
-    }
-
-    private static OpenGroup open(SaveTestRequest.Group group) {
-        var content = group.content();
-        return new OpenGroup(
-                group.questionType(),
-                group.instructions(),
-                content == null ? null : content.text(),
-                content == null ? List.of() : orEmpty(content.options()),
-                group.questions().stream()
-                        .map(question ->
-                                new OpenQuestion(
-                                        question.number(),
-                                        Objects.toString(question.prompt().text(), ""),
-                                        orEmpty(question.prompt().options())))
-                        .toList());
-    }
-
-    private static <T> List<T> orEmpty(List<T> list) {
-        return list == null ? List.of() : list;
+        return solver.solve(
+                "part-solutions",
+                JobIds.stable("content.generation:part-solutions:" + row.getAttempt(), row.getId()),
+                row.getRequestedBy(),
+                row.getExamCode(),
+                section);
     }
 
     // Speaking
@@ -402,28 +348,14 @@ public class TestGenerationJob {
             Class<T> type,
             Duration timeout) {
         var requestId = JobIds.stable("content.generation:" + path + ":" + detail, row.getId());
-        var end = Instant.now().plus(timeout);
-        while (true) {
-            try {
-                return ai.post(
-                                "/internal/v1/" + path,
-                                requestId,
-                                row.getRequestedBy(),
-                                input,
-                                type,
-                                timeout)
-                        .result();
-            } catch (AiUnavailableException e) {
-                if (!"OPERATION_IN_PROGRESS".equals(e.getMessage()) || Instant.now().isAfter(end))
-                    throw e;
-            }
-            try {
-                Thread.sleep(PAUSE);
-            } catch (InterruptedException e) {
-                Thread.currentThread().interrupt();
-                throw new AiUnavailableException("INTERRUPTED");
-            }
-        }
+        return ai.postOrWait(
+                        "/internal/v1/" + path,
+                        requestId,
+                        row.getRequestedBy(),
+                        input,
+                        type,
+                        timeout)
+                .result();
     }
 
     private void progress(TestGeneration row, GenerationStep step, int done, int total) {

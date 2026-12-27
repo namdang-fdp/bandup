@@ -1,0 +1,27 @@
+meta {
+  name: Retract package
+  type: http
+  seq: 635
+}
+
+post {
+  url: http://localhost:3000/api/v1/admin/intake/packages/{{id}}/retract
+  body: json
+  auth: none
+}
+
+headers {
+  Origin: http://localhost:3000
+  Content-Type: application/json
+  X-XSRF-TOKEN: {{xsrf}}
+}
+
+body:json {
+  {
+    "note": "The source does not allow this."
+  }
+}
+
+docs {
+  202. Takes down everything learners see of it. Attempts stay.
+}

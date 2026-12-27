@@ -11,12 +11,18 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 
+import java.util.Collection;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
 public interface PostRepository extends JpaRepository<Post, UUID> {
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     Optional<Post> findLockedById(UUID id);
+
+    boolean existsByIntakeItemId(UUID intakeItemId);
+
+    List<Post> findByIntakeItemIdIn(Collection<UUID> intakeItemIds);
 
     /** A new article nobody has typed into yet. */
     Optional<Post> findFirstByAuthorIdAndStatusAndEditVersion(

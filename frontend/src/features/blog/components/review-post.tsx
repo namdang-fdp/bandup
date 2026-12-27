@@ -4,8 +4,10 @@ import { ExternalLink } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
+import { NoteDialog } from '@/components/note-dialog';
 import { OpenPage } from '@/components/open-page';
+import { useReading, type Reading as Within } from '@/components/reading';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
@@ -24,26 +26,53 @@ import {
 } from '../api/posts';
 import { usePost, usePostAction, useTags } from '../hooks/use-posts';
 import { useToast } from '../hooks/use-toast';
-import { NoteDialog } from './note-dialog';
 import { PostBadge, PostSteps } from './post-labels';
 import { RichText } from './rich-text';
 
-const back = '/admin/blog';
+const submissionOf = ({ steps }: PostDraft) =>
+    steps.findLast(({ action }) => action === 'SUBMIT');
 
 /** An article as its readers would see it, with what a reviewer can decide. */
 export function ReviewPost({ id }: { id: string }) {
     const t = useTranslations('blog');
     const post = usePost('admin', id);
+    const within = useReading(
+        post.data?.status === 'IN_REVIEW'
+            ? submissionOf(post.data)?.id
+            : undefined,
+    );
+    const back = within?.back ?? {
+        href: '/admin/blog',
+        text: t('review.title'),
+    };
     return (
-        <OpenPage query={post} back={{ href: back, text: t('review.title') }}>
+        <OpenPage query={post} back={back}>
             {(data) => (
-                <Reading post={data} reload={() => void post.refetch()} />
+                <Reading
+                    post={data}
+                    reload={() => void post.refetch()}
+                    back={back}
+                    onward={within?.onward ?? back.href}
+                    bar={within?.bar}
+                />
             )}
         </OpenPage>
     );
 }
 
-function Reading({ post, reload }: { post: PostDraft; reload: () => void }) {
+function Reading({
+    post,
+    reload,
+    back,
+    onward,
+    bar,
+}: {
+    post: PostDraft;
+    reload: () => void;
+    back: Within['back'];
+    onward: string;
+    bar: ReactNode;
+}) {
     const t = useTranslations('blog');
     const router = useRouter();
     const toast = useToast();
@@ -58,7 +87,7 @@ function Reading({ post, reload }: { post: PostDraft; reload: () => void }) {
     // Only administrators have this permission, and only they decide about their own.
     const mayDecide = !own || session.permissions.includes('user:manage');
     const waiting = post.status === 'IN_REVIEW';
-    const submission = post.steps.findLast(({ action }) => action === 'SUBMIT');
+    const submission = submissionOf(post);
     const cover = post.pictures.find(({ id }) => id === post.coverImageId);
     const refused = (error: unknown) => {
         toast.error(error);
@@ -72,7 +101,7 @@ function Reading({ post, reload }: { post: PostDraft; reload: () => void }) {
                 .filter(({ id }) => post.tagIds.includes(id))
                 .map(({ name }) => name)
                 .join(', ')}`}
-            back={{ href: back, text: t('review.title') }}
+            back={back}
             actions={
                 <>
                     {post.published && post.slug && (
@@ -87,6 +116,7 @@ function Reading({ post, reload }: { post: PostDraft; reload: () => void }) {
                 </>
             }
         >
+            {bar}
             <div className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[minmax(0,1fr)_19rem] lg:items-start">
                 <Card className="gap-6 px-5 md:px-8">
                     {cover && (
@@ -126,7 +156,7 @@ function Reading({ post, reload }: { post: PostDraft; reload: () => void }) {
                                             {
                                                 onSuccess: () => {
                                                     toast.success('published');
-                                                    router.push(back);
+                                                    router.push(onward);
                                                 },
                                                 onError: refused,
                                             },
@@ -209,7 +239,12 @@ function Reading({ post, reload }: { post: PostDraft; reload: () => void }) {
             </div>
             {asking && (
                 <NoteDialog
-                    kind={asking}
+                    title={t(`review.${asking}Title`)}
+                    text={t(`review.${asking}Text`)}
+                    label={t('review.note')}
+                    confirm={t(`review.${asking}`)}
+                    sending={t('review.sending')}
+                    destructive={asking === 'remove'}
                     busy={sendBack.isPending || remove.isPending}
                     error={sendBack.error ?? remove.error}
                     onClose={() => ask(null)}
@@ -223,7 +258,7 @@ function Reading({ post, reload }: { post: PostDraft; reload: () => void }) {
                                             ? 'returned'
                                             : 'removed',
                                     );
-                                    router.push(back);
+                                    router.push(onward);
                                 },
                             },
                         )

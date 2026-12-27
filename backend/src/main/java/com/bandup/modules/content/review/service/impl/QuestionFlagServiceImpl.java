@@ -8,12 +8,14 @@ import com.bandup.modules.content.catalog.service.ExamSealService;
 import com.bandup.modules.content.review.dto.request.ListFlagsRequest;
 import com.bandup.modules.content.review.dto.response.FlagResponse;
 import com.bandup.modules.content.review.dto.response.MyTestFlagResponse;
+import com.bandup.modules.content.review.entity.OpenFlag;
 import com.bandup.modules.content.review.enumType.FlagReason;
 import com.bandup.modules.content.review.enumType.FlagStatus;
 import com.bandup.modules.content.review.exception.ReviewError;
 import com.bandup.modules.content.review.mapper.QuestionFlagMapper;
 import com.bandup.modules.content.review.repository.QuestionFlagRepository;
 import com.bandup.modules.content.review.service.QuestionFlagService;
+import com.bandup.modules.intake.api.IntakeApi;
 
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
@@ -28,6 +30,7 @@ import java.time.Duration;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
+import java.util.Objects;
 import java.util.UUID;
 
 @Service
@@ -39,6 +42,7 @@ public class QuestionFlagServiceImpl implements QuestionFlagService {
     QuestionFlagRepository flags;
     ExamSealService seals;
     QuestionFlagMapper mapper;
+    IntakeApi intake;
 
     @Override
     @Transactional
@@ -58,15 +62,23 @@ public class QuestionFlagServiceImpl implements QuestionFlagService {
     @Override
     @Transactional(readOnly = true)
     public Page<FlagResponse> list(Principal actor, ListFlagsRequest request) {
-        var page =
+        var found =
                 flags.findOpen(
                         admin(actor) ? null : actor.id(),
                         PageRequest.of(request.page(), request.size()));
-        // Learners often write the right answer into their report.
-        return page.map(flag ->
-                flag.note() != null && seals.sealed(actor.id(), flag.testId())
-                        ? mapper.withoutNote(flag)
-                        : flag);
+        var sent =
+                intake.packagesOf(
+                        found.stream()
+                                .map(OpenFlag::intakeItemId)
+                                .filter(Objects::nonNull)
+                                .toList());
+        return found.map(flag -> {
+            var shown = mapper.toResponse(flag, sent.get(flag.intakeItemId()));
+            // Learners often write the right answer into their report.
+            return flag.note() != null && seals.sealed(actor.id(), flag.testId())
+                    ? mapper.withoutNote(shown)
+                    : shown;
+        });
     }
 
     @Override

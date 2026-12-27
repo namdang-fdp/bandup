@@ -1,0 +1,25 @@
+meta {
+  name: Create token
+  type: http
+  seq: 621
+}
+
+post {
+  url: http://localhost:3000/api/v1/account/tokens
+  body: json
+  auth: none
+}
+
+headers {
+  Origin: http://localhost:3000
+  Content-Type: application/json
+  X-XSRF-TOKEN: {{xsrf}}
+}
+
+body:json {
+  {"name":"Claude Code","days":90,"bulk":false}
+}
+
+docs {
+  Needs a session. The answer is the only time the token is shown. bulk needs user:manage.
+}

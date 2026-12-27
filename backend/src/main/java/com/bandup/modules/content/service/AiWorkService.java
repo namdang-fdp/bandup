@@ -1,11 +1,12 @@
 package com.bandup.modules.content.service;
 
+import java.math.BigDecimal;
 import java.util.UUID;
 
 /**
- * What imports by AI and generated tests share: one budget a day for everybody, and one piece of
- * work at a time for each person. Name the features of ai-service {@code test-import-…} or {@code
- * test-generation-…}, or their costs do not count.
+ * What imports by AI and generated tests share, and AI that checks packages: one budget a day for
+ * everybody, and one piece of work at a time for each person. AiBudgetPolicy knows how ai-service
+ * calls their features; the costs of any other name do not count.
  */
 public interface AiWorkService {
     /**
@@ -14,6 +15,12 @@ public interface AiWorkService {
      * for administrators too.
      */
     void requireReady(UUID userId);
+
+    /**
+     * USD that AI may still cost today for packages, never below zero. Throws AI_WORK_UNAVAILABLE
+     * when the costs of today cannot be read.
+     */
+    BigDecimal leftForPackages();
 
     /**
      * Throws AI_WORK_RUNNING when the user has work running. Call it in the transaction that stores

@@ -1,7 +1,7 @@
 package com.bandup.modules.content.review.repository;
 
-import com.bandup.modules.content.review.dto.response.FlagResponse;
 import com.bandup.modules.content.review.dto.response.MyTestFlagResponse;
+import com.bandup.modules.content.review.entity.OpenFlag;
 import com.bandup.modules.content.review.entity.QuestionFlag;
 import com.bandup.modules.content.review.enumType.FlagReason;
 
@@ -76,6 +76,7 @@ public interface QuestionFlagRepository extends JpaRepository<QuestionFlag, UUID
                         f.id, t.id, t.title, t.status, t.createdBy,
                         f.questionId, s.partCode, q.number, f.reason,
                         CASE WHEN t.createdBy = :hiddenFrom THEN NULL ELSE f.note END,
+                        t.intakeItemId,
                         EXISTS (SELECT 1 FROM ExamTest newer
                                 WHERE newer.derivedFromTestId = t.id
                                   AND newer.publishedAt IS NOT NULL),
@@ -94,7 +95,7 @@ public interface QuestionFlagRepository extends JpaRepository<QuestionFlag, UUID
                     SELECT COUNT(f) FROM QuestionFlag f
                     WHERE f.status = OPEN AND f.reporterId IS NOT NULL
                     """)
-    Page<FlagResponse> findOpen(UUID hiddenFrom, Pageable page);
+    Page<OpenFlag> findOpen(UUID hiddenFrom, Pageable page);
 
     /** Says neither who reported nor how many did. In the order of the paper. */
     @Query(

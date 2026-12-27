@@ -30,6 +30,9 @@ public class AiServiceAdapter {
     private static final Duration LIST_TIMEOUT = Duration.ofSeconds(10);
     private static final Set<Integer> FINAL = Set.of(400, 409, 410, 422);
 
+    /** Between two looks at a call that is still running. */
+    private static final Duration PAUSE = Duration.ofSeconds(5);
+
     /** The model is "provider:name". */
     public record Answer<T>(String model, T result) {}
 
@@ -83,6 +86,34 @@ public class AiServiceAdapter {
                                                 res.getStatusCode().value(),
                                                 res.getBody().readAllBytes(),
                                                 type)));
+    }
+
+    /**
+     * Like {@link #post} for a job that may run twice: waits for the same call when an earlier run
+     * left it behind.
+     */
+    public <T> Answer<T> postOrWait(
+            String path,
+            UUID requestId,
+            UUID userId,
+            Object input,
+            Class<T> type,
+            Duration timeout) {
+        var end = Instant.now().plus(timeout);
+        while (true) {
+            try {
+                return post(path, requestId, userId, input, type, timeout);
+            } catch (AiUnavailableException e) {
+                if (!"OPERATION_IN_PROGRESS".equals(e.getMessage()) || Instant.now().isAfter(end))
+                    throw e;
+            }
+            try {
+                Thread.sleep(PAUSE);
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+                throw new AiUnavailableException("INTERRUPTED");
+            }
+        }
     }
 
     /**

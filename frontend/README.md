@@ -229,6 +229,27 @@ taking down need `content:publish`.
 - `utils/long-sentences.ts` warns about sentences too long to be handed in (over 300 words).
 - [`tools/voa-lessons`](../tools/voa-lessons/README.md) adds the first forty lessons as drafts.
 
+## Packages
+
+Scripts and agents send content with a token, see [tools/intake](../tools/intake/README.md). The site
+has the pages around that, in `features/intake/`; the tokens themselves are in `features/identity/`.
+
+- `/account/tokens` makes and revokes tokens. A token is on screen once and is never stored here.
+- `/my/packages` shows senders what became of each item.
+- `/admin/intake` is for `content:review`. Publishing unlocks when the samples were opened. The server
+  picks them and counts them, so the page only says how many are left.
+- `/admin/tests/[id]?package=…&item=…` is the page of one test with the package on top, and so are
+  `/admin/decks`, `/admin/ideas`, `/admin/lessons` and `/admin/blog`. The routes join the features
+  (`package-reading.tsx`); neither imports the other. A page calls `useReading(version)` from
+  `components/reading.tsx` when it shows a version that waits: without that call its samples never
+  count as read. A new type needs a line in `features/intake/reading.ts` and such a page.
+- `/account/tokens/connect` tells people how to connect an AI over MCP. It says "tried" only for what
+  somebody really connected.
+- Keys: `J` goes on, `P` publishes after a question, `R` returns. `useKeys` leaves them alone while
+  somebody types or a dialog is open.
+- Publishing, returning, taking down and solving run in the background. The page looks again every
+  2.5 s until the action has ended, then lists what was left behind and why.
+
 ## The blog
 
 `features/blog/` has the public pages (`/blog`, `/blog/[slug]`), the author's (`/my/posts`, `/my/saved-posts`),

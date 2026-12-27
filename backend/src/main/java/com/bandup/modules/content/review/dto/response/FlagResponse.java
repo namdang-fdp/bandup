@@ -27,5 +27,11 @@ public record FlagResponse(
                         description =
                                 "Plain text of a learner. Null on a test you wrote yourself, or are taking as a mock exam")
                 String note,
+        @Schema(
+                        types = {"string", "null"},
+                        description =
+                                "The package the test came in; its other tests may have the same mistake")
+                UUID packageId,
+        @Schema(types = {"string", "null"}) String packageTitle,
         @Schema(description = "A newer version of the test was published") boolean replaced,
         Instant createdAt) {}

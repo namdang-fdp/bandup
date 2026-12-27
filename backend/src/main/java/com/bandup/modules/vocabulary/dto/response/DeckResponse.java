@@ -12,7 +12,9 @@ public record DeckResponse(
         UUID id,
         String title,
         @Schema(types = {"string", "null"}) String description,
-        @Schema(description = "PUBLIC: everybody can read and copy it") DeckVisibility visibility,
+        @Schema(description = "PUBLIC: everybody can read and copy what was approved")
+                DeckVisibility visibility,
+        @Schema(description = "A copy of it waits for a reviewer") boolean inReview,
         Instant createdAt,
         @Schema(
                         types = {"integer", "null"},

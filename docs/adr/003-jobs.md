@@ -18,7 +18,7 @@ Có thể nhận trùng. Test dừng sau enqueue và trước ghi kết quả, c
 
 ## Cách phục hồi (duyệt ở BAND-14)
 
-- Bảng `event_publication` và `jobrunr_*` nằm trong schema kỹ thuật `platform`, không thuộc chín module.
+- Bảng `event_publication` và `jobrunr_*` nằm trong schema kỹ thuật `platform`, không thuộc module nào.
 - Khởi động lại thì phát lại mọi publication chưa xong, kể cả dòng kẹt ở PUBLISHED hoặc PROCESSING sau khi process bị kill. Cách này chỉ an toàn khi chạy một instance (ADR-010).
 - Khi app vẫn chạy, publication kẹt quá 10 phút ở PUBLISHED, PROCESSING hoặc RESUBMITTED sẽ bị staleness của Modulith chuyển sang FAILED, để job định kỳ nhặt lại.
 - Job định kỳ `platform.resubmit-event-publications` chạy mỗi 5 phút, gửi lại publication lỗi đã quá 10 phút, tối đa 5 lần. Quá ngưỡng thì publication nằm lại ở trạng thái FAILED để người vận hành xử lý. Mỗi lần khởi động lại vẫn phát lại nó thêm một lần.

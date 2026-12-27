@@ -1,0 +1,29 @@
+meta {
+  name: Solve items again
+  type: http
+  seq: 637
+}
+
+post {
+  url: http://localhost:3000/api/v1/admin/intake/packages/{{id}}/solve
+  body: json
+  auth: none
+}
+
+headers {
+  Origin: http://localhost:3000
+  Content-Type: application/json
+  X-XSRF-TOKEN: {{xsrf}}
+}
+
+body:json {
+  {
+    "items": [
+      { "id": "00000000-0000-0000-0000-000000000000", "revision": "00000000-0000-0000-0000-000000000000" }
+    ]
+  }
+}
+
+docs {
+  202. Costs money outside AI_PROVIDER=fake. AI_BUDGET_SPENT after 1 USD of packages today, AI_WORK_RUNNING while you have other AI work.
+}

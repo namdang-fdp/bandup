@@ -10,6 +10,7 @@ import com.bandup.modules.vocabulary.dto.request.SubmitIdeaRequest;
 import com.bandup.modules.vocabulary.dto.response.IdeaOverviewResponse;
 import com.bandup.modules.vocabulary.dto.response.IdeaResponse;
 import com.bandup.modules.vocabulary.dto.response.MissingTermResponse;
+import com.bandup.modules.vocabulary.service.IdeaQuestionService;
 import com.bandup.modules.vocabulary.service.IdeaService;
 
 import jakarta.validation.Valid;
@@ -51,6 +52,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class IdeaController {
     IdeaService ideas;
+    IdeaQuestionService questions;
 
     @GetMapping
     @Operation(
@@ -110,11 +112,11 @@ public class IdeaController {
 
     @PostMapping("/questions")
     @ResponseStatus(HttpStatus.CREATED)
-    @PreAuthorize("hasAuthority('content:publish')")
+    @PreAuthorize("hasAuthority('idea:manage')")
     @Operation(
             summary = "Add questions",
             description =
-                    "Learners see them at once, after the questions that are there. A question whose English text is there already is skipped, so a request without a reply can be sent again. Saves all of the others or none. Needs content:publish, Origin and X-XSRF-TOKEN.")
+                    "Learners see them at once, after the questions that are there. A question whose English text is there already is skipped, so a request without a reply can be sent again. Saves all of the others or none. Needs idea:manage, Origin and X-XSRF-TOKEN.")
     @ApiResponses({
         @io.swagger.v3.oas.annotations.responses.ApiResponse(
                 responseCode = "201",
@@ -127,19 +129,19 @@ public class IdeaController {
                 description = "Invalid session"),
         @io.swagger.v3.oas.annotations.responses.ApiResponse(
                 responseCode = "403",
-                description = "No content:publish, wrong Origin or CSRF token")
+                description = "No idea:manage, wrong Origin or CSRF token")
     })
     public ApiResponse<List<IdeaOverviewResponse.Question>> addQuestions(
             @Valid @RequestBody AddIdeaQuestionsRequest request) {
-        return ApiResponse.ok(ideas.addQuestions(request));
+        return ApiResponse.ok(questions.add(request));
     }
 
     @DeleteMapping("/questions/{questionId}")
-    @PreAuthorize("hasAuthority('content:publish')")
+    @PreAuthorize("hasAuthority('idea:manage')")
     @Operation(
             summary = "Delete a question",
             description =
-                    "Only while nobody has answered it. Needs content:publish, Origin and X-XSRF-TOKEN.")
+                    "Only while nobody has answered it. Needs idea:manage, Origin and X-XSRF-TOKEN.")
     @ApiResponses({
         @io.swagger.v3.oas.annotations.responses.ApiResponse(
                 responseCode = "200",
@@ -149,7 +151,7 @@ public class IdeaController {
                 description = "Invalid session"),
         @io.swagger.v3.oas.annotations.responses.ApiResponse(
                 responseCode = "403",
-                description = "No content:publish, wrong Origin or CSRF token"),
+                description = "No idea:manage, wrong Origin or CSRF token"),
         @io.swagger.v3.oas.annotations.responses.ApiResponse(
                 responseCode = "404",
                 description = "Unknown question"),
@@ -158,7 +160,7 @@ public class IdeaController {
                 description = "IDEA_QUESTION_ANSWERED")
     })
     public ApiResponse<Void> deleteQuestion(@PathVariable UUID questionId) {
-        ideas.deleteQuestion(questionId);
+        questions.delete(questionId);
         return ApiResponse.ok(null);
     }
 

@@ -1,0 +1,29 @@
+meta {
+  name: Publish items
+  type: http
+  seq: 633
+}
+
+post {
+  url: http://localhost:3000/api/v1/admin/intake/packages/{{id}}/publish
+  body: json
+  auth: none
+}
+
+headers {
+  Origin: http://localhost:3000
+  Content-Type: application/json
+  X-XSRF-TOKEN: {{xsrf}}
+}
+
+body:json {
+  {
+    "items": [
+      { "id": "00000000-0000-0000-0000-000000000000", "revision": "00000000-0000-0000-0000-000000000000" }
+    ]
+  }
+}
+
+docs {
+  202. SAMPLES_UNREAD until you opened every sample, OWN_PACKAGE for your own, PACKAGE_BUSY while something runs.
+}

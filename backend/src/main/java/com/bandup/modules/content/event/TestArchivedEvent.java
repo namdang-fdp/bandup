@@ -9,6 +9,8 @@ import java.util.UUID;
  *
  * @param id the step in the review history, the same in every copy of this event
  * @param byAuthor the author did it to a test of their own
+ * @param packageId when a reviewer decided about a whole package at once; null for a single test,
+ *     and in events that were stored before packages existed
  */
 public record TestArchivedEvent(
         UUID id,
@@ -17,4 +19,5 @@ public record TestArchivedEvent(
         String title,
         String note,
         boolean byAuthor,
-        Instant archivedAt) {}
+        Instant archivedAt,
+        UUID packageId) {}

@@ -23,8 +23,9 @@ import java.util.List;
 import java.util.UUID;
 
 /**
- * Only the owner sees a private deck; to anyone else, admins included, its id is NOT_FOUND. A
- * shared deck is read and copied by everybody, without its owner or their progress.
+ * Only the owner sees their deck; to anyone else, admins included, its id is NOT_FOUND. What was
+ * approved of a shared deck is read and copied by everybody, without its owner or their progress.
+ * {@link DeckReviewService} has the way into the library.
  */
 public interface DeckService {
     /** Newest first. */
@@ -68,9 +69,13 @@ public interface DeckService {
     /** A new deck of the actor's own, without any progress. Later changes do not reach it. */
     DeckResponse copyShared(UUID actorId, UUID deckId);
 
-    /** Callers check the content:publish permission. Only the owner can share a deck. */
-    void share(UUID actorId, UUID deckId);
+    /**
+     * The deck of one item of a package. Does nothing when the item has one already.
+     *
+     * @param limited whether the limits of an ordinary person apply
+     */
+    void createFromIntake(UUID ownerId, boolean limited, UUID itemId, CreateDeckRequest request);
 
-    /** Callers check the content:publish permission. Copies that learners made stay. */
-    void unshare(UUID deckId);
+    /** Deletes the file unless a deck or a submission still has it. Never fails. */
+    void deleteUnusedCover(String coverKey);
 }
