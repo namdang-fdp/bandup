@@ -49,6 +49,27 @@ No feature sends anything to Groq yet. Before one does, add Groq to `/privacy` a
 
 **Turn it off for learners.** Remove `AI_SERVICE_URL` from `bandup-backend`. The site keeps working: grading and the scoring of spoken sentences disappear, and the ideas page says that there is no feedback now.
 
+## Switches, monitoring and alerts
+
+The first release with them needs two schemas. **Before you merge its release pull request,** create them as the database administrator, or the new backend does not start:
+
+```sql
+CREATE SCHEMA control AUTHORIZATION bandup_app;
+REVOKE ALL ON SCHEMA control FROM public;
+CREATE SCHEMA monitor AUTHORIZATION bandup_app;
+REVOKE ALL ON SCHEMA monitor FROM public;
+```
+
+If you were too late, run them and start the backend again. Nothing is lost.
+
+`bandup-auth` now needs `BACKEND_URL`, and `AI_MONTHLY_ALERT_USD` and `AI_ALERT_WEBHOOK_URL` moved from `bandup-ai` to `bandup-backend`. `compose.prod.yaml` has both changes and must go live together with the new images. The budget in the environment is only the first one: after that `/admin/features` decides.
+
+**Administrators only manage.** From this release an account with ADMIN opens `/admin` and has no learner pages. Its old results stay in the database. Use a second account to learn.
+
+**Watch the backend from outside.** It sends every alert itself, so it cannot tell you that it is down. Let a free uptime service call `https://<site>/api/v1/sign-up` every few minutes and expect 200.
+
+**Read the logs in Dozzle.** Search for the `req` code of an error on `/admin/system` to see the same call in every service.
+
 ## Packages from scripts
 
 Scripts send content to `/api/v1/intake` with a token, and AIs connect to `/api/v1/mcp` with the same token. The first release with it needs two steps on the server.
