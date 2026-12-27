@@ -25,6 +25,8 @@ ALTER TABLE billing.feature_hold
   ADD CONSTRAINT fk_feature_hold_bonus
     FOREIGN KEY (bonus_id) REFERENCES billing.bonus_use (id);
 
+CREATE INDEX ix_feature_hold_bonus ON billing.feature_hold (bonus_id);
+
 -- Money that arrived but does not fit the order. Somebody has to look at it.
 ALTER TABLE billing.payment_order
   ADD COLUMN problem text,
