@@ -8,10 +8,11 @@ import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 import com.bandup.common.exception.ApiException;
-import com.bandup.infrastructure.ai.AiServiceAdapter;
+import com.bandup.infrastructure.ai.AiGate;
 import com.bandup.modules.billing.api.BillingApi;
 import com.bandup.modules.content.api.ContentApi;
 import com.bandup.modules.content.api.dto.WritingTask;
+import com.bandup.modules.control.api.ControlApi;
 import com.bandup.modules.practice.attempt.entity.Answer;
 import com.bandup.modules.practice.attempt.entity.AnswerContent;
 import com.bandup.modules.practice.attempt.entity.Attempt;
@@ -35,18 +36,21 @@ class GradingOffTest {
     private final ContentApi content = mock();
     private final BillingApi billing = mock();
 
-    /** A mock says that it is not configured. */
-    private final AiServiceAdapter ai = mock();
+    /** A mock says that it takes nothing. */
+    private final AiGate gate = mock();
+
+    private final ControlApi control = mock();
 
     private final GradingServiceImpl service =
             new GradingServiceImpl(
+                    control,
+                    gate,
                     gradings,
                     null,
                     List.of(BeanUtils.instantiateClass(VstepScoringPolicy.class)),
                     content,
                     null,
                     billing,
-                    ai,
                     null,
                     null,
                     null,
@@ -79,7 +83,8 @@ class GradingOffTest {
                 .isEqualTo(GradingError.GRADING_UNAVAILABLE);
         assertThat(refusal(new WritingTask("WRITING_ESSAY", "Topic", true)))
                 .isEqualTo(GradingError.GRADING_UNAVAILABLE);
-        when(ai.configured()).thenReturn(true);
+        when(gate.accepting()).thenReturn(true);
+        when(control.open(any(), any())).thenReturn(true);
         assertThat(refusal(new WritingTask("WRITING_ESSAY", "Topic", true)))
                 .isEqualTo(GradingError.GRADING_NOT_SUPPORTED);
     }
