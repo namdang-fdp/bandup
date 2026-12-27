@@ -15,7 +15,7 @@ export interface paths {
          * Read own XP, badges and personal bests
          * @description Only the learner's own. What was just studied may take a moment to show.
          */
-        get: operations["read_26"];
+        get: operations["read_27"];
         put?: never;
         post?: never;
         delete?: never;
@@ -179,7 +179,7 @@ export interface paths {
          * Read a submitted article
          * @description The author's copy and its history.
          */
-        get: operations["read_25"];
+        get: operations["read_26"];
         put?: never;
         post?: never;
         delete?: never;
@@ -795,7 +795,7 @@ export interface paths {
          * Read a submitted test
          * @description Any status but DRAFT, with answers, transcripts and problems.
          */
-        get: operations["read_24"];
+        get: operations["read_25"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1039,7 +1039,7 @@ export interface paths {
          * Read how sure I was
          * @description A guess for every answer of a submitted attempt. PENDING until it is computed, a moment after submitting.
          */
-        get: operations["read_23"];
+        get: operations["read_24"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1145,7 +1145,7 @@ export interface paths {
          * Start an attempt
          * @description Takes the chosen parts of a published test. Needs Origin and X-XSRF-TOKEN.
          */
-        post: operations["start_4"];
+        post: operations["start_5"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1163,7 +1163,7 @@ export interface paths {
          * Read my attempt
          * @description State, deadline and saved answers, to carry on where the learner left.
          */
-        get: operations["read_22"];
+        get: operations["read_23"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1185,7 +1185,7 @@ export interface paths {
          * Give up an attempt
          * @description It stays in the history, without a score. Needs Origin and X-XSRF-TOKEN.
          */
-        post: operations["abandon"];
+        post: operations["abandon_1"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1204,7 +1204,7 @@ export interface paths {
          * Save answers
          * @description Replaces the answers that are sent and keeps the others. Saves all of them or none. Needs Origin and X-XSRF-TOKEN.
          */
-        put: operations["save_3"];
+        put: operations["save_4"];
         post?: never;
         delete?: never;
         options?: never;
@@ -1263,7 +1263,7 @@ export interface paths {
          * Read the questions of my attempt
          * @description The chosen parts without answers. Media URLs work for one hour; call again for new ones.
          */
-        get: operations["paper"];
+        get: operations["paper_1"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1283,7 +1283,7 @@ export interface paths {
          * Read the result of my attempt
          * @description Scores are estimates. A new version of the test never changes them.
          */
-        get: operations["result"];
+        get: operations["result_1"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1427,7 +1427,7 @@ export interface paths {
          * Read my order
          * @description The only place that says whether an order was paid. Do not trust the parameters payOS adds to the return address.
          */
-        get: operations["read_21"];
+        get: operations["read_22"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1636,7 +1636,7 @@ export interface paths {
          * Save an article for later
          * @description Needs Origin and X-XSRF-TOKEN.
          */
-        put: operations["save_2"];
+        put: operations["save_3"];
         post?: never;
         /**
          * Remove a saved article
@@ -1679,7 +1679,7 @@ export interface paths {
          * Read a public article
          * @description An address the article had before finds it too; then summary.slug differs from the one in the request.
          */
-        get: operations["read_20"];
+        get: operations["read_21"];
         put?: never;
         post?: never;
         delete?: never;
@@ -2023,7 +2023,7 @@ export interface paths {
          * Read the relation with a learner
          * @description For the buttons on a public page.
          */
-        get: operations["read_19"];
+        get: operations["read_20"];
         put?: never;
         post?: never;
         /**
@@ -2111,7 +2111,7 @@ export interface paths {
          * Read own study habit
          * @description Today, the streak, this week and the settings. What was just studied may take a moment to show.
          */
-        get: operations["read_18"];
+        get: operations["read_19"];
         put?: never;
         post?: never;
         delete?: never;
@@ -2235,7 +2235,7 @@ export interface paths {
          * Read my answer
          * @description With its feedback once that is ready.
          */
-        get: operations["read_17"];
+        get: operations["read_18"];
         put?: never;
         post?: never;
         delete?: never;
@@ -2257,7 +2257,7 @@ export interface paths {
          * Save a missing word as a card
          * @description Into the deck that got the last one, or a new deck. Safe to repeat. Needs Origin and X-XSRF-TOKEN.
          */
-        post: operations["save_4"];
+        post: operations["save_5"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2275,7 +2275,7 @@ export interface paths {
          * Read the own group and friends of this week
          * @description Only visible learners are shown, and only to visible learners. There is no way to read another group.
          */
-        get: operations["read_16"];
+        get: operations["read_17"];
         put?: never;
         post?: never;
         delete?: never;
@@ -2319,7 +2319,7 @@ export interface paths {
          * Read a public page
          * @description A hidden page answers exactly like a handle nobody has, also to its owner. So does the page of someone who blocked the reader.
          */
-        get: operations["read_15"];
+        get: operations["read_16"];
         put?: never;
         post?: never;
         delete?: never;
@@ -2359,7 +2359,7 @@ export interface paths {
          * Read a clip
          * @description Links to the recording and one entry per sentence. A sentence shows its text once I have a result for it.
          */
-        get: operations["read_14"];
+        get: operations["read_15"];
         put?: never;
         post?: never;
         delete?: never;
@@ -2422,6 +2422,266 @@ export interface paths {
          * @description Answers within 12 seconds; do not repeat it automatically. The recording is never stored. At most 20 a minute and 150 a day. Needs Origin and X-XSRF-TOKEN.
          */
         post: operations["shadowing"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/mock-exams": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Start a mock exam
+         * @description Takes the whole test. The clock of the first paper starts now, and only the server keeps it. Needs Origin and X-XSRF-TOKEN.
+         */
+        post: operations["start_4"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/mock-exams/current": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Find my running exam
+         * @description data is null when no exam is running.
+         */
+        get: operations["current"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/mock-exams/tests/{testId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Look at a test before the exam
+         * @description Its papers and their times, and whether the learner knows the test. Starts nothing.
+         */
+        get: operations["lobby"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/mock-exams/{examId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read my exam
+         * @description Where it stands now, with the saved answers of the open paper. Papers whose time is over are closed first.
+         */
+        get: operations["read_14"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/mock-exams/{examId}/abandon": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Give up my exam
+         * @description It stays in the history without a score. Needs Origin and X-XSRF-TOKEN.
+         */
+        post: operations["abandon"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/mock-exams/{examId}/answers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Save answers of the open paper
+         * @description Replaces the answers that are sent and keeps the others. Refused from the deadline on. Needs Origin and X-XSRF-TOKEN.
+         */
+        put: operations["save_2"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/mock-exams/{examId}/audio/{mediaId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Play a recording
+         * @description The first call starts it. Later calls tell where it is by now, so nobody hears it from the start again. Recordings play in order, and one that was followed by another is gone. Needs Origin and X-XSRF-TOKEN.
+         */
+        post: operations["play"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/mock-exams/{examId}/continue": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * End the break
+         * @description Opens the next paper before the break is over. Changes nothing outside a break. Needs Origin and X-XSRF-TOKEN.
+         */
+        post: operations["goOn"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/mock-exams/{examId}/finish": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Hand in one paper
+         * @description Saves the last answers and closes the paper for good, in one step. Accepted until five seconds after the deadline, for slow networks. Doing it again changes nothing. After writing the exam is graded. Needs Origin and X-XSRF-TOKEN.
+         */
+        post: operations["finish"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/mock-exams/{examId}/paper": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read the open paper
+         * @description The questions of the open skill only, without answers and without links to recordings.
+         */
+        get: operations["paper"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/mock-exams/{examId}/result": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Result of my exam
+         * @description The score of each skill, and the overall score once there are four. /attempts/{examId}/result has the answers and the essays.
+         */
+        get: operations["result"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/mock-exams/{examId}/speaking": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Open the speaking room of my exam
+         * @description Once the papers are handed in, and within a day. Holds one use of AI_SPEAKING_LIVE, which comes back when the room is busy, breaks down or nothing was said. Get a ticket for sessionId to enter. Needs Origin and X-XSRF-TOKEN.
+         */
+        post: operations["openSpeaking"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/mock-exams/{examId}/speaking/skip": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Leave the speaking part out
+         * @description For good: the exam gets no overall score. Doing it again changes nothing. Needs Origin and X-XSRF-TOKEN.
+         */
+        post: operations["skipSpeaking"];
         delete?: never;
         options?: never;
         head?: never;
@@ -5398,6 +5658,42 @@ export interface components {
             meta?: unknown;
             success?: boolean;
         };
+        ApiResponseMockExamAudioResponse: {
+            data?: components["schemas"]["MockExamAudioResponse"];
+            error?: components["schemas"]["ApiError"];
+            meta?: unknown;
+            success?: boolean;
+        };
+        ApiResponseMockExamLobbyResponse: {
+            data?: components["schemas"]["MockExamLobbyResponse"];
+            error?: components["schemas"]["ApiError"];
+            meta?: unknown;
+            success?: boolean;
+        };
+        ApiResponseMockExamPaperResponse: {
+            data?: components["schemas"]["MockExamPaperResponse"];
+            error?: components["schemas"]["ApiError"];
+            meta?: unknown;
+            success?: boolean;
+        };
+        ApiResponseMockExamResponse: {
+            data?: components["schemas"]["MockExamResponse"];
+            error?: components["schemas"]["ApiError"];
+            meta?: unknown;
+            success?: boolean;
+        };
+        ApiResponseMockExamResultResponse: {
+            data?: components["schemas"]["MockExamResultResponse"];
+            error?: components["schemas"]["ApiError"];
+            meta?: unknown;
+            success?: boolean;
+        };
+        ApiResponseMockExamSpeakingResponse: {
+            data?: components["schemas"]["MockExamSpeakingResponse"];
+            error?: components["schemas"]["ApiError"];
+            meta?: unknown;
+            success?: boolean;
+        };
         ApiResponseMyPlanResponse: {
             data?: components["schemas"]["MyPlanResponse"];
             error?: components["schemas"]["ApiError"];
@@ -6409,12 +6705,18 @@ export interface components {
              */
             used: number;
         };
+        FinishSkillRequest: {
+            /** @description What was not saved yet. Saved in the same step, or not at all */
+            answers?: components["schemas"]["AnswerItemRequest"][];
+            /** @enum {string} */
+            skill: "LISTENING" | "READING" | "WRITING" | "SPEAKING";
+        };
         FlagResponse: {
             /** Format: date-time */
             createdAt: string;
             /** Format: uuid */
             id: string;
-            /** @description Plain text of a learner. Null on a test you wrote yourself */
+            /** @description Plain text of a learner. Null on a test you wrote yourself, or are taking as a mock exam */
             note: string | null;
             partCode: string | null;
             /**
@@ -6916,6 +7218,147 @@ export interface components {
             /** @description As the learner wrote it */
             termVi: string;
         };
+        MockExamAudioResponse: {
+            /** Format: uuid */
+            mediaId: string;
+            /** Format: date-time */
+            serverNow: string;
+            /**
+             * Format: date-time
+             * @description When it was started first. It goes on from there
+             */
+            startedAt: string;
+            /** @description Signed; works for one hour */
+            url: string;
+        };
+        MockExamLobbyResponse: {
+            /** Format: int32 */
+            breakSeconds: number;
+            /** @enum {string} */
+            examCode: "IELTS" | "VSTEP";
+            papers: components["schemas"]["MockExamPaper"][];
+            /**
+             * @description Whether the speaking part can be taken now, and if not, why
+             * @enum {string}
+             */
+            speaking: "AVAILABLE" | "OFF" | "LOCKED" | "EXHAUSTED" | "CLAIM_REQUIRED";
+            /** Format: int32 */
+            speakingWindowSeconds: number;
+            takenBefore: boolean;
+            /** Format: uuid */
+            testId: string;
+            testTitle: string;
+        };
+        MockExamPaper: {
+            /** Format: int32 */
+            parts: number;
+            /** Format: int32 */
+            questions: number;
+            /** Format: int32 */
+            seconds: number;
+            /** @enum {string} */
+            skill: "LISTENING" | "READING" | "WRITING" | "SPEAKING";
+        };
+        MockExamPaperResponse: {
+            /** Format: uuid */
+            examId: string;
+            paper: components["schemas"]["TestPaper"];
+            /** @description In the order they are played */
+            recordings: components["schemas"]["MockExamRecording"][];
+        };
+        MockExamRecording: {
+            /** Format: uuid */
+            mediaId: string;
+            /** Format: uuid */
+            sectionId: string;
+            /**
+             * Format: date-time
+             * @description Null before it was started
+             */
+            startedAt: string | null;
+        };
+        MockExamResponse: {
+            /** Format: date-time */
+            deadlineAt: string | null;
+            /** @enum {string} */
+            examCode: "IELTS" | "VSTEP";
+            /** Format: uuid */
+            id: string;
+            /** @description The parts of the open skill with what was saved */
+            sections: components["schemas"]["AttemptSection"][];
+            /**
+             * Format: date-time
+             * @description Count down from this, not from the clock of the device
+             */
+            serverNow: string;
+            /**
+             * @description The open skill, or the one after the break
+             * @enum {string|null}
+             */
+            skill: "LISTENING" | "READING" | "WRITING" | "SPEAKING" | null;
+            /** @description Null until the papers are handed in */
+            speaking: components["schemas"]["MockExamSpeakingResponse"] | null;
+            /** @enum {string} */
+            stage: "SECTION" | "BREAK" | "SUBMITTED" | "ABANDONED";
+            /** Format: date-time */
+            startedAt: string;
+            /**
+             * Format: date-time
+             * @description In the future during a break
+             */
+            startsAt: string | null;
+            /** Format: date-time */
+            submittedAt: string | null;
+            /** Format: uuid */
+            testId: string;
+            testTitle: string;
+        };
+        MockExamResultResponse: {
+            /** @enum {string} */
+            examCode: "IELTS" | "VSTEP";
+            /** Format: uuid */
+            id: string;
+            /** @description Skills without a score so far */
+            missing: ("LISTENING" | "READING" | "WRITING" | "SPEAKING")[];
+            /** @description Null until all four skills have a score */
+            overall: components["schemas"]["OverallScoreResponse"] | null;
+            /** @description Whole skills in the order of the exam */
+            scores: components["schemas"]["ScoreResponse"][];
+            speaking: components["schemas"]["MockExamSpeakingResponse"];
+            /** Format: date-time */
+            startedAt: string;
+            /** Format: date-time */
+            submittedAt: string;
+            /** @description The learner knew this test, so the scores may be too high */
+            takenBefore: boolean;
+            /** Format: uuid */
+            testId: string;
+            testTitle: string;
+        };
+        MockExamSpeakingResponse: {
+            /**
+             * @description Whether the room can be opened, and if not, why
+             * @enum {string}
+             */
+            access: "AVAILABLE" | "OFF" | "LOCKED" | "EXHAUSTED" | "CLAIM_REQUIRED";
+            /**
+             * Format: date-time
+             * @description The room opens until then
+             */
+            deadlineAt: string;
+            /**
+             * @description Why the latest session is over
+             * @enum {string|null}
+             */
+            endReason: "COMPLETED" | "TIME_UP" | "LEFT" | "DISCONNECTED" | "REVOKED" | "BUSY" | "FAILED" | "EXPIRED" | null;
+            /**
+             * Format: uuid
+             * @description The latest speaking session
+             */
+            sessionId: string | null;
+            /** @enum {string} */
+            state: "READY" | "OPEN" | "GRADING" | "GRADED" | "GRADING_FAILED" | "SKIPPED" | "EXPIRED";
+        };
         MyPlanResponse: {
             /**
              * Format: date-time
@@ -7030,6 +7473,20 @@ export interface components {
             /** @enum {string} */
             type: "TEST_PUBLISHED" | "TEST_RETURNED" | "TEST_ARCHIVED" | "PLAN_ENDING" | "POST_PUBLISHED" | "POST_RETURNED" | "POST_REMOVED" | "POST_COMMENTED" | "COMMENT_ANSWERED" | "ROOM_INVITATION" | "STUDY_REMINDER";
         };
+        OpenExamSpeakingRequest: {
+            /**
+             * Format: uuid
+             * @description A shared examiner or one of mine. Without one the room has no face
+             */
+            examinerId?: string | null;
+            /**
+             * @description EXAM when left out
+             * @enum {string|null}
+             */
+            room?: "EXAM" | "LIBRARY" | "CAFE" | null;
+            /** @description One of the voices. The one of the examiner when left out */
+            voice?: string | null;
+        };
         OpenSentenceResponse: {
             /** @description Positions of the words given on EASY */
             givenOnEasy: number[];
@@ -7104,6 +7561,13 @@ export interface components {
              * @enum {string}
              */
             status: "PENDING" | "PAID" | "CANCELLED" | "EXPIRED" | "FAILED" | "REFUNDED";
+        };
+        OverallScoreResponse: {
+            /** @description B1, B2 or C1 for VSTEP. Null below B1 and for IELTS, which has no levels */
+            level: string | null;
+            /** @enum {string} */
+            scale: "IELTS_BAND_9" | "VSTEP_10";
+            score: number;
         };
         PersonResponse: {
             /** @description Works for five minutes */
@@ -7622,7 +8086,8 @@ export interface components {
         ReportedComment: {
             /** Format: uuid */
             id: string;
-            text: string;
+            /** @description Null while you take the test it is below as a mock exam */
+            text: string | null;
         };
         ReportedPersonResponse: {
             /** @description Kept out of all calls */
@@ -8433,6 +8898,10 @@ export interface components {
             sampleIds?: string[];
             topic: string;
         };
+        StartMockExamRequest: {
+            /** Format: uuid */
+            testId: string;
+        };
         StartSpeakingRequest: {
             /**
              * Format: uuid
@@ -9214,7 +9683,7 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
-    read_26: {
+    read_27: {
         parameters: {
             query?: never;
             header?: never;
@@ -9732,7 +10201,7 @@ export interface operations {
             };
         };
     };
-    read_25: {
+    read_26: {
         parameters: {
             query?: never;
             header?: never;
@@ -11991,7 +12460,7 @@ export interface operations {
             };
         };
     };
-    read_24: {
+    read_25: {
         parameters: {
             query?: never;
             header?: never;
@@ -12922,7 +13391,7 @@ export interface operations {
             };
         };
     };
-    read_23: {
+    read_24: {
         parameters: {
             query?: never;
             header?: never;
@@ -13297,7 +13766,7 @@ export interface operations {
             };
         };
     };
-    start_4: {
+    start_5: {
         parameters: {
             query?: never;
             header?: never;
@@ -13375,7 +13844,7 @@ export interface operations {
             };
         };
     };
-    read_22: {
+    read_23: {
         parameters: {
             query?: never;
             header?: never;
@@ -13424,7 +13893,7 @@ export interface operations {
             };
         };
     };
-    abandon: {
+    abandon_1: {
         parameters: {
             query?: never;
             header?: never;
@@ -13491,7 +13960,7 @@ export interface operations {
             };
         };
     };
-    save_3: {
+    save_4: {
         parameters: {
             query?: never;
             header?: never;
@@ -13728,7 +14197,7 @@ export interface operations {
             };
         };
     };
-    paper: {
+    paper_1: {
         parameters: {
             query?: never;
             header?: never;
@@ -13777,7 +14246,7 @@ export interface operations {
             };
         };
     };
-    result: {
+    result_1: {
         parameters: {
             query?: never;
             header?: never;
@@ -14248,7 +14717,7 @@ export interface operations {
             };
         };
     };
-    read_21: {
+    read_22: {
         parameters: {
             query?: never;
             header?: never;
@@ -14903,7 +15372,7 @@ export interface operations {
             };
         };
     };
-    save_2: {
+    save_3: {
         parameters: {
             query?: never;
             header?: never;
@@ -15057,7 +15526,7 @@ export interface operations {
             };
         };
     };
-    read_20: {
+    read_21: {
         parameters: {
             query?: never;
             header?: never;
@@ -16397,7 +16866,7 @@ export interface operations {
             };
         };
     };
-    read_19: {
+    read_20: {
         parameters: {
             query?: never;
             header?: never;
@@ -16727,7 +17196,7 @@ export interface operations {
             };
         };
     };
-    read_18: {
+    read_19: {
         parameters: {
             query?: never;
             header?: never;
@@ -17129,7 +17598,7 @@ export interface operations {
             };
         };
     };
-    read_17: {
+    read_18: {
         parameters: {
             query?: never;
             header?: never;
@@ -17178,7 +17647,7 @@ export interface operations {
             };
         };
     };
-    save_4: {
+    save_5: {
         parameters: {
             query?: never;
             header?: never;
@@ -17246,7 +17715,7 @@ export interface operations {
             };
         };
     };
-    read_16: {
+    read_17: {
         parameters: {
             query?: never;
             header?: never;
@@ -17387,7 +17856,7 @@ export interface operations {
             };
         };
     };
-    read_15: {
+    read_16: {
         parameters: {
             query?: never;
             header?: never;
@@ -17493,7 +17962,7 @@ export interface operations {
             };
         };
     };
-    read_14: {
+    read_15: {
         parameters: {
             query?: never;
             header?: never;
@@ -17763,6 +18232,854 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["ApiResponseSentenceShadowingResponse"];
+                };
+            };
+        };
+    };
+    start_4: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StartMockExamRequest"];
+            };
+        };
+        responses: {
+            /** @description The exam with its first paper open */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseMockExamResponse"];
+                };
+            };
+            /** @description Invalid body */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseMockExamResponse"];
+                };
+            };
+            /** @description Invalid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseMockExamResponse"];
+                };
+            };
+            /** @description Wrong Origin or CSRF token */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseMockExamResponse"];
+                };
+            };
+            /** @description Unknown or unpublished test */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseMockExamResponse"];
+                };
+            };
+            /** @description TEST_NOT_OPEN, TEST_NOT_FULL or EXAM_ALREADY_RUNNING */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseMockExamResponse"];
+                };
+            };
+            /** @description Started too many exams */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseMockExamResponse"];
+                };
+            };
+        };
+    };
+    current: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The running exam, or null */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseMockExamResponse"];
+                };
+            };
+            /** @description Invalid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseMockExamResponse"];
+                };
+            };
+            /** @description RATE_LIMITED with details.retryAfterSeconds */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseMockExamResponse"];
+                };
+            };
+        };
+    };
+    lobby: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                testId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description What waits in the exam */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseMockExamLobbyResponse"];
+                };
+            };
+            /** @description Invalid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseMockExamLobbyResponse"];
+                };
+            };
+            /** @description Unknown or unpublished test */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseMockExamLobbyResponse"];
+                };
+            };
+            /** @description TEST_NOT_OPEN or TEST_NOT_FULL */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseMockExamLobbyResponse"];
+                };
+            };
+            /** @description RATE_LIMITED with details.retryAfterSeconds */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseMockExamLobbyResponse"];
+                };
+            };
+        };
+    };
+    read_14: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                examId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The exam */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseMockExamResponse"];
+                };
+            };
+            /** @description Invalid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseMockExamResponse"];
+                };
+            };
+            /** @description Unknown exam, or not yours */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseMockExamResponse"];
+                };
+            };
+            /** @description RATE_LIMITED with details.retryAfterSeconds */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseMockExamResponse"];
+                };
+            };
+        };
+    };
+    abandon: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                examId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The abandoned exam */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseMockExamResponse"];
+                };
+            };
+            /** @description Invalid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseMockExamResponse"];
+                };
+            };
+            /** @description Wrong Origin or CSRF token */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseMockExamResponse"];
+                };
+            };
+            /** @description Unknown exam, or not yours */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseMockExamResponse"];
+                };
+            };
+            /** @description EXAM_CLOSED */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseMockExamResponse"];
+                };
+            };
+            /** @description RATE_LIMITED with details.retryAfterSeconds */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseMockExamResponse"];
+                };
+            };
+        };
+    };
+    save_2: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                examId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SaveAnswersRequest"];
+            };
+        };
+        responses: {
+            /** @description The exam with everything saved so far */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseMockExamResponse"];
+                };
+            };
+            /** @description Invalid body, or a question of another part */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseMockExamResponse"];
+                };
+            };
+            /** @description Invalid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseMockExamResponse"];
+                };
+            };
+            /** @description Wrong Origin or CSRF token */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseMockExamResponse"];
+                };
+            };
+            /** @description Unknown exam, or not yours */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseMockExamResponse"];
+                };
+            };
+            /** @description EXAM_TIME_UP, EXAM_ON_BREAK or EXAM_CLOSED */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseMockExamResponse"];
+                };
+            };
+            /** @description RATE_LIMITED with details.retryAfterSeconds */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseMockExamResponse"];
+                };
+            };
+        };
+    };
+    play: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                examId: string;
+                mediaId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The recording and when it was started */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseMockExamAudioResponse"];
+                };
+            };
+            /** @description Invalid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseMockExamAudioResponse"];
+                };
+            };
+            /** @description Wrong Origin or CSRF token */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseMockExamAudioResponse"];
+                };
+            };
+            /** @description Unknown exam or recording, or not yours */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseMockExamAudioResponse"];
+                };
+            };
+            /** @description AUDIO_NOT_YET, AUDIO_PASSED, EXAM_TIME_UP, EXAM_ON_BREAK or EXAM_CLOSED */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseMockExamAudioResponse"];
+                };
+            };
+            /** @description RATE_LIMITED with details.retryAfterSeconds */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseMockExamAudioResponse"];
+                };
+            };
+        };
+    };
+    goOn: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                examId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The exam */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseMockExamResponse"];
+                };
+            };
+            /** @description Invalid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseMockExamResponse"];
+                };
+            };
+            /** @description Wrong Origin or CSRF token */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseMockExamResponse"];
+                };
+            };
+            /** @description Unknown exam, or not yours */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseMockExamResponse"];
+                };
+            };
+            /** @description RATE_LIMITED with details.retryAfterSeconds */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseMockExamResponse"];
+                };
+            };
+        };
+    };
+    finish: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                examId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FinishSkillRequest"];
+            };
+        };
+        responses: {
+            /** @description The exam, now on break or handed in */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseMockExamResponse"];
+                };
+            };
+            /** @description Invalid body, or a question of another part */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseMockExamResponse"];
+                };
+            };
+            /** @description Invalid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseMockExamResponse"];
+                };
+            };
+            /** @description Wrong Origin or CSRF token */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseMockExamResponse"];
+                };
+            };
+            /** @description Unknown exam, or not yours */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseMockExamResponse"];
+                };
+            };
+            /** @description EXAM_PART_CLOSED, EXAM_ON_BREAK or EXAM_CLOSED */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseMockExamResponse"];
+                };
+            };
+            /** @description RATE_LIMITED with details.retryAfterSeconds */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseMockExamResponse"];
+                };
+            };
+        };
+    };
+    paper: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                examId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The questions */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseMockExamPaperResponse"];
+                };
+            };
+            /** @description Invalid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseMockExamPaperResponse"];
+                };
+            };
+            /** @description Unknown exam, or not yours */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseMockExamPaperResponse"];
+                };
+            };
+            /** @description EXAM_ON_BREAK or EXAM_CLOSED */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseMockExamPaperResponse"];
+                };
+            };
+            /** @description RATE_LIMITED with details.retryAfterSeconds */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseMockExamPaperResponse"];
+                };
+            };
+        };
+    };
+    result: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                examId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The result so far */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseMockExamResultResponse"];
+                };
+            };
+            /** @description Invalid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseMockExamResultResponse"];
+                };
+            };
+            /** @description Unknown exam, or not yours */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseMockExamResultResponse"];
+                };
+            };
+            /** @description EXAM_NOT_SUBMITTED */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseMockExamResultResponse"];
+                };
+            };
+            /** @description RATE_LIMITED with details.retryAfterSeconds */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseMockExamResultResponse"];
+                };
+            };
+        };
+    };
+    openSpeaking: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                examId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OpenExamSpeakingRequest"];
+            };
+        };
+        responses: {
+            /** @description The speaking part, with the new session */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseMockExamSpeakingResponse"];
+                };
+            };
+            /** @description INVALID_REQUEST: an unknown voice */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseMockExamSpeakingResponse"];
+                };
+            };
+            /** @description Invalid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseMockExamSpeakingResponse"];
+                };
+            };
+            /** @description Wrong Origin or CSRF token, FEATURE_LOCKED or FREE_AI_NOT_CLAIMED */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseMockExamSpeakingResponse"];
+                };
+            };
+            /** @description Unknown exam or examiner, or not yours */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseMockExamSpeakingResponse"];
+                };
+            };
+            /** @description EXAM_NOT_SUBMITTED, EXAM_CLOSED, EXAM_PART_CLOSED once spoken, skipped or too late, SPEAKING_RUNNING with details.sessionId, or EXAMINER_NOT_READY */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseMockExamSpeakingResponse"];
+                };
+            };
+            /** @description Too many tries, or QUOTA_EXCEEDED */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseMockExamSpeakingResponse"];
+                };
+            };
+            /** @description SPEAKING_UNAVAILABLE or FREE_AI_SOLD_OUT */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseMockExamSpeakingResponse"];
+                };
+            };
+        };
+    };
+    skipSpeaking: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                examId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The speaking part */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseMockExamSpeakingResponse"];
+                };
+            };
+            /** @description Invalid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseMockExamSpeakingResponse"];
+                };
+            };
+            /** @description Wrong Origin or CSRF token */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseMockExamSpeakingResponse"];
+                };
+            };
+            /** @description Unknown exam, or not yours */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseMockExamSpeakingResponse"];
+                };
+            };
+            /** @description EXAM_NOT_SUBMITTED, EXAM_CLOSED, or EXAM_PART_CLOSED while you are in the room, once spoken or too late */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseMockExamSpeakingResponse"];
+                };
+            };
+            /** @description RATE_LIMITED with details.retryAfterSeconds */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseMockExamSpeakingResponse"];
                 };
             };
         };
