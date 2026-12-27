@@ -106,6 +106,7 @@ export function WorkspaceSidebar({ bell }: { bell?: ReactNode }) {
     const { rooms } = useRoomFeatures();
     const placement = useTranslations('placement');
     const talks = useOpen('SPEAKING_ROOM');
+    const sitsExams = useOpen('MOCK_EXAM');
     const admin = useTranslations('admin.menu');
     const { session } = useAccount();
     const path = usePathname();
@@ -171,11 +172,15 @@ export function WorkspaceSidebar({ bell }: { bell?: ReactNode }) {
             key: 'exam' as const,
             items: [
                 { href: '/practice', text: t('practice'), icon: BookTextIcon },
-                {
-                    href: '/mock-exams',
-                    text: mockExam('title'),
-                    icon: ClipboardCheckIcon,
-                },
+                ...(sitsExams
+                    ? [
+                          {
+                              href: '/mock-exams',
+                              text: mockExam('title'),
+                              icon: ClipboardCheckIcon,
+                          },
+                      ]
+                    : []),
                 { href: '/listening', text: library('title'), icon: EarIcon },
                 ...(talks
                     ? [

@@ -73,6 +73,7 @@ function Parts({
     // Speaking has a room of its own.
     const sections = test.sections.filter(({ skill }) => skill !== 'SPEAKING');
     const talks = useOpen('SPEAKING_ROOM');
+    const sitsExams = useOpen('MOCK_EXAM');
     const speaking = talks && sections.length < test.sections.length;
     const skills = [...new Set(sections.map(({ skill }) => skill))];
     const [chosen, choose] = useState(() => {
@@ -350,7 +351,7 @@ function Parts({
                             </Button>
                         </Card>
                     )}
-                    {test.kind === 'FULL' && (
+                    {sitsExams && test.kind === 'FULL' && (
                         <Card className="gap-3 px-5 py-5">
                             <h2 className="font-sans text-lg leading-snug font-extrabold">
                                 {exam('offer.title')}
