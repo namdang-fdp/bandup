@@ -16,6 +16,7 @@ public final class ModuleMigrations {
 
     public static final List<String> MODULES =
             List.of(
+                    "control",
                     "identity",
                     "intake",
                     "billing",
@@ -25,7 +26,8 @@ public final class ModuleMigrations {
                     "analytics",
                     "engagement",
                     "room",
-                    "community");
+                    "community",
+                    "monitor");
 
     /** Framework tables (Modulith event publications, JobRunr), kept apart from the modules. */
     public static final String PLATFORM_SCHEMA = "platform";

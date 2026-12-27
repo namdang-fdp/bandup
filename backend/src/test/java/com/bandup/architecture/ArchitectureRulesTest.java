@@ -21,27 +21,19 @@ import com.tngtech.archunit.lang.SimpleConditionEvent;
 class ArchitectureRulesTest {
     private static final String ROOT = "com.bandup.modules.";
     private static final Map<String, Integer> LEVEL =
-            Map.of(
-                    "identity",
-                    0,
-                    "billing",
-                    0,
-                    "intake",
-                    1,
-                    "content",
-                    2,
-                    "practice",
-                    3,
-                    "vocabulary",
-                    3,
-                    "analytics",
-                    4,
-                    "engagement",
-                    4,
-                    "community",
-                    4,
-                    "room",
-                    5);
+            Map.ofEntries(
+                    Map.entry("control", 0),
+                    Map.entry("identity", 1),
+                    Map.entry("billing", 1),
+                    Map.entry("intake", 2),
+                    Map.entry("content", 3),
+                    Map.entry("practice", 4),
+                    Map.entry("vocabulary", 4),
+                    Map.entry("analytics", 5),
+                    Map.entry("engagement", 5),
+                    Map.entry("community", 5),
+                    Map.entry("room", 6),
+                    Map.entry("monitor", 7));
     private static final Map<String, Set<String>> SLICES =
             Map.of(
                     "practice", Set.of("attempt", "scoring", "speaking", "mockexam", "listening"),

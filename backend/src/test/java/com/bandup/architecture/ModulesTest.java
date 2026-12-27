@@ -19,6 +19,7 @@ class ModulesTest {
         var modules = ApplicationModules.of(BandUpApplication.class);
         assertThat(modules.stream().map(m -> m.getIdentifier().toString()))
                 .containsExactlyInAnyOrder(
+                        "control",
                         "identity",
                         "intake",
                         "billing",
@@ -28,7 +29,8 @@ class ModulesTest {
                         "analytics",
                         "engagement",
                         "room",
-                        "community");
+                        "community",
+                        "monitor");
         modules.forEach(module -> {
             assertThat(module.getNamedInterfaces().getByName("api")).isPresent();
             assertThat(module.getNamedInterfaces().getByName("event")).isPresent();

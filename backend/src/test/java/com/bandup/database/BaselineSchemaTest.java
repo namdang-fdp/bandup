@@ -20,27 +20,19 @@ import javax.sql.DataSource;
 class BaselineSchemaTest {
 
     private static final Map<String, Integer> TABLES =
-            Map.of(
-                    "identity",
-                    8,
-                    "intake",
-                    4,
-                    "billing",
-                    10,
-                    "content",
-                    22,
-                    "practice",
-                    15,
-                    "vocabulary",
-                    12,
-                    "analytics",
-                    7,
-                    "engagement",
-                    14,
-                    "room",
-                    22,
-                    "community",
-                    16);
+            Map.ofEntries(
+                    Map.entry("control", 5),
+                    Map.entry("identity", 8),
+                    Map.entry("intake", 4),
+                    Map.entry("billing", 10),
+                    Map.entry("content", 22),
+                    Map.entry("practice", 15),
+                    Map.entry("vocabulary", 12),
+                    Map.entry("analytics", 7),
+                    Map.entry("engagement", 14),
+                    Map.entry("room", 22),
+                    Map.entry("community", 16),
+                    Map.entry("monitor", 6));
 
     private static DataSource ds;
     private static JdbcTemplate jdbc;
@@ -67,7 +59,7 @@ class BaselineSchemaTest {
                                         r -> (String) r.get("s"),
                                         r -> ((Number) r.get("n")).intValue()));
         assertThat(perSchema).isEqualTo(TABLES);
-        assertThat(perSchema.values().stream().mapToInt(Integer::intValue).sum()).isEqualTo(130);
+        assertThat(perSchema.values().stream().mapToInt(Integer::intValue).sum()).isEqualTo(141);
     }
 
     @Test
