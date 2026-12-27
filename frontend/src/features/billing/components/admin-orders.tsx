@@ -31,9 +31,11 @@ import { useAccount } from '@/lib/auth/use-account';
 import {
     useAdminOrders,
     useBuyers,
+    useRecheck,
     type AdminOrder,
     type OrderStatus,
 } from '@/lib/billing/admin';
+import { useErrorMessage } from '@/lib/hooks/use-error-message';
 import { RefundDialog } from './refund-dialog';
 import { statusLooks } from './status-looks';
 
@@ -197,6 +199,8 @@ function Orders({
 }) {
     const t = useTranslations('adminBilling');
     const billing = useTranslations('billing');
+    const message = useErrorMessage();
+    const recheck = useRecheck();
     const locale = useLocale();
     const time = (value: string) => (
         <time dateTime={value}>
@@ -239,6 +243,11 @@ function Orders({
                             <Badge className={statusLooks[order.status]}>
                                 {billing(`status.${order.status}`)}
                             </Badge>
+                            {order.problem && (
+                                <span className="text-destructive mt-1 block text-sm font-bold">
+                                    {t(`problem.${order.problem}`)}
+                                </span>
+                            )}
                             {order.refundedAt && (
                                 <span className="text-muted-foreground mt-1 block text-sm">
                                     {time(order.refundedAt)}
@@ -255,6 +264,44 @@ function Orders({
                                     onClick={() => onRefund(order)}
                                 >
                                     {t('refund')}
+                                </Button>
+                            )}
+                            {(order.problem ||
+                                !['PAID', 'REFUNDED'].includes(
+                                    order.status,
+                                )) && (
+                                <Button
+                                    variant="outline"
+                                    size="sm"
+                                    disabled={recheck.isPending}
+                                    aria-busy={
+                                        recheck.isPending &&
+                                        recheck.variables === order.id
+                                    }
+                                    aria-label={`${t('recheck')}: ${order.orderCode}`}
+                                    onClick={() =>
+                                        recheck.mutate(order.id, {
+                                            onSuccess: ({ status }) =>
+                                                gooeyToast.success(
+                                                    t('recheckedTitle'),
+                                                    t('recheckedText', {
+                                                        code: String(
+                                                            order.orderCode,
+                                                        ),
+                                                        status: billing(
+                                                            `status.${status}`,
+                                                        ),
+                                                    }),
+                                                ),
+                                            onError: (error) =>
+                                                gooeyToast.error(
+                                                    t('recheck'),
+                                                    message(error),
+                                                ),
+                                        })
+                                    }
+                                >
+                                    {t('recheck')}
                                 </Button>
                             )}
                         </TableCell>
