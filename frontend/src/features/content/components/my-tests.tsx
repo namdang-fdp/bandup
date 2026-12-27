@@ -26,6 +26,7 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { MorphButton } from '@/components/ui/morph-button';
 import { Workspace } from '@/components/workspace';
+import { useOpen } from '@/lib/control/use-pulse';
 import { useAccount } from '@/lib/auth/use-account';
 import { useErrorMessage } from '@/lib/hooks/use-error-message';
 import { deleteTest, reviseTest, type ManagedTest } from '../api/tests';
@@ -51,9 +52,10 @@ export function MyTests() {
     const all = useTests('my', { page: 0, size: pageSize });
     const reviewer =
         useAccount().session.permissions.includes('content:review');
+    const generates = useOpen('TEST_GENERATION') && reviewer;
     const start = (
         <>
-            {reviewer && <GenerateTestDialog />}
+            {generates && <GenerateTestDialog />}
             <ImportTestDialog />
             <Button asChild>
                 <Link href="/my/tests/new">
