@@ -1,5 +1,7 @@
 import hmac
 import logging
+import re
+import time
 import traceback
 from http import HTTPStatus
 from typing import Any
@@ -12,6 +14,8 @@ from starlette.exceptions import HTTPException
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
 log = logging.getLogger(__name__)
+
+REQUEST_ID = re.compile(r"[A-Za-z0-9-]{1,36}")
 
 
 class ApiError(Exception):
@@ -64,6 +68,35 @@ class RequireServiceKey:
         await self.app(scope, receive, send)
 
 
+class LogRequests:
+    """One line per call, without the query. Spring's line with the same req names the person."""
+
+    def __init__(self, app: ASGIApp) -> None:
+        self.app = app
+
+    async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+        if scope["type"] != "http" or scope["path"] in ("/healthz", "/readyz"):
+            return await self.app(scope, receive, send)
+        started = time.perf_counter()
+        status = 0
+
+        async def track(message: Message) -> None:
+            nonlocal status
+            if message["type"] == "http.response.start":
+                status = message["status"]
+            await send(message)
+
+        try:
+            await self.app(scope, receive, track)
+        finally:
+            given = dict(scope["headers"]).get(b"x-request-id", b"").decode("latin-1")
+            took = round((time.perf_counter() - started) * 1000)
+            # A caller without the key may send any path, line breaks included.
+            path = scope["path"] if scope["path"].isprintable() else "?"
+            req = given if REQUEST_ID.fullmatch(given) else "-"
+            log.info("%s %s %d %dms req=%s", scope["method"], path, status, took, req)
+
+
 class HideUnexpectedErrors:
     """Uvicorn would log the exception text, which can quote a learner's answer."""
 
@@ -92,6 +125,8 @@ class HideUnexpectedErrors:
 def install(app: FastAPI, service_key: str) -> None:
     app.add_middleware(HideUnexpectedErrors)
     app.add_middleware(RequireServiceKey, key=service_key)
+    # Added last, so it is the outermost and sees refusals too.
+    app.add_middleware(LogRequests)
 
     @app.exception_handler(ApiError)
     async def api_error(_: Request, error: ApiError) -> JSONResponse:

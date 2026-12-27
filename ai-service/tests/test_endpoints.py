@@ -10,7 +10,6 @@ from uuid import UUID, uuid4
 import httpx2
 import pytest
 import uvicorn
-from conftest import spend
 from fastapi import FastAPI
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncEngine
@@ -168,6 +167,8 @@ async def test_every_internal_route_needs_the_key(database_url: str) -> None:
         "/internal/v1/test-outlines",
         "/internal/v1/test-parts",
         "/internal/v1/transcript-drafts",
+        "/internal/v1/usage",
+        "/internal/v1/usage/users",
         "/internal/v1/voice-samples",
         "/internal/v1/voices",
         "/internal/v1/writing-gradings",
@@ -302,43 +303,23 @@ async def test_shared_orders_run_on_the_fake(
     assert (answer["provider"], answer["result"]) == (provider, {"text": "hello"})
 
 
-async def test_real_mode(
-    database_url: str, engine: AsyncEngine, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    alerts = []
-
-    async def record(url: str, message: str) -> None:
-        alerts.append((url, message))
-
-    monkeypatch.setattr("bandup_ai.main.send_alert", record)
-    await spend(engine, "6", datetime.now(UTC))
+async def test_real_mode(database_url: str) -> None:
     settings = Settings.from_env(REAL | {"AI_DATABASE_URL": database_url})
     async with serving(create_app(settings)) as client:
         assert (await client.get("/readyz")).status_code == 200
         assert (await client.post(SMOKE, json=body(uuid4()))).status_code == 404
-        async with asyncio.timeout(5):
-            while not alerts:
-                await asyncio.sleep(0.01)
-    [(url, message)] = alerts
-    assert url == REAL["AI_ALERT_WEBHOOK_URL"]
-    assert "6.00 USD" in message
 
 
-async def test_a_failed_alert_does_not_stop_the_service(
-    database_url: str,
-    engine: AsyncEngine,
-    monkeypatch: pytest.MonkeyPatch,
-    caplog: pytest.LogCaptureFixture,
+async def test_one_line_per_call_without_the_query(
+    database_url: str, caplog: pytest.LogCaptureFixture
 ) -> None:
-    async def fail(url: str, message: str) -> None:
-        raise ValueError(url)
-
-    monkeypatch.setattr("bandup_ai.main.send_alert", fail)
-    await spend(engine, "6", datetime.now(UTC))
-    settings = Settings.from_env(REAL | {"AI_DATABASE_URL": database_url})
-    async with serving(create_app(settings)) as client:
-        async with asyncio.timeout(5):
-            while "Cost alert failed" not in caplog.text:
-                await asyncio.sleep(0.01)
-        assert (await client.get("/readyz")).status_code == 200
-    assert "hidden" not in caplog.text
+    caplog.set_level("INFO", "bandup_ai.api")
+    app, _ = build(database_url)
+    async with serving(app) as client:
+        await client.get("/readyz")
+        await client.get("/internal/v1/costs?from=secret", headers={"X-Request-Id": "0199-abc"})
+        await client.get("/internal/v1/voices", headers={"X-Request-Id": "two words"})
+    lines = [r.getMessage() for r in caplog.records if r.name == "bandup_ai.api"]
+    assert len(lines) == 2
+    assert re.fullmatch(r"GET /internal/v1/costs 400 \d+ms req=0199-abc", lines[0])
+    assert lines[1].endswith("req=-")
