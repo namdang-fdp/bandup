@@ -73,8 +73,6 @@ REAL = ENV | {
     "GROQ_API_KEY": "hidden-groq",
     "CLOUDFLARE_ACCOUNT_ID": "a" * 32,
     "CLOUDFLARE_AI_API_TOKEN": "hidden-cloudflare",
-    "AI_MONTHLY_ALERT_USD": "5",
-    "AI_ALERT_WEBHOOK_URL": "https://discord.com/api/webhooks/1/hidden-hook",
 }
 
 
@@ -88,8 +86,6 @@ def test_reads_real() -> None:
     assert real.groq_key.get_secret_value() == "hidden-groq"
     assert real.cloudflare_account_id == "a" * 32
     assert real.cloudflare_token.get_secret_value() == "hidden-cloudflare"
-    assert real.monthly_alert_usd == 5
-    assert real.alert_webhook_url.get_secret_value().endswith("hidden-hook")
 
 
 @pytest.mark.parametrize("name", REAL.keys() - ENV.keys())
@@ -106,13 +102,9 @@ def test_real_needs_every_variable(name: str) -> None:
     [
         {"AZURE_FOUNDRY_ENDPOINT": "http://bandup.openai.azure.com"},
         {"AZURE_FOUNDRY_ENDPOINT": "https://bandup.openai.azure.com/openai/v1"},
-        {"AI_ALERT_WEBHOOK_URL": "http://discord.com/hidden-hook"},
         {"AZURE_SPEECH_REGION": "evil.com/"},
         {"CLOUDFLARE_ACCOUNT_ID": "a" * 31},
         {"CLOUDFLARE_ACCOUNT_ID": "../" + "a" * 29},
-        {"AI_MONTHLY_ALERT_USD": "0"},
-        {"AI_MONTHLY_ALERT_USD": "5.001"},
-        {"AI_MONTHLY_ALERT_USD": "NaN"},
     ],
 )
 def test_refuses_bad_real_values(bad: dict[str, str]) -> None:

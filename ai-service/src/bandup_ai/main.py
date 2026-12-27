@@ -12,10 +12,9 @@ from sqlalchemy.ext.asyncio import create_async_engine
 from bandup_ai.api import error_response, install
 from bandup_ai.assessment import SPEECH_ASSESSMENT, assessment_router
 from bandup_ai.azure_speech import AzureSpeech
-from bandup_ai.budget import AlertFailed, check, send_alert
 from bandup_ai.chat import cloudflare, foundry, groq
 from bandup_ai.clips import CLIP_PREPARATION, TRANSCRIPT_DRAFT, clips_router
-from bandup_ai.config import RealSettings, Settings
+from bandup_ai.config import Settings
 from bandup_ai.generating import GENERATED_PART, PART_CHECK, PART_SOLUTION, generating_router
 from bandup_ai.ideas import IDEA_FEEDBACK, ideas_router
 from bandup_ai.importing import TEST_OUTLINE, TEST_PAGE, TEST_PART, importing_router
@@ -28,7 +27,7 @@ from bandup_ai.room.lobby import Lobby
 from bandup_ai.room.socket import speaking_socket
 from bandup_ai.room.speech import CASES as ROOM_CASES
 from bandup_ai.room.speech import LedgerSpeech
-from bandup_ai.routes import SMOKE, costs_router, smoke_router
+from bandup_ai.routes import SMOKE, costs_router, smoke_router, usage_router
 from bandup_ai.speaking import PACE, SPEECH_PIECE, speaking_router
 from bandup_ai.speaking_grading import SPEAKING_GRADING, speaking_grading_router
 from bandup_ai.voices import VOICE_SAMPLE, VoiceList, voices_router
@@ -47,22 +46,9 @@ async def purge(ledger: Ledger) -> None:
         log.error("Purging old results failed: %s", type(error).__name__)
 
 
-async def alert(ledger: Ledger, real: RealSettings) -> None:
-    async def send(message: str) -> None:
-        await send_alert(real.alert_webhook_url.get_secret_value(), message)
-
-    try:
-        await check(ledger, real.monthly_alert_usd, send, datetime.now(UTC))
-    except Exception as error:
-        reason = str(error) if isinstance(error, AlertFailed) else type(error).__name__
-        log.error("Cost alert failed: %s", reason)
-
-
-async def _every_hour(ledger: Ledger, real: RealSettings | None) -> None:
+async def _every_hour(ledger: Ledger) -> None:
     while True:
         await purge(ledger)
-        if real is not None:
-            await alert(ledger, real)
         await asyncio.sleep(HOUSEKEEPING_INTERVAL.total_seconds())
 
 
@@ -119,7 +105,7 @@ def create_app(settings: Settings, providers: Mapping[str, LlmProvider] | None =
             closing.push_async_callback(media.close)
             if lobby is not None:
                 closing.push_async_callback(spring.close)
-            housekeeping = asyncio.create_task(_every_hour(ledger, settings.real))
+            housekeeping = asyncio.create_task(_every_hour(ledger))
             closing.callback(housekeeping.cancel)
             if settings.real is None:
                 # Under every real name too, so that features run their real order for free.
@@ -159,6 +145,7 @@ def create_app(settings: Settings, providers: Mapping[str, LlmProvider] | None =
     for failure in LEDGER_DOWN:
         app.add_exception_handler(failure, _ledger_down)
     app.include_router(costs_router())
+    app.include_router(usage_router())
     app.include_router(writing_router())
     app.include_router(ideas_router())
     app.include_router(clips_router())

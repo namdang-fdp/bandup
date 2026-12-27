@@ -42,8 +42,6 @@ With `real` these are required too, and the service refuses to start without the
 | `GROQ_API_KEY` | Turn on Zero Data Retention in the Groq console, under Data Controls |
 | `CLOUDFLARE_ACCOUNT_ID` | 32 hex characters |
 | `CLOUDFLARE_AI_API_TOKEN` | Only needs permission for Workers AI |
-| `AI_MONTHLY_ALERT_USD` | Alert when a UTC month's cost reaches this. It never blocks a call |
-| `AI_ALERT_WEBHOOK_URL` | Discord webhook that receives the alert, once per month and threshold |
 
 The Foundry deployment must be of type Global Standard and be named exactly `gpt-5.4-mini`.
 
