@@ -47,7 +47,7 @@ public class RealtimeConfiguration implements WebSocketConfigurer {
     private static final long SEND_TIMEOUT_MILLIS = 5_000;
 
     RealtimeHub hub;
-    RealtimeProperties properties;
+    RealtimeDoor door;
 
     @NonFinal
     @Value("${APP_URL:http://localhost:3000}")
@@ -57,10 +57,10 @@ public class RealtimeConfiguration implements WebSocketConfigurer {
     public void registerWebSocketHandlers(WebSocketHandlerRegistry registry) {
         registry.addHandler(new Handler(hub), ApiConfiguration.V1 + "/socket")
                 .setAllowedOrigins(origin)
-                .addInterceptors(new Handshake(properties.enabled(), origin));
+                .addInterceptors(new Handshake(door, origin));
     }
 
-    private record Handshake(boolean enabled, String origin) implements HandshakeInterceptor {
+    private record Handshake(RealtimeDoor door, String origin) implements HandshakeInterceptor {
         @Override
         public boolean beforeHandshake(
                 ServerHttpRequest request,
@@ -68,11 +68,11 @@ public class RealtimeConfiguration implements WebSocketConfigurer {
                 WebSocketHandler handler,
                 Map<String, Object> attributes) {
             // Spring lets a request without Origin pass. Browsers always send one.
-            if (enabled
-                    && origin.equals(request.getHeaders().getOrigin())
+            if (origin.equals(request.getHeaders().getOrigin())
                     && SecurityContextHolder.getContext().getAuthentication()
                             instanceof UsernamePasswordAuthenticationToken session
-                    && session.getPrincipal() instanceof SessionAuthenticator.Principal user) {
+                    && session.getPrincipal() instanceof SessionAuthenticator.Principal user
+                    && door.open(user.id())) {
                 attributes.put("user", user.id());
                 attributes.put("cookie", session.getCredentials());
                 return true;

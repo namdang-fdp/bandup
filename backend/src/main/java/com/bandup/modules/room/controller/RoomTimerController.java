@@ -34,7 +34,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 @RequestMapping(
         path = ApiConfiguration.V1 + "/rooms/{roomId}/timer",
         version = ApiConfiguration.VERSION)
-@PreAuthorize("isAuthenticated() and @roomSwitchPolicy.open()")
+@PreAuthorize("isAuthenticated() and @roomSwitchPolicy.open(principal.id())")
 @Tag(name = "Room clock", description = "The Pomodoro a study room shares")
 @io.swagger.v3.oas.annotations.responses.ApiResponse(
         responseCode = "401",
