@@ -39,18 +39,21 @@ export function HourMap({ hours }: { hours: BusyHour[] }) {
                     {at === most && ` · ${t('most')}`}
                 </span>
             </p>
-            <div className="overflow-x-auto pb-1">
+            <div className="relative overflow-x-auto pb-1">
                 <table
                     className="w-full min-w-xl table-fixed border-separate border-spacing-0.5"
                     onPointerLeave={() => point(most)}
                 >
                     <caption className="sr-only">{t('label')}</caption>
+                    <colgroup>
+                        <col className="w-14" />
+                    </colgroup>
                     <tbody>
                         {weekdays.map((weekday) => (
                             <tr key={weekday}>
                                 <th
                                     scope="row"
-                                    className="text-muted-foreground w-14 text-left text-xs font-semibold whitespace-nowrap"
+                                    className="text-muted-foreground text-left text-xs font-semibold whitespace-nowrap"
                                 >
                                     {dayName(weekday, false)}
                                 </th>
