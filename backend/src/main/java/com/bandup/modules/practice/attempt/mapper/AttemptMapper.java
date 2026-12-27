@@ -24,6 +24,8 @@ import java.util.List;
 public interface AttemptMapper {
     AttemptResponse toResponse(Attempt attempt);
 
+    AttemptResponse.Section toResponse(AttemptSection section);
+
     @Mapping(target = "choices", source = "answer")
     @Mapping(target = "text", source = "response.text")
     AttemptResponse.Answer toResponse(Answer answer);

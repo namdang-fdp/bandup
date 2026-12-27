@@ -53,6 +53,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
+import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -358,6 +359,12 @@ public class AttemptServiceImpl implements AttemptService {
     }
 
     @Override
+    @Transactional(readOnly = true)
+    public boolean took(UUID actorId, Collection<UUID> testIds) {
+        return !attempts.findSubmittedParts(actorId, testIds).isEmpty();
+    }
+
+    @Override
     @Transactional
     public Attempt startExam(UUID actorId, UUID testId) {
         var outline = content.outline(testId);
@@ -382,6 +389,15 @@ public class AttemptServiceImpl implements AttemptService {
     private static Attempt exam(Optional<Attempt> found) {
         return found.filter(attempt -> attempt.getMode() == AttemptMode.MOCK_EXAM)
                 .orElseThrow(() -> new ApiException(CommonError.NOT_FOUND, null));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<AttemptResponse.Section> saved(Attempt attempt, Skill skill) {
+        return attempt.getSections().stream()
+                .filter(section -> section.getSkill() == skill)
+                .map(mapper::toResponse)
+                .toList();
     }
 
     @Override

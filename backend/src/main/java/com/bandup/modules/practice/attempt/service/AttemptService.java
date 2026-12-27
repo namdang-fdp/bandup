@@ -18,6 +18,7 @@ import com.bandup.modules.practice.scoring.entity.WritingGrade;
 import org.springframework.data.domain.Page;
 
 import java.time.Instant;
+import java.util.Collection;
 import java.util.List;
 import java.util.UUID;
 
@@ -55,6 +56,9 @@ public interface AttemptService {
 
     void abandon(UUID actorId, UUID attemptId);
 
+    /** Whether the learner handed in any part of one of these tests before. */
+    boolean took(UUID actorId, Collection<UUID> testIds);
+
     // Mock exams. Their slice keeps the time, so the methods above refuse one that is running.
 
     /** Takes every part of the test. No part is open yet. Nobody can have two running exams. */
@@ -65,6 +69,9 @@ public interface AttemptService {
 
     /** For jobs, which act for nobody. */
     Attempt lockExam(UUID attemptId);
+
+    /** The parts of one skill with what was saved. None without a skill. */
+    List<AttemptResponse.Section> saved(Attempt attempt, Skill skill);
 
     /** Saves answers to one skill only. A question of another one is INVALID_REQUEST. */
     void write(Attempt attempt, Skill skill, List<SaveAnswersRequest.AnswerItem> answers);
