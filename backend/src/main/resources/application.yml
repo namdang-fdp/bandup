@@ -55,6 +55,10 @@ spring:
     # Migrations run per module schema in ModuleMigrations, not through Boot's single-Flyway setup.
     enabled: false
 
+logging:
+  pattern:
+    correlation: "[%X{req:--}] " # The id of the call that led to this line.
+
 bandup:
   control: # Written to the database at the first start. After that only the admin pages change them.
     rooms: ${ROOM_ENABLED:false}

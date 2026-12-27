@@ -1,6 +1,7 @@
 package com.bandup.common.security;
 
 import com.bandup.common.exception.CommonError;
+import com.bandup.common.request.RequestLogFilter;
 
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
@@ -64,6 +65,7 @@ class TokenFilter extends OncePerRequestFilter {
             errors.write(response, CommonError.UNAUTHORIZED, null);
             return;
         }
+        RequestLogFilter.user(request, caller.user().id());
         if (limits.userRefused(request, response, caller.user().id())) return;
         if (!Set.of("GET", "HEAD", "OPTIONS").contains(request.getMethod())) {
             long length = request.getContentLengthLong();

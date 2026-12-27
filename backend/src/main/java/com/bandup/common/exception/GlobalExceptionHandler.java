@@ -1,6 +1,9 @@
 package com.bandup.common.exception;
 
+import com.bandup.common.request.RequestLogFilter;
 import com.bandup.common.response.ApiResponse;
+
+import jakarta.servlet.http.HttpServletRequest;
 
 import org.springframework.beans.TypeMismatchException;
 import org.springframework.http.ResponseEntity;
@@ -26,7 +29,7 @@ public class GlobalExceptionHandler {
     }
 
     @ExceptionHandler
-    ResponseEntity<ApiResponse<Void>> unexpected(Exception e) {
+    ResponseEntity<ApiResponse<Void>> unexpected(Exception e, HttpServletRequest request) {
         if (e instanceof AccessDeniedException denied) throw denied;
         if (e instanceof AuthenticationException auth) throw auth;
         if (e instanceof ErrorResponse web && web.getStatusCode().is4xxClientError()) {
@@ -38,6 +41,7 @@ public class GlobalExceptionHandler {
                     .headers(web.getHeaders())
                     .body(ApiResponse.failure(code, null));
         }
+        RequestLogFilter.failed(request, e);
         return ResponseEntity.internalServerError()
                 .body(ApiResponse.failure(CommonError.INTERNAL_ERROR, null));
     }
