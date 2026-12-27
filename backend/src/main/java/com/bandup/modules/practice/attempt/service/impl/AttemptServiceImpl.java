@@ -92,6 +92,7 @@ public class AttemptServiceImpl implements AttemptService {
         limiter.check(START_LIMIT, actorId);
         var outline = content.outline(request.testId());
         if (!outline.open()) throw new ApiException(PracticeError.TEST_NOT_OPEN, null);
+        content.checkExamSeal(actorId, outline.id());
         // In the order of the paper, whatever order the request had.
         var chosen =
                 outline.sections().stream()
@@ -130,7 +131,10 @@ public class AttemptServiceImpl implements AttemptService {
     @Override
     @Transactional(readOnly = true)
     public AttemptResponse get(UUID actorId, UUID attemptId) {
-        return mapper.toResponse(owned(actorId, attemptId));
+        var attempt = owned(actorId, attemptId);
+        // Old choices and an old score together tell the right answers.
+        if (!runningExam(attempt)) checkSeal(attempt);
+        return mapper.toResponse(attempt);
     }
 
     @Override
@@ -138,6 +142,7 @@ public class AttemptServiceImpl implements AttemptService {
     public AttemptPaperResponse paper(UUID actorId, UUID attemptId) {
         var attempt = owned(actorId, attemptId);
         refuseRunningExam(attempt);
+        checkSeal(attempt);
         var sections =
                 papers(attempt).stream()
                         .map(AttemptSection::getSectionId)
@@ -180,6 +185,7 @@ public class AttemptServiceImpl implements AttemptService {
     public AttemptResultResponse submit(UUID actorId, UUID attemptId) {
         var attempt = locked(actorId, attemptId);
         refuseRunningExam(attempt);
+        checkSeal(attempt);
         if (attempt.getStatus() == AttemptStatus.ABANDONED)
             throw new ApiException(AttemptError.ATTEMPT_CLOSED, null);
         var key = content.key(attempt.getTestId());
@@ -227,6 +233,7 @@ public class AttemptServiceImpl implements AttemptService {
         var attempt = owned(actorId, attemptId);
         if (attempt.getSubmittedAt() == null)
             throw new ApiException(AttemptError.ATTEMPT_NOT_SUBMITTED, null);
+        checkSeal(attempt);
         return toResult(attempt, content.key(attempt.getTestId()));
     }
 
@@ -236,6 +243,7 @@ public class AttemptServiceImpl implements AttemptService {
         var attempt = locked(actorId, attemptId);
         if (attempt.getSubmittedAt() == null)
             throw new ApiException(AttemptError.ATTEMPT_NOT_SUBMITTED, null);
+        checkSeal(attempt);
         return gradings.request(attempt, questionId);
     }
 
@@ -420,10 +428,18 @@ public class AttemptServiceImpl implements AttemptService {
                 .toList();
     }
 
+    private static boolean runningExam(Attempt attempt) {
+        return attempt.getMode() == AttemptMode.MOCK_EXAM
+                && attempt.getStatus() == AttemptStatus.IN_PROGRESS;
+    }
+
     private static void refuseRunningExam(Attempt attempt) {
-        if (attempt.getMode() == AttemptMode.MOCK_EXAM
-                && attempt.getStatus() == AttemptStatus.IN_PROGRESS)
-            throw new ApiException(AttemptError.EXAM_RUNNING, null);
+        if (runningExam(attempt)) throw new ApiException(AttemptError.EXAM_RUNNING, null);
+    }
+
+    /** What the learner did with this test before must not help in the exam that runs now. */
+    private void checkSeal(Attempt attempt) {
+        content.checkExamSeal(attempt.getUserId(), attempt.getTestId());
     }
 
     private Attempt owned(UUID actorId, UUID attemptId) {

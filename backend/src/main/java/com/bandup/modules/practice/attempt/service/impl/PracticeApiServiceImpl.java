@@ -2,6 +2,7 @@ package com.bandup.modules.practice.attempt.service.impl;
 
 import com.bandup.common.exception.ApiException;
 import com.bandup.common.exception.CommonError;
+import com.bandup.modules.content.api.ExamWatch;
 import com.bandup.modules.practice.api.PracticeApi;
 import com.bandup.modules.practice.api.dto.AttemptReport;
 import com.bandup.modules.practice.attempt.mapper.AttemptMapper;
@@ -17,6 +18,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Collection;
+import java.util.Collections;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
@@ -28,6 +30,7 @@ public class PracticeApiServiceImpl implements PracticeApi {
     AttemptRepository attempts;
     ScoringService scoring;
     AttemptMapper mapper;
+    ExamWatch exams;
 
     @Override
     @Transactional(readOnly = true)
@@ -42,6 +45,8 @@ public class PracticeApiServiceImpl implements PracticeApi {
     @Override
     @Transactional(readOnly = true)
     public Set<String> submittedParts(UUID userId, Collection<UUID> testIds) {
+        // Comments under a test talk about its answers.
+        if (!Collections.disjoint(exams.running(userId), testIds)) return Set.of();
         return attempts.findSubmittedParts(userId, testIds);
     }
 
