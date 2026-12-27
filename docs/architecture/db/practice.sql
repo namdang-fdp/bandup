@@ -49,10 +49,14 @@ CREATE TABLE practice.answer (
 CREATE TABLE practice.mock_exam_run (
   id                  uuid PRIMARY KEY,
   attempt_id          uuid NOT NULL UNIQUE REFERENCES practice.attempt(id),
-  current_section_id  uuid,
-  section_started_at  timestamptz,
+  current_skill       text,                     -- LISTENING | READING | WRITING. Trống khi đã nộp ba phần
+  section_started_at  timestamptz,              -- ở tương lai là đang nghỉ giữa hai phần
   section_deadline_at timestamptz,
-  audio_played        jsonb,                    -- audio đã phát (chỉ phát 1 lần)
+  audio_played        jsonb NOT NULL,           -- [{mediaId, startedAtMs}] theo thứ tự phát, mỗi đoạn một lần
+  speaking_session_id uuid REFERENCES practice.speaking_session(id), -- lần mở phòng nói gần nhất
+  speaking_deadline_at timestamptz,             -- 24 giờ sau khi nộp Viết
+  speaking_skipped_at timestamptz,
+  spoken_at           timestamptz,              -- không cùng có với speaking_skipped_at
   created_at          timestamptz NOT NULL,
   updated_at          timestamptz NOT NULL
 );
@@ -62,7 +66,7 @@ CREATE TABLE practice.score_result (
   id                  uuid PRIMARY KEY,
   attempt_id          uuid NOT NULL REFERENCES practice.attempt(id),
   attempt_section_id  uuid REFERENCES practice.attempt_section(id),
-  skill               text,                     -- null = điểm tổng
+  skill               text,                     -- null = điểm chung của bài thi thử (BAND-53)
   scoring_policy      text NOT NULL,            -- IELTS_V1 | VSTEP_V1 | VSTEP_PLACEMENT_V1
   raw_score           numeric(8,2),
   max_score           numeric(8,2),

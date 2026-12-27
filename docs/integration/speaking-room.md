@@ -1,6 +1,6 @@
 # Gắn phòng nói vào tính năng khác
 
-Tài liệu này dành cho người làm thi thử (BAND-23) hoặc bất kỳ tính năng nào muốn mở phòng nói. Đọc xong là gắn được, không cần sửa phòng nói. Thiết kế đầy đủ nằm ở [spec BAND-76](../superpowers/specs/2026-12-26-band-76-speaking-room-design.md).
+Tài liệu này dành cho bất kỳ tính năng nào muốn mở phòng nói. Thi thử (BAND-53) đã gắn theo cách này, xem `ExamSpeakingServiceImpl`. Đọc xong là gắn được, không cần sửa phòng nói. Thiết kế đầy đủ nằm ở [spec BAND-76](../superpowers/specs/2026-12-26-band-76-speaking-room-design.md).
 
 ## Phòng nói đã lo sẵn
 
@@ -70,7 +70,7 @@ import { Room } from '@/features/speaking/components/room';
 
 ## Migration
 
-Phòng nói dùng tới `practice/V10`. Migration tiếp theo của module `practice` bắt đầu từ **V11**.
+Phòng nói dùng tới `practice/V10`. Thi thử dùng **V11**.
 
 ## Test
 

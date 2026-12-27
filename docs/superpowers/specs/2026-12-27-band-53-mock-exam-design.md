@@ -39,6 +39,7 @@ Owner thêm ngày 27/12/2026: AI chấm được **IELTS Writing Task 1 có hìn
 | 10 | AI tắt, hết lượt, gói không có phần Nói | Vẫn thi ba phần. Kết quả ghi rõ phần Nói chưa thi và lý do. Có nút bỏ qua phần Nói | Theo gợi ý trong đề bài |
 | 11 | Lượt Nói | Giữ khi mở phòng, chốt khi có nói, trả khi phòng bận, hỏng hoặc chưa nói gì. Chấm lỗi thì chấm lại miễn phí | Giống phòng nói |
 | 12 | Điểm chung và bậc | Chỉ có khi đủ bốn điểm. Luôn ghi ước tính. Đọc và Nghe có điểm ngay sau khi nộp Viết | Viết và Nói do AI chấm |
+| 13 | Bỏ trống cả hai bài Viết | Viết được 0 ngay khi nộp, không gọi AI, không trừ lượt | Nếu không, bài thi không bao giờ có điểm chung |
 
 ## Vòng đời
 
@@ -59,7 +60,7 @@ stateDiagram-v2
 Một bài thi là một `attempt` có `mode = MOCK_EXAM` cộng một dòng `mock_exam_run` giữ phần đang làm, lúc bắt đầu, hạn nộp và audio đã phát. Kết quả ba phần, chấm Viết và lịch sử dùng lại nguyên code của luyện tập.
 
 - **Giờ chỉ nằm ở server.** `section_started_at` có thể ở tương lai: đó là lúc đang nghỉ. Mọi lần đọc và ghi đều khoá dòng `attempt`, rồi đẩy bài thi tới đúng chỗ của nó theo giờ hiện tại.
-- **Tự nộp:** job `practice.advance-mock-exams` chạy mỗi phút, tìm bài quá hạn. Đóng trình duyệt từ phần Nghe thì các phần sau vẫn trôi qua và bài vẫn được nộp với những gì đã lưu.
+- **Tự nộp:** job `practice.close-overdue-exams` chạy mỗi phút, tìm bài quá hạn. Đóng trình duyệt từ phần Nghe thì các phần sau vẫn trôi qua và bài vẫn được nộp với những gì đã lưu.
 - **Một kết quả, một event:** nộp và job cùng giành một khoá dòng. Ai tới sau thấy bài đã đóng.
 - **Endpoint `/attempts/{id}` thường** không đọc đề, lưu, nộp hay bỏ được bài thi đang chạy. Chúng trả `EXAM_RUNNING`.
 
@@ -70,8 +71,8 @@ Gốc `/api/v1/mock-exams`. Bài của người khác trả 404.
 | Lệnh | Việc |
 |---|---|
 | `GET /tests/{testId}` | Sảnh: cấu trúc, giờ, đã từng làm chưa, phần Nói có mở không |
-| `POST /` | Bắt đầu. `EXAM_RUNNING` nếu đang có bài thi khác |
-| `GET /current` | Bài đang thi, hoặc `null` |
+| `POST /` | Bắt đầu. `EXAM_ALREADY_RUNNING` nếu đang có bài thi khác |
+| `GET /current` | Bài đang thi, không có `data` khi không thi |
 | `GET /{id}` | Phần hiện tại, hạn, giờ server, đáp án đã lưu, trạng thái Nói |
 | `GET /{id}/paper` | Câu hỏi của **phần đang làm**, không có link audio |
 | `POST /{id}/audio/{mediaId}` | Ghi lần phát và trả link kèm lúc bắt đầu |
