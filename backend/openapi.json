@@ -24049,6 +24049,22 @@
             "enum" : [ "LISTENING", "READING", "WRITING", "SPEAKING" ]
           }
         }, {
+          "in" : "query",
+          "name" : "topic",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "enum" : [ "EDUCATION", "ENVIRONMENT", "TECHNOLOGY", "HEALTH", "TRAVEL", "FAMILY", "WORK", "SOCIETY", "CULTURE", "SCIENCE", "HISTORY", "NATURE", "OTHER" ]
+          }
+        }, {
+          "in" : "query",
+          "name" : "difficulty",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "enum" : [ "EASY", "MEDIUM", "HARD" ]
+          }
+        }, {
           "description" : "Part of the title, in any case",
           "in" : "query",
           "name" : "title",
@@ -30518,11 +30534,54 @@
         },
         "required" : [ "contentId", "state", "title" ]
       },
+      "PackageItemNoteRequest" : {
+        "type" : "object",
+        "properties" : {
+          "group" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Counted from 0 within the part",
+            "maximum" : 100,
+            "minimum" : 0
+          },
+          "part" : {
+            "type" : "string",
+            "description" : "Code of the part, for a test",
+            "example" : "READING_PASSAGE_1",
+            "maxLength" : 60,
+            "minLength" : 0,
+            "pattern" : "[^\\p{Cntrl}\\p{Cs}]*"
+          },
+          "question" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "The number printed in the test",
+            "maximum" : 1000,
+            "minimum" : 1
+          },
+          "text" : {
+            "type" : "string",
+            "maxLength" : 500,
+            "minLength" : 0,
+            "pattern" : "[^\\p{Cntrl}\\p{Cs}]*"
+          }
+        },
+        "required" : [ "text" ]
+      },
       "PackageItemRequest" : {
         "type" : "object",
         "properties" : {
           "data" : {
             "description" : "In the shape of GET /intake/types/{code}"
+          },
+          "notes" : {
+            "type" : "array",
+            "description" : "What a person has to look at, such as an answer you are not sure of. An item with a note is never published together with a whole package",
+            "items" : {
+              "$ref" : "#/components/schemas/PackageItemNoteRequest"
+            },
+            "maxItems" : 50,
+            "minItems" : 0
           },
           "ref" : {
             "type" : "string",
@@ -31335,6 +31394,10 @@
           "description" : {
             "type" : [ "string", "null" ]
           },
+          "difficulty" : {
+            "type" : [ "string", "null" ],
+            "enum" : [ "EASY", "MEDIUM", "HARD" ]
+          },
           "durationSeconds" : {
             "type" : [ "integer", "null" ],
             "format" : "int32"
@@ -31362,9 +31425,13 @@
           },
           "title" : {
             "type" : "string"
+          },
+          "topic" : {
+            "type" : [ "string", "null" ],
+            "enum" : [ "EDUCATION", "ENVIRONMENT", "TECHNOLOGY", "HEALTH", "TRAVEL", "FAMILY", "WORK", "SOCIETY", "CULTURE", "SCIENCE", "HISTORY", "NATURE", "OTHER" ]
           }
         },
-        "required" : [ "at", "description", "durationSeconds", "examCode", "kind", "sections", "sourceRef", "sourceType", "title" ]
+        "required" : [ "at", "description", "difficulty", "durationSeconds", "examCode", "kind", "sections", "sourceRef", "sourceType", "title", "topic" ]
       },
       "Principal" : {
         "type" : "object",
@@ -32813,6 +32880,11 @@
             "minLength" : 0,
             "pattern" : "[^\\x00\\p{Cs}]*"
           },
+          "difficulty" : {
+            "type" : "string",
+            "description" : "Among tests of the same exam. Leave it out when you cannot tell",
+            "enum" : [ "EASY", "MEDIUM", "HARD" ]
+          },
           "durationSeconds" : {
             "type" : "integer",
             "format" : "int32",
@@ -32850,6 +32922,11 @@
             "maxLength" : 200,
             "minLength" : 0,
             "pattern" : "[^\\p{Cntrl}\\p{Cs}]*"
+          },
+          "topic" : {
+            "type" : "string",
+            "description" : "What most of it is about. Leave it out when it has no single topic",
+            "enum" : [ "EDUCATION", "ENVIRONMENT", "TECHNOLOGY", "HEALTH", "TRAVEL", "FAMILY", "WORK", "SOCIETY", "CULTURE", "SCIENCE", "HISTORY", "NATURE", "OTHER" ]
           }
         },
         "required" : [ "examCode", "kind", "sourceType", "title" ]
@@ -33243,6 +33320,12 @@
       "SharedCard" : {
         "type" : "object",
         "properties" : {
+          "antonyms" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
           "collocations" : {
             "type" : "array",
             "items" : {
@@ -33262,17 +33345,42 @@
           "ipa" : {
             "type" : [ "string", "null" ]
           },
+          "level" : {
+            "type" : [ "string", "null" ],
+            "enum" : [ "A1", "A2", "B1", "B2", "C1", "C2" ]
+          },
           "meaningVi" : {
             "type" : "string"
           },
           "partOfSpeech" : {
             "type" : [ "string", "null" ]
           },
+          "sourceRef" : {
+            "type" : [ "string", "null" ]
+          },
+          "sourceSentence" : {
+            "type" : [ "string", "null" ]
+          },
+          "synonyms" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
           "term" : {
             "type" : "string"
+          },
+          "topic" : {
+            "type" : [ "string", "null" ]
+          },
+          "wordFamily" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
           }
         },
-        "required" : [ "collocations", "exampleEn", "exampleVi", "id", "ipa", "meaningVi", "partOfSpeech", "term" ]
+        "required" : [ "antonyms", "collocations", "exampleEn", "exampleVi", "id", "ipa", "level", "meaningVi", "partOfSpeech", "sourceRef", "sourceSentence", "synonyms", "term", "topic", "wordFamily" ]
       },
       "SharedDeckResponse" : {
         "type" : "object",
@@ -34532,6 +34640,10 @@
           "description" : {
             "type" : [ "string", "null" ]
           },
+          "difficulty" : {
+            "type" : [ "string", "null" ],
+            "enum" : [ "EASY", "MEDIUM", "HARD" ]
+          },
           "durationSeconds" : {
             "type" : [ "integer", "null" ],
             "format" : "int32"
@@ -34583,9 +34695,13 @@
           },
           "title" : {
             "type" : "string"
+          },
+          "topic" : {
+            "type" : [ "string", "null" ],
+            "enum" : [ "EDUCATION", "ENVIRONMENT", "TECHNOLOGY", "HEALTH", "TRAVEL", "FAMILY", "WORK", "SOCIETY", "CULTURE", "SCIENCE", "HISTORY", "NATURE", "OTHER" ]
           }
         },
-        "required" : [ "createdBy", "createdByName", "derivedFromTestId", "description", "durationSeconds", "editVersion", "examCode", "id", "kind", "problems", "publishedAt", "sections", "sourceRef", "sourceType", "status", "title" ]
+        "required" : [ "createdBy", "createdByName", "derivedFromTestId", "description", "difficulty", "durationSeconds", "editVersion", "examCode", "id", "kind", "problems", "publishedAt", "sections", "sourceRef", "sourceType", "status", "title", "topic" ]
       },
       "TestDraftSection" : {
         "type" : "object",
@@ -34771,6 +34887,10 @@
           "description" : {
             "type" : [ "string", "null" ]
           },
+          "difficulty" : {
+            "type" : [ "string", "null" ],
+            "enum" : [ "EASY", "MEDIUM", "HARD" ]
+          },
           "durationSeconds" : {
             "type" : "integer",
             "format" : "int32"
@@ -34806,9 +34926,13 @@
           },
           "title" : {
             "type" : "string"
+          },
+          "topic" : {
+            "type" : [ "string", "null" ],
+            "enum" : [ "EDUCATION", "ENVIRONMENT", "TECHNOLOGY", "HEALTH", "TRAVEL", "FAMILY", "WORK", "SOCIETY", "CULTURE", "SCIENCE", "HISTORY", "NATURE", "OTHER" ]
           }
         },
-        "required" : [ "aiGenerated", "coverUrl", "description", "durationSeconds", "examCode", "id", "kind", "publishedAt", "sections", "skills", "title" ]
+        "required" : [ "aiGenerated", "coverUrl", "description", "difficulty", "durationSeconds", "examCode", "id", "kind", "publishedAt", "sections", "skills", "title", "topic" ]
       },
       "TestOverviewSection" : {
         "type" : "object",
@@ -35300,6 +35424,10 @@
             "type" : [ "string", "null" ],
             "description" : "The uploaded picture of its first part with one. Signed; works for one hour"
           },
+          "difficulty" : {
+            "type" : [ "string", "null" ],
+            "enum" : [ "EASY", "MEDIUM", "HARD" ]
+          },
           "durationSeconds" : {
             "type" : "integer",
             "format" : "int32"
@@ -35329,9 +35457,13 @@
           },
           "title" : {
             "type" : "string"
+          },
+          "topic" : {
+            "type" : [ "string", "null" ],
+            "enum" : [ "EDUCATION", "ENVIRONMENT", "TECHNOLOGY", "HEALTH", "TRAVEL", "FAMILY", "WORK", "SOCIETY", "CULTURE", "SCIENCE", "HISTORY", "NATURE", "OTHER" ]
           }
         },
-        "required" : [ "aiGenerated", "coverUrl", "durationSeconds", "examCode", "id", "kind", "publishedAt", "skills", "title" ]
+        "required" : [ "aiGenerated", "coverUrl", "difficulty", "durationSeconds", "examCode", "id", "kind", "publishedAt", "skills", "title", "topic" ]
       },
       "TimerActionRequest" : {
         "type" : "object",
@@ -35811,6 +35943,17 @@
       "VocabItemRequest" : {
         "type" : "object",
         "properties" : {
+          "antonyms" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "maxLength" : 200,
+              "minLength" : 0,
+              "pattern" : "[^\\x00\\p{Cs}]*"
+            },
+            "maxItems" : 20,
+            "minItems" : 0
+          },
           "collocations" : {
             "type" : "array",
             "description" : "Phrases the word is often part of",
@@ -35841,6 +35984,11 @@
             "minLength" : 0,
             "pattern" : "[^\\x00\\p{Cs}]*"
           },
+          "level" : {
+            "type" : "string",
+            "description" : "On the CEFR scale. Leave it out when the source does not say",
+            "enum" : [ "A1", "A2", "B1", "B2", "C1", "C2" ]
+          },
           "meaningVi" : {
             "type" : "string",
             "maxLength" : 1000,
@@ -35853,12 +36001,58 @@
             "minLength" : 0,
             "pattern" : "[^\\x00\\p{Cs}]*"
           },
+          "sourceRef" : {
+            "type" : "string",
+            "description" : "Where that is",
+            "example" : "Book X, test 2, passage 1",
+            "maxLength" : 300,
+            "minLength" : 0,
+            "pattern" : "[^\\x00\\p{Cs}]*"
+          },
+          "sourceSentence" : {
+            "type" : "string",
+            "description" : "The sentence the word was met in, word for word",
+            "maxLength" : 1000,
+            "minLength" : 0,
+            "pattern" : "[^\\x00\\p{Cs}]*"
+          },
+          "synonyms" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "maxLength" : 200,
+              "minLength" : 0,
+              "pattern" : "[^\\x00\\p{Cs}]*"
+            },
+            "maxItems" : 20,
+            "minItems" : 0
+          },
           "term" : {
             "type" : "string",
             "description" : "The English word or phrase",
             "maxLength" : 200,
             "minLength" : 0,
             "pattern" : "[^\\x00\\p{Cs}]*"
+          },
+          "topic" : {
+            "type" : "string",
+            "description" : "In a word or two",
+            "example" : "Environment",
+            "maxLength" : 100,
+            "minLength" : 0,
+            "pattern" : "[^\\x00\\p{Cs}]*"
+          },
+          "wordFamily" : {
+            "type" : "array",
+            "description" : "Words made from the same root, such as decision and decisive for decide",
+            "items" : {
+              "type" : "string",
+              "maxLength" : 200,
+              "minLength" : 0,
+              "pattern" : "[^\\x00\\p{Cs}]*"
+            },
+            "maxItems" : 20,
+            "minItems" : 0
           }
         },
         "required" : [ "meaningVi", "term" ]
@@ -35866,6 +36060,12 @@
       "VocabItemResponse" : {
         "type" : "object",
         "properties" : {
+          "antonyms" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
           "collocations" : {
             "type" : "array",
             "items" : {
@@ -35885,6 +36085,10 @@
           "ipa" : {
             "type" : [ "string", "null" ]
           },
+          "level" : {
+            "type" : [ "string", "null" ],
+            "enum" : [ "A1", "A2", "B1", "B2", "C1", "C2" ]
+          },
           "meaningVi" : {
             "type" : "string"
           },
@@ -35898,11 +36102,32 @@
               "$ref" : "#/components/schemas/ReviewProgress"
             }
           },
+          "sourceRef" : {
+            "type" : [ "string", "null" ]
+          },
+          "sourceSentence" : {
+            "type" : [ "string", "null" ]
+          },
+          "synonyms" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
           "term" : {
             "type" : "string"
+          },
+          "topic" : {
+            "type" : [ "string", "null" ]
+          },
+          "wordFamily" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
           }
         },
-        "required" : [ "collocations", "exampleEn", "exampleVi", "id", "ipa", "meaningVi", "partOfSpeech", "reviews", "term" ]
+        "required" : [ "antonyms", "collocations", "exampleEn", "exampleVi", "id", "ipa", "level", "meaningVi", "partOfSpeech", "reviews", "sourceRef", "sourceSentence", "synonyms", "term", "topic", "wordFamily" ]
       },
       "WaitingDeckResponse" : {
         "type" : "object",

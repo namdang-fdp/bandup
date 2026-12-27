@@ -26,19 +26,20 @@ import { useErrorMessage } from '@/lib/hooks/use-error-message';
 import { updateCard, type VocabCard } from '../api/decks';
 import { useDeckAction } from '../hooks/use-decks';
 import { useToast } from '../hooks/use-toast';
-import { cardSchema, maxLength, toCard, toForm } from '../schemas/deck';
+import {
+    cardDetails,
+    cardSchema,
+    isList,
+    maxLength,
+    toCard,
+    toForm,
+} from '../schemas/deck';
 import { FieldError } from './field-error';
 import { SpeakButton } from './speak-button';
 
-const fields = [
-    'term',
-    'meaningVi',
-    'partOfSpeech',
-    'ipa',
-    'exampleEn',
-    'exampleVi',
-    'collocations',
-] as const;
+const fields = ['term', 'meaningVi', ...cardDetails] as const;
+/** Two of them share a row, and one line is enough. */
+const short: string[] = ['partOfSpeech', 'ipa', 'level', 'topic'];
 
 /** Every field of a card. Mounted only while it is open. */
 export function CardDialog({
@@ -96,8 +97,7 @@ export function CardDialog({
                                 render={({ field }) => (
                                     <FormItem
                                         className={
-                                            name === 'partOfSpeech' ||
-                                            name === 'ipa'
+                                            short.includes(name)
                                                 ? 'content-start'
                                                 : 'content-start sm:col-span-2'
                                         }
@@ -114,9 +114,11 @@ export function CardDialog({
                                             )}
                                         </div>
                                         <FormControl>
-                                            {name === 'term' ||
-                                            name === 'partOfSpeech' ||
-                                            name === 'ipa' ? (
+                                            {isList(name) ? (
+                                                <Textarea {...field} />
+                                            ) : name === 'term' ||
+                                              name === 'sourceRef' ||
+                                              short.includes(name) ? (
                                                 <Input
                                                     maxLength={maxLength[name]}
                                                     autoComplete="off"
@@ -124,11 +126,7 @@ export function CardDialog({
                                                 />
                                             ) : (
                                                 <Textarea
-                                                    maxLength={
-                                                        name === 'collocations'
-                                                            ? undefined
-                                                            : maxLength[name]
-                                                    }
+                                                    maxLength={maxLength[name]}
                                                     {...field}
                                                 />
                                             )}

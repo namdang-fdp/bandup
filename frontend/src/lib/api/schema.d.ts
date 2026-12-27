@@ -8038,9 +8038,29 @@ export interface components {
             state: "DRAFT" | "IN_REVIEW" | "PUBLISHED" | "ARCHIVED";
             title: string;
         };
+        PackageItemNoteRequest: {
+            /**
+             * Format: int32
+             * @description Counted from 0 within the part
+             */
+            group?: number;
+            /**
+             * @description Code of the part, for a test
+             * @example READING_PASSAGE_1
+             */
+            part?: string;
+            /**
+             * Format: int32
+             * @description The number printed in the test
+             */
+            question?: number;
+            text: string;
+        };
         PackageItemRequest: {
             /** @description In the shape of GET /intake/types/{code} */
             data: unknown;
+            /** @description What a person has to look at, such as an answer you are not sure of. An item with a note is never published together with a whole package */
+            notes?: components["schemas"]["PackageItemNoteRequest"][];
             /** @description Your own name for it, unique in the package */
             ref: string;
         };
@@ -8381,6 +8401,8 @@ export interface components {
              */
             at: string;
             description: string | null;
+            /** @enum {string|null} */
+            difficulty: "EASY" | "MEDIUM" | "HARD" | null;
             /** Format: int32 */
             durationSeconds: number | null;
             /** @enum {string} */
@@ -8392,6 +8414,8 @@ export interface components {
             /** @enum {string} */
             sourceType: "OFFICIAL_SAMPLE" | "BOOK" | "COMMUNITY" | "AI_GENERATED" | "CRAWLED";
             title: string;
+            /** @enum {string|null} */
+            topic: "EDUCATION" | "ENVIRONMENT" | "TECHNOLOGY" | "HEALTH" | "TRAVEL" | "FAMILY" | "WORK" | "SOCIETY" | "CULTURE" | "SCIENCE" | "HISTORY" | "NATURE" | "OTHER" | null;
         };
         Principal: {
             /** @enum {string} */
@@ -9093,6 +9117,11 @@ export interface components {
         };
         SaveTestRequest: {
             description?: string;
+            /**
+             * @description Among tests of the same exam. Leave it out when you cannot tell
+             * @enum {string}
+             */
+            difficulty?: "EASY" | "MEDIUM" | "HARD";
             /** Format: int32 */
             durationSeconds?: number;
             /** @enum {string} */
@@ -9104,6 +9133,11 @@ export interface components {
             /** @enum {string} */
             sourceType: "OFFICIAL_SAMPLE" | "BOOK" | "COMMUNITY" | "AI_GENERATED" | "CRAWLED";
             title: string;
+            /**
+             * @description What most of it is about. Leave it out when it has no single topic
+             * @enum {string}
+             */
+            topic?: "EDUCATION" | "ENVIRONMENT" | "TECHNOLOGY" | "HEALTH" | "TRAVEL" | "FAMILY" | "WORK" | "SOCIETY" | "CULTURE" | "SCIENCE" | "HISTORY" | "NATURE" | "OTHER";
         };
         SavedAnswer: {
             /**
@@ -9290,15 +9324,23 @@ export interface components {
             attemptId: string;
         };
         SharedCard: {
+            antonyms: string[];
             collocations: string[];
             exampleEn: string | null;
             exampleVi: string | null;
             /** Format: uuid */
             id: string;
             ipa: string | null;
+            /** @enum {string|null} */
+            level: "A1" | "A2" | "B1" | "B2" | "C1" | "C2" | null;
             meaningVi: string;
             partOfSpeech: string | null;
+            sourceRef: string | null;
+            sourceSentence: string | null;
+            synonyms: string[];
             term: string;
+            topic: string | null;
+            wordFamily: string[];
         };
         SharedDeckResponse: {
             /** @description The uploaded picture. Signed; works for one hour */
@@ -9836,6 +9878,8 @@ export interface components {
             /** Format: uuid */
             derivedFromTestId: string | null;
             description: string | null;
+            /** @enum {string|null} */
+            difficulty: "EASY" | "MEDIUM" | "HARD" | null;
             /** Format: int32 */
             durationSeconds: number | null;
             /**
@@ -9860,6 +9904,8 @@ export interface components {
             /** @enum {string} */
             status: "DRAFT" | "IN_REVIEW" | "PUBLISHED" | "ARCHIVED";
             title: string;
+            /** @enum {string|null} */
+            topic: "EDUCATION" | "ENVIRONMENT" | "TECHNOLOGY" | "HEALTH" | "TRAVEL" | "FAMILY" | "WORK" | "SOCIETY" | "CULTURE" | "SCIENCE" | "HISTORY" | "NATURE" | "OTHER" | null;
         };
         TestDraftSection: {
             content: components["schemas"]["TestDraftSectionContent"];
@@ -9915,6 +9961,8 @@ export interface components {
             /** @description The uploaded picture of its first part with one. Signed; works for one hour */
             coverUrl: string | null;
             description: string | null;
+            /** @enum {string|null} */
+            difficulty: "EASY" | "MEDIUM" | "HARD" | null;
             /** Format: int32 */
             durationSeconds: number;
             /** @enum {string} */
@@ -9928,6 +9976,8 @@ export interface components {
             sections: components["schemas"]["TestOverviewSection"][];
             skills: ("LISTENING" | "READING" | "WRITING" | "SPEAKING")[];
             title: string;
+            /** @enum {string|null} */
+            topic: "EDUCATION" | "ENVIRONMENT" | "TECHNOLOGY" | "HEALTH" | "TRAVEL" | "FAMILY" | "WORK" | "SOCIETY" | "CULTURE" | "SCIENCE" | "HISTORY" | "NATURE" | "OTHER" | null;
         };
         TestOverviewSection: {
             /** Format: int32 */
@@ -10101,6 +10151,8 @@ export interface components {
             aiGenerated: boolean;
             /** @description The uploaded picture of its first part with one. Signed; works for one hour */
             coverUrl: string | null;
+            /** @enum {string|null} */
+            difficulty: "EASY" | "MEDIUM" | "HARD" | null;
             /** Format: int32 */
             durationSeconds: number;
             /** @enum {string} */
@@ -10113,6 +10165,8 @@ export interface components {
             publishedAt: string;
             skills: ("LISTENING" | "READING" | "WRITING" | "SPEAKING")[];
             title: string;
+            /** @enum {string|null} */
+            topic: "EDUCATION" | "ENVIRONMENT" | "TECHNOLOGY" | "HEALTH" | "TRAVEL" | "FAMILY" | "WORK" | "SOCIETY" | "CULTURE" | "SCIENCE" | "HISTORY" | "NATURE" | "OTHER" | null;
         };
         TimerActionRequest: {
             /** @enum {string} */
@@ -10331,28 +10385,57 @@ export interface components {
             quality: "HIGH" | "LOW";
         };
         VocabItemRequest: {
+            antonyms?: string[];
             /** @description Phrases the word is often part of */
             collocations?: string[];
             exampleEn?: string;
             exampleVi?: string;
             ipa?: string;
+            /**
+             * @description On the CEFR scale. Leave it out when the source does not say
+             * @enum {string}
+             */
+            level?: "A1" | "A2" | "B1" | "B2" | "C1" | "C2";
             meaningVi: string;
             partOfSpeech?: string;
+            /**
+             * @description Where that is
+             * @example Book X, test 2, passage 1
+             */
+            sourceRef?: string;
+            /** @description The sentence the word was met in, word for word */
+            sourceSentence?: string;
+            synonyms?: string[];
             /** @description The English word or phrase */
             term: string;
+            /**
+             * @description In a word or two
+             * @example Environment
+             */
+            topic?: string;
+            /** @description Words made from the same root, such as decision and decisive for decide */
+            wordFamily?: string[];
         };
         VocabItemResponse: {
+            antonyms: string[];
             collocations: string[];
             exampleEn: string | null;
             exampleVi: string | null;
             /** Format: uuid */
             id: string;
             ipa: string | null;
+            /** @enum {string|null} */
+            level: "A1" | "A2" | "B1" | "B2" | "C1" | "C2" | null;
             meaningVi: string;
             partOfSpeech: string | null;
             /** @description EN_VI, then VI_EN */
             reviews: components["schemas"]["ReviewProgress"][];
+            sourceRef: string | null;
+            sourceSentence: string | null;
+            synonyms: string[];
             term: string;
+            topic: string | null;
+            wordFamily: string[];
         };
         WaitingDeckResponse: {
             coverTerm: string;
@@ -30037,6 +30120,8 @@ export interface operations {
                 kind?: "FULL" | "SKILL" | "PART";
                 /** @description Tests with at least one part of this skill */
                 skill?: "LISTENING" | "READING" | "WRITING" | "SPEAKING";
+                topic?: "EDUCATION" | "ENVIRONMENT" | "TECHNOLOGY" | "HEALTH" | "TRAVEL" | "FAMILY" | "WORK" | "SOCIETY" | "CULTURE" | "SCIENCE" | "HISTORY" | "NATURE" | "OTHER";
+                difficulty?: "EASY" | "MEDIUM" | "HARD";
                 /** @description Part of the title, in any case */
                 title?: string;
                 /** @description First page is 0; default 0 */

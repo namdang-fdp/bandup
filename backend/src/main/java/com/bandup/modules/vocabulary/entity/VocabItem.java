@@ -3,6 +3,7 @@ package com.bandup.modules.vocabulary.entity;
 import com.bandup.infrastructure.persistence.BaseEntity;
 import com.bandup.modules.vocabulary.enumType.ReviewDirection;
 import com.bandup.modules.vocabulary.enumType.VocabSource;
+import com.bandup.modules.vocabulary.enumType.WordLevel;
 
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Entity;
@@ -51,6 +52,25 @@ public class VocabItem extends BaseEntity {
 
     @JdbcTypeCode(SqlTypes.JSON)
     private List<String> collocations;
+
+    @JdbcTypeCode(SqlTypes.JSON)
+    private List<String> wordFamily = List.of();
+
+    @JdbcTypeCode(SqlTypes.JSON)
+    private List<String> synonyms = List.of();
+
+    @JdbcTypeCode(SqlTypes.JSON)
+    private List<String> antonyms = List.of();
+
+    @Enumerated(EnumType.STRING)
+    private WordLevel level;
+
+    private String topic;
+
+    /** Where the word was met, and in which book or page. */
+    private String sourceSentence;
+
+    private String sourceRef;
 
     @Enumerated(EnumType.STRING)
     private VocabSource source = VocabSource.MANUAL;

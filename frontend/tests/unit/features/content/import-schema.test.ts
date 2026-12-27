@@ -43,6 +43,9 @@ it('names the field that is wrong', () => {
     expect(issues((t) => delete t.kind)).toEqual([
         { path: 'kind', reason: 'missing' },
     ]);
+    expect(issues((t) => (t.topic = 'FOOTBALL'))).toEqual([
+        { path: 'topic', reason: 'value' },
+    ]);
     expect(issues((t) => (t.title = '  '))).toEqual([
         { path: 'title', reason: 'title' },
     ]);

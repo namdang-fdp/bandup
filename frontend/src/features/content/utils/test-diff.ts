@@ -22,6 +22,8 @@ export type FieldName =
     | 'minutes'
     | 'exam'
     | 'source'
+    | 'topic'
+    | 'difficulty'
     | 'instructions'
     | 'passage'
     | 'transcript'
@@ -55,7 +57,7 @@ export type Change = {
 };
 /** Turns codes into words, so an answer reads the same as on the page. */
 export type Names = Record<
-    'answer' | 'type' | 'exam' | 'source',
+    'answer' | 'type' | 'exam' | 'source' | 'topic' | 'difficulty',
     (code: string) => string
 >;
 
@@ -223,6 +225,10 @@ const testNode = (test: Version, names: Names): Node =>
             source: [names.source(test.sourceType), clean(test.sourceRef)]
                 .filter(Boolean)
                 .join(': '),
+            topic: test.topic ? names.topic(test.topic) : '',
+            difficulty: test.difficulty
+                ? names.difficulty(test.difficulty)
+                : '',
         },
     });
 

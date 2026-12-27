@@ -5,8 +5,10 @@ import com.bandup.modules.content.catalog.enumType.MediaKind;
 import com.bandup.modules.content.catalog.enumType.QuestionType;
 import com.bandup.modules.content.catalog.enumType.Skill;
 import com.bandup.modules.content.catalog.enumType.SourceType;
+import com.bandup.modules.content.catalog.enumType.TestDifficulty;
 import com.bandup.modules.content.catalog.enumType.TestKind;
 import com.bandup.modules.content.catalog.enumType.TestStatus;
+import com.bandup.modules.content.catalog.enumType.TestTopic;
 import com.bandup.modules.content.catalog.policy.ExamPolicy.Problem;
 
 import java.math.BigDecimal;
@@ -28,6 +30,8 @@ public record TestDraftResponse(
         @Schema(description = "Send it back with the next save") int editVersion,
         SourceType sourceType,
         @Schema(types = {"string", "null"}) String sourceRef,
+        @Schema(types = {"string", "null"}) TestTopic topic,
+        @Schema(types = {"string", "null"}) TestDifficulty difficulty,
         @Schema(types = {"string", "null"}) UUID derivedFromTestId,
         UUID createdBy,
         @Schema(types = {"string", "null"}) String createdByName,

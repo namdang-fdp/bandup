@@ -21,6 +21,8 @@ const test = (changes: Partial<api.TestSummary> = {}): api.TestSummary => ({
     title: 'Chuyến tàu sớm',
     skills: ['READING'],
     durationSeconds: 3600,
+    topic: null,
+    difficulty: null,
     publishedAt: '2026-12-20T01:00:00Z',
     ...changes,
 });
@@ -73,6 +75,8 @@ it.each([
     expect(tests).toHaveBeenLastCalledWith({
         examCode,
         skill: undefined,
+        topic: undefined,
+        difficulty: undefined,
         title: undefined,
         page: 0,
         size: 24,
@@ -86,6 +90,34 @@ it('filters by skill and takes the skill along to the test', async () => {
         expect.objectContaining({ skill: 'LISTENING' }),
     );
     expect(links()).toContain('/practice/t-1?skill=LISTENING');
+});
+
+it('reads topic and difficulty from the address and shows them', async () => {
+    tests.mockResolvedValue({
+        data: [test({ topic: 'NATURE', difficulty: 'HARD' })],
+        meta: { total: 1 },
+    });
+    await open('/practice?topic=NATURE&difficulty=HARD');
+    expect(tests).toHaveBeenLastCalledWith(
+        expect.objectContaining({ topic: 'NATURE', difficulty: 'HARD' }),
+    );
+    const { topic, difficulty } = messages.content;
+    expect(document.querySelector('li a')?.textContent).toContain(
+        `${topic.NATURE} · ${difficulty.HARD}`,
+    );
+});
+
+it('ignores a topic and a difficulty that do not exist', async () => {
+    await open('/practice?topic=FOOTBALL&difficulty=B2');
+    expect(tests).toHaveBeenLastCalledWith(
+        expect.objectContaining({ topic: undefined, difficulty: undefined }),
+    );
+});
+
+it('says no match when only a topic is chosen', async () => {
+    tests.mockResolvedValue({ data: [], meta: { total: 0 } });
+    await open('/practice?topic=NATURE');
+    expect(text()).toContain(messages.content.list.noMatch);
 });
 
 it('offers to go on with the newest open attempt', async () => {

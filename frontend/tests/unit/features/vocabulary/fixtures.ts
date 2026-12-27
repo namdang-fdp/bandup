@@ -30,6 +30,13 @@ export const card = (
     exampleEn: null,
     exampleVi: null,
     collocations: [],
+    wordFamily: [],
+    synonyms: [],
+    antonyms: [],
+    level: null,
+    topic: null,
+    sourceSentence: null,
+    sourceRef: null,
     reviews: [
         progress('EN_VI', states[0] ?? 'NEW'),
         progress('VI_EN', states[1] ?? 'NEW'),

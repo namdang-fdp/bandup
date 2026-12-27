@@ -4,6 +4,8 @@ import com.bandup.common.config.LargeJson;
 import com.bandup.modules.intake.enumType.SourceKind;
 
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
@@ -14,6 +16,7 @@ import tools.jackson.databind.JsonNode;
 
 import java.util.List;
 
+import com.fasterxml.jackson.annotation.JsonInclude;
 import io.swagger.v3.oas.annotations.media.Schema;
 
 public record SendPackageRequest(
@@ -57,5 +60,30 @@ public record SendPackageRequest(
                     @Schema(
                             description = "In the shape of GET /intake/types/{code}",
                             implementation = Object.class)
-                    JsonNode data) {}
+                    JsonNode data,
+            // Left out when empty: the hash of a package from before there were notes must not
+            // change.
+            @JsonInclude(JsonInclude.Include.NON_EMPTY)
+                    @Size(max = 50)
+                    @Schema(
+                            description =
+                                    "What a person has to look at, such as an answer you are not sure of. An item with a note is never published together with a whole package")
+                    List<@NotNull @Valid Note> notes) {
+        public Item {
+            if (notes == null) notes = List.of();
+        }
+    }
+
+    @Schema(name = "PackageItemNoteRequest")
+    public record Note(
+            @NotBlank @Size(max = 500) @Pattern(regexp = LINE) String text,
+            @Size(max = 60)
+                    @Pattern(regexp = LINE)
+                    @Schema(
+                            description = "Code of the part, for a test",
+                            example = "READING_PASSAGE_1")
+                    String part,
+            @Min(0) @Max(100) @Schema(description = "Counted from 0 within the part") Integer group,
+            @Min(1) @Max(1000) @Schema(description = "The number printed in the test")
+                    Integer question) {}
 }

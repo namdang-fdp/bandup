@@ -41,7 +41,9 @@ import { deckKey, useDeck, useDeckAction } from '../hooks/use-decks';
 import { useToast } from '../hooks/use-toast';
 import {
     blankCard,
+    cardDetails,
     isBlank,
+    isList,
     maxLength,
     rowsSchema,
     toCard,
@@ -348,14 +350,6 @@ function SaveBar({
     );
 }
 
-const details = [
-    'partOfSpeech',
-    'ipa',
-    'exampleEn',
-    'exampleVi',
-    'collocations',
-] as const;
-
 function Row({
     index,
     form: { control, register, setFocus },
@@ -378,7 +372,7 @@ function Row({
     const own = errors.rows?.[index];
     const [opened, open] = useState(false);
     // A mistake must not hide in a closed row.
-    const wrong = details.some((name) => own?.[name]);
+    const wrong = cardDetails.some((name) => own?.[name]);
     const expanded = opened || wrong;
     const row = index + 1;
 
@@ -468,8 +462,8 @@ function Row({
             </div>
             {expanded && (
                 <div className="grid gap-2 max-md:col-start-1 md:col-span-2 md:col-start-2 md:grid-cols-2">
-                    {details.map((name) =>
-                        name === 'collocations' ? (
+                    {cardDetails.map((name) =>
+                        isList(name) ? (
                             <div
                                 key={name}
                                 className="grid gap-1 md:col-span-2"

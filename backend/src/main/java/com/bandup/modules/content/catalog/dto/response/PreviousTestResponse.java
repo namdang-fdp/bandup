@@ -2,7 +2,9 @@ package com.bandup.modules.content.catalog.dto.response;
 
 import com.bandup.modules.content.catalog.enumType.ExamCode;
 import com.bandup.modules.content.catalog.enumType.SourceType;
+import com.bandup.modules.content.catalog.enumType.TestDifficulty;
 import com.bandup.modules.content.catalog.enumType.TestKind;
+import com.bandup.modules.content.catalog.enumType.TestTopic;
 
 import java.time.Instant;
 import java.util.List;
@@ -32,5 +34,7 @@ public record PreviousTestResponse(
             @Schema(types = {"integer", "null"}) Integer durationSeconds,
             SourceType sourceType,
             @Schema(types = {"string", "null"}) String sourceRef,
+            @Schema(types = {"string", "null"}) TestTopic topic,
+            @Schema(types = {"string", "null"}) TestDifficulty difficulty,
             List<TestDraftResponse.Section> sections) {}
 }

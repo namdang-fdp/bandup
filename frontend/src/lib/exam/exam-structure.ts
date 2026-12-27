@@ -12,6 +12,26 @@ export type QuestionType =
     TestDraft['sections'][number]['groups'][number]['questionType'];
 export type Skill = TestDraft['sections'][number]['skill'];
 export type TestKind = TestDraft['kind'];
+export const topics = [
+    'EDUCATION',
+    'ENVIRONMENT',
+    'TECHNOLOGY',
+    'HEALTH',
+    'TRAVEL',
+    'FAMILY',
+    'WORK',
+    'SOCIETY',
+    'CULTURE',
+    'SCIENCE',
+    'HISTORY',
+    'NATURE',
+    'OTHER',
+] as const satisfies TestDraft['topic'][];
+export const difficulties = [
+    'EASY',
+    'MEDIUM',
+    'HARD',
+] as const satisfies TestDraft['difficulty'][];
 type Section = NonNullable<SaveTest['sections']>[number];
 type Group = NonNullable<Section['groups']>[number];
 type Question = NonNullable<Group['questions']>[number];

@@ -4,6 +4,7 @@ import { useTranslations } from 'next-intl';
 import Image from 'next/image';
 import Link from 'next/link';
 import { TestCover } from '@/components/covers/test-cover';
+import { AboutSelect } from '@/components/exam/test-about';
 import { skillLooks } from '@/components/exam/exam-labels';
 import {
     exams,
@@ -17,7 +18,7 @@ import { Card } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Workspace } from '@/components/workspace';
 import { useAccount } from '@/lib/auth/use-account';
-import type { Skill } from '@/lib/exam/exam-structure';
+import { difficulties, topics, type Skill } from '@/lib/exam/exam-structure';
 import type { TestSummary } from '../api/attempts';
 import { useAttemptText } from '../hooks/use-attempt-text';
 import { useAttempts, useTests } from '../hooks/use-attempts';
@@ -75,6 +76,8 @@ function Tests() {
     const filters = useListFilters();
     const { params, title, page, filter } = filters;
     const skill = known(params.get('skill'), skills);
+    const topic = known(params.get('topic'), topics);
+    const difficulty = known(params.get('difficulty'), difficulties);
     const exam =
         params.get('exam') === 'ALL'
             ? undefined
@@ -82,6 +85,8 @@ function Tests() {
     const list = useTests({
         examCode: exam,
         skill,
+        topic,
+        difficulty,
         title: title || undefined,
         page,
         size: pageSize,
@@ -110,6 +115,24 @@ function Tests() {
                 </TabsList>
                 <SearchBar filters={filters} exam={exam} defaultExam={goal} />
             </div>
+            <div className="flex flex-wrap gap-3">
+                <AboutSelect
+                    name="topic"
+                    aria-label={content('field.topic')}
+                    className="bg-card"
+                    value={topic}
+                    none={t('anyTopic')}
+                    onChange={(next) => filter({ topic: next })}
+                />
+                <AboutSelect
+                    name="difficulty"
+                    aria-label={content('field.difficulty')}
+                    className="bg-card"
+                    value={difficulty}
+                    none={t('anyDifficulty')}
+                    onChange={(next) => filter({ difficulty: next })}
+                />
+            </div>
             <TabsContent value={skill ?? 'ALL'} className="grid gap-4">
                 <ListState query={list}>
                     {({ data: tests }) =>
@@ -124,7 +147,7 @@ function Tests() {
                                     </li>
                                 ))}
                             </ul>
-                        ) : title || skill || page ? (
+                        ) : title || skill || topic || difficulty || page ? (
                             <Card className="items-center gap-4 px-6 py-12 text-center">
                                 <p className="text-lg font-bold">
                                     {content('list.noMatch')}
@@ -188,6 +211,9 @@ function TestCard({ test, skill }: { test: TestSummary; skill?: Skill }) {
                     {content('view.minutes', {
                         count: Math.round(test.durationSeconds / 60),
                     })}
+                    {test.topic && ` · ${content(`topic.${test.topic}`)}`}
+                    {test.difficulty &&
+                        ` · ${content(`difficulty.${test.difficulty}`)}`}
                     {test.aiGenerated && ` · ${content('source.AI_GENERATED')}`}
                 </span>
             </span>

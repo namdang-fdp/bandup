@@ -3,6 +3,7 @@ package com.bandup.modules.intake.service.impl;
 import com.bandup.common.exception.ApiException;
 import com.bandup.modules.identity.api.IdentityApi;
 import com.bandup.modules.intake.api.IntakeHandler;
+import com.bandup.modules.intake.api.dto.IntakeCheck;
 import com.bandup.modules.intake.api.dto.IntakeFinding;
 import com.bandup.modules.intake.dto.response.IntakeTypeDetailResponse;
 import com.bandup.modules.intake.dto.response.IntakeTypeResponse;
@@ -158,13 +159,13 @@ public class IntakeTypeServiceImpl implements IntakeTypeService {
 
     @Override
     public <T> List<Checked<T>> check(
-            IntakeHandler<T> handler, boolean submit, List<JsonNode> items) {
+            IntakeHandler<T> handler, IntakeCheck check, List<JsonNode> items) {
         var read = read(handler, items);
         var readable = read.stream().filter(Checked::accepted).map(Checked::data).toList();
         var findings =
                 readable.isEmpty()
                         ? List.<List<IntakeFinding>>of()
-                        : handler.check(submit, readable);
+                        : handler.check(check, readable);
         var result = new ArrayList<Checked<T>>();
         int next = 0;
         for (var item : read)

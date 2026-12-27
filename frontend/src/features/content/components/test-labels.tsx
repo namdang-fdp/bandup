@@ -53,6 +53,8 @@ export function useTestText() {
                 }),
             t(`source.${test.sourceType}`) +
                 (test.sourceRef ? `: ${test.sourceRef}` : ''),
+            test.topic && t(`topic.${test.topic}`),
+            test.difficulty && t(`difficulty.${test.difficulty}`),
         ]
             .filter(Boolean)
             .join(' · ');

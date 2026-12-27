@@ -114,14 +114,14 @@ class BaselineSchemaTest {
                                         List.of("1", "2", "3", "4", "5", "6", "7", "8", "9", "10");
                                 case "community" -> List.of("1", "2", "3", "4", "5", "6", "7");
                                 case "vocabulary" ->
-                                        List.of("1", "2", "3", "4", "5", "6", "7", "8");
+                                        List.of("1", "2", "3", "4", "5", "6", "7", "8", "9");
                                 case "engagement" ->
                                         List.of("1", "2", "3", "4", "5", "6", "7", "8", "9");
                                 case "billing", "room" -> List.of("1", "2", "3", "4", "5");
                                 case "content" ->
                                         List.of(
                                                 "1", "2", "3", "4", "5", "6", "7", "8", "9", "10",
-                                                "11", "12", "13", "14", "15");
+                                                "11", "12", "13", "14", "15", "16");
                                 case "intake" -> List.of("1");
                                 case "analytics" -> List.of("1", "2", "3");
                                 default -> List.of("1");

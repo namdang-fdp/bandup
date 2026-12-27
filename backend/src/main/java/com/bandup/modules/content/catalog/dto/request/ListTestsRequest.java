@@ -2,7 +2,9 @@ package com.bandup.modules.content.catalog.dto.request;
 
 import com.bandup.modules.content.catalog.enumType.ExamCode;
 import com.bandup.modules.content.catalog.enumType.Skill;
+import com.bandup.modules.content.catalog.enumType.TestDifficulty;
 import com.bandup.modules.content.catalog.enumType.TestKind;
+import com.bandup.modules.content.catalog.enumType.TestTopic;
 
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
@@ -16,6 +18,8 @@ public record ListTestsRequest(
         ExamCode examCode,
         TestKind kind,
         @Parameter(description = "Tests with at least one part of this skill") Skill skill,
+        TestTopic topic,
+        TestDifficulty difficulty,
         @Parameter(description = "Part of the title, in any case")
                 @Size(max = 200)
                 @Pattern(regexp = "\\P{Cntrl}*")

@@ -4,7 +4,9 @@ import com.bandup.modules.content.catalog.enumType.ExamCode;
 import com.bandup.modules.content.catalog.enumType.MediaKind;
 import com.bandup.modules.content.catalog.enumType.QuestionType;
 import com.bandup.modules.content.catalog.enumType.SourceType;
+import com.bandup.modules.content.catalog.enumType.TestDifficulty;
 import com.bandup.modules.content.catalog.enumType.TestKind;
+import com.bandup.modules.content.catalog.enumType.TestTopic;
 
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Max;
@@ -31,6 +33,10 @@ public record SaveTestRequest(
         @Min(1) @Max(DAY) Integer durationSeconds,
         @NotNull SourceType sourceType,
         @Size(max = SHORT) @Pattern(regexp = TEXT) String sourceRef,
+        @Schema(description = "What most of it is about. Leave it out when it has no single topic")
+                TestTopic topic,
+        @Schema(description = "Among tests of the same exam. Leave it out when you cannot tell")
+                TestDifficulty difficulty,
         @Size(max = 20) List<@NotNull @Valid Section> sections) {
     /** Postgres stores neither NUL nor half a surrogate pair. */
     private static final String TEXT = "[^\\x00\\p{Cs}]*";

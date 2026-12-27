@@ -16,8 +16,10 @@ import type { ExamCode } from '@/lib/exam/exam-structure';
 export const exams: ExamCode[] = ['VSTEP', 'IELTS'];
 
 /** A value of the address, unless it is not one of the allowed ones. */
-export const known = <T extends string>(value: string | null, allowed: T[]) =>
-    allowed.find((item) => item === value);
+export const known = <T extends string>(
+    value: string | null,
+    allowed: readonly T[],
+) => allowed.find((item) => item === value);
 
 type Filters = ReturnType<typeof useListFilters>;
 
