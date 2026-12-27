@@ -2132,7 +2132,8 @@
             "timeUp": "Time is up for {skill}",
             "timeUpSending": "Handing in your answers. The next step opens by itself.",
             "timeUpOffline": "You are offline. All your answers are saved and will be handed in. This page goes on once you are back online.",
-            "timeUpUnsent": "You are offline and {count, plural, one {# answer was} other {# answers were}} not sent. What is saved will still be handed in. This page goes on once you are back online."
+            "timeUpUnsent": "You are offline and {count, plural, one {# answer was} other {# answers were}} not sent. What is saved will still be handed in. This page goes on once you are back online.",
+            "handInShort": "Hand in"
         },
         "audio": {
             "title": "Listening audio",

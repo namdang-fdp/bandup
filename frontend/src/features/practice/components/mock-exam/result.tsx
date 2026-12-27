@@ -110,14 +110,16 @@ function Scored({
             <Overall result={result} />
             <Card className="gap-0 px-5 py-1 md:px-7">
                 <h2 className="sr-only">{t('result.skills')}</h2>
-                {examSkills.map((skill) => (
-                    <SkillRow
-                        key={skill}
-                        skill={skill}
-                        result={result}
-                        papers={papers}
-                    />
-                ))}
+                <div>
+                    {examSkills.map((skill) => (
+                        <SkillRow
+                            key={skill}
+                            skill={skill}
+                            result={result}
+                            papers={papers}
+                        />
+                    ))}
+                </div>
             </Card>
             {result.speaking.state === 'READY' && (
                 <AccessNote access={result.speaking.access} />

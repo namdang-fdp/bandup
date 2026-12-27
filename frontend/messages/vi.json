@@ -2132,7 +2132,8 @@
             "timeUp": "Hết giờ phần {skill}",
             "timeUpSending": "Đang nộp bài. Trang sẽ tự chuyển sang bước tiếp theo.",
             "timeUpOffline": "Mất mạng. Các câu trả lời đã lưu hết và bài vẫn được nộp. Có mạng lại là trang tự chuyển tiếp.",
-            "timeUpUnsent": "Mất mạng khi còn {count} câu chưa gửi. Những gì đã lưu vẫn được nộp. Có mạng lại là trang tự chuyển tiếp."
+            "timeUpUnsent": "Mất mạng khi còn {count} câu chưa gửi. Những gì đã lưu vẫn được nộp. Có mạng lại là trang tự chuyển tiếp.",
+            "handInShort": "Nộp"
         },
         "audio": {
             "title": "Audio phần Nghe",

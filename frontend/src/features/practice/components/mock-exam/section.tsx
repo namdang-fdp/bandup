@@ -192,6 +192,7 @@ function Taking({
                 <AttemptClock deadlineAt={deadlineAt} />
                 <Button
                     aria-busy={busy}
+                    aria-label={t('handIn', { skill })}
                     disabled={busy}
                     onClick={() => ask(true)}
                     className="shrink-0"
@@ -199,7 +200,7 @@ function Taking({
                     <span className="max-sm:hidden">
                         {t('handIn', { skill })}
                     </span>
-                    <span className="sm:hidden">{attempt('submitShort')}</span>
+                    <span className="sm:hidden">{t('handInShort')}</span>
                 </Button>
             </header>
             <Unsaved {...saving} />
