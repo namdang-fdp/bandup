@@ -5,8 +5,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 import com.bandup.ApiClient.Reply;
 import com.bandup.modules.content.catalog.enumType.Skill;
 import com.bandup.modules.content.catalog.enumType.TestKind;
-import com.bandup.modules.practice.PracticeApiTestBase;
 import com.bandup.modules.practice.event.AttemptSubmittedEvent;
+import com.bandup.modules.practice.speaking.SpeakingTestBase;
 
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -28,7 +28,7 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 
 /** Learners in a whole test. Time passes by moving the clock of the exam back. */
-abstract class MockExamTestBase extends PracticeApiTestBase {
+abstract class MockExamTestBase extends SpeakingTestBase {
     static final String EXAMS = "/mock-exams";
 
     @Autowired ConfigurableApplicationContext context;

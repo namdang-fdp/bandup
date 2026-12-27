@@ -25,7 +25,7 @@ import java.util.List;
 import java.util.Map;
 
 /** Learners with a plan who speak, and a stand-in for ai-service on both sides. */
-abstract class SpeakingTestBase extends PracticeApiTestBase {
+public abstract class SpeakingTestBase extends PracticeApiTestBase {
     protected static final String SESSIONS = "/speaking/sessions";
     protected static final HttpClient HTTP = HttpClient.newHttpClient();
 

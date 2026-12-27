@@ -137,7 +137,7 @@ class MockExamTest extends MockExamTestBase {
         // The usual result shows the three papers.
         var result = read("learner", exam, "/result").data();
         assertThat(result.path("sections")).hasSize(9);
-        assertThat(result.path("ungradedSkills").toString()).isEqualTo("[\"WRITING\"]");
+        assertThat(result.path("ungradedSkills").toString()).isEqualTo("[]");
     }
 
     @Test
@@ -168,7 +168,8 @@ class MockExamTest extends MockExamTestBase {
                                         score.path("skill").asString()
                                                 + " "
                                                 + score.path("rawScore").asInt()))
-                .containsExactly("LISTENING 2", "READING 0");
+                // Two blank essays earn zero: there is nothing AI could look at.
+                .containsExactly("LISTENING 2", "READING 0", "WRITING 0");
     }
 
     @Test
@@ -258,7 +259,7 @@ class MockExamTest extends MockExamTestBase {
                                             + " WHERE attempt_id = ?::uuid AND attempt_section_id IS NULL",
                                     Integer.class,
                                     exam))
-                    .isEqualTo(2);
+                    .isEqualTo(3);
         }
     }
 
