@@ -862,8 +862,6 @@
             "beforeText": "Create a token and use it in place of bup_… below. An AI with the token can only send content and read the results of packages you sent.",
             "address": "Address",
             "toTokens": "Create a token",
-            "tried": "Tried by BandUp",
-            "untried": "Not tried by BandUp",
             "command": "Run this command",
             "copy": "Copy",
             "copied": "Copied",

@@ -862,8 +862,6 @@
             "beforeText": "Tạo một token rồi dùng nó thay cho bup_… ở dưới. AI cầm token chỉ gửi được nội dung và xem kết quả các lô bạn đã gửi.",
             "address": "Địa chỉ",
             "toTokens": "Tạo token",
-            "tried": "BandUp đã thử",
-            "untried": "BandUp chưa thử",
             "command": "Chạy lệnh này",
             "copy": "Chép",
             "copied": "Đã chép",

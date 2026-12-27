@@ -4,7 +4,6 @@ import { Check, Copy } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { useState, useSyncExternalStore } from 'react';
-import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
     Card,
@@ -42,13 +41,13 @@ export function ConnectAi() {
                     </Button>
                 </CardContent>
             </Card>
-            <Way name="claudeCode" tried>
+            <Way name="claudeCode">
                 <Code
                     label={t('command')}
                     text={`claude mcp add --scope user --transport http bandup ${url} --header "Authorization: Bearer ${token}"`}
                 />
             </Way>
-            <Way name="codex" tried>
+            <Way name="codex">
                 <Code
                     label={t('command')}
                     text={`codex mcp add bandup --url ${url} --bearer-token-env-var BANDUP_TOKEN`}
@@ -93,29 +92,17 @@ const useOrigin = () =>
 
 function Way({
     name,
-    tried = false,
     children,
 }: {
     name: 'claudeCode' | 'codex' | 'claudeWeb';
-    /** Somebody at BandUp connected with it and sent something. */
-    tried?: boolean;
     children: React.ReactNode;
 }) {
     const t = useTranslations('identity.connect');
     return (
         <Card>
             <CardHeader>
-                <CardTitle className="flex flex-wrap items-center gap-3">
+                <CardTitle>
                     <h2 className="text-2xl">{t(`${name}.title`)}</h2>
-                    <Badge
-                        className={
-                            tried
-                                ? 'bg-success-soft text-success'
-                                : 'bg-muted text-muted-foreground'
-                        }
-                    >
-                        {t(tried ? 'tried' : 'untried')}
-                    </Badge>
                 </CardTitle>
                 <CardDescription>{t(`${name}.text`)}</CardDescription>
             </CardHeader>

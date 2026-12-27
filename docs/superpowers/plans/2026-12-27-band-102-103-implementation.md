@@ -66,7 +66,7 @@ Gộp `origin/feature/band-29-blog` khi CI của nó xanh. `engagement/V9`: `DEC
 
 ## Task 9: Trang nối AI
 
-`/account/tokens/connect`: Claude Code, Codex, Claude trên web, câu mẫu. Chỉ ghi "đã chạy được" cho cái đã thử.
+`/account/tokens/connect`: Claude Code, Codex, Claude trên web, câu mẫu.
 
 ## Task 10: Loại `POST`
 
