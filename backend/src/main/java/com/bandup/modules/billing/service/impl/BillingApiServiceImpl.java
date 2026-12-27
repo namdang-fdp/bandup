@@ -9,6 +9,7 @@ import com.bandup.modules.billing.entity.Plan;
 import com.bandup.modules.billing.entity.PlanFeature;
 import com.bandup.modules.billing.entity.Subscription;
 import com.bandup.modules.billing.enumType.HoldStatus;
+import com.bandup.modules.billing.enumType.SubscriptionStatus;
 import com.bandup.modules.billing.exception.BillingError;
 import com.bandup.modules.billing.policy.FreeAiPolicy;
 import com.bandup.modules.billing.policy.PlanPolicy;
@@ -17,6 +18,8 @@ import com.bandup.modules.billing.repository.FeatureHoldRepository;
 import com.bandup.modules.billing.repository.FeatureUsageRepository;
 import com.bandup.modules.billing.repository.FreeAiClaimRepository;
 import com.bandup.modules.billing.repository.FreeAiDayRepository;
+import com.bandup.modules.billing.repository.PaymentOrderRepository;
+import com.bandup.modules.billing.repository.SubscriptionRepository;
 import com.bandup.modules.billing.service.SubscriptionService;
 import com.bandup.modules.control.api.ControlApi;
 
@@ -31,9 +34,13 @@ import org.springframework.transaction.annotation.Transactional;
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.time.LocalDate;
+import java.util.Collection;
 import java.util.Collections;
+import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 @Slf4j
 @Service
@@ -41,6 +48,8 @@ import java.util.UUID;
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class BillingApiServiceImpl implements BillingApi {
     SubscriptionService subscriptions;
+    SubscriptionRepository paid;
+    PaymentOrderRepository orders;
     FeatureHoldRepository holds;
     BonusUseRepository bonuses;
     FeatureUsageRepository usages;
@@ -150,6 +159,34 @@ public class BillingApiServiceImpl implements BillingApi {
         if (released && hold.getBonusId() != null) bonuses.giveBack(hold.getBonusId(), now);
         else if (released)
             usages.giveBack(hold.getUserId(), hold.getFeatureCode(), hold.getPeriodStart(), now);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Map<UUID, String> plans(Collection<UUID> userIds) {
+        return running(paid.findByUserIdInAndStatus(userIds, SubscriptionStatus.ACTIVE));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Map<UUID, String> plans() {
+        return running(paid.findByStatus(SubscriptionStatus.ACTIVE));
+    }
+
+    private static Map<UUID, String> running(Collection<Subscription> found) {
+        var now = Instant.now();
+        return found.stream()
+                .filter(subscription -> subscription.isRunning(now))
+                .collect(
+                        Collectors.toMap(
+                                Subscription::getUserId,
+                                subscription -> subscription.getPlan().getCode()));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Set<UUID> buyers(Collection<UUID> userIds) {
+        return orders.findBuyers(userIds);
     }
 
     private FeatureHold known(UUID requestId) {

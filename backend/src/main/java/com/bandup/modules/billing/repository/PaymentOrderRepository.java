@@ -14,8 +14,10 @@ import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 
 import java.time.Instant;
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 
 public interface PaymentOrderRepository extends JpaRepository<PaymentOrder, UUID> {
@@ -51,6 +53,13 @@ public interface PaymentOrderRepository extends JpaRepository<PaymentOrder, UUID
 
     List<PaymentOrder> findByRefundedAtGreaterThanEqualAndRefundedAtLessThan(
             Instant from, Instant to);
+
+    @Query(
+            """
+            SELECT DISTINCT o.userId FROM PaymentOrder o
+            WHERE o.userId IN :userIds AND o.paidAt IS NOT NULL
+            """)
+    Set<UUID> findBuyers(Collection<UUID> userIds);
 
     long countByProblemNotNull();
 
