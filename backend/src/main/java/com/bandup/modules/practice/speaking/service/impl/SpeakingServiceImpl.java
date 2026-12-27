@@ -91,6 +91,7 @@ public class SpeakingServiceImpl implements SpeakingService {
     @Override
     public SpeakingSessionResponse start(UUID actorId, StartSpeakingRequest request) {
         limiter.check(SESSIONS, actorId);
+        content.checkSpeakingSeal(actorId, request.testId());
         // Plans without the whole session have one part to try, once.
         boolean trial =
                 billing.access(actorId, BillingApi.SPEAKING_LIVE)
@@ -194,7 +195,9 @@ public class SpeakingServiceImpl implements SpeakingService {
     @Override
     public RoomTicketResponse ticket(UUID actorId, UUID sessionId, String login) {
         limiter.check(TICKETS, actorId);
-        requireOpen(mine(actorId, sessionId));
+        var asked = mine(actorId, sessionId);
+        requireOpen(asked);
+        checkSeal(asked);
         String loginId = identity.loginId(login);
         String ticket = RoomTicketPolicy.create();
         var expiresAt = Instant.now().plus(RoomTicketPolicy.LIFETIME);
@@ -206,6 +209,12 @@ public class SpeakingServiceImpl implements SpeakingService {
             session.setLoginId(loginId);
         });
         return new RoomTicketResponse(ticket, expiresAt);
+    }
+
+    /** A session of an exam shows nothing before its turn comes, and others show the questions. */
+    private void checkSeal(SpeakingSession session) {
+        if (session.getAttemptSectionId() == null)
+            content.checkSpeakingSeal(session.getUserId(), session.getTestId());
     }
 
     private static void requireOpen(SpeakingSession session) {
@@ -224,7 +233,9 @@ public class SpeakingServiceImpl implements SpeakingService {
     @Override
     @Transactional(readOnly = true)
     public SpeakingSessionResponse get(UUID actorId, UUID sessionId) {
-        return describe(mine(actorId, sessionId));
+        var session = mine(actorId, sessionId);
+        checkSeal(session);
+        return describe(session);
     }
 
     private SpeakingSessionResponse describe(SpeakingSession session) {
