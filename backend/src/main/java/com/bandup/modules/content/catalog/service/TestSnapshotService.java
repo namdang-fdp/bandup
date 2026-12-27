@@ -23,5 +23,5 @@ public interface TestSnapshotService {
     void clear(UUID testId);
 
     /** What a reviewer compares a submitted test with. NOT_FOUND for a draft. */
-    PreviousTestResponse previous(UUID testId);
+    PreviousTestResponse previous(UUID actorId, UUID testId);
 }

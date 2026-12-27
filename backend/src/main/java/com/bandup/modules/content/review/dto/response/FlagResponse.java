@@ -24,7 +24,8 @@ public record FlagResponse(
         FlagReason reason,
         @Schema(
                         types = {"string", "null"},
-                        description = "Plain text of a learner. Null on a test you wrote yourself")
+                        description =
+                                "Plain text of a learner. Null on a test you wrote yourself, or are taking as a mock exam")
                 String note,
         @Schema(description = "A newer version of the test was published") boolean replaced,
         Instant createdAt) {}

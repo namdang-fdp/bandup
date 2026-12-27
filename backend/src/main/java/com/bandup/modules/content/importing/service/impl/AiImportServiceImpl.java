@@ -236,8 +236,8 @@ public class AiImportServiceImpl implements AiImportService {
     }
 
     @Override
-    public TestSourceResponse submittedSource(UUID testId) {
-        drafts.getSubmitted(testId);
+    public TestSourceResponse submittedSource(UUID actorId, UUID testId) {
+        drafts.getSubmitted(actorId, testId);
         return source(testId, file -> null);
     }
 

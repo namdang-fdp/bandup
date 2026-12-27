@@ -83,7 +83,9 @@ public class TestSourceController {
                 responseCode = "503",
                 description = "STORAGE_UNAVAILABLE")
     })
-    public ApiResponse<TestSourceResponse> submitted(@PathVariable UUID testId) {
-        return ApiResponse.ok(imports.submittedSource(testId));
+    public ApiResponse<TestSourceResponse> submitted(
+            @Parameter(hidden = true) @AuthenticationPrincipal Principal actor,
+            @PathVariable UUID testId) {
+        return ApiResponse.ok(imports.submittedSource(actor.id(), testId));
     }
 }

@@ -11,6 +11,7 @@ import com.bandup.modules.content.catalog.enumType.TestStatus;
 import com.bandup.modules.content.catalog.mapper.TestMapper;
 import com.bandup.modules.content.catalog.repository.ExamTestRepository;
 import com.bandup.modules.content.catalog.repository.TestSnapshotRepository;
+import com.bandup.modules.content.catalog.service.ExamSealService;
 import com.bandup.modules.content.catalog.service.TestDraftService;
 import com.bandup.modules.content.catalog.service.TestSnapshotService;
 
@@ -40,6 +41,7 @@ public class TestSnapshotServiceImpl implements TestSnapshotService {
 
     TestSnapshotRepository snapshots;
     ExamTestRepository tests;
+    ExamSealService seals;
     TestDraftService drafts;
     ObjectStorage storage;
     TestMapper mapper;
@@ -67,11 +69,12 @@ public class TestSnapshotServiceImpl implements TestSnapshotService {
 
     @Override
     @Transactional(readOnly = true)
-    public PreviousTestResponse previous(UUID testId) {
+    public PreviousTestResponse previous(UUID actorId, UUID testId) {
         var test =
                 tests.findById(testId)
                         .filter(t -> t.getStatus() != TestStatus.DRAFT)
                         .orElseThrow(() -> new ApiException(CommonError.NOT_FOUND, null));
+        seals.checkUntilSpoken(actorId, testId);
         // While a test is in review, the newest snapshot is the test itself.
         var submission =
                 test.getStatus() != TestStatus.IN_REVIEW
