@@ -3,6 +3,7 @@ package com.bandup.modules.intake;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.bandup.ApiClient.Reply;
+import com.bandup.modules.intake.dto.request.SendPackageRequest;
 import com.bandup.modules.intake.job.PackageUpkeepJob;
 
 import org.junit.jupiter.api.BeforeEach;
@@ -142,6 +143,50 @@ class PackageTest extends IntakeTestBase {
         // Another person may use the same name.
         sent(token("other", false), notes("a", "one"));
         assertThat(packages()).isEqualTo(2);
+    }
+
+    @Test
+    void aNoteOfTheSenderNeedsAPerson() {
+        var request = notes("a", "one", NoteHandler.DOUBTFUL, "three", NoteHandler.REFUSED);
+        for (int i : new int[] {0, 1, 3})
+            ((ObjectNode) request.path("items").path(i))
+                    .putArray("notes")
+                    .addObject()
+                    .put("text", " Not sure of the answer ")
+                    .put("part", "READING_PASSAGE_1")
+                    .put("question", 7);
+        var checked = call("POST", "/intake/check", token, request.toString()).data();
+        assertThat(finding(checked.at("/items/0"))).isEqualTo("SENDER_NOTE");
+        assertThat(checked.at("/items/0/accepted").asBoolean()).isTrue();
+
+        var sent = sent(token, submitted(request));
+        var note = item(sent, "n0").at("/findings/0");
+        assertThat(note.path("code").asString()).isEqualTo("SENDER_NOTE");
+        assertThat(note.path("blocking").asBoolean()).isFalse();
+        assertThat(note.path("text").asString()).isEqualTo("Not sure of the answer");
+        assertThat(note.path("part").asString()).isEqualTo("READING_PASSAGE_1");
+        assertThat(note.path("question").asInt()).isEqualTo(7);
+        assertThat(item(sent, "n0").at("/content/state").asString()).isEqualTo("IN_REVIEW");
+        assertThat(item(sent, "n1").path("findings"))
+                .extracting(one -> one.path("code").asString())
+                .containsExactly("ODD_NOTE", "SENDER_NOTE");
+        assertThat(item(sent, "n2").path("findings")).isEmpty();
+        assertThat(item(sent, "n3").path("findings"))
+                .extracting(one -> one.path("code").asString())
+                .containsExactly("BAD_NOTE", "SENDER_NOTE");
+    }
+
+    @Test
+    void aPackageWithoutNotesIsTheSameAsBeforeThereWereAny() {
+        var item = new SendPackageRequest.Item("one", JSON.createObjectNode(), null);
+        assertThat(JSON.valueToTree(item).propertyNames()).containsExactly("ref", "data");
+        var first = sent(token, notes("a", "one"));
+        var empty = notes("a", "one");
+        ((ObjectNode) empty.path("items").path(0)).putArray("notes");
+        assertThat(sent(token, empty)).isEqualTo(first);
+        ((ObjectNode) empty.path("items").path(0)).withArray("notes").addObject().put("text", "?");
+        assertThat(call("POST", PACKAGES, token, empty.toString()).error())
+                .isEqualTo("SENDER_REF_USED");
     }
 
     @Test

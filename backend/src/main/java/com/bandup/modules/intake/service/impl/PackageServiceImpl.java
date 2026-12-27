@@ -8,6 +8,7 @@ import com.bandup.infrastructure.ratelimit.RateLimiter;
 import com.bandup.modules.identity.api.IdentityApi;
 import com.bandup.modules.intake.api.IntakeHandler;
 import com.bandup.modules.intake.api.dto.IntakeContent;
+import com.bandup.modules.intake.api.dto.IntakeFinding;
 import com.bandup.modules.intake.dto.request.CreateIntakeUploadRequest;
 import com.bandup.modules.intake.dto.request.ListPackagesRequest;
 import com.bandup.modules.intake.dto.request.SendPackageRequest;
@@ -54,6 +55,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 @Service
 @RequiredArgsConstructor
@@ -75,12 +77,14 @@ public class PackageServiceImpl implements PackageService {
         limiter.check(PackagePolicy.CHECKS, senderId);
         var checked = types.check(handler, request.submit(), data(request));
         var result = new ArrayList<PackageCheckResponse.Item>();
-        for (int i = 0; i < checked.size(); i++)
+        for (int i = 0; i < checked.size(); i++) {
+            var item = request.items().get(i);
             result.add(
                     new PackageCheckResponse.Item(
-                            request.items().get(i).ref(),
+                            item.ref(),
                             checked.get(i).accepted(),
-                            responses.toResponses(checked.get(i).findings())));
+                            responses.toResponses(withNotes(checked.get(i).findings(), item))));
+        }
         return new PackageCheckResponse(result);
     }
 
@@ -152,6 +156,24 @@ public class PackageServiceImpl implements PackageService {
         return request.items().stream().map(SendPackageRequest.Item::data).toList();
     }
 
+    /** What the machine found comes first, then what the sender is not sure of. */
+    private static List<IntakeFinding> withNotes(
+            List<IntakeFinding> findings, SendPackageRequest.Item item) {
+        return Stream.concat(
+                        findings.stream(),
+                        item.notes().stream()
+                                .map(note ->
+                                        new IntakeFinding(
+                                                false,
+                                                "SENDER_NOTE",
+                                                note.part(),
+                                                note.group(),
+                                                note.question(),
+                                                note.text().strip(),
+                                                null)))
+                .toList();
+    }
+
     private IntakePackage store(
             UUID senderId,
             Token token,
@@ -187,7 +209,7 @@ public class PackageServiceImpl implements PackageService {
             } else {
                 item.setState(ItemState.REJECTED);
             }
-            item.setFindings(read.get(i).findings());
+            item.setFindings(withNotes(read.get(i).findings(), request.items().get(i)));
             items.save(item);
         }
         items.flush();

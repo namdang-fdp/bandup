@@ -77,6 +77,8 @@ public class PackageJob {
     private <T> void take(
             IntakePackage sent, IntakeHandler<T> handler, IntakeItem item, Checked<T> checked) {
         var findings = new ArrayList<>(checked.findings());
+        // Until now an item holds only the notes of its sender.
+        findings.addAll(item.getFindings());
         if (!checked.accepted()) {
             finish(item, ItemState.REJECTED, findings, null);
             return;
