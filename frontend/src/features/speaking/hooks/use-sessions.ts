@@ -5,6 +5,7 @@ import {
     useQueryClient,
 } from '@tanstack/react-query';
 import { useRouter } from 'next/navigation';
+import { useCallback } from 'react';
 import { planKey } from '@/lib/billing/use-my-plan';
 import {
     cancelSession,
@@ -25,7 +26,7 @@ export const isOpen = ({ status }: Pick<Session, 'status'>) =>
     status === 'CREATED' || status === 'LIVE';
 /** Whether something about it will still change by itself. */
 export const isWaiting = (session: Session) =>
-    session.status === 'LIVE' || session.grading?.status === 'QUEUED';
+    isOpen(session) || session.grading?.status === 'QUEUED';
 
 /** `follow`: asks again until nothing changes any more. */
 export const useSession = (id: string, follow: boolean) =>
@@ -36,6 +37,8 @@ export const useSession = (id: string, follow: boolean) =>
             follow && state.data && isWaiting(state.data) ? 3_000 : false,
         // The links to the recordings work for an hour, and a new one would stop what is playing.
         staleTime: Infinity,
+        // The room still has what it was before the first word.
+        refetchOnMount: follow ? 'always' : true,
         gcTime: 0,
         refetchOnWindowFocus: false,
     });
@@ -59,6 +62,15 @@ export const useSpeakingTest = (id: string | undefined) =>
         queryFn: () => getTest(id!),
         enabled: !!id,
     });
+
+/** After the last word: the result opens in a moment, and it must not show the session as it began. */
+export function useRefreshSession(id: string) {
+    const queries = useQueryClient();
+    return useCallback(() => {
+        void queries.invalidateQueries({ queryKey: one(id) });
+        void queries.invalidateQueries({ queryKey: planKey });
+    }, [queries, id]);
+}
 
 /** Opens a session and goes to its room. */
 export function useStartSession() {

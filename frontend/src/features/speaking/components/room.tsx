@@ -35,7 +35,7 @@ import { cn } from '@/lib/utils';
 import type { Session } from '../api/speaking';
 import { useRoom, type RoomControls } from '../hooks/use-room';
 import { clockText, useSeconds } from '../hooks/use-seconds';
-import { isOpen, useSession } from '../hooks/use-sessions';
+import { isOpen, useRefreshSession, useSession } from '../hooks/use-sessions';
 import type { Card as CardState } from '../room/protocol';
 import { canDraw } from '../stage/support';
 import type { StageHandle } from '../stage/stage';
@@ -628,6 +628,11 @@ function Finish({
     const refunded = reason === 'BUSY' || reason === 'FAILED';
     const open =
         (reason && !refunded) || (room.trouble === 'gone' && !refunded);
+    const refresh = useRefreshSession(session.id);
+    const closed = !!reason || room.trouble === 'gone';
+    useEffect(() => {
+        if (closed) refresh();
+    }, [closed, refresh]);
     useEffect(() => {
         if (!open) return;
         const timer = setTimeout(() => router.replace(next), PAUSE);
