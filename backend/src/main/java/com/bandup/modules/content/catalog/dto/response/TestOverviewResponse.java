@@ -2,7 +2,9 @@ package com.bandup.modules.content.catalog.dto.response;
 
 import com.bandup.modules.content.catalog.enumType.ExamCode;
 import com.bandup.modules.content.catalog.enumType.Skill;
+import com.bandup.modules.content.catalog.enumType.TestDifficulty;
 import com.bandup.modules.content.catalog.enumType.TestKind;
+import com.bandup.modules.content.catalog.enumType.TestTopic;
 
 import java.time.Instant;
 import java.util.List;
@@ -20,6 +22,8 @@ public record TestOverviewResponse(
         Integer durationSeconds,
         List<Skill> skills,
         Instant publishedAt,
+        @Schema(types = {"string", "null"}) TestTopic topic,
+        @Schema(types = {"string", "null"}) TestDifficulty difficulty,
         @Schema(description = "Written by AI, then checked by a person") boolean aiGenerated,
         @Schema(
                         types = {"string", "null"},

@@ -22,6 +22,7 @@ import com.bandup.modules.community.service.PostReviewService;
 import com.bandup.modules.community.service.PostService;
 import com.bandup.modules.intake.api.IntakeHandler;
 import com.bandup.modules.intake.api.dto.IntakeActor;
+import com.bandup.modules.intake.api.dto.IntakeCheck;
 import com.bandup.modules.intake.api.dto.IntakeContent;
 import com.bandup.modules.intake.api.dto.IntakeFinding;
 import com.bandup.modules.intake.api.dto.IntakeUpload;
@@ -101,7 +102,7 @@ public class PostIntakeServiceImpl implements IntakeHandler<SendPostRequest> {
     }
 
     @Override
-    public List<List<IntakeFinding>> check(boolean submit, List<SendPostRequest> items) {
+    public List<List<IntakeFinding>> check(IntakeCheck check, List<SendPostRequest> items) {
         var known = tags.findAll().stream().map(Tag::getSlug).collect(Collectors.toSet());
         var published = published(items.stream().map(SendPostRequest::title).toList());
         var before = new HashSet<String>();
@@ -119,7 +120,7 @@ public class PostIntakeServiceImpl implements IntakeHandler<SendPostRequest> {
                     try {
                         var content = MarkdownPolicy.read(item.markdown());
                         for (var problem : PostServiceImpl.problems(item.title(), content))
-                            findings.add(finding(submit, problem.name(), null, null));
+                            findings.add(finding(check.submit(), problem.name(), null, null));
                     } catch (RefusedMarkdown e) {
                         findings.add(
                                 finding(
@@ -129,7 +130,12 @@ public class PostIntakeServiceImpl implements IntakeHandler<SendPostRequest> {
                                         null));
                     }
                     if (item.tags().isEmpty())
-                        findings.add(finding(submit, PostProblem.TAG_MISSING.name(), null, null));
+                        findings.add(
+                                finding(
+                                        check.submit(),
+                                        PostProblem.TAG_MISSING.name(),
+                                        null,
+                                        null));
                     var title = key(item.title());
                     var copy = published.get(title);
                     if (copy != null) findings.add(finding(copy));

@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { difficulties, topics } from '@/lib/exam/exam-structure';
 import type { SaveTest } from '../api/tests';
 
 /** The limits of SaveTestRequest in Java, which answers 400 without saying which field is wrong. */
@@ -105,5 +106,7 @@ export const importSchema: z.ZodType<SaveTest> = z.object({
     // Only the server says that a test is AI_GENERATED.
     sourceType: z.enum(['OFFICIAL_SAMPLE', 'BOOK', 'COMMUNITY', 'CRAWLED']),
     sourceRef: optional(text(short)),
+    topic: optional(z.enum(topics)),
+    difficulty: optional(z.enum(difficulties)),
     sections: list(section, 20),
 });

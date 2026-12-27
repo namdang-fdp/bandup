@@ -376,6 +376,8 @@ function useNames(): Names {
             type: (code) => t(`type.${code as 'MCQ_SINGLE'}`),
             exam: (code) => t(`changes.scope.${code as 'FULL'}`),
             source: (code) => t(`source.${code as 'BOOK'}`),
+            topic: (code) => t(`topic.${code as 'OTHER'}`),
+            difficulty: (code) => t(`difficulty.${code as 'EASY'}`),
         }),
         [t],
     );

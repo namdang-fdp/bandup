@@ -36,8 +36,9 @@ spring:
           items, check_package, send_package, read_package. In a finding, blocking means the item is
           refused, part, group (from 0) and question (the number printed in the test) say where, and
           text says what. Never invent answers, meanings or sources: leave out what you do not know
-          and tell the person. Files such as recordings cannot be sent here; use POST
-          /api/v1/intake/uploads with the same token. Nothing can be published or deleted here.
+          and tell the person. Say what you are not sure of in the notes of the item. For a recording
+          or a picture call prepare_upload, then send the file yourself. list_packages shows what was
+          sent before. Nothing can be published or deleted here.
   jackson:
     factory:
       constraints:

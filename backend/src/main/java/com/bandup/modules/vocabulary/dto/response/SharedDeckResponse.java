@@ -1,5 +1,7 @@
 package com.bandup.modules.vocabulary.dto.response;
 
+import com.bandup.modules.vocabulary.enumType.WordLevel;
+
 import java.util.List;
 import java.util.UUID;
 
@@ -24,5 +26,12 @@ public record SharedDeckResponse(
             @Schema(types = {"string", "null"}) String ipa,
             @Schema(types = {"string", "null"}) String exampleEn,
             @Schema(types = {"string", "null"}) String exampleVi,
-            List<String> collocations) {}
+            List<String> collocations,
+            List<String> wordFamily,
+            List<String> synonyms,
+            List<String> antonyms,
+            @Schema(types = {"string", "null"}) WordLevel level,
+            @Schema(types = {"string", "null"}) String topic,
+            @Schema(types = {"string", "null"}) String sourceSentence,
+            @Schema(types = {"string", "null"}) String sourceRef) {}
 }

@@ -5,7 +5,9 @@ import com.bandup.modules.content.catalog.enumType.MediaKind;
 import com.bandup.modules.content.catalog.enumType.QuestionType;
 import com.bandup.modules.content.catalog.enumType.Skill;
 import com.bandup.modules.content.catalog.enumType.SourceType;
+import com.bandup.modules.content.catalog.enumType.TestDifficulty;
 import com.bandup.modules.content.catalog.enumType.TestKind;
+import com.bandup.modules.content.catalog.enumType.TestTopic;
 
 import java.math.BigDecimal;
 import java.util.List;
@@ -20,6 +22,8 @@ public record TestContent(
         Integer durationSeconds,
         SourceType sourceType,
         String sourceRef,
+        TestTopic topic,
+        TestDifficulty difficulty,
         List<Section> sections) {
     public record Section(
             UUID id,

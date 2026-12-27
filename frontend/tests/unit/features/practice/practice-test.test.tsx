@@ -36,6 +36,8 @@ const overview = (
     title: 'Chuyến tàu sớm',
     description: null,
     durationSeconds: 9000,
+    topic: null,
+    difficulty: null,
     publishedAt: '2026-12-20T01:00:00Z',
     skills: ['LISTENING', 'READING', 'WRITING', 'SPEAKING'],
     sections: [

@@ -5,6 +5,7 @@ import {
     partsOf,
     shapeOf,
     skeleton,
+    topics,
     slotsOf,
     typesOf,
     type ExamCode,
@@ -136,6 +137,7 @@ export function aiPrompt({ examCode, kind, partCode }: PromptChoice) {
     let number = first;
     const shape = {
         ...test,
+        topic: 'OTHER',
         sections: [
             {
                 partCode,
@@ -175,6 +177,7 @@ KINDS OF QUESTIONS
 ${types.map((type) => `- ${type}: ${rules[type]}`).join('\n')}
 
 "sourceType" is "BOOK" for a book or magazine, "OFFICIAL_SAMPLE" for a sample test published by the exam itself, and "COMMUNITY" for anything else.
+"topic" is what most of the part is about: ${topics.map((topic) => `"${topic}"`).join(', ')}. "OTHER" is for one topic that is not in the list. Leave the field out when the part is about many things.
 
 ${promptEnd}`;
 }

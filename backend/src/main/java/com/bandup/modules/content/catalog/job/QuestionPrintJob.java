@@ -21,8 +21,8 @@ public class QuestionPrintJob {
     DuplicateService duplicates;
 
     @Recurring(id = "content.print-questions", interval = "PT1H")
-    @Job(name = "Print the questions of published tests", retries = 0)
+    @Job(name = "Print the questions of tests", retries = 0)
     public void run() {
-        while (duplicates.printPublished()) {}
+        while (duplicates.printMissing()) {}
     }
 }

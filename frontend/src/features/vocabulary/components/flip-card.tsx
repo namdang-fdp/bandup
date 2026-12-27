@@ -100,8 +100,8 @@ function Prompt({
     );
 }
 
-function Sound({ card: { ipa, partOfSpeech } }: { card: VocabCard }) {
-    const line = [partOfSpeech, ipa].filter(Boolean).join(' · ');
+function Sound({ card: { ipa, partOfSpeech, level } }: { card: VocabCard }) {
+    const line = [partOfSpeech, ipa, level].filter(Boolean).join(' · ');
     return (
         line && (
             <span className="text-muted-foreground max-w-full break-words">
@@ -137,6 +137,40 @@ export function CardAnswer({
             {card.collocations.length > 0 && (
                 <span className="text-muted-foreground max-w-full text-sm break-words">
                     {t('goesWith', { list: card.collocations.join(' · ') })}
+                </span>
+            )}
+            <WordDetails card={card} />
+        </>
+    );
+}
+
+/** Related words and where the word was met. Nothing when the card says neither. */
+export function WordDetails({
+    card,
+}: {
+    card: Pick<
+        VocabCard,
+        'wordFamily' | 'synonyms' | 'antonyms' | 'sourceSentence' | 'sourceRef'
+    >;
+}) {
+    const t = useTranslations('vocabulary.card');
+    const lists = (['wordFamily', 'synonyms', 'antonyms'] as const).filter(
+        (name) => card[name].length > 0,
+    );
+    const source = [card.sourceSentence, card.sourceRef].filter(Boolean);
+    return (
+        <>
+            {lists.map((name) => (
+                <span
+                    key={name}
+                    className="text-muted-foreground max-w-full text-sm break-words"
+                >
+                    {t(`list.${name}`, { list: card[name].join(' · ') })}
+                </span>
+            ))}
+            {source.length > 0 && (
+                <span className="text-muted-foreground max-w-full text-sm break-words whitespace-pre-line">
+                    {t('list.source', { text: source.join(' — ') })}
                 </span>
             )}
         </>

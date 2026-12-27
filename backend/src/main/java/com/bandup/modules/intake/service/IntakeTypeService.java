@@ -1,6 +1,7 @@
 package com.bandup.modules.intake.service;
 
 import com.bandup.modules.intake.api.IntakeHandler;
+import com.bandup.modules.intake.api.dto.IntakeCheck;
 import com.bandup.modules.intake.api.dto.IntakeFinding;
 import com.bandup.modules.intake.dto.response.IntakeTypeDetailResponse;
 import com.bandup.modules.intake.dto.response.IntakeTypeResponse;
@@ -39,5 +40,5 @@ public interface IntakeTypeService {
     <T> List<Checked<T>> read(IntakeHandler<T> handler, List<JsonNode> items);
 
     /** Reads, then asks the module that owns the type. */
-    <T> List<Checked<T>> check(IntakeHandler<T> handler, boolean submit, List<JsonNode> items);
+    <T> List<Checked<T>> check(IntakeHandler<T> handler, IntakeCheck check, List<JsonNode> items);
 }

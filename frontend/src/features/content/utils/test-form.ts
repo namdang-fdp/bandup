@@ -21,6 +21,8 @@ export type TestForm = {
     durationSeconds: number | null;
     sourceType: TestDraft['sourceType'];
     sourceRef: string;
+    topic: TestDraft['topic'];
+    difficulty: TestDraft['difficulty'];
     sections: SectionForm[];
 };
 export type SectionForm = {
@@ -118,6 +120,8 @@ export const toForm = (test: Draft): TestForm => ({
     durationSeconds: test.durationSeconds ?? null,
     sourceType: test.sourceType,
     sourceRef: test.sourceRef ?? '',
+    topic: test.topic ?? null,
+    difficulty: test.difficulty ?? null,
     sections: (test.sections ?? []).map(toSection),
 });
 
@@ -132,6 +136,8 @@ export const toRequest = (form: TestForm): SaveTest => ({
     durationSeconds: form.durationSeconds ?? undefined,
     sourceType: form.sourceType,
     sourceRef: form.sourceRef || undefined,
+    topic: form.topic ?? undefined,
+    difficulty: form.difficulty ?? undefined,
     sections: form.sections.map((section) => ({
         partCode: section.partCode,
         title: section.title || undefined,

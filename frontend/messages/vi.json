@@ -1328,7 +1328,10 @@
             "title": "Tên đề",
             "sourceType": "Đề lấy từ đâu?",
             "sourceRef": "Tên nguồn, không bắt buộc",
-            "sourceRefExample": "Tên sách hoặc trang web"
+            "sourceRefExample": "Tên sách hoặc trang web",
+            "topic": "Chủ đề",
+            "difficulty": "Độ khó",
+            "unsaid": "Không ghi"
         },
         "source": {
             "COMMUNITY": "Tự soạn",
@@ -1336,6 +1339,26 @@
             "OFFICIAL_SAMPLE": "Đề mẫu chính thức",
             "AI_GENERATED": "AI tạo",
             "CRAWLED": "Thu thập"
+        },
+        "topic": {
+            "EDUCATION": "Giáo dục",
+            "ENVIRONMENT": "Môi trường",
+            "TECHNOLOGY": "Công nghệ",
+            "HEALTH": "Sức khoẻ",
+            "TRAVEL": "Du lịch",
+            "FAMILY": "Gia đình",
+            "WORK": "Công việc",
+            "SOCIETY": "Xã hội",
+            "CULTURE": "Văn hoá",
+            "SCIENCE": "Khoa học",
+            "HISTORY": "Lịch sử",
+            "NATURE": "Thiên nhiên",
+            "OTHER": "Chủ đề khác"
+        },
+        "difficulty": {
+            "EASY": "Dễ",
+            "MEDIUM": "Vừa",
+            "HARD": "Khó"
         },
         "validation": {
             "title": "Tên đề cần từ 1 đến 200 ký tự."
@@ -1690,7 +1713,9 @@
                 "answers": "Đáp án",
                 "explanationVi": "Lời giải tiếng Việt",
                 "explanationEn": "Lời giải tiếng Anh",
-                "media": "Audio và ảnh"
+                "media": "Audio và ảnh",
+                "topic": "Chủ đề",
+                "difficulty": "Độ khó"
             }
         },
         "flags": {
@@ -1744,7 +1769,9 @@
             "emptyTitle": "Chưa có đề nào",
             "emptyText": "Đề nào được duyệt là hiện ở đây ngay.",
             "noExam": "Chưa có đề {exam} nào.",
-            "allExams": "Xem mọi kỳ thi"
+            "allExams": "Xem mọi kỳ thi",
+            "anyTopic": "Mọi chủ đề",
+            "anyDifficulty": "Mọi độ khó"
         },
         "marks": "{marks} câu",
         "estimate": "ước tính",
@@ -2896,7 +2923,8 @@
         "errors": {
             "required": "Hãy điền ô này.",
             "long": "Dài quá giới hạn của ô này.",
-            "collocations": "Tối đa 20 cụm, mỗi cụm không quá 200 ký tự."
+            "collocations": "Tối đa 20 cụm, mỗi cụm không quá 200 ký tự.",
+            "level": "Ghi A1, A2, B1, B2, C1 hoặc C2, hay để trống."
         },
         "delete": {
             "deckTitle": "Xoá bộ thẻ này?",
@@ -2963,7 +2991,20 @@
             "exampleEn": "Câu ví dụ",
             "exampleVi": "Dịch câu ví dụ",
             "collocations": "Cụm hay đi kèm, mỗi dòng một cụm",
-            "goesWith": "Hay đi với: {list}"
+            "goesWith": "Hay đi với: {list}",
+            "wordFamily": "Họ từ, mỗi dòng một từ",
+            "synonyms": "Đồng nghĩa, mỗi dòng một từ",
+            "antonyms": "Trái nghĩa, mỗi dòng một từ",
+            "level": "Bậc, từ A1 đến C2",
+            "topic": "Chủ đề",
+            "sourceSentence": "Câu gốc trong bài",
+            "sourceRef": "Lấy từ đâu",
+            "list": {
+                "wordFamily": "Họ từ: {list}",
+                "synonyms": "Đồng nghĩa: {list}",
+                "antonyms": "Trái nghĩa: {list}",
+                "source": "Gặp ở: {text}"
+            }
         },
         "add": {
             "title": "Thêm thẻ",
@@ -5052,6 +5093,8 @@
             "INVALID_REQUEST": "BandUp không nhận mục này. {text}",
             "NOT_PROCESSED": "Không xử lý được trong một ngày. Hãy gửi lại bằng mã lô khác.",
             "DUPLICATE": "Trùng với nội dung đã đăng. {text}",
+            "DUPLICATE_OWN": "Trùng với nội dung bạn đã có. {text}",
+            "SENDER_NOTE": "Người gửi ghi chú: {text}",
             "DUPLICATE_IN_PACKAGE": "Trùng với mục khác trong cùng lô. {text}",
             "DUPLICATE_TERM": "Từ này có nhiều lần trong bộ: {text}",
             "DECK_EMPTY": "Bộ thẻ xin chia sẻ cần có ít nhất một thẻ.",

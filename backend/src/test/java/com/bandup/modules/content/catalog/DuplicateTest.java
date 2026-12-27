@@ -38,9 +38,15 @@ class DuplicateTest extends IntakeTestBase {
                 .path("items");
     }
 
+    private void forgetPrints() {
+        jdbc.update("DELETE FROM content.question_print");
+        jdbc.update("UPDATE content.test SET prints_version = 0");
+    }
+
     @Test
     void findsATestPublishedBeforeTheMigration() {
         String id = stored(reading("Old", 10), "PUBLISHED");
+        forgetPrints();
         assertThat(checked(reading("New", 4)).at("/0/findings")).isEmpty();
         job.run();
         job.run();
@@ -77,6 +83,27 @@ class DuplicateTest extends IntakeTestBase {
                         "{\"submissionId\":\"" + submission + "\"}");
         assertThat(published.status()).isEqualTo(200);
         assertThat(checked(reading("New", 3)).at("/0/findings")).hasSize(1);
+    }
+
+    @Test
+    void tellsTheSenderAboutTheirOwnDraft() {
+        String id =
+                api.send("POST", TESTS, "learner", reading("Mine", 5).toString())
+                        .data()
+                        .path("id")
+                        .asString();
+        var findings = checked(reading("New", 4)).at("/0/findings");
+        assertThat(findings).hasSize(1);
+        assertThat(findings.at("/0/code").asString()).isEqualTo("DUPLICATE_OWN");
+        assertThat(findings.at("/0/blocking").asBoolean()).isFalse();
+        assertThat(findings.at("/0/text").asString()).isEqualTo("4/10 · Mine");
+        assertThat(findings.at("/0/contentId").asString()).isEqualTo(id);
+
+        // A draft from before drafts had prints gets them from the job.
+        forgetPrints();
+        assertThat(checked(reading("New", 4)).at("/0/findings")).isEmpty();
+        job.run();
+        assertThat(checked(reading("New", 4)).at("/0/findings")).hasSize(1);
     }
 
     @Test

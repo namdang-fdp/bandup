@@ -205,6 +205,8 @@ public class TestGenerationJob {
                 plan.minutes() * 60,
                 SourceType.AI_GENERATED,
                 null,
+                null,
+                null,
                 List.of(section));
     }
 

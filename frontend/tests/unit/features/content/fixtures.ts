@@ -26,6 +26,8 @@ export function draft(): TestDraft {
         editVersion: 3,
         sourceType: 'BOOK',
         sourceRef: 'A book',
+        topic: 'HEALTH',
+        difficulty: 'HARD',
         derivedFromTestId: null,
         createdBy: 'author-1',
         createdByName: 'An',

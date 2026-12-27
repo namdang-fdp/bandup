@@ -43,6 +43,11 @@ class SharedDeckTest extends DeckApiTestBase {
     void everybodyReadsASharedDeckAndCopiesItWithoutTheProgress() {
         var full = card("cut down on", "cắt giảm").put("ipa", "/kʌt/").put("exampleEn", "I did.");
         full.putArray("collocations").add("cut down on waste");
+        full.putArray("wordFamily").add("cutback");
+        full.putArray("synonyms").add("reduce");
+        full.putArray("antonyms").add("increase");
+        full.put("level", "B2").put("topic", "Environment");
+        full.put("sourceSentence", "Cities must cut down on it.").put("sourceRef", "Book X");
         var request = deck("Môi trường", "commute", "đi lại").put("description", "Tuần 1");
         request.withArray("items").add(full);
         var deck = created("reviewer", request);
@@ -70,6 +75,15 @@ class SharedDeckTest extends DeckApiTestBase {
         assertThat(copy.path("description").asString()).isEqualTo("Tuần 1");
         assertThat(copy.at("/items/1/collocations/0").asString()).isEqualTo("cut down on waste");
         assertThat(copy.at("/items/1/ipa").asString()).isEqualTo("/kʌt/");
+        for (var card : List.of(read.data().at("/items/1"), copy.at("/items/1"))) {
+            assertThat(card.at("/wordFamily/0").asString()).isEqualTo("cutback");
+            assertThat(card.at("/synonyms/0").asString()).isEqualTo("reduce");
+            assertThat(card.at("/antonyms/0").asString()).isEqualTo("increase");
+            assertThat(card.path("level").asString()).isEqualTo("B2");
+            assertThat(card.path("topic").asString()).isEqualTo("Environment");
+            assertThat(card.path("sourceSentence").asString()).startsWith("Cities must");
+            assertThat(card.path("sourceRef").asString()).isEqualTo("Book X");
+        }
         for (var item : copy.path("items"))
             for (var progress : item.path("reviews"))
                 assertThat(progress.path("state").asString()).isEqualTo("NEW");

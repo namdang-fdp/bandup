@@ -129,6 +129,16 @@ class DeckIntakeTest extends IntakeTestBase {
     }
 
     @Test
+    void aDeckIsNoCopyOfItself() {
+        String token = token("learner", false);
+        var sent = sent(token, with(packageOf("a"), "one", deck("Trees", "oak")));
+        jdbc.update("UPDATE intake.item SET state = 'PENDING', findings = '[]'");
+        packageJob.run(uuid(sent));
+        var again = item(done(token, sent.path("id").asString()), "one");
+        assertThat(again.path("findings")).isEmpty();
+    }
+
+    @Test
     void findsRepeatedWordsAndCopies() {
         String token = token("learner", false);
         var first = submitted(with(packageOf("a"), "one", deck("Trees", "oak", "ash", "elm")));
@@ -150,6 +160,29 @@ class DeckIntakeTest extends IntakeTestBase {
         assertThat(finding(item(sent, "again"))).isEqualTo("DUPLICATE_IN_PACKAGE");
         assertThat(finding(item(sent, "empty"))).isEqualTo("DECK_EMPTY");
         assertThat(item(sent, "empty").path("state").asString()).isEqualTo("REJECTED");
+    }
+
+    @Test
+    void tellsTheSenderAboutTheirOwnDecks() {
+        String token = token("learner", false);
+        sent(token, with(packageOf("a"), "one", deck("My trees", "oak", "ash")));
+        var again = with(packageOf("b"), "two", deck("Wood", "Oak", "ash", "elm"));
+        var finding = item(sent(token, again), "two").at("/findings/0");
+        assertThat(finding.path("code").asString()).isEqualTo("DUPLICATE_OWN");
+        assertThat(finding.path("text").asString()).isEqualTo("2/3 · My trees");
+        assertThat(finding.path("blocking").asBoolean()).isFalse();
+
+        // Somebody else learns nothing about it, and neither does a reviewer.
+        var other = with(packageOf("c"), "three", deck("Wood", "oak", "ash"));
+        assertThat(item(sent(token("learner2", false), other), "three").path("findings")).isEmpty();
+        var asked = submitted(with(packageOf("d"), "four", deck("Wood", "oak", "ash")));
+        assertThat(
+                        call("POST", "/intake/check", token, asked.toString())
+                                .data()
+                                .at("/items/0/findings/0/code")
+                                .asString())
+                .isEqualTo("DUPLICATE_OWN");
+        assertThat(item(sent(token, asked), "four").path("findings")).isEmpty();
     }
 
     @Test

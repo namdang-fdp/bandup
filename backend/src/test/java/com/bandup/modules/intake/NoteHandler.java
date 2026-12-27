@@ -4,6 +4,7 @@ import com.bandup.common.exception.ApiException;
 import com.bandup.common.exception.CommonError;
 import com.bandup.modules.intake.api.IntakeHandler;
 import com.bandup.modules.intake.api.dto.IntakeActor;
+import com.bandup.modules.intake.api.dto.IntakeCheck;
 import com.bandup.modules.intake.api.dto.IntakeContent;
 import com.bandup.modules.intake.api.dto.IntakeFinding;
 import com.bandup.modules.intake.api.dto.IntakeUpload;
@@ -82,7 +83,7 @@ public class NoteHandler implements IntakeHandler<NoteHandler.Note> {
     }
 
     @Override
-    public List<List<IntakeFinding>> check(boolean submit, List<Note> items) {
+    public List<List<IntakeFinding>> check(IntakeCheck check, List<Note> items) {
         return items.stream()
                 .map(note ->
                         switch (note.text()) {

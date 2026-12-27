@@ -16,9 +16,9 @@ headers {
 }
 
 body:json {
-  {"type":"TEST","title":"Sample tests","senderRef":"samples-1","source":{"kind":"COMMUNITY","name":"Own samples","url":null},"submit":false,"items":[{"ref":"one","data":{}}]}
+  {"type":"TEST","title":"Sample tests","senderRef":"samples-1","source":{"kind":"COMMUNITY","name":"Own samples","url":null},"submit":false,"items":[{"ref":"one","data":{},"notes":[{"part":"READING_PASSAGE_1","question":7,"text":"Hard to read"}]}]}
 }
 
 docs {
-  Needs a token. Then read the package until processing is false.
+  Needs a token. Then read the package until processing is false. A note says what a person must look at; leave notes out when there is nothing.
 }
