@@ -68,7 +68,7 @@ function WithProfile({
 }
 
 /** Waits 250ms before it shows, so a quick answer does not flash. */
-function Loading() {
+export function Loading() {
     const t = useTranslations('status');
     return (
         <div

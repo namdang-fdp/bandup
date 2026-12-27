@@ -15,6 +15,13 @@ export function useAccount() {
     return account;
 }
 
+/**
+ * Administrators only manage: they have their own menu and no learner pages. True as well while they
+ * have to sign in again, when they have no permission left.
+ */
+export const isAdmin = (session: Account['session'] | null | undefined) =>
+    !!session?.adminAccess && session.adminAccess !== 'NONE';
+
 /** Set around pages that are open to visitors: null for one, undefined until it is known. */
 export const OpenAccountContext = createContext<Account | null | undefined>(
     undefined,
