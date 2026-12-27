@@ -29,7 +29,8 @@ beforeEach(() => {
         const data =
             config.url === '/admin/features'
                 ? features
-                : config.url === '/admin/settings'
+                : config.url === '/admin/settings' ||
+                    config.url?.endsWith('/people')
                   ? []
                   : {};
         if (config.method !== 'get')
