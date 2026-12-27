@@ -6009,6 +6009,14 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        AccountViewResponse: {
+            /** @description Days with a visit, the oldest first */
+            days: components["schemas"]["ActiveDay"][];
+            devices: components["schemas"]["Device"][];
+            person: components["schemas"]["PersonRowResponse"];
+            /** @description The latest first */
+            stays: components["schemas"]["Stay"][];
+        };
         AchievementsResponse: {
             /** @description Every badge there is, lowest first within its kind */
             badges: components["schemas"]["BadgeProgress"][];
@@ -6023,6 +6031,12 @@ export interface components {
             xpToday: number;
             /** Format: int32 */
             xpTotal: number;
+        };
+        ActiveDay: {
+            /** Format: date */
+            day: string;
+            /** Format: int64 */
+            seconds: number;
         };
         AddCommentRequest: {
             /**
@@ -6265,6 +6279,12 @@ export interface components {
             code?: string;
             details?: unknown;
             message?: string;
+        };
+        ApiResponseAccountViewResponse: {
+            data?: components["schemas"]["AccountViewResponse"];
+            error?: components["schemas"]["ApiError"];
+            meta?: unknown;
+            success?: boolean;
         };
         ApiResponseAchievementsResponse: {
             data?: components["schemas"]["AchievementsResponse"];
@@ -6970,12 +6990,6 @@ export interface components {
         };
         ApiResponsePackageCheckResponse: {
             data?: components["schemas"]["PackageCheckResponse"];
-            error?: components["schemas"]["ApiError"];
-            meta?: unknown;
-            success?: boolean;
-        };
-        ApiResponsePersonResponse: {
-            data?: components["schemas"]["PersonResponse"];
             error?: components["schemas"]["ApiError"];
             meta?: unknown;
             success?: boolean;
@@ -7917,12 +7931,6 @@ export interface components {
             /** @description Shown this once. It cannot be read again */
             token: string;
         };
-        Day: {
-            /** Format: date */
-            day: string;
-            /** Format: int64 */
-            seconds: number;
-        };
         DeckCoverUploadResponse: {
             /** Format: date-time */
             expiresAt: string;
@@ -8023,6 +8031,13 @@ export interface components {
              * @enum {string}
              */
             visibility: "PRIVATE" | "PUBLIC";
+        };
+        Device: {
+            name: string;
+            /** Format: date-time */
+            renewedAt: string;
+            /** Format: date-time */
+            signedInAt: string;
         };
         DueWordResponse: {
             card: components["schemas"]["VocabItemResponse"];
@@ -8805,8 +8820,18 @@ export interface components {
             /** @description As the learner wrote it */
             termVi: string;
         };
+        MoneyDay: {
+            /** Format: date */
+            day: string;
+            /** Format: int32 */
+            orders: number;
+            /** Format: int64 */
+            paidVnd: number;
+            /** Format: int64 */
+            refundedVnd: number;
+        };
         MoneyResponse: {
-            days: components["schemas"]["Day"][];
+            days: components["schemas"]["MoneyDay"][];
             plans: components["schemas"]["PlanPeople"][];
             /** Format: int64 */
             problems: number;
@@ -10801,6 +10826,13 @@ export interface components {
             source: "PLACEMENT" | "REPORTED";
             /** Format: date */
             takenOn: string;
+        };
+        Stay: {
+            page: string;
+            /** Format: int64 */
+            seconds: number;
+            /** Format: date-time */
+            startedAt: string;
         };
         StudyDayResponse: {
             /** Format: date */
@@ -16448,7 +16480,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["ApiResponsePersonResponse"];
+                    "*/*": components["schemas"]["ApiResponseAccountViewResponse"];
                 };
             };
             /** @description Invalid session */
@@ -16457,7 +16489,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["ApiResponsePersonResponse"];
+                    "*/*": components["schemas"]["ApiResponseAccountViewResponse"];
                 };
             };
             /** @description Missing permission */
@@ -16466,7 +16498,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["ApiResponsePersonResponse"];
+                    "*/*": components["schemas"]["ApiResponseAccountViewResponse"];
                 };
             };
             /** @description Unknown user */
@@ -16475,7 +16507,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["ApiResponsePersonResponse"];
+                    "*/*": components["schemas"]["ApiResponseAccountViewResponse"];
                 };
             };
             /** @description RATE_LIMITED with details.retryAfterSeconds */
@@ -16484,7 +16516,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["ApiResponsePersonResponse"];
+                    "*/*": components["schemas"]["ApiResponseAccountViewResponse"];
                 };
             };
         };
