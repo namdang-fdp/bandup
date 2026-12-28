@@ -75,7 +75,6 @@ export function AlertsPage() {
                             'ALERT_SLOW_MS',
                             'ALERT_JOBS',
                             'ALERT_SIGN_INS',
-                            'SPEECH_HOURS',
                             'ALERT_SPEECH_PERCENT',
                             'ALERT_CALL_PERCENT',
                         ]}
@@ -102,6 +101,7 @@ const pages: Partial<Record<Alert['kind'], string>> = {
     AI_MONEY: '/admin/money',
     CALL_GB: '/admin/money',
     SPEECH_HOURS: '/admin/money',
+    SPEECH_MONEY: '/admin/money',
     ERRORS: '/admin/system',
     SLOW_ROUTE: '/admin/traffic',
     JOBS: '/admin/system',
@@ -119,7 +119,9 @@ function Alerts({ alerts }: { alerts: Alert[] }) {
             return known ? service(`name.${known}`) : subject;
         }
         // The others name the month or the program, which the title says already.
-        return ['SLOW_ROUTE', 'PAYMENT', 'AI_MONEY'].includes(kind)
+        return ['SLOW_ROUTE', 'PAYMENT', 'AI_MONEY', 'SPEECH_MONEY'].includes(
+            kind,
+        )
             ? subject
             : null;
     };

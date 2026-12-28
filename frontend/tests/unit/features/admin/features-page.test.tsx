@@ -21,18 +21,21 @@ const feature = (code: string, level: string, more: object = {}) => ({
 const wait = () => new Promise((resolve) => setTimeout(resolve, 20));
 let sent: { url?: string; data: unknown }[];
 let features: object[];
+let settings: object[];
 
 beforeEach(() => {
     sent = [];
+    settings = [];
     document.elementFromPoint = () => null;
     apiClient.defaults.adapter = async (config) => {
         const data =
             config.url === '/admin/features'
                 ? features
-                : config.url === '/admin/settings' ||
-                    config.url?.endsWith('/people')
-                  ? []
-                  : {};
+                : config.url === '/admin/settings'
+                  ? settings
+                  : config.url?.endsWith('/people')
+                    ? []
+                    : {};
         if (config.method !== 'get')
             sent.push({ url: config.url, data: JSON.parse(config.data) });
         return {
@@ -85,4 +88,22 @@ it('sends the new level of a feature and asks who may use it', async () => {
     expect(document.querySelector('[role=dialog]')?.textContent).toContain(
         text.peopleHint,
     );
+});
+
+it('has the limits of both Azure Speech keys', async () => {
+    features = [feature('AI', 'EVERYONE', { parent: null, personal: false })];
+    settings = [
+        { code: 'SPEECH_HOURS', amount: 2, min: 1, max: 1000 },
+        { code: 'SPEECH_PAID_USD', amount: 10, min: 0, max: 10000 },
+        { code: 'SPEECH_PAID_SHADOWING_USD', amount: 7, min: 0, max: 10000 },
+    ];
+    await screen.render(<FeaturesPage />);
+    await act(wait);
+    const limits = messages.admin.limit.name;
+    for (const name of [
+        limits.SPEECH_HOURS,
+        limits.SPEECH_PAID_USD,
+        limits.SPEECH_PAID_SHADOWING_USD,
+    ])
+        expect(document.body.textContent).toContain(name);
 });
