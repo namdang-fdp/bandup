@@ -212,7 +212,18 @@ async def test_a_frozen_database_does_not_hang_the_caller(
 
 async def test_real_prices(ledger: Ledger) -> None:
     found = await ledger.prices(
-        [FOUNDRY, GROQ, CLOUDFLARE, "azure-speech:stt", "azure-speech:tts-neural"]
+        [
+            FOUNDRY,
+            GROQ,
+            CLOUDFLARE,
+            "azure-speech:stt",
+            "azure-speech:tts-neural",
+            "aws:transcribe",
+            "groq:whisper-large-v3",
+            "azure-speech-s0:stt",
+            "azure-speech-s0:pronunciation",
+            "azure-speech-s0:tts-neural",
+        ]
     )
     assert {
         target: (
@@ -229,6 +240,12 @@ async def test_real_prices(ledger: Ledger) -> None:
         CLOUDFLARE: ("TOKEN", 0, None, 0),
         "azure-speech:stt": ("SECOND", 0, None, 0),
         "azure-speech:tts-neural": ("CHARACTER", 0, None, 0),
+        "aws:transcribe": ("SECOND", Decimal("116.666667"), None, 0),
+        "groq:whisper-large-v3": ("SECOND", 0, None, 0),
+        # The paid key: 1 USD per hour, 1.30 with intonation, 15 USD per million characters.
+        "azure-speech-s0:stt": ("SECOND", Decimal("277.777778"), None, 0),
+        "azure-speech-s0:pronunciation": ("SECOND", Decimal("361.111111"), None, 0),
+        "azure-speech-s0:tts-neural": ("CHARACTER", 15, None, 0),
     }
 
 
