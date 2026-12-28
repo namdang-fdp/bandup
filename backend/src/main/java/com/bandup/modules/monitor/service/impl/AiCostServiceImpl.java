@@ -88,9 +88,9 @@ public class AiCostServiceImpl implements AiCostService {
     @Override
     public FreeTierResponse freeTier() {
         var calls = rooms.callUse();
-        Long speech;
+        SpeechUse speech;
         try {
-            speech = SpeechUse.of(ai, Instant.now()).freeSeconds();
+            speech = SpeechUse.of(ai, Instant.now());
         } catch (AiUnavailableException e) {
             speech = null;
         }
@@ -99,10 +99,12 @@ public class AiCostServiceImpl implements AiCostService {
                 calls.bytes(),
                 calls.videoCap(),
                 calls.audioCap(),
-                speech,
+                speech == null ? null : speech.freeSeconds(),
                 control.amount(ControlApi.SPEECH_HOURS)
                         .map(hours -> hours.multiply(BigDecimal.valueOf(3600)).longValue())
-                        .orElse(0L));
+                        .orElse(0L),
+                speech == null ? null : speech.paidUsd(),
+                control.amount(ControlApi.SPEECH_PAID_USD).orElse(BigDecimal.ZERO));
     }
 
     private static <T> T asked(Supplier<T> question) {

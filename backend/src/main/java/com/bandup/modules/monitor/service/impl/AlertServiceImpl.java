@@ -75,6 +75,7 @@ public class AlertServiceImpl implements AlertService {
         update(AlertKind.AI_MONEY, this::money);
         update(AlertKind.CALL_GB, this::gigabytes);
         update(AlertKind.SPEECH_HOURS, this::speech);
+        update(AlertKind.SPEECH_MONEY, this::speechMoney);
         update(AlertKind.ERRORS, this::errors);
         update(AlertKind.SLOW_ROUTE, this::slow);
         update(AlertKind.JOBS, this::failedJobs);
@@ -101,9 +102,14 @@ public class AlertServiceImpl implements AlertService {
                 else alert.setClosedAt(now);
             }
             for (var finding : found)
-                if (open.add(finding.subject()))
+                if (open.add(finding.subject()) && !told(kind, finding.subject()))
                     alerts.save(opened(kind, finding.subject(), finding.detail(), now));
         });
+    }
+
+    /** The sum can fall again when an unclear call turns out to be cheap. That is no news. */
+    private boolean told(AlertKind kind, String subject) {
+        return kind == AlertKind.SPEECH_MONEY && alerts.existsByKindAndSubject(kind, subject);
     }
 
     private static Alert opened(AlertKind kind, String subject, String detail, Instant now) {
@@ -166,7 +172,28 @@ public class AlertServiceImpl implements AlertService {
         return List.of(
                 new Finding(
                         YearMonth.from(VietnamPolicy.day(now)).toString(),
-                        "%s / %s h".formatted(hours, free.stripTrailingZeros().toPlainString())));
+                        "%s / %s h".formatted(hours, plain(free))));
+    }
+
+    /** Both limits of the paid key: for repeated sentences, and for everything. */
+    private List<Finding> speechMoney() {
+        var most = setting(ControlApi.SPEECH_PAID_USD);
+        var shadowing = setting(ControlApi.SPEECH_PAID_SHADOWING_USD);
+        if (!ai.configured() || most == null || shadowing == null || most.signum() <= 0)
+            return List.of();
+        var now = Instant.now();
+        var spent = SpeechUse.of(ai, now).paidUsd();
+        return Stream.of(shadowing.min(most), most)
+                .filter(cap -> cap.signum() > 0 && spent.compareTo(cap) >= 0)
+                .map(cap ->
+                        new Finding(
+                                YearMonth.from(VietnamPolicy.day(now)) + " " + plain(cap) + " USD",
+                                "%s / %s USD".formatted(round(spent), round(most))))
+                .toList();
+    }
+
+    private static String plain(BigDecimal amount) {
+        return amount.stripTrailingZeros().toPlainString();
     }
 
     private List<Finding> errors() {
