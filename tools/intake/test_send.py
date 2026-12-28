@@ -47,7 +47,9 @@ class FakeBandUp:
             def do_POST(self):
                 raw = self.rfile.read(int(self.headers["Content-Length"]))
                 if self.path == "/storage":
-                    fake.uploads[-1].update(bytes=raw, token=self.headers["Authorization"])
+                    fake.uploads[-1].update(
+                        bytes=raw, token=self.headers["Authorization"], agent=self.headers["User-Agent"]
+                    )
                     self.send_response(204)
                     return self.end_headers()
                 fake.seen.append(self.headers)
@@ -135,6 +137,7 @@ class Send(unittest.TestCase):
         self.assertEqual(upload["request"], {"type": "TEST", "kind": "AUDIO", "contentType": "audio/mpeg"})
         self.assertIn(b"sound", upload["bytes"])
         self.assertIsNone(upload["token"])
+        self.assertNotIn("Python", upload["agent"])
 
     def test_a_lesson_names_its_files_by_field(self):
         for name in ("one.json", "two.json", "a.mp3"):
