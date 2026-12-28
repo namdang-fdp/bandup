@@ -1,8 +1,8 @@
 """Sends one clip to Amazon Transcribe and to Whisper on Groq. CI never runs it.
 
 A minute of sound costs 0.007 USD at AWS and nothing on the free tier of Groq. The app only
-asks Groq when AWS fails, so this is how to see that Groq works too. Run from ai-service/ with the real-mode
-variables of .env.example and a migrated database:
+asks Groq when AWS fails, so this is how to see that Groq works too. Run from ai-service/ with the
+real-mode variables of .env.example and a migrated database:
     uv run python tests/live_transcribers.py clip.mp3
 """
 

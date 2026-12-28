@@ -123,7 +123,10 @@ async def rows(engine: AsyncEngine) -> list[Any]:
 @pytest.fixture
 async def priced(engine: AsyncEngine) -> AsyncIterator[AsyncEngine]:
     """The paid tier, which costs 15 USD for a million characters."""
-    price = "UPDATE ai_cost.price SET input_per_million = {} WHERE model = 'tts-neural'"
+    price = (
+        "UPDATE ai_cost.price SET input_per_million = {}"
+        " WHERE provider = 'azure-speech' AND model = 'tts-neural'"
+    )
     async with engine.begin() as db:
         await db.execute(text(price.format(15)))
     yield engine
