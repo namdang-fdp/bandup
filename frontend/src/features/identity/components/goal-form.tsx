@@ -20,7 +20,7 @@ import { IdentityForm } from './form-fields';
 import { GoalFields } from './goal-fields';
 import { LocaleSwitcher } from './locale-switcher';
 
-/** One question right after signing up. No menu, nothing else to look at. */
+/** One question. No menu, nothing else to look at. */
 export function GoalForm() {
     const t = useTranslations('identity');
     const toast = useToast();

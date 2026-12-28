@@ -2,15 +2,18 @@
 
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { useEffect, type ReactNode } from 'react';
 import { Bu } from '@/components/bu';
 import { Sticker } from '@/components/sticker';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Workspace } from '@/components/workspace';
+import { nextWelcome } from '@/lib/auth/profile';
 import { takeReturn } from '@/lib/auth/social';
 import { useAccount } from '@/lib/auth/use-account';
 import { daysUntil, fromIsoDate } from '@/lib/dates';
+import { Loading } from './session-gate';
 
 /**
  * Where the learner lands: how it is going and what to do next, at a glance. The grid follows its
@@ -35,11 +38,16 @@ export function HomePage({
 }) {
     const t = useTranslations('home');
     const identity = useTranslations('identity');
-    const { displayName, targetExam, targetLevel } = useAccount().profile;
+    const { profile } = useAccount();
+    const { displayName, targetExam, targetLevel } = profile;
+    const router = useRouter();
+    const isNew = !!nextWelcome(profile);
     useEffect(() => {
         const page = takeReturn();
         if (page) location.replace(page);
-    }, []);
+        else if (isNew) router.replace('/welcome');
+    }, [isNew, router]);
+    if (isNew) return <Loading />;
     return (
         <Workspace
             wide

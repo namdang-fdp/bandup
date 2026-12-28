@@ -5922,5 +5922,262 @@
             "shown": "Announced",
             "shownText": "Everybody sees it within seconds."
         }
+    },
+    "welcome": {
+        "name": "Getting started",
+        "back": "Back",
+        "skip": "Skip",
+        "next": "Continue",
+        "home": "Go to the home page",
+        "progress": "Step {step} of {count}",
+        "exam": {
+            "line": "Hi {name}, I'm Bu!",
+            "title": "Which exam are you preparing for?"
+        },
+        "level": {
+            "line": "A clear goal makes studying easier.",
+            "title": "What level do you want to reach?"
+        },
+        "habit": {
+            "line": "Pick something you can keep up."
+        },
+        "start": {
+            "line": "Knowing where you stand makes it easier to choose.",
+            "title": "Where are you now?",
+            "TEST": {
+                "title": "Quick test",
+                "text": "{skills}, about {minutes} minutes, not timed"
+            },
+            "SCORES": {
+                "title": "I have old exam scores",
+                "text": "Enter scores from the last 2 years"
+            },
+            "LATER": {
+                "title": "Later",
+                "text": "Start studying right away"
+            }
+        },
+        "task": {
+            "line": "All done! Let's begin.",
+            "choosing": "Bu is choosing something for you",
+            "WEAKEST": {
+                "title": "Let's start with {skill}!",
+                "text": "This is your lowest score.",
+                "open": "See {skill} tests"
+            },
+            "SPEAKING": {
+                "title": "Let's start with Speaking!",
+                "text": "This is your lowest score.",
+                "open": "Go to the speaking room"
+            },
+            "MOCK_EXAM": {
+                "title": "Let's try a mock exam!",
+                "text": "{days, plural, =0 {Your exam is today.} one {Your exam is in # day.} other {Your exam is in # days.}} Sit a whole one to see where you stand.",
+                "open": "Choose a mock exam"
+            },
+            "READING": {
+                "title": "Let's try a Reading test!",
+                "text": "You see the right answers with explanations as soon as you submit.",
+                "open": "See Reading tests"
+            },
+            "DECKS": {
+                "title": "Let's get your first word deck!",
+                "text": "Your first few words take only minutes.",
+                "open": "See the decks"
+            }
+        }
+    },
+    "intro": {
+        "show": "See the introduction",
+        "close": "Close",
+        "skip": "Skip",
+        "next": "Next",
+        "start": "Start",
+        "picture": "Picture {number} of {count}",
+        "PRACTICE": {
+            "answer": {
+                "title": "Get one wrong, understand it right away",
+                "text": "Submit and you see the right answers with explanations."
+            },
+            "sure": {
+                "title": "Find what you were sure of but got wrong",
+                "text": "These are the mix-ups you do not notice yourself. Look at them first."
+            },
+            "essay": {
+                "title": "Bu corrects your essay line by line",
+                "text": "You get an estimated score, four criteria and a better version."
+            }
+        },
+        "MOCK_EXAM": {
+            "whole": {
+                "title": "Sit the whole exam",
+                "text": "Listening, Reading, Writing, Speaking. The real order, the real times, and a clock that does not stop."
+            },
+            "level": {
+                "title": "Find out which level you are at",
+                "text": "Four scores become one overall score and an estimated level, before the real exam."
+            }
+        },
+        "LISTENING": {
+            "dictation": {
+                "title": "See exactly which words your ear misses",
+                "text": "Listen to a sentence and type it. Wrong words turn red, with the right ones beside them."
+            },
+            "shadowing": {
+                "title": "Fix your pronunciation sound by sound",
+                "text": "Repeat after the model. Bu shows which sound is off and how to shape your mouth for it."
+            }
+        },
+        "SPEAKING": {
+            "examiner": {
+                "title": "Sit face to face with an examiner",
+                "text": "The examiner asks out loud, listens to your answer and asks on."
+            },
+            "places": {
+                "title": "Pick a room, pick a voice, walk in",
+                "text": "Get used to many English accents before you meet the real examiner."
+            },
+            "better": {
+                "title": "Know what to fix as soon as you finish",
+                "text": "You get an estimated score on five criteria, and your own sentences said better."
+            }
+        },
+        "REVIEW": {
+            "curve": {
+                "title": "Words come back just before you forget them",
+                "text": "Each time you remember, the next review moves further away. Less reviewing, longer memory."
+            },
+            "both": {
+                "title": "Know it when you see it, and use it yourself",
+                "text": "See the word and recall the meaning. See the meaning and type the word."
+            }
+        },
+        "DECKS": {
+            "library": {
+                "title": "Take a deck and start right away",
+                "text": "The library has decks on many topics. Save one and it is yours to edit."
+            },
+            "match": {
+                "title": "One deck, six ways to study",
+                "text": "Flip, choose, type, fill the gap, test yourself, and match pairs against the clock."
+            },
+            "paste": {
+                "title": "Already have a word list? Just paste it",
+                "text": "Copy two columns from Excel or Google Sheets. Each row becomes a card."
+            }
+        },
+        "IDEAS": {
+            "swap": {
+                "title": "Stuck for a word? Write it in Vietnamese",
+                "text": "Get your whole idea down first. Bu replaces each spot with English that fits."
+            },
+            "up": {
+                "title": "The same idea, one level up",
+                "text": "See your sentence at your target level, then one level higher."
+            },
+            "again": {
+                "title": "Next time you will not be stuck",
+                "text": "Save the missing words as cards, write again, and see yourself use them."
+            }
+        },
+        "ROOMS": {
+            "together": {
+                "title": "Study together from anywhere",
+                "text": "One shared focus timer, with group calls and chat.",
+                "textNoCalls": "One shared focus timer, with a task list and chat."
+            },
+            "places": {
+                "title": "Change your study spot in a second",
+                "text": "Turn on the rain, pick a view, or use your own picture."
+            },
+            "plans": {
+                "title": "A shared plan is harder to skip",
+                "text": "Plan study times together and see who studied most this week."
+            }
+        },
+        "LEAGUE": {
+            "race": {
+                "title": "A new race every week",
+                "text": "Groups of up to 30 people. The top fifth moves up."
+            },
+            "divisions": {
+                "title": "From Bronze to Silver, then Gold",
+                "text": "Ranks are settled when the week ends. Your friends have a board of their own."
+            },
+            "xp": {
+                "title": "Every word and every sentence earns XP",
+                "text": "Wrong answers earn XP too. Up to 200 XP a day."
+            }
+        },
+        "scene": {
+            "you": "You",
+            "score": "Estimated score",
+            "why": "Explanation",
+            "reason": "Paragraph 2 says <mark>the sea air helped her breathe</mark>. They moved for their daughter's health, not for work.",
+            "sure": "Sure but wrong",
+            "criteria": {
+                "task": "Task fulfilment",
+                "order": "Organization",
+                "words": "Vocabulary",
+                "grammar": "Grammar",
+                "sounds": "Pronunciation",
+                "flow": "Fluency",
+                "content": "Developing ideas"
+            },
+            "minutes": "{count} min",
+            "level": "Level 4 (B2)",
+            "heard": "<b>9/10</b> words right",
+            "model": "Model",
+            "sound": "<word>means</word> you said <bad>/ɪ/</bad> it needs <good>/iː/</good>",
+            "mouth": "This sound is long: stretch your lips as if you were smiling, and hold it a little longer.",
+            "part": "Part 1",
+            "listening": "Listening to you",
+            "rooms": {
+                "exam": "Exam room",
+                "library": "Library",
+                "cafe": "Café"
+            },
+            "voices": {
+                "GB": "British",
+                "US": "American",
+                "AU": "Australian",
+                "CA": "Canadian",
+                "IN": "Indian"
+            },
+            "said": "You said",
+            "better": "Said better",
+            "days3": "3 days",
+            "days11": "11 days",
+            "month": "1 month",
+            "onTime": "Reviewed in time",
+            "once": "Learned only once",
+            "type": "Type the English word",
+            "right": "That's right",
+            "seconds": "Done in <b>12.4</b> seconds",
+            "wrote": "You wrote",
+            "sample": "Sample at B2",
+            "up": "Up to C1",
+            "first": "First time",
+            "second": "Written again",
+            "unstuck": "This time you were not stuck",
+            "focus": "Focusing",
+            "places": {
+                "ha-long": "Ha Long Bay",
+                "da-lat": "Da Lat",
+                "trang-an": "Trang An",
+                "sai-gon": "Saigon",
+                "phu-yen": "Phu Yen"
+            },
+            "plan": "Study plan",
+            "planName": "Reading on Thursday evening",
+            "planTime": "8 pm, every week",
+            "planMail": "You will be reminded",
+            "xp": {
+                "card": "Review a word card",
+                "sentence": "Type or say a sentence",
+                "question": "Answer a Listening or Reading question",
+                "essay": "Submit an essay"
+            }
+        }
     }
 }

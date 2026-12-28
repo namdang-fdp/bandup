@@ -22,7 +22,7 @@ class BaselineSchemaTest {
     private static final Map<String, Integer> TABLES =
             Map.ofEntries(
                     Map.entry("control", 5),
-                    Map.entry("identity", 8),
+                    Map.entry("identity", 9),
                     Map.entry("intake", 4),
                     Map.entry("billing", 11),
                     Map.entry("content", 22),
@@ -59,7 +59,7 @@ class BaselineSchemaTest {
                                         r -> (String) r.get("s"),
                                         r -> ((Number) r.get("n")).intValue()));
         assertThat(perSchema).isEqualTo(TABLES);
-        assertThat(perSchema.values().stream().mapToInt(Integer::intValue).sum()).isEqualTo(142);
+        assertThat(perSchema.values().stream().mapToInt(Integer::intValue).sum()).isEqualTo(143);
     }
 
     @Test
@@ -101,7 +101,9 @@ class BaselineSchemaTest {
                     .isEqualTo(
                             switch (module) {
                                 case "identity" ->
-                                        List.of("1", "2", "3", "4", "5", "6", "7", "8", "9", "10");
+                                        List.of(
+                                                "1", "2", "3", "4", "5", "6", "7", "8", "9", "10",
+                                                "11");
                                 case "practice" ->
                                         List.of(
                                                 "1", "2", "3", "4", "5", "6", "7", "8", "9", "10",

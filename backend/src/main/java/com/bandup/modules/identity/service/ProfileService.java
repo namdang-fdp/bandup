@@ -17,6 +17,9 @@ public interface ProfileService {
 
     ProfileResponse updateUiLocale(UUID userId, String uiLocale);
 
+    /** Keeps the first time; repeating it changes nothing. */
+    ProfileResponse mark(UUID userId, String markName);
+
     PictureUploadResponse createAvatarUpload(UUID userId);
 
     ProfileResponse saveAvatar(UUID userId, String uploadKey);

@@ -14,12 +14,16 @@ import com.bandup.modules.identity.dto.response.PictureUploadResponse;
 import com.bandup.modules.identity.dto.response.ProfileResponse;
 import com.bandup.modules.identity.dto.response.PublicPageResponse;
 import com.bandup.modules.identity.entity.AppUser;
+import com.bandup.modules.identity.entity.LearnerMark;
+import com.bandup.modules.identity.entity.LearnerMarkId;
 import com.bandup.modules.identity.entity.LearnerProfile;
 import com.bandup.modules.identity.enumType.AccountStatus;
+import com.bandup.modules.identity.enumType.OnboardingMark;
 import com.bandup.modules.identity.exception.IdentityError;
 import com.bandup.modules.identity.mapper.ProfileMapper;
 import com.bandup.modules.identity.policy.HandlePolicy;
 import com.bandup.modules.identity.repository.AppUserRepository;
+import com.bandup.modules.identity.repository.LearnerMarkRepository;
 import com.bandup.modules.identity.repository.LearnerProfileRepository;
 import com.bandup.modules.identity.service.ProfileService;
 
@@ -37,6 +41,7 @@ import java.time.Duration;
 import java.time.Instant;
 import java.time.YearMonth;
 import java.time.ZoneId;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -83,6 +88,7 @@ public class ProfileServiceImpl implements ProfileService {
 
     AppUserRepository users;
     LearnerProfileRepository profiles;
+    LearnerMarkRepository marks;
     ProfileMapper mapper;
     HandlePolicy handles;
     PageGuard guard;
@@ -115,6 +121,20 @@ public class ProfileServiceImpl implements ProfileService {
         LearnerProfile profile = profileOf(userId);
         profile.setUiLocale(uiLocale);
         return response(user, profiles.save(profile));
+    }
+
+    @Override
+    @Transactional
+    public ProfileResponse mark(UUID userId, String markName) {
+        var mark =
+                Arrays.stream(OnboardingMark.values())
+                        .filter(it -> it.name().equals(markName))
+                        .findFirst()
+                        .orElseThrow(() -> invalid("mark"));
+        AppUser user = lock(userId);
+        var id = new LearnerMarkId(userId, mark);
+        if (!marks.existsById(id)) marks.save(new LearnerMark(id));
+        return response(user, profileOf(userId));
     }
 
     @Override
@@ -264,7 +284,11 @@ public class ProfileServiceImpl implements ProfileService {
                 profile,
                 link(user.getAvatarKey(), READ_TTL),
                 link(user.getCoverKey(), READ_TTL),
-                handles.changeableAt(user.getHandleChangedAt(), Instant.now()));
+                handles.changeableAt(user.getHandleChangedAt(), Instant.now()),
+                marks.findByIdUserId(user.getId()).stream()
+                        .map(it -> it.getId().mark())
+                        .sorted()
+                        .toList());
     }
 
     /** Null without a picture. */

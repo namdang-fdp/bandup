@@ -68,3 +68,11 @@ CREATE TABLE identity.plan_mail (
   created_at  timestamptz NOT NULL,
   updated_at  timestamptz NOT NULL
 );
+
+-- Bước của lần vào đầu đã qua và tính năng đã được giới thiệu (BAND-107).
+CREATE TABLE identity.onboarding_mark (
+  user_id    uuid NOT NULL REFERENCES identity.app_user(id) ON DELETE CASCADE,
+  mark       text NOT NULL,                   -- GOAL | HABIT | START | PRACTICE | MOCK_EXAM | LISTENING | ...
+  marked_at  timestamptz NOT NULL,            -- giữ lần đầu
+  PRIMARY KEY (user_id, mark)
+);

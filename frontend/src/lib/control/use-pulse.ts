@@ -60,6 +60,9 @@ export function usePulse() {
 const useLastPulse = () =>
     useQuery<Pulse>({ queryKey: pulseKey, queryFn: skipToken }).data;
 
+/** What is open to this person, or undefined until it is known. */
+export const useFeatures = () => useLastPulse()?.features;
+
 /** Whether a feature is open to this person. Until it is known, it is: Spring refuses anyway. */
 export const useOpen = (feature: Feature) =>
     useLastPulse()?.features.includes(feature) ?? true;

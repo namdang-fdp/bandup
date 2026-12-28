@@ -39,7 +39,7 @@ export function MockExams() {
         size: pageSize,
     });
     return (
-        <Workspace title={t('title')} description={t('text')}>
+        <Workspace title={t('title')} intro="MOCK_EXAM" description={t('text')}>
             <RunningExam />
             <div className="flex justify-end">
                 <SearchBar filters={filters} exam={exam} defaultExam={goal} />

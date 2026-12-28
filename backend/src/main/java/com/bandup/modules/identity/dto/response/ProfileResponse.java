@@ -1,9 +1,11 @@
 package com.bandup.modules.identity.dto.response;
 
+import com.bandup.modules.identity.enumType.OnboardingMark;
 import com.bandup.modules.identity.enumType.TargetExam;
 
 import java.time.Instant;
 import java.time.LocalDate;
+import java.util.List;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 
@@ -36,4 +38,8 @@ public record ProfileResponse(
                         types = {"string", "null"},
                         description = "Null when the handle can change now")
                 Instant handleChangeableAt,
-        @Schema(description = "Whether other learners see the public page") boolean visible) {}
+        @Schema(description = "Whether other learners see the public page") boolean visible,
+        @Schema(
+                        description =
+                                "Steps of the first visit that are done or skipped, and features that were introduced")
+                List<OnboardingMark> onboarding) {}

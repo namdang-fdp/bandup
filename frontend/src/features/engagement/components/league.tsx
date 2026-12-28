@@ -30,7 +30,7 @@ export function League() {
     const t = useTranslations('league');
     const query = useLeague();
     return (
-        <Workspace title={t('title')}>
+        <Workspace title={t('title')} intro="LEAGUE">
             <ListState query={query}>
                 {(data) =>
                     data.state === 'HIDDEN' ? (

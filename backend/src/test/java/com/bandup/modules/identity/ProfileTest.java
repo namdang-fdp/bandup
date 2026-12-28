@@ -20,9 +20,12 @@ import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 
+import tools.jackson.databind.JsonNode;
+
 import java.sql.Timestamp;
 import java.time.Instant;
 import java.time.LocalDate;
+import java.util.List;
 import java.util.UUID;
 import java.util.concurrent.Callable;
 import java.util.concurrent.Executors;
@@ -217,6 +220,29 @@ class ProfileTest {
     }
 
     @Test
+    void marksStayAcrossRepeatsAndOtherWrites() {
+        assertThat(marks("GET", PROFILE, me, null)).isEmpty();
+        assertThat(marks("PUT", PROFILE + "/onboarding/HABIT", me, null)).containsExactly("HABIT");
+        var first = markedAt();
+        assertThat(marks("PUT", PROFILE + "/onboarding/GOAL", me, null))
+                .containsExactly("GOAL", "HABIT");
+        assertThat(marks("PUT", PROFILE + "/onboarding/HABIT", me, null))
+                .containsExactly("GOAL", "HABIT");
+        assertThat(markedAt()).isEqualTo(first);
+        assertThat(marks("PUT", PROFILE, me, valid("Demo"))).containsExactly("GOAL", "HABIT");
+        assertThat(marks("GET", PROFILE, UUID.randomUUID().toString(), null)).isEmpty();
+    }
+
+    @Test
+    void refusesUnknownMarksAndOtherOrigins() {
+        assertThat(api.send("PUT", PROFILE + "/onboarding/NOPE", me, null).status()).isEqualTo(400);
+        String goal = PROFILE + "/onboarding/GOAL";
+        assertThat(api.send("PUT", goal, me, null, "https://evil.test", "fixture").status())
+                .isEqualTo(403);
+        assertThat(marks("GET", PROFILE, me, null)).isEmpty();
+    }
+
+    @Test
     void requiresSessionOriginAndCsrf() {
         assertThat(api.send("GET", PROFILE, null, null).status()).isEqualTo(401);
         assertThat(api.send("PUT", PROFILE, null, valid("Demo")).status()).isEqualTo(401);
@@ -225,5 +251,20 @@ class ProfileTest {
                 .isEqualTo(403);
         assertThat(api.send("PUT", PROFILE, me, body, "https://evil.test", "fixture").status())
                 .isEqualTo(403);
+    }
+
+    private List<String> marks(String method, String path, String cookie, String json) {
+        var reply = api.send(method, path, cookie, json);
+        assertThat(reply.status()).isEqualTo(200);
+        return reply.data().path("onboarding").valueStream().map(JsonNode::asString).toList();
+    }
+
+    private Timestamp markedAt() {
+        return jdbc.queryForObject(
+                "SELECT m.marked_at FROM identity.onboarding_mark m"
+                        + " JOIN identity.app_user u ON u.id = m.user_id"
+                        + " WHERE u.auth_user_id = ? AND m.mark = 'HABIT'",
+                Timestamp.class,
+                me);
     }
 }

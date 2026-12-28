@@ -69,6 +69,7 @@ export function Library() {
     return (
         <Workspace
             title={t('title')}
+            intro="LISTENING"
             description={t('text')}
             actions={
                 <div className="bg-card flex h-11 items-center rounded-full shadow-sm">

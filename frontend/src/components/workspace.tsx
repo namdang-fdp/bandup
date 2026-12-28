@@ -3,6 +3,7 @@
 import { ArrowLeft } from 'lucide-react';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
+import { Intro, type IntroName } from '@/components/intro/intro';
 import { MenuButton } from '@/components/menu-button';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
@@ -10,6 +11,7 @@ import { cn } from '@/lib/utils';
 /** A page inside WorkspaceShell: its title and content. */
 export function Workspace({
     title,
+    intro,
     description,
     back,
     cover,
@@ -19,6 +21,8 @@ export function Workspace({
     children,
 }: {
     title: string;
+    /** The feature this page introduces on the first visit. */
+    intro?: IntroName;
     description?: ReactNode;
     /** The list this page was opened from. */
     back?: { href: string; text: string };
@@ -63,6 +67,7 @@ export function Workspace({
                     <h1
                         className={cn(
                             'break-words',
+                            intro && 'inline',
                             back
                                 ? 'text-2xl md:text-3xl'
                                 : 'text-3xl md:text-4xl',
@@ -70,6 +75,7 @@ export function Workspace({
                     >
                         {title}
                     </h1>
+                    {intro && <Intro name={intro} />}
                     {description && (
                         <p className="text-muted-foreground text-sm font-semibold">
                             {description}

@@ -50,6 +50,7 @@ export function Decks() {
     return (
         <Workspace
             title={t('title')}
+            intro="DECKS"
             actions={
                 !none && (
                     <>

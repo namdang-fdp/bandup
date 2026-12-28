@@ -68,6 +68,22 @@ it.each([
     expect(report).not.toHaveBeenCalled();
 });
 
+it('hands the scores on instead of showing the progress', async () => {
+    const onSaved = vi.fn();
+    await screen.render(<OldScores onSaved={onSaved} />, {
+        profile: { targetExam: 'VSTEP' },
+    });
+    await pick('2026-12-01');
+    await write(input('scores.READING'), '5');
+    await click(t.save);
+    expect(onSaved).toHaveBeenCalledWith({
+        exam: 'VSTEP',
+        takenOn: '2026-12-01',
+        scores: [{ skill: 'READING', score: 5 }],
+    });
+    expect(router.push).not.toHaveBeenCalled();
+});
+
 it('needs a day, and offers none after today', async () => {
     await open();
     await write(input('scores.LISTENING'), '6');
