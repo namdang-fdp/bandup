@@ -4,14 +4,16 @@ Every AI call of BandUp goes through this service. It runs a call once per reque
 another model when one fails, and records what each call cost in the `ai_cost` schema.
 
 It runs on free **fake providers** by default, or on **real** ones: GPT-5.4 mini on Microsoft
-Foundry, gpt-oss-120b on Groq and Cloudflare Workers AI, and Azure Speech for transcription with
-pronunciation scores and for speech. Writing grading (`writing.py`), feedback on short answers
+Foundry, gpt-oss-120b on Groq and Cloudflare Workers AI, Amazon Transcribe and Whisper on Groq for the
+words of listening clips, and two keys of Azure Speech, one free (F0) and one paid (S0), for everything a
+learner says or hears. Writing grading (`writing.py`), feedback on short answers
 (`ideas.py`), sentence practice, making tests and the speaking room, see below, use them.
 
 Design, in Vietnamese: [service and ledger](../docs/superpowers/specs/2026-12-22-band-16-ai-service-design.md),
-[Azure](../docs/superpowers/specs/2026-12-23-band-39-foundry-speech-design.md) and
-[Groq and Cloudflare](../docs/superpowers/specs/2026-12-23-band-50-groq-cloudflare-design.md), each
-with its error table, [ADR-005](../docs/adr/005-ai.md).
+[Azure](../docs/superpowers/specs/2026-12-23-band-39-foundry-speech-design.md),
+[Groq and Cloudflare](../docs/superpowers/specs/2026-12-23-band-50-groq-cloudflare-design.md) and
+[clips on AWS, two Azure keys](../docs/superpowers/specs/2026-12-28-band-108-speech-providers-design.md),
+each with its error table, [ADR-005](../docs/adr/005-ai.md).
 
 ## Run
 
@@ -38,8 +40,11 @@ With `real` these are required too, and the service refuses to start without the
 |---|---|
 | `AZURE_FOUNDRY_ENDPOINT` | `https://<resource>.openai.azure.com`, without a path |
 | `AZURE_FOUNDRY_API_KEY`, `AZURE_SPEECH_KEY` | BandUp's own keys, not shared with other projects |
-| `AZURE_SPEECH_REGION` | For example `southeastasia` |
-| `GROQ_API_KEY` | Turn on Zero Data Retention in the Groq console, under Data Controls |
+| `AZURE_SPEECH_REGION` | Of the free F0 key, for example `southeastasia` |
+| `AZURE_SPEECH_KEY_S0`, `AZURE_SPEECH_REGION_S0` | The paid S0 key. Set a budget alert in the Azure portal |
+| `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY` | Of an IAM user that may only do `transcribe:TranscribeAudio` |
+| `AWS_TRANSCRIBE_REGION` | `ap-south-1`. Not every region has `TranscribeAudio` |
+| `GROQ_API_KEY` | For the models and for clips that AWS cannot hear. Turn on Zero Data Retention in the Groq console, under Data Controls |
 | `CLOUDFLARE_ACCOUNT_ID` | 32 hex characters |
 | `CLOUDFLARE_AI_API_TOKEN` | Only needs permission for Workers AI |
 
@@ -66,8 +71,11 @@ Shapes are in `listening.py`, samples for both sides in `tests/contract/`.
 - **Translation** only uses the time that is left, in at most 4 calls. What is missing is `null`.
 - **Recordings** are 16 kHz, 16-bit, mono WAV of at most 20 seconds. Anything else is a 400. The audio is
   neither stored nor logged.
-- **One speech call at a time**, as the free tier of Azure allows no more. An assessment waits up to 4
-  seconds for its turn, then answers 503.
+- **Who listens to a clip.** Amazon Transcribe, then Whisper on Groq when that fails, never Azure. Three
+  clips at a time.
+- **Which Azure key scores a sentence.** The backend says in `accounts` which ones have something left.
+  `FREE` takes one call at a time: when it is busy, the call goes to `PAID` at once. With `FREE` alone an
+  assessment waits up to 4 seconds for its turn, then answers 503.
 - **IPA** comes from the [CMU Pronouncing Dictionary](https://github.com/cmusphinx/cmudict), commit
   `74790861`, with its BSD licence next to it in `src/bandup_ai/data/`.
 
@@ -113,7 +121,7 @@ exam. The backend checks the part against the rules of the exam, shuffles the op
   aloud (`SPOKEN_CHARACTERS`).
 - **Audio** never enters the ledger: it goes straight to storage through a signed link. A piece is done once it is
   stored. When storing fails, the next try pays for that piece again.
-- **Learners first**: the free tier of Azure Speech has one turn for everything. A piece gives way while a learner
+- **Learners first**: reading aloud uses the free key of Azure Speech, which has one turn for everything. A piece gives way while a learner
   waits, and the pause between two pieces (`PACE`) leaves the turn free.
 - **Memory**: one file is joined at a time, one second of sound at a time.
 
@@ -125,7 +133,7 @@ in Vietnamese). `room/` holds it:
 | File | What it does |
 |---|---|
 | `socket.py` | The door: Origin, subprotocol, five seconds to show a ticket |
-| `lobby.py` | Which rooms are open. One at a time, as the free tier listens to one person |
+| `lobby.py` | Which rooms are open: five. The first gets the free key of Azure Speech, the others the paid one |
 | `machine.py` | One session: the clock, whose turn it is, and what ends it |
 | `silence.py` | When an answer is over because nobody speaks |
 | `explain.py` | The question again, in easier words |
@@ -139,7 +147,8 @@ in Vietnamese). `room/` holds it:
 - **A learner is never told that a provider failed.** Without a voice the question is shown, without
   mouth shapes the face follows the sound, without a follow-up question the script goes on.
 - **It never speaks and listens at once.** When a question is repeated or explained inside an answer,
-  listening stops and starts again. The free tier of Azure takes one thing at a time.
+  listening stops and starts again. The free key of Azure takes one thing at a time.
+- **When the free key refuses**, the room goes on with the paid one until it ends.
 - **What was said** goes to Spring only. The ledger gets lengths, the log gets codes.
 - Spring gets every answer again and again for three minutes, long enough for a release.
 
@@ -173,15 +182,19 @@ target answers. In `fake` mode the same orders run on the fake, and the ledger s
 ```sh
 uv run python tests/live.py      # Foundry and Azure Speech
 uv run python tests/live_llm.py  # Groq, Cloudflare and Foundry
+uv run python tests/live_transcribers.py clip.mp3  # one clip with AWS and with Groq
 ```
 
-Both need the variables above and a migrated database. `live.py` makes one model call, one speech call and two
+All need the variables above and a migrated database. `live.py` makes one model call, one speech call and two
 transcriptions, one of them silent. It compares each ledger row with the usage, and exits 1 on a
 difference. It costs up to about 0.05 USD. Azure reports usage only for language models: compare the
 printed seconds and characters with the metrics in the Azure portal.
 
 `live_llm.py` calls each language model 8 times, checks the schema and the ledger, and prints the
 median and slowest time. It costs less than 0.02 USD.
+
+`live_transcribers.py` prints what each service heard, with the times of the first words, the time it took
+and what the ledger says it cost. A minute of sound costs 0.007 USD at AWS and nothing on the free tier of Groq.
 
 ## Develop
 
@@ -244,11 +257,10 @@ Add a migration that inserts a row in `ai_cost.price` with a new `effective_from
 applied migration or an existing price: recorded calls point to the price they used.
 
 - **Groq or Cloudflare to a paid plan:** first add its price row, listed in
-  `migrations/003_groq_cloudflare.sql`, then upgrade. Set a spend limit at Groq.
-- **Azure Speech from F0 to S0:** first add rows for `stt` (277.777778 per million seconds),
-  `pronunciation` (361.111111 per million seconds, with intonation) and `tts-neural` (15 per million
-  characters), then change the key. In the other order the ledger shows paid calls as free. After that
-  the limit of one speech call at a time in `operations.py` can go.
+  `migrations/003_groq_cloudflare.sql`, and one for `whisper-large-v3`, then upgrade. Set a spend limit at Groq.
+- **The two Azure Speech keys** have prices of their own: `azure-speech` is free, `azure-speech-s0` is not
+  (`migrations/005_speech_providers.sql`). Never put a paid key in `AZURE_SPEECH_KEY`: the ledger would show
+  its calls as free, and the backend would not stop them.
 - **Another deployment type:** Data Zone costs 20% more than Global Standard in `southeastasia`.
 
 ## Resources
