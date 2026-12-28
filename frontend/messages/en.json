@@ -2700,7 +2700,7 @@
     "privacy": {
         "title": "Privacy policy",
         "description": "What data BandUp keeps, why, who receives it, for how long, and how to ask for deletion.",
-        "updated": "Last updated: 27 December 2026",
+        "updated": "Last updated: 28 December 2026",
         "summaryLabel": "In short:",
         "summary": "BandUp keeps only what you need to sign in and study, and to personalise your study. No ads, no selling of data, no tracking cookies. To see or delete your data, email us.",
         "sections": [
@@ -2966,7 +2966,15 @@
                         ],
                         [
                             "Microsoft Azure",
-                            "When you ask AI to grade or comment: the task and what you wrote. When you practise shadowing: the model sentence and the recording of your voice. When an author asks for a transcript or publishes a listening: its audio and transcript. When a reviewer generates a test with AI: the topic they typed and the text of published sample tests. When a reviewer lets AI solve tests of a package that wait for review: the text of the test, without its answers. When BandUp reads a test for you: the text of the test and its answers, and pictures of pages that are only pictures. When you use the speaking room: your voice while you answer, the questions and what you said. We do not send your name, email or account number with them"
+                            "When you ask AI to grade or comment: the task and what you wrote. When you practise shadowing: the model sentence and the recording of your voice. When a reviewer generates a test with AI: the topic they typed and the text of published sample tests. When a reviewer lets AI solve tests of a package that wait for review: the text of the test, without its answers. When BandUp reads a test for you: the text of the test and its answers, and pictures of pages that are only pictures. When you use the speaking room: your voice while you answer, the questions and what you said. We do not send your name, email or account number with them"
+                        ],
+                        [
+                            "Amazon Web Services (Mumbai, India)",
+                            "When an author asks for a transcript or publishes a listening: its audio. Recordings of your speaking practice are never sent here"
+                        ],
+                        [
+                            "Groq",
+                            "When Amazon Web Services cannot process the audio of a listening: that same audio. Recordings of your speaking practice are never sent here"
                         ],
                         [
                             "Avaturn (avaturn.me)",
@@ -2987,7 +2995,7 @@
                     ]
                 },
                 "after": [
-                    "BandUp's server is in Vietnam. Cloudflare, Microsoft, Resend, Google, Facebook, GitHub and Avaturn have servers outside Vietnam. We do not sell your data or share it for advertising.",
+                    "BandUp's server is in Vietnam. Cloudflare, Microsoft, Amazon Web Services, Groq, Resend, Google, Facebook, GitHub and Avaturn have servers outside Vietnam. We do not sell your data or share it for advertising.",
                     "Leave private details, such as a real phone number or address, out of writing you ask AI to grade and tests you ask BandUp to read."
                 ]
             },
