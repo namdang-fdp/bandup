@@ -41,6 +41,7 @@ import java.time.Duration;
 import java.time.Instant;
 import java.time.YearMonth;
 import java.time.ZoneId;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -124,7 +125,12 @@ public class ProfileServiceImpl implements ProfileService {
 
     @Override
     @Transactional
-    public ProfileResponse mark(UUID userId, OnboardingMark mark) {
+    public ProfileResponse mark(UUID userId, String markName) {
+        var mark =
+                Arrays.stream(OnboardingMark.values())
+                        .filter(it -> it.name().equals(markName))
+                        .findFirst()
+                        .orElseThrow(() -> invalid("mark"));
         AppUser user = lock(userId);
         var id = new LearnerMarkId(userId, mark);
         if (!marks.existsById(id)) marks.save(new LearnerMark(id));

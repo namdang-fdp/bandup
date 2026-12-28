@@ -29210,7 +29210,8 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                mark: "GOAL" | "HABIT" | "START" | "PRACTICE" | "MOCK_EXAM" | "LISTENING" | "SPEAKING" | "REVIEW" | "DECKS" | "IDEAS" | "ROOMS" | "LEAGUE";
+                /** @description GOAL, HABIT, START, PRACTICE, MOCK_EXAM, LISTENING, SPEAKING, REVIEW, DECKS, IDEAS, ROOMS or LEAGUE */
+                mark: string;
             };
             cookie?: never;
         };

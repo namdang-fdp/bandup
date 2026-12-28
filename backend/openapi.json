@@ -20833,12 +20833,12 @@
         "description" : "Applies to every device. Repeating it changes nothing. Needs Origin and X-XSRF-TOKEN.",
         "operationId" : "markOnboarding",
         "parameters" : [ {
+          "description" : "GOAL, HABIT, START, PRACTICE, MOCK_EXAM, LISTENING, SPEAKING, REVIEW, DECKS, IDEAS, ROOMS or LEAGUE",
           "in" : "path",
           "name" : "mark",
           "required" : true,
           "schema" : {
-            "type" : "string",
-            "enum" : [ "GOAL", "HABIT", "START", "PRACTICE", "MOCK_EXAM", "LISTENING", "SPEAKING", "REVIEW", "DECKS", "IDEAS", "ROOMS", "LEAGUE" ]
+            "type" : "string"
           }
         } ],
         "responses" : {

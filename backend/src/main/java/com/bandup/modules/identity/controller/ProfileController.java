@@ -10,7 +10,6 @@ import com.bandup.modules.identity.dto.request.UpdateUiLocaleRequest;
 import com.bandup.modules.identity.dto.request.UpdateVisibilityRequest;
 import com.bandup.modules.identity.dto.response.PictureUploadResponse;
 import com.bandup.modules.identity.dto.response.ProfileResponse;
-import com.bandup.modules.identity.enumType.OnboardingMark;
 import com.bandup.modules.identity.service.ProfileService;
 
 import jakarta.validation.Valid;
@@ -342,7 +341,11 @@ public class ProfileController {
     })
     public ApiResponse<ProfileResponse> markOnboarding(
             @Parameter(hidden = true) @AuthenticationPrincipal Principal user,
-            @PathVariable OnboardingMark mark) {
+            @Parameter(
+                            description =
+                                    "GOAL, HABIT, START, PRACTICE, MOCK_EXAM, LISTENING, SPEAKING, REVIEW, DECKS, IDEAS, ROOMS or LEAGUE")
+                    @PathVariable
+                    String mark) {
         return ApiResponse.ok(profiles.mark(user.id(), mark));
     }
 }
