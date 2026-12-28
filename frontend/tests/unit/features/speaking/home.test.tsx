@@ -11,7 +11,10 @@ import { examiner } from './fixtures';
 
 vi.mock('next/navigation', () => import('../../navigation'));
 vi.mock('@/features/speaking/api/speaking');
-vi.mock('@/lib/control/use-pulse', () => ({ useOpen: vi.fn() }));
+vi.mock('@/lib/control/use-pulse', () => ({
+    useFeatures: () => undefined,
+    useOpen: vi.fn(),
+}));
 
 const screen = setup();
 beforeEach(() => {

@@ -66,7 +66,8 @@ export function Workspace({
                 <div className="min-w-0 flex-1 basis-40">
                     <h1
                         className={cn(
-                            'inline break-words',
+                            'break-words',
+                            intro && 'inline',
                             back
                                 ? 'text-2xl md:text-3xl'
                                 : 'text-3xl md:text-4xl',
