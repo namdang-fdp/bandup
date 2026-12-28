@@ -76,7 +76,8 @@ class ShadowingTest extends ListeningTestBase {
         assertThat(call.path()).isEqualTo(agreed.path("path").asString());
         assertThat(call.body().path("userId").asString()).isEqualTo(userId("speaker"));
         assertThat(call.body().at("/input/sentence")).isEqualTo(agreed.at("/input/sentence"));
-        assertThat(call.body().path("input").size()).isEqualTo(2);
+        assertThat(call.body().at("/input/accounts")).isEqualTo(agreed.at("/input/accounts"));
+        assertThat(call.body().path("input").size()).isEqualTo(3);
         String sound = Base64.getEncoder().encodeToString(WAV);
         assertThat(call.body().at("/input/audio").asString()).isEqualTo(sound);
 
@@ -152,6 +153,22 @@ class ShadowingTest extends ListeningTestBase {
         assertThat(last.status()).isEqualTo(429);
         assertThat(last.body().at("/error/details/retryAfterSeconds").asInt()).isPositive();
         assertThat(speak("another", clip).status()).isEqualTo(200);
+    }
+
+    @Test
+    void theAccountsFollowTheLimitsAndWithoutAnyScoringIsOff() throws IOException {
+        String clip = clip(TRANSCRIPT);
+        AI.answer = call -> answer("silence");
+        limit("SPEECH_PAID_SHADOWING_USD", 0);
+        assertThat(speak("thrifty", clip).status()).isEqualTo(200);
+        assertThat(AI.calls.getFirst().body().at("/input/accounts").toString())
+                .isEqualTo("[\"FREE\"]");
+        assertThat(detail("thrifty", clip).path("speechScoring").asBoolean()).isTrue();
+
+        noSpeechLeft();
+        assertThat(speak("thrifty", clip).error()).isEqualTo("SPEECH_OFF");
+        assertThat(detail("thrifty", clip).path("speechScoring").asBoolean(true)).isFalse();
+        assertThat(AI.calls).hasSize(1);
     }
 
     @Test
