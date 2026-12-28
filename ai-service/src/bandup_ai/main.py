@@ -116,7 +116,7 @@ def create_app(settings: Settings, providers: Mapping[str, LlmProvider] | None =
                 app.state.runner = OperationRunner(
                     ledger,
                     providers or dict.fromkeys(("fake", "groq", "cloudflare", "foundry"), llm),
-                    dict.fromkeys(("fake", "azure-speech"), speech),
+                    dict.fromkeys(("fake", "azure-speech", "azure-speech-s0"), speech),
                     media,
                     transcribers=dict.fromkeys(("aws", "groq"), speech),
                 )
@@ -133,6 +133,8 @@ def create_app(settings: Settings, providers: Mapping[str, LlmProvider] | None =
                     closing.push_async_callback(adapter.close)
                 azure = AzureSpeech(real.speech_region, real.speech_key.get_secret_value())
                 closing.push_async_callback(azure.close)
+                paid = AzureSpeech(real.speech_region_s0, real.speech_key_s0.get_secret_value())
+                closing.push_async_callback(paid.close)
                 aws = AwsSpeech(
                     real.transcribe_region,
                     real.aws_key_id.get_secret_value(),
@@ -145,7 +147,7 @@ def create_app(settings: Settings, providers: Mapping[str, LlmProvider] | None =
                 app.state.runner = OperationRunner(
                     ledger,
                     llms,
-                    {"azure-speech": azure},
+                    {"azure-speech": azure, "azure-speech-s0": paid},
                     media,
                     PACE,
                     {"aws": aws, "groq": whisper},

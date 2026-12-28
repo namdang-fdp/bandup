@@ -613,7 +613,15 @@ async def test_only_the_free_key_takes_one_call_at_a_time(
         return essay
 
     async def assess(steps: Steps, essay: Essay) -> Essay:
-        await steps.assess("assess", bytes(32_000), "Hi", lambda _: None, Mock(), patience=0.1)
+        await steps.assess(
+            "assess",
+            bytes(32_000),
+            "Hi",
+            lambda _: None,
+            Mock(),
+            patience=0.1,
+            providers=["azure-speech"],
+        )
         return essay
 
     speech = FakeSpeech({"stt": [1.0]})

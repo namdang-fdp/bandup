@@ -69,11 +69,13 @@ class Service:
         body = {"mediaUrl": self.origin + link, "sentences": SENTENCES}
         return await self.post("clip-preparations", body, request)
 
-    async def assess(self, sound: bytes, request: Any = None) -> httpx2.Response:
-        audio = b64encode(_wav(sound)).decode()
-        return await self.post(
-            "speech-assessments", {"sentence": SENTENCES[0], "audio": audio}, request
-        )
+    async def assess(
+        self, sound: bytes, request: Any = None, accounts: list[str] | None = None
+    ) -> httpx2.Response:
+        body = {"sentence": SENTENCES[0], "audio": b64encode(_wav(sound)).decode()}
+        if accounts is not None:
+            body["accounts"] = accounts
+        return await self.post("speech-assessments", body, request)
 
 
 @asynccontextmanager
@@ -81,6 +83,7 @@ async def service(
     database_url: str,
     *,
     speech: Script | None = None,
+    paid: Script | None = None,
     llm: Script | None = None,
     aws: Script | None = None,
     groq: Script | None = None,
@@ -112,7 +115,7 @@ async def service(
             app.state.runner = OperationRunner(
                 app.state.ledger,
                 dict.fromkeys(names, FakeLlm(llm)),
-                {"azure-speech": FakeSpeech(speech)},
+                {"azure-speech": FakeSpeech(speech), "azure-speech-s0": FakeSpeech(paid)},
                 app.state.media,
                 transcribers={"aws": FakeSpeech(aws), "groq": FakeSpeech(groq)},
             )
@@ -436,6 +439,80 @@ async def test_a_short_wait_is_worth_it(database_url: str) -> None:
     async with service(database_url, speech={"pronunciation": [0.3]}) as running:
         answers = await asyncio.gather(*(running.assess(tone(1)) for _ in range(3)))
     assert [answer.status_code for answer in answers] == [200] * 3
+
+
+async def scored_by(engine: AsyncEngine) -> list[tuple[str, str]]:
+    async with engine.connect() as db:
+        rows = await db.execute(
+            text(
+                "SELECT p.provider, a.status FROM ai_cost.attempt a"
+                " JOIN ai_cost.price p ON p.id = a.price_id ORDER BY a.started_at"
+            )
+        )
+        return [(provider, status) for provider, status in rows]
+
+
+BOTH = ["FREE", "PAID"]
+
+
+async def test_the_free_key_comes_first(database_url: str, engine: AsyncEngine) -> None:
+    async with service(database_url) as running:
+        assert (await running.assess(tone(1), accounts=BOTH)).status_code == 200
+    assert await scored_by(engine) == [("azure-speech", "SUCCEEDED")]
+
+
+async def test_nobody_waits_for_the_free_key_who_may_use_the_paid_one(
+    database_url: str, engine: AsyncEngine
+) -> None:
+    async with service(database_url, speech={"pronunciation": [1.0]}) as running:
+        first = asyncio.create_task(running.assess(tone(1), accounts=BOTH))
+        while not await attempts(engine):
+            await asyncio.sleep(0.01)
+        others = await asyncio.gather(*(running.assess(tone(1), accounts=BOTH) for _ in range(3)))
+        assert not first.done()
+        assert (await first).status_code == 200
+    assert [answer.status_code for answer in others] == [200] * 3
+    assert (await scored_by(engine))[1:] == [("azure-speech-s0", "SUCCEEDED")] * 3
+
+
+async def test_a_used_up_free_key_costs_one_try(database_url: str, engine: AsyncEngine) -> None:
+    spent = {"pronunciation": [ProviderUnavailable("HTTP_429")]}
+    async with service(database_url, speech=spent) as running:
+        response = await running.assess(tone(1), accounts=BOTH)
+    assert response.json()["data"]["provider"] == "azure-speech-s0"
+    assert await scored_by(engine) == [
+        ("azure-speech", "FAILED"),
+        ("azure-speech-s0", "SUCCEEDED"),
+    ]
+
+
+async def test_only_the_accounts_of_the_request_are_used(
+    database_url: str, engine: AsyncEngine
+) -> None:
+    down = {"pronunciation": [ProviderUnavailable("HTTP_429")]}
+    async with service(database_url, speech=down, paid=down) as running:
+        for accounts in (["FREE"], None, ["PAID"], []):
+            if accounts is None:
+                assert (await running.assess(tone(1))).status_code == 200
+                continue
+            response = await running.assess(tone(1), accounts=accounts)
+            assert response.status_code == 503
+    assert await scored_by(engine) == [
+        ("azure-speech", "FAILED"),
+        ("azure-speech", "SUCCEEDED"),
+        ("azure-speech-s0", "FAILED"),
+    ]
+
+
+async def test_the_accounts_do_not_make_another_request(
+    database_url: str, engine: AsyncEngine
+) -> None:
+    request = uuid4()
+    async with service(database_url) as running:
+        first = await running.assess(tone(1), request, ["FREE"])
+        again = await running.assess(tone(1), request, ["PAID"])
+    assert again.json() == first.json()
+    assert len(await scored_by(engine)) == 1
 
 
 async def test_a_clip_being_prepared_keeps_nobody_waiting(

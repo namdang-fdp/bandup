@@ -7,7 +7,7 @@ import logging
 import math
 import time
 from base64 import b64decode
-from collections.abc import AsyncIterator, Awaitable, Callable, Mapping
+from collections.abc import AsyncIterator, Awaitable, Callable, Collection, Mapping
 from contextlib import AbstractAsyncContextManager, asynccontextmanager, nullcontext
 from dataclasses import dataclass
 from datetime import timedelta
@@ -241,6 +241,8 @@ class Steps:
         self._open: tuple[str, int] | None = None
         self._started = 0.0
         self.last_target = ""
+        # A provider was taken, used up or gone. Another account may do better.
+        self.refused = False
 
     async def llm[T](
         self,
@@ -335,8 +337,9 @@ class Steps:
         parse: Callable[[Assessment | None], T],
         example: Callable[[], Assessment],
         patience: float,
+        providers: Collection[str],
     ) -> T:
-        """Waits at most patience seconds for its turn, as somebody is waiting for the answer."""
+        """Asks only these providers, and waits at most patience seconds for the turn of one."""
         check_audio(pcm)
         seconds = audio_seconds(pcm)
         return await self._attempt(
@@ -346,6 +349,7 @@ class Steps:
             lambda price, _: Bill(_cost(price, seconds, 0), seconds),
             parse,
             turn=lambda: self._turn.learner(patience),
+            only=providers,
         )
 
     async def listen(
@@ -422,6 +426,7 @@ class Steps:
         accept: Callable[[R], T],
         *,
         turn: Callable[[], AbstractAsyncContextManager[None]] = nullcontext,
+        only: Collection[str] | None = None,
     ) -> T:
         """Record, call and price each target in turn until one gives an acceptable reply.
 
@@ -429,6 +434,8 @@ class Steps:
         """
         for target, seconds in self._routes[step].targets.items():
             price = self.prices[target]
+            if only is not None and price.provider not in only:
+                continue
             shared = price.provider == FREE_SPEECH
             try:
                 async with turn() if shared else nullcontext():
@@ -436,6 +443,7 @@ class Steps:
                         step, target, price, seconds, ceiling, call, bill, accept
                     )
             except NoAnswer:  # The turn did not come.
+                self.refused = True
                 continue
             if done is not None:
                 return done[0]
@@ -465,6 +473,7 @@ class Steps:
             raise
         except ProviderUnavailable as error:
             await self._close("FAILED", target, FREE, error_code=error.code)
+            self.refused = True
             return None
         except TimeoutError:
             await self._close("UNKNOWN", target, error_code="TIMEOUT")
