@@ -146,8 +146,8 @@ class Listening(Protocol):
         ...
 
 
-class SpeechProvider(Protocol):
-    """One call each, no retries. PCM is always 16 kHz, 16-bit, mono.
+class Transcriber(Protocol):
+    """All it takes to hear a recording. One call, no retries. PCM is always 16 kHz, 16-bit, mono.
 
     An example is what the free provider answers. It is never sent anywhere.
     """
@@ -157,6 +157,10 @@ class SpeechProvider(Protocol):
     ) -> tuple[Segment, ...]:
         """No segments means that nobody spoke."""
         ...
+
+
+class SpeechProvider(Transcriber, Protocol):
+    """Everything a learner needs. One call each, no retries."""
 
     def listen(self, heard: Callable[[str], None]) -> AbstractAsyncContextManager[Listening]:
         """heard gets everything understood so far, again and again. Leaving the block hangs up."""
@@ -183,6 +187,34 @@ PCM_BYTES_PER_SECOND = 32_000
 MAX_AUDIO_SECONDS = 600
 # Azure cuts speech off at 10 minutes.
 MAX_SPEECH_CHARACTERS = 5000
+
+
+def flac(pcm: bytes) -> bytes:
+    """The same sound in about half the bytes: ten minutes must stay under 25 MB as a request."""
+    file = io.BytesIO()
+    with av.open(file, "w", format="flac") as out:
+        stream = out.add_stream("flac", rate=16_000, layout="mono")
+        stream.codec_context.format = "s16"
+        frame = av.AudioFrame("s16", "mono", len(pcm) // 2)
+        frame.sample_rate = 16_000
+        frame.planes[0].update(pcm.ljust(frame.planes[0].buffer_size, b"\0"))
+        fifo = av.AudioFifo()
+        fifo.write(frame)
+        while piece := fifo.read(stream.codec_context.frame_size or 4096, partial=True):
+            out.mux(stream.encode(piece))
+        out.mux(stream.encode(None))
+    return file.getvalue()
+
+
+def one_segment(text: str, words: Sequence[Word]) -> tuple[Segment, ...]:
+    """For services that give the times of words, but not of sentences, and score nothing."""
+    if not words:
+        if text.strip():
+            raise ValueError("text without the times of its words")
+        return ()
+    start, last = words[0].offset_ms, words[-1]
+    length = last.offset_ms + last.duration_ms - start
+    return (Segment(text.strip(), start, length, None, None, tuple(words)),)
 
 
 def audio_seconds(pcm: bytes | bytearray) -> int:
