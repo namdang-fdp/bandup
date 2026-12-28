@@ -2304,7 +2304,7 @@
             "enter": "Vào phòng nói",
             "later": "Xem kết quả trước",
             "againTitle": "Lần trước chưa nói được",
-            "busy": "Phòng đang có người khác. Bạn không mất lượt, thử lại sau vài phút.",
+            "busy": "Phòng nói đang kín chỗ. Bạn không mất lượt, thử lại sau vài phút.",
             "failed": "Phòng gặp sự cố từ phía BandUp. Bạn không mất lượt, thử lại sau vài phút.",
             "unspoken": "Buổi trước đóng khi bạn chưa nói gì nên không mất lượt. Bạn vào lại được.",
             "skip": {
@@ -2525,8 +2525,8 @@
                     "text": "Phiên đăng nhập hoặc gói của bạn vừa thay đổi. Phần đã nói vẫn được giữ."
                 },
                 "BUSY": {
-                    "title": "Phòng đang có người",
-                    "text": "Mỗi lúc chỉ một người nói được. Thử lại sau vài phút nhé. Bạn không mất lượt."
+                    "title": "Phòng nói đang kín chỗ",
+                    "text": "Bạn không mất lượt, thử lại sau vài phút."
                 },
                 "FAILED": {
                     "title": "Phòng gặp sự cố",

@@ -2304,7 +2304,7 @@
             "enter": "Enter the speaking room",
             "later": "See the results first",
             "againTitle": "You could not speak last time",
-            "busy": "Someone else is in the room. No use was taken. Try again in a few minutes.",
+            "busy": "The speaking room is full. No use was taken. Try again in a few minutes.",
             "failed": "The room failed on our side. No use was taken. Try again in a few minutes.",
             "unspoken": "The last session closed before you said anything, so no use was taken. You can go in again.",
             "skip": {
@@ -2525,8 +2525,8 @@
                     "text": "Your sign-in or your plan has just changed. What you have said is kept."
                 },
                 "BUSY": {
-                    "title": "The room is taken",
-                    "text": "Only one person can speak at a time. Try again in a few minutes. It cost you nothing."
+                    "title": "The speaking room is full",
+                    "text": "No use was taken. Try again in a few minutes."
                 },
                 "FAILED": {
                     "title": "Something went wrong in the room",
