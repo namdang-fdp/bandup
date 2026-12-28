@@ -11,11 +11,13 @@ from sqlalchemy.ext.asyncio import create_async_engine
 
 from bandup_ai.api import error_response, install
 from bandup_ai.assessment import SPEECH_ASSESSMENT, assessment_router
+from bandup_ai.aws_speech import AwsSpeech
 from bandup_ai.azure_speech import AzureSpeech
 from bandup_ai.chat import cloudflare, foundry, groq
 from bandup_ai.clips import CLIP_PREPARATION, TRANSCRIPT_DRAFT, clips_router
 from bandup_ai.config import Settings
 from bandup_ai.generating import GENERATED_PART, PART_CHECK, PART_SOLUTION, generating_router
+from bandup_ai.groq_speech import GroqSpeech
 from bandup_ai.ideas import IDEA_FEEDBACK, ideas_router
 from bandup_ai.importing import TEST_OUTLINE, TEST_PAGE, TEST_PART, importing_router
 from bandup_ai.ledger import Ledger
@@ -116,6 +118,7 @@ def create_app(settings: Settings, providers: Mapping[str, LlmProvider] | None =
                     providers or dict.fromkeys(("fake", "groq", "cloudflare", "foundry"), llm),
                     dict.fromkeys(("fake", "azure-speech"), speech),
                     media,
+                    transcribers=dict.fromkeys(("aws", "groq"), speech),
                 )
             else:
                 real = settings.real
@@ -130,9 +133,22 @@ def create_app(settings: Settings, providers: Mapping[str, LlmProvider] | None =
                     closing.push_async_callback(adapter.close)
                 azure = AzureSpeech(real.speech_region, real.speech_key.get_secret_value())
                 closing.push_async_callback(azure.close)
+                aws = AwsSpeech(
+                    real.transcribe_region,
+                    real.aws_key_id.get_secret_value(),
+                    real.aws_secret.get_secret_value(),
+                )
+                closing.push_async_callback(aws.close)
+                whisper = GroqSpeech(real.groq_key.get_secret_value())
+                closing.push_async_callback(whisper.close)
                 app.state.voices = VoiceList(azure.voices)
                 app.state.runner = OperationRunner(
-                    ledger, llms, {"azure-speech": azure}, media, PACE
+                    ledger,
+                    llms,
+                    {"azure-speech": azure},
+                    media,
+                    PACE,
+                    {"aws": aws, "groq": whisper},
                 )
             if lobby is not None:
                 # Before anything it speaks with is closed.

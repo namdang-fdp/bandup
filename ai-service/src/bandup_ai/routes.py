@@ -20,6 +20,9 @@ CLOUDFLARE = "cloudflare:@cf/openai/gpt-oss-120b"
 FOUNDRY = "foundry:gpt-5.4-mini"
 TTS = "azure-speech:tts-neural"
 STT = "azure-speech:stt"
+# For recordings that nobody waits for.
+AWS_STT = "aws:transcribe"
+GROQ_STT = "groq:whisper-large-v3"
 
 # Shared orders for Route, with seconds for short answers of about 300 tokens.
 # Careful work, such as grading, uses FOUNDRY alone.
