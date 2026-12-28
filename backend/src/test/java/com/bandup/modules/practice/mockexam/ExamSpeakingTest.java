@@ -404,6 +404,11 @@ class ExamSpeakingTest extends MockExamTestBase {
         assertThat(uses()).isEqualTo(before);
         assertThat(speakingState(exam)).isEqualTo("READY");
         level("SPEAKING_ROOM", "EVERYONE");
+        noSpeechLeft();
+        assertThat(state(exam).at("/speaking/access").asString()).isEqualTo("OFF");
+        assertThat(room("learner", exam).error()).isEqualTo("SPEAKING_UNAVAILABLE");
+        assertThat(uses()).isEqualTo(before);
+        limit("SPEECH_HOURS", 2);
         opened(exam);
     }
 }

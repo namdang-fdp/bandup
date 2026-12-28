@@ -2,6 +2,7 @@ package com.bandup.modules.practice.mockexam.service.impl;
 
 import com.bandup.common.exception.ApiException;
 import com.bandup.infrastructure.ai.AiGate;
+import com.bandup.infrastructure.ai.SpeechGate;
 import com.bandup.infrastructure.ratelimit.RateLimit;
 import com.bandup.infrastructure.ratelimit.RateLimiter;
 import com.bandup.modules.billing.api.BillingApi;
@@ -55,6 +56,7 @@ public class ExamSpeakingServiceImpl implements ExamSpeakingService {
     BillingApi billing;
     ControlApi control;
     AiGate gate;
+    SpeechGate speech;
     RateLimiter limiter;
     TransactionTemplate transaction;
 
@@ -99,7 +101,9 @@ public class ExamSpeakingServiceImpl implements ExamSpeakingService {
 
     @Override
     public ExamSpeakingAccess access(UUID userId) {
-        return gate.accepting() && control.open(ControlApi.SPEAKING_ROOM, userId)
+        return gate.accepting()
+                        && control.open(ControlApi.SPEAKING_ROOM, userId)
+                        && !speech.rooms().isEmpty()
                 ? ExamSpeakingAccess.valueOf(
                         billing.access(userId, BillingApi.SPEAKING_LIVE).status())
                 : ExamSpeakingAccess.OFF;
