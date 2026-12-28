@@ -149,8 +149,8 @@ services:
         condition: service_completed_successfully
         # Without this, a failed AI migration stops the whole site from starting.
         required: false
-    # Recordings of 10 minutes are decoded in memory.
-    mem_limit: 384m
+    # Recordings of 10 minutes are decoded in memory, and five speaking rooms take 15 MB each.
+    mem_limit: 444m
     # 25 seconds for requests, then up to 10 for a speech call that hangs.
     stop_grace_period: 40s
     restart: unless-stopped

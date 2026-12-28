@@ -3,8 +3,8 @@ import logging
 import os
 from collections.abc import AsyncIterator, Mapping
 from contextlib import AsyncExitStack, asynccontextmanager
-from typing import Any
 from datetime import UTC, datetime, timedelta
+from typing import Any
 
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
@@ -93,7 +93,9 @@ def create_app(settings: Settings, providers: Mapping[str, LlmProvider] | None =
     lobby: Lobby | None = None
     if settings.backend_url and settings.app_origin:
         spring = SpringBackend(settings.backend_url, settings.service_key.get_secret_value())
-        lobby = Lobby(spring, lambda plan: LedgerSpeech(app.state.runner, plan), media)
+        lobby = Lobby(
+            spring, lambda plan, account: LedgerSpeech(app.state.runner, plan, account), media
+        )
         app.include_router(speaking_socket(lobby, settings.app_origin))
 
     @asynccontextmanager
