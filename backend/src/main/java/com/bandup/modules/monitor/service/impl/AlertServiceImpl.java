@@ -2,6 +2,7 @@ package com.bandup.modules.monitor.service.impl;
 
 import com.bandup.infrastructure.ai.AiGate;
 import com.bandup.infrastructure.ai.AiServiceAdapter;
+import com.bandup.infrastructure.ai.SpeechUse;
 import com.bandup.infrastructure.alert.DiscordAdapter;
 import com.bandup.infrastructure.job.JobBoard;
 import com.bandup.modules.control.api.ControlApi;
@@ -11,7 +12,6 @@ import com.bandup.modules.monitor.entity.Alert;
 import com.bandup.modules.monitor.entity.RouteTally;
 import com.bandup.modules.monitor.enumType.AlertKind;
 import com.bandup.modules.monitor.policy.AlertTextPolicy;
-import com.bandup.modules.monitor.policy.SpeechPolicy;
 import com.bandup.modules.monitor.policy.VietnamPolicy;
 import com.bandup.modules.monitor.repository.AlertRepository;
 import com.bandup.modules.monitor.service.AlertService;
@@ -160,7 +160,7 @@ public class AlertServiceImpl implements AlertService {
             return List.of();
         var now = Instant.now();
         var hours =
-                BigDecimal.valueOf(SpeechPolicy.seconds(ai, now))
+                BigDecimal.valueOf(SpeechUse.of(ai, now).freeSeconds())
                         .divide(BigDecimal.valueOf(3600), 2, RoundingMode.HALF_UP);
         if (!reached(hours, free, share)) return List.of();
         return List.of(

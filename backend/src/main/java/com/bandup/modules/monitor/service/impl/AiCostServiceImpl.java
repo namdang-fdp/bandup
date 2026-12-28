@@ -3,13 +3,13 @@ package com.bandup.modules.monitor.service.impl;
 import com.bandup.common.exception.ApiException;
 import com.bandup.infrastructure.ai.AiServiceAdapter;
 import com.bandup.infrastructure.ai.AiUnavailableException;
+import com.bandup.infrastructure.ai.SpeechUse;
 import com.bandup.modules.control.api.ControlApi;
 import com.bandup.modules.identity.api.IdentityApi;
 import com.bandup.modules.monitor.dto.response.AiUsageResponse;
 import com.bandup.modules.monitor.dto.response.AiUserResponse;
 import com.bandup.modules.monitor.dto.response.FreeTierResponse;
 import com.bandup.modules.monitor.exception.MonitorError;
-import com.bandup.modules.monitor.policy.SpeechPolicy;
 import com.bandup.modules.monitor.policy.VietnamPolicy;
 import com.bandup.modules.monitor.service.AiCostService;
 import com.bandup.modules.room.api.RoomApi;
@@ -90,7 +90,7 @@ public class AiCostServiceImpl implements AiCostService {
         var calls = rooms.callUse();
         Long speech;
         try {
-            speech = SpeechPolicy.seconds(ai, Instant.now());
+            speech = SpeechUse.of(ai, Instant.now()).freeSeconds();
         } catch (AiUnavailableException e) {
             speech = null;
         }
