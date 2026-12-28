@@ -2,20 +2,22 @@
 
 import io
 import json
-import random
+import os
 from base64 import b64decode
 from collections.abc import AsyncIterator, Callable
 from contextlib import asynccontextmanager
+from email import message_from_bytes
 from typing import Any
 
 import av
 import pytest
 from fake_azure import closed_port, dropping_server, http_server
 from starlette.requests import Request
-from starlette.responses import Response
+from starlette.responses import JSONResponse, Response
 from test_media import tone
 
 from bandup_ai.aws_speech import AwsSpeech
+from bandup_ai.groq_speech import GroqSpeech
 from bandup_ai.providers import (
     ProviderError,
     ProviderUnavailable,
@@ -49,7 +51,7 @@ def test_flac_loses_nothing() -> None:
 
 def test_ten_minutes_fit_into_a_request() -> None:
     # Noise, which hardly shrinks.
-    noise = random.Random(1).randbytes(32_000) * 600
+    noise = os.urandom(32_000) * 600
     assert len(flac(noise)) < 25_000_000
 
 
@@ -176,6 +178,105 @@ async def test_aws_cannot_be_reached() -> None:
 async def test_aws_hangs_up() -> None:
     async with dropping_server() as url:
         adapter = aws(url)
+        with pytest.raises(ProviderUnclear):
+            await adapter.transcribe(tone(1))
+        await adapter.close()
+
+
+def groq(url: str) -> GroqSpeech:
+    return GroqSpeech(SECRET, url=url)
+
+
+async def test_groq_hears_words_with_their_times() -> None:
+    sound = tone(2.5)
+    asked: list[Any] = []
+
+    async def answer(request: Request) -> Response:
+        head = f"Content-Type: {request.headers['content-type']}\r\n\r\n".encode()
+        fields: dict[Any, Any] = {
+            part.get_param("name", header="content-disposition"): part.get_payload(decode=True)
+            for part in message_from_bytes(head + await request.body()).walk()
+            if not part.is_multipart()
+        }
+        assert samples(fields.pop("file")) == sound
+        asked.append((request.url.path, request.headers["authorization"], fields))
+        return JSONResponse(
+            {
+                "text": " Hello, people.",
+                "words": [
+                    {"word": " Hello,", "start": 0.5, "end": 0.98},
+                    {"word": "people.", "start": 1.6, "end": 2.004},
+                ],
+            }
+        )
+
+    async with http_server(answer) as url:
+        adapter = groq(url)
+        heard = await adapter.transcribe(sound)
+        await adapter.close()
+    words = (Word("Hello,", 500, 480, None, None), Word("people.", 1600, 404, None, None))
+    assert heard == (Segment("Hello, people.", 500, 1504, None, None, words),)
+    assert asked == [
+        (
+            "/openai/v1/audio/transcriptions",
+            f"Bearer {SECRET}",
+            {
+                "model": b"whisper-large-v3",
+                "language": b"en",
+                "response_format": b"verbose_json",
+                "timestamp_granularities[]": b"word",
+            },
+        )
+    ]
+
+
+async def test_groq_hears_nobody() -> None:
+    async with vendor(groq, 200, b'{"text": "", "words": []}') as (adapter, _):
+        assert await adapter.transcribe(bytes(32_000)) == ()
+
+
+@pytest.mark.parametrize(
+    ("status", "body", "kind", "code"),
+    [
+        (401, b"SECRET WORDS", ProviderUnavailable, "HTTP_401"),
+        (403, b"SECRET WORDS", ProviderUnavailable, "HTTP_403"),
+        (404, b"SECRET WORDS", ProviderUnavailable, "HTTP_404"),
+        (429, b"SECRET WORDS", ProviderUnavailable, "HTTP_429"),
+        (400, b"SECRET WORDS", ProviderUnclear, "HTTP_400"),
+        (413, b"SECRET WORDS", ProviderUnclear, "HTTP_413"),
+        (500, b"SECRET WORDS", ProviderUnclear, "HTTP_500"),
+        (200, b"SECRET WORDS", ProviderUnclear, "UNREADABLE"),
+        (200, b"{}", ProviderUnclear, "UNREADABLE"),
+        (200, b'{"text": "SECRET WORDS"}', ProviderUnclear, "UNREADABLE"),
+    ],
+)
+async def test_errors_of_groq(
+    status: int,
+    body: bytes,
+    kind: type[ProviderError],
+    code: str,
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    caplog.set_level("INFO")
+    async with vendor(groq, status, body) as (adapter, asked):
+        with pytest.raises(ProviderError) as error:
+            await adapter.transcribe(tone(1))
+    assert (type(error.value), error.value.code) == (kind, code)
+    assert len(asked) == 1
+    for secret in ("SECRET WORDS", SECRET):
+        assert secret not in str(error.value) + caplog.text
+
+
+async def test_groq_cannot_be_reached() -> None:
+    adapter = groq(closed_port())
+    with pytest.raises(ProviderUnavailable):
+        await adapter.transcribe(tone(1))
+    await adapter.close()
+
+
+async def test_groq_hangs_up() -> None:
+    async with dropping_server() as url:
+        adapter = groq(url)
         with pytest.raises(ProviderUnclear):
             await adapter.transcribe(tone(1))
         await adapter.close()
