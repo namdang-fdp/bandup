@@ -1,8 +1,10 @@
+import asyncio
 import json
 from collections.abc import AsyncIterator
 from datetime import UTC, datetime, timedelta
 from decimal import Decimal
 from typing import Any, Never
+from unittest.mock import Mock
 from uuid import UUID, uuid4
 
 import pytest
@@ -598,3 +600,37 @@ async def test_a_face_speaks_for_the_price_of_the_text(ledger: Ledger, engine: A
     assert answer["result"] == {"score_total": 2}
     price = Decimal("0.00009")
     assert await charges(engine) == [("SUCCEEDED", 9, price, price)]
+
+
+@pytest.mark.parametrize(
+    ("target", "waits"), [("azure-speech:stt", True), ("aws:transcribe", False)]
+)
+async def test_only_the_free_key_takes_one_call_at_a_time(
+    ledger: Ledger, engine: AsyncEngine, target: str, waits: bool
+) -> None:
+    async def listen(steps: Steps, essay: Essay) -> Essay:
+        await steps.transcribe("listen", bytes(32_000))
+        return essay
+
+    async def assess(steps: Steps, essay: Essay) -> Essay:
+        await steps.assess("assess", bytes(32_000), "Hi", lambda _: None, Mock(), patience=0.1)
+        return essay
+
+    speech = FakeSpeech({"stt": [1.0]})
+    runner = OperationRunner(
+        ledger, {}, {"azure-speech": speech}, transcribers={"aws": speech, "groq": speech}
+    )
+    slow = UseCase("listen", 5, {"listen": Route({target: 5})}, listen)
+    quick = UseCase("assess", 5, {"assess": Route({"azure-speech:pronunciation": 5})}, assess)
+    listening = asyncio.create_task(runner.run(slow, uuid4(), USER, Essay(text="a")))
+    while not await charges(engine):
+        await asyncio.sleep(0.01)
+    if waits:
+        with pytest.raises(ApiError):
+            await runner.run(quick, uuid4(), USER, Essay(text="b"))
+    else:
+        await runner.run(quick, uuid4(), USER, Essay(text="b"))
+    assert not listening.done()
+    await listening
+    # Giving up in the queue is not a call.
+    assert len(await charges(engine)) == (1 if waits else 2)
