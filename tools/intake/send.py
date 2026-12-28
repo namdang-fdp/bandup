@@ -15,6 +15,8 @@ import urllib.request
 import uuid
 
 KEPT = ".bandup-uploads.json"
+# Cloudflare refuses Python's own name, in front of the app and of the storage.
+AGENT = "bandup-intake/1"
 # BandUp deletes an unused file after a day.
 FRESH = 20 * 3600
 TYPES = {
@@ -82,8 +84,7 @@ class BandUp:
         headers = {
             "Authorization": f"Bearer {self.token}",
             "Content-Type": "application/json",
-            # Cloudflare may refuse Python's own name.
-            "User-Agent": "bandup-intake/1",
+            "User-Agent": AGENT,
         }
         data = None if body is None else json.dumps(body).encode()
         while True:
@@ -105,7 +106,9 @@ class BandUp:
         ticket = self.call("POST", "/uploads", {"type": item_type, "kind": kind, "contentType": content_type})
         body, edge = form(ticket["fields"], "file", content_type, path.read_bytes())
         request = urllib.request.Request(
-            ticket["url"], body, {"Content-Type": f"multipart/form-data; boundary={edge}"}
+            ticket["url"],
+            body,
+            {"Content-Type": f"multipart/form-data; boundary={edge}", "User-Agent": AGENT},
         )
         with urllib.request.urlopen(request, timeout=300) as answer:
             answer.read()

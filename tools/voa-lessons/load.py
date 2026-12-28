@@ -16,6 +16,8 @@ import uuid
 
 LIST = pathlib.Path(__file__).with_name("lessons.json")
 SOURCE = "VOA Learning English"
+# Cloudflare refuses Python's own name, in front of the app and of the storage.
+AGENT = "bandup-voa/1"
 TOPICS = {"IDIOM", "DAILY_LIFE", "FILM", "SCIENCE", "GRAMMAR"}
 LEVELS = {"A2", "B1", "B2", "C1"}
 FIELDS = {"title", "topic", "level", "burnedInCaptions", "sourceUrl", "videoUrl", "posterUrl", "transcript"}
@@ -82,7 +84,7 @@ class BandUp:
         self.opener = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(self.jar))
 
     def call(self, method, path, body=None):
-        headers = {"Origin": self.url, "Content-Type": "application/json"}
+        headers = {"Origin": self.url, "Content-Type": "application/json", "User-Agent": AGENT}
         # Spring may change this cookie with any answer.
         xsrf = next((one.value for one in self.jar if one.name == "XSRF-TOKEN"), None)
         if xsrf:
@@ -128,7 +130,9 @@ class BandUp:
         ticket = self.api("POST", "/admin/lessons/uploads", {"kind": kind, "contentType": content_type})["data"]
         body, edge = form(ticket["fields"], "file", content_type, data)
         request = urllib.request.Request(
-            ticket["url"], body, {"Content-Type": f"multipart/form-data; boundary={edge}"}
+            ticket["url"],
+            body,
+            {"Content-Type": f"multipart/form-data; boundary={edge}", "User-Agent": AGENT},
         )
         with urllib.request.urlopen(request, timeout=300) as answer:
             answer.read()
