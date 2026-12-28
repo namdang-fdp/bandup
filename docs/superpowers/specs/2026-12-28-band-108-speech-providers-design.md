@@ -1,6 +1,6 @@
 # BAND-108: Tách việc chuẩn bị bài nghe khỏi giờ nói của người học
 
-**Chờ owner duyệt** · 28/12/2026 · Kaneo BAND-108
+**Owner đã giao làm** · 28/12/2026 · Kaneo BAND-108
 
 ## Mục đích
 
