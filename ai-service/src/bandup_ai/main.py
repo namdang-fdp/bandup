@@ -3,6 +3,7 @@ import logging
 import os
 from collections.abc import AsyncIterator, Mapping
 from contextlib import AsyncExitStack, asynccontextmanager
+from typing import Any
 from datetime import UTC, datetime, timedelta
 
 from fastapi import FastAPI, Request
@@ -22,7 +23,7 @@ from bandup_ai.ideas import IDEA_FEEDBACK, ideas_router
 from bandup_ai.importing import TEST_OUTLINE, TEST_PAGE, TEST_PART, importing_router
 from bandup_ai.ledger import Ledger
 from bandup_ai.media import MediaStore
-from bandup_ai.operations import LEDGER_DOWN, OperationRunner, ledger_unavailable
+from bandup_ai.operations import LEDGER_DOWN, OperationRunner, UseCase, ledger_unavailable
 from bandup_ai.providers import FakeLlm, FakeSpeech, LlmProvider
 from bandup_ai.room.backend import SpringBackend
 from bandup_ai.room.lobby import Lobby
@@ -68,7 +69,7 @@ def create_app(settings: Settings, providers: Mapping[str, LlmProvider] | None =
     )
     ledger = Ledger(engine)
     media = MediaStore(settings.media_origin)
-    cases = (
+    cases: tuple[UseCase[Any, Any], ...] = (
         SMOKE,
         WRITING_GRADING,
         IDEA_FEEDBACK,

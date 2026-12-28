@@ -28,7 +28,8 @@
       }
     ],
     "closing": "Thank you. That is the end of the speaking test.",
-    "resumed": false
+    "resumed": false,
+    "accounts": ["FREE", "PAID"]
   },
   "answer": {
     "turn": 2,
