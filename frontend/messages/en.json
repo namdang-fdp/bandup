@@ -2086,10 +2086,27 @@
             "keyReplay": "hear it again",
             "keyReveal": "show a word",
             "keySpace": "Space",
+            "keyPlay": "play / pause",
+            "keySentence": "following sentence",
             "next": "Next sentence",
             "redo": "Write it again",
             "others": "Choose another clip",
             "allDone": "You have written down this whole clip"
+        },
+        "shortcuts": {
+            "title": "Keyboard shortcuts",
+            "text": "Your hands can stay on the keyboard.",
+            "close": "Close",
+            "word": "Go to the next word",
+            "reveal": "Show a word",
+            "finish": "Finish this sentence, then go to the next",
+            "redo": "Write it again, while you see the result",
+            "speak": "Speak, press again to stop",
+            "replay": "Hear this sentence again",
+            "play": "Play or pause",
+            "next": "Following sentence",
+            "previous": "Previous sentence",
+            "table": "Open this table, while you are not typing"
         },
         "player": {
             "label": "Sentence player",

@@ -395,3 +395,32 @@ it('forgets the recordings when the learner leaves', async () => {
     await screen.render(null);
     expect(URL.revokeObjectURL).toHaveBeenCalledWith(`blob:${count}`);
 });
+
+it('speaks and stops with R, and changes sentence only while it does not record', async () => {
+    const press = async (key: string, init: KeyboardEventInit = {}) => {
+        await act(
+            async () =>
+                void document.body.dispatchEvent(
+                    new KeyboardEvent('keydown', {
+                        key,
+                        bubbles: true,
+                        cancelable: true,
+                        ...init,
+                    }),
+                ),
+        );
+        await settle();
+    };
+    await open();
+    await press('ArrowDown', { altKey: true });
+    expect(text()).toContain('Câu 2 trên 3');
+    await press('r');
+    expect(recorder.start).toHaveBeenCalledTimes(1);
+
+    recorder.phase = 'recording';
+    await screen.render(<Dictation clipId="c-2" />);
+    await press('ArrowDown', { altKey: true });
+    expect(text()).toContain('Câu 2 trên 3');
+    await press('r');
+    expect(recorder.stop).toHaveBeenCalledTimes(1);
+});
