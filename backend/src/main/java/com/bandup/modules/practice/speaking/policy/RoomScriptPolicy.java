@@ -1,5 +1,6 @@
 package com.bandup.modules.practice.speaking.policy;
 
+import com.bandup.infrastructure.ai.SpeechAccount;
 import com.bandup.modules.content.api.dto.TestPaper;
 import com.bandup.modules.practice.enumType.ExamCode;
 import com.bandup.modules.practice.speaking.dto.response.RoomPlanResponse;
@@ -63,7 +64,11 @@ public class RoomScriptPolicy {
     /**
      * @param paper only the parts of this session, in order
      */
-    public RoomPlanResponse plan(SpeakingSession session, TestPaper paper, boolean resumed) {
+    public RoomPlanResponse plan(
+            SpeakingSession session,
+            TestPaper paper,
+            boolean resumed,
+            List<SpeechAccount> accounts) {
         boolean practice = session.getMode() == SpeakingMode.PRACTICE;
         var parts = new ArrayList<RoomPlanResponse.Part>();
         for (var section : paper.sections()) {
@@ -100,7 +105,8 @@ public class RoomScriptPolicy {
                 session.getMaxSeconds(),
                 parts,
                 practice ? CLOSING_PRACTICE : CLOSING,
-                resumed);
+                resumed,
+                accounts);
     }
 
     private record Script(

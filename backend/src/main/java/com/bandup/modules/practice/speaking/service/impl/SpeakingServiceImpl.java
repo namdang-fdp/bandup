@@ -3,6 +3,7 @@ package com.bandup.modules.practice.speaking.service.impl;
 import com.bandup.common.exception.ApiException;
 import com.bandup.common.exception.CommonError;
 import com.bandup.infrastructure.ai.AiGate;
+import com.bandup.infrastructure.ai.SpeechGate;
 import com.bandup.infrastructure.ratelimit.RateLimit;
 import com.bandup.infrastructure.ratelimit.RateLimiter;
 import com.bandup.infrastructure.storage.ObjectStorage;
@@ -76,6 +77,7 @@ public class SpeakingServiceImpl implements SpeakingService {
 
     ControlApi control;
     AiGate gate;
+    SpeechGate speech;
     SpeakingSessionRepository sessions;
     SpeakingAnswerRepository answers;
     SpeakingGradingService gradings;
@@ -130,6 +132,7 @@ public class SpeakingServiceImpl implements SpeakingService {
 
     private SpeakingSessionResponse save(SpeakingOrder order, String feature) {
         requireSwitchedOn(order.userId());
+        requireSpeech();
         var outline = content.outline(order.testId());
         if (!outline.open()) throw new ApiException(PracticeError.TEST_NOT_OPEN, null);
         var exam = ExamCode.valueOf(outline.examCode());
@@ -201,7 +204,10 @@ public class SpeakingServiceImpl implements SpeakingService {
         requireOpen(asked);
         checkSeal(asked);
         // Whoever is already inside may come back after a lost connection.
-        if (asked.getStatus() == SpeakingStatus.CREATED) requireSwitchedOn(actorId);
+        if (asked.getStatus() == SpeakingStatus.CREATED) {
+            requireSwitchedOn(actorId);
+            requireSpeech();
+        }
         String loginId = identity.loginId(login);
         String ticket = RoomTicketPolicy.create();
         var expiresAt = Instant.now().plus(RoomTicketPolicy.LIFETIME);
@@ -223,6 +229,12 @@ public class SpeakingServiceImpl implements SpeakingService {
 
     private void requireSwitchedOn(UUID userId) {
         if (!gate.accepting() || !control.open(ControlApi.SPEAKING_ROOM, userId))
+            throw new ApiException(SpeakingError.SPEAKING_UNAVAILABLE, null);
+    }
+
+    /** Only for a room that is not open yet: a grade needs no speech. */
+    private void requireSpeech() {
+        if (speech.rooms().isEmpty())
             throw new ApiException(SpeakingError.SPEAKING_UNAVAILABLE, null);
     }
 
