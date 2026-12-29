@@ -169,6 +169,7 @@ public interface TestMapper {
     void update(@MappingTarget ExamTest test, SaveTestRequest request);
 
     @Mapping(target = "skill", ignore = true)
+    @Mapping(target = "topic", ignore = true)
     @Mapping(target = "media", ignore = true)
     @Mapping(target = "groups", ignore = true)
     TestSection toEntity(SaveTestRequest.Section section);

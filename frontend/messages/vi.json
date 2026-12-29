@@ -1093,6 +1093,10 @@
             "dismissed": {
                 "title": "Đã bỏ qua báo lỗi",
                 "text": "Đề vẫn giữ nguyên."
+            },
+            "partSaved": {
+                "title": "Đã lưu",
+                "text": "Người học thấy ngay."
             }
         },
         "import": {
@@ -1763,6 +1767,19 @@
             "new": "Bộ mới: {title}",
             "saved": "Đã lưu {count} thẻ vào {deck}",
             "open": "Mở bộ thẻ"
+        },
+        "parts": {
+            "title": "Tên phần",
+            "test": "Đề",
+            "part": "Phần",
+            "name": "Tên",
+            "topic": "Chủ đề",
+            "noTopic": "Chưa có chủ đề",
+            "save": "Lưu",
+            "nameOf": "Tên của {part}, {test}",
+            "topicOf": "Chủ đề của {part}, {test}",
+            "saveOf": "Lưu {part}, {test}",
+            "empty": "Chưa có đề {exam} nào đang đăng."
         }
     },
     "practice": {
@@ -1782,12 +1799,30 @@
         },
         "list": {
             "skill": "Kỹ năng",
-            "emptyTitle": "Chưa có đề nào",
-            "emptyText": "Đề nào được duyệt là hiện ở đây ngay.",
             "noExam": "Chưa có đề {exam} nào.",
-            "allExams": "Xem mọi kỳ thi",
-            "anyTopic": "Mọi chủ đề",
-            "anyDifficulty": "Mọi độ khó"
+            "noneOfSkill": "Chưa có đề {skill} {exam} nào.",
+            "seeExam": "Xem đề {exam}",
+            "parts": "Phần {numbers}",
+            "tasks": "Task {numbers}",
+            "chooseParts": "Chọn phần muốn luyện",
+            "whole": "Cả đề",
+            "types": "Dạng câu hỏi",
+            "anyType": "Mọi dạng câu hỏi",
+            "search": "Tìm tên bài",
+            "count": "{count} bài",
+            "done": "Đã làm",
+            "doneScore": "Đã làm {score}",
+            "youWill": "Bạn sẽ làm",
+            "startParts": "Bắt đầu {parts}",
+            "chooseOne": "Chọn ít nhất một phần",
+            "today": "Hôm nay làm bài này",
+            "another": "Đổi bài khác",
+            "reasonWeak": "Bạn đúng {right}/{total} câu ở Phần {part}",
+            "reasonNever": "Bạn chưa luyện {skill}",
+            "reasonLongAgo": "Lần gần nhất bạn luyện {skill} là {date}",
+            "seeAll": "Xem tất cả",
+            "back": "{skill}: lùi lại",
+            "forward": "{skill}: xem thêm"
         },
         "marks": "{marks} câu",
         "estimate": "ước tính",
@@ -5878,7 +5913,8 @@
             "ACCOUNT_REVOKE_SESSIONS": "Đăng xuất mọi thiết bị",
             "ACCOUNT_RESET_TWO_FACTOR": "Đặt lại xác thực hai bước",
             "JOB_RETRIED": "Chạy lại việc nền",
-            "JOB_DISMISSED": "Bỏ việc nền"
+            "JOB_DISMISSED": "Bỏ việc nền",
+            "PART_UPDATED": "Sửa tên phần của đề"
         },
         "failure": {
             "when": "Lúc",

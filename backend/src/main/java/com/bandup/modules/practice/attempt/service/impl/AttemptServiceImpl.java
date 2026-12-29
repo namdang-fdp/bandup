@@ -13,6 +13,7 @@ import com.bandup.modules.practice.attempt.dto.request.SaveAnswersRequest;
 import com.bandup.modules.practice.attempt.dto.request.StartAttemptRequest;
 import com.bandup.modules.practice.attempt.dto.response.AttemptFlagResponse;
 import com.bandup.modules.practice.attempt.dto.response.AttemptPaperResponse;
+import com.bandup.modules.practice.attempt.dto.response.AttemptPartResponse;
 import com.bandup.modules.practice.attempt.dto.response.AttemptResponse;
 import com.bandup.modules.practice.attempt.dto.response.AttemptResultResponse;
 import com.bandup.modules.practice.attempt.dto.response.AttemptSummaryResponse;
@@ -20,6 +21,7 @@ import com.bandup.modules.practice.attempt.entity.Answer;
 import com.bandup.modules.practice.attempt.entity.AnswerContent;
 import com.bandup.modules.practice.attempt.entity.Attempt;
 import com.bandup.modules.practice.attempt.entity.AttemptSection;
+import com.bandup.modules.practice.attempt.entity.TakenPart;
 import com.bandup.modules.practice.attempt.enumType.AttemptMode;
 import com.bandup.modules.practice.attempt.enumType.AttemptStatus;
 import com.bandup.modules.practice.attempt.enumType.FlagReason;
@@ -53,7 +55,9 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
+import java.util.ArrayList;
 import java.util.Collection;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -358,6 +362,45 @@ public class AttemptServiceImpl implements AttemptService {
                         attempt,
                         titles.get(attempt.getTestId()),
                         scores.getOrDefault(attempt.getId(), List.of())));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<AttemptPartResponse> takenParts(UUID actorId) {
+        var taken = attempts.findTakenParts(actorId);
+        var now =
+                content.publishedVersions(
+                        taken.stream().map(TakenPart::testId).collect(Collectors.toSet()));
+        // shortcut: one question per test; hardly any learner has done more than a few dozen.
+        var sealed =
+                now.values().stream()
+                        .distinct()
+                        .filter(testId -> content.underExam(actorId, testId))
+                        .collect(Collectors.toSet());
+        var seen = new HashSet<String>();
+        var latest = new ArrayList<TakenPart>();
+        for (var part : taken) {
+            var testId = now.get(part.testId());
+            if (testId != null && !sealed.contains(testId) && seen.add(testId + part.partCode()))
+                latest.add(part);
+        }
+        var scores =
+                scoring.partScores(
+                        latest.stream().map(TakenPart::attemptId).collect(Collectors.toSet()));
+        return latest.stream()
+                .map(part -> {
+                    var score =
+                            scores.getOrDefault(part.attemptId(), List.of()).stream()
+                                    .filter(s -> part.sectionId().equals(s.sectionId()))
+                                    .findFirst();
+                    return new AttemptPartResponse(
+                            now.get(part.testId()),
+                            part.partCode(),
+                            score.map(ScoreResponse::rawScore).orElse(null),
+                            score.map(ScoreResponse::maxScore).orElse(null),
+                            part.submittedAt());
+                })
+                .toList();
     }
 
     @Override

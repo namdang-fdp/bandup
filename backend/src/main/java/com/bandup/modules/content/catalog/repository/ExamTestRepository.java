@@ -2,8 +2,13 @@ package com.bandup.modules.content.catalog.repository;
 
 import com.bandup.modules.content.api.dto.ListeningSource;
 import com.bandup.modules.content.catalog.entity.ExamTest;
+import com.bandup.modules.content.catalog.entity.PartSection;
+import com.bandup.modules.content.catalog.entity.PartTest;
+import com.bandup.modules.content.catalog.entity.PartType;
 import com.bandup.modules.content.catalog.entity.SharedQuestions;
+import com.bandup.modules.content.catalog.entity.TestPrint;
 import com.bandup.modules.content.catalog.entity.TestSkill;
+import com.bandup.modules.content.catalog.entity.TestVersion;
 import com.bandup.modules.content.catalog.enumType.ExamCode;
 import com.bandup.modules.content.catalog.enumType.Skill;
 import com.bandup.modules.content.catalog.enumType.TestDifficulty;
@@ -85,6 +90,48 @@ public interface ExamTestRepository extends JpaRepository<ExamTest, UUID> {
               AND EXISTS (SELECT 1 FROM TestSection s WHERE s.test = t AND s.skill = LISTENING)
             """)
     List<ListeningSource> findListeningSources();
+
+    @Query(
+            """
+            SELECT t.id, t.title, t.publishedAt, t.printsVersion FROM ExamTest t
+            WHERE t.status = PUBLISHED AND t.examCode = :examCode
+            ORDER BY t.publishedAt DESC, t.id DESC
+            """)
+    List<PartTest> findPartTests(ExamCode examCode, Limit limit);
+
+    /** Without the content column: passages are long. Speaking has a room of its own. */
+    @Query(
+            """
+            SELECT s.test.id, s.id, s.skill, s.partCode, s.title, s.topic, s.durationSeconds
+            FROM TestSection s
+            WHERE s.test.id IN :testIds AND s.skill <> SPEAKING
+            ORDER BY s.orderIndex
+            """)
+    List<PartSection> findPartSections(Collection<UUID> testIds);
+
+    @Query(
+            """
+            SELECT DISTINCT g.section.id, g.questionType FROM QuestionGroup g
+            WHERE g.section.test.id IN :testIds
+            """)
+    List<PartType> findPartTypes(Collection<UUID> testIds);
+
+    /** Of every published test of the exam whose prints count. */
+    @Query(
+            """
+            SELECT t.id, p FROM ExamTest t
+            JOIN t.prints p
+            WHERE t.status = PUBLISHED AND t.examCode = :examCode AND t.printsVersion > 0
+            """)
+    List<TestPrint> findPrints(ExamCode examCode);
+
+    @Query(
+            """
+            SELECT t.id, t.derivedFromTestId, t.status, t.publishedAt FROM ExamTest t
+            WHERE t.status IN (PUBLISHED, ARCHIVED)
+            ORDER BY t.publishedAt
+            """)
+    List<TestVersion> findVersions();
 
     boolean existsByIntakeItemId(UUID itemId);
 

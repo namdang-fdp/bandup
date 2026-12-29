@@ -1,145 +1,216 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+import * as analytics from '@/features/analytics/api/analytics';
 import * as api from '@/features/practice/api/attempts';
 import { Practice } from '@/features/practice/components/practice';
 import { ApiError } from '@/lib/api/errors';
 import messages from '../../../../messages/vi.json';
-import { button, click, setup, text } from '../../render';
-import { summary } from './fixtures';
+import { button, click, setup, text, write } from '../../render';
+import { attempt, summary } from './fixtures';
+import { part, paper } from './part-fixtures';
 
 vi.mock('next/navigation', () => import('../../navigation'));
 vi.mock('@/features/practice/api/attempts');
+vi.mock('@/features/analytics/api/analytics');
 
 const t = messages.practice;
 const screen = setup();
-const test = (changes: Partial<api.TestSummary> = {}): api.TestSummary => ({
-    id: 't-1',
-    aiGenerated: false,
-    coverUrl: null,
-    examCode: 'VSTEP',
-    kind: 'SKILL',
-    title: 'Chuyến tàu sớm',
-    skills: ['READING'],
-    durationSeconds: 3600,
-    topic: null,
-    difficulty: null,
-    publishedAt: '2026-12-20T01:00:00Z',
-    ...changes,
-});
-const tests = vi.mocked(api.listTests);
 const attempts = vi.mocked(api.listAttempts);
-const open = (address = '/practice', targetExam: string | null = 'VSTEP') => {
+const parts = vi.mocked(api.listParts);
+const taken = vi.mocked(api.listTakenParts);
+
+const open = (address = '/practice', targetExam: string | null = 'IELTS') => {
     history.replaceState(null, '', address);
     return screen.render(<Practice />, { id: 'u-1', profile: { targetExam } });
 };
-const links = () =>
-    [...document.querySelectorAll('main a, a')].map((a) =>
-        a.getAttribute('href'),
+const cards = () =>
+    [...document.querySelectorAll('article h3 button')].map(
+        (card) => card.textContent,
     );
+const chip = (name: string) =>
+    [...document.querySelectorAll<HTMLButtonElement>('button')].find(
+        (element) => element.textContent === name,
+    )!;
 
 beforeEach(() => {
     vi.resetAllMocks();
     localStorage.clear();
-    tests.mockResolvedValue({ data: [test()], meta: { total: 1 } });
+    parts.mockResolvedValue([paper('t-2', 'Test 2'), paper('t-1', 'Test 1')]);
+    taken.mockResolvedValue([]);
     attempts.mockResolvedValue({ data: [], meta: { total: 0 } });
 });
 afterEach(() => localStorage.clear());
 
-it('starts with the exam of the goal', async () => {
-    await open();
-    expect(tests).toHaveBeenLastCalledWith(
-        expect.objectContaining({ examCode: 'VSTEP', skill: undefined }),
-    );
-    expect(text()).toContain('Chuyến tàu sớm');
-    expect(text()).toContain('60 phút');
-});
-
-it('shows the uploaded cover of a test', async () => {
-    tests.mockResolvedValue({
-        data: [test({ coverUrl: 'https://files.test/cover' })],
-        meta: { total: 1 },
-    });
-    await open();
-    expect(document.querySelector('a img')?.getAttribute('src')).toBe(
-        'https://files.test/cover',
-    );
-});
-
 it.each([
-    ['/practice?exam=IELTS', 'VSTEP', 'IELTS'],
-    ['/practice?exam=ALL', 'VSTEP', undefined],
-    ['/practice', null, undefined],
-    ['/practice?exam=TOEFL&skill=NOPE&page=x', 'IELTS', 'IELTS'],
-])('reads %s with the goal %s as %s', async (address, goal, examCode) => {
+    ['/practice', 'IELTS', 'IELTS'],
+    ['/practice', 'VSTEP', 'VSTEP'],
+    ['/practice', null, 'IELTS'],
+    ['/practice?exam=VSTEP', 'IELTS', 'VSTEP'],
+    ['/practice?exam=ALL&skill=NOPE', 'VSTEP', 'VSTEP'],
+])('reads %s with the goal %s as %s', async (address, goal, exam) => {
     await open(address, goal);
-    expect(tests).toHaveBeenLastCalledWith({
-        examCode,
-        skill: undefined,
-        topic: undefined,
-        difficulty: undefined,
-        title: undefined,
-        page: 0,
-        size: 24,
+    expect(parts).toHaveBeenLastCalledWith(exam);
+});
+
+it('shows one card for each part until some are chosen', async () => {
+    await open('/practice?skill=READING');
+    expect(cards()).toHaveLength(4);
+    expect(text()).toContain('20 phút · Test 2');
+
+    await click(chip('Phần 1'));
+    await click(chip('Phần 2'));
+    expect(cards()).toHaveLength(2);
+    expect(cards()[0]).toContain('Phần 1 và 2');
+    expect(text()).toContain('40 phút');
+    expect(document.querySelector('[role=status]')?.textContent).toBe('2 bài');
+    expect(location.search).toContain('parts=1%2C2');
+    expect(localStorage.getItem('bandup.parts.IELTS.READING')).toBe('1,2');
+});
+
+it('turns the whole skill on and off', async () => {
+    await open('/practice?skill=READING');
+    await click(chip(t.list.whole));
+    expect(location.search).toContain('parts=1%2C2%2C3');
+    // Neither test has a third part.
+    expect(cards()).toHaveLength(0);
+    await click(chip(t.list.whole));
+    expect(location.search).not.toContain('parts');
+    expect(cards()).toHaveLength(4);
+});
+
+it('remembers the parts, and the address wins over that', async () => {
+    localStorage.setItem('bandup.parts.IELTS.READING', '1,2');
+    await open('/practice?skill=READING');
+    expect(cards()).toHaveLength(2);
+    await open('/practice?skill=READING&parts=2');
+    expect(cards()).toEqual(['Phần 2: Space t-2', 'Phần 2: Space t-1']);
+});
+
+it('filters by the kind of question and by name', async () => {
+    await open('/practice?skill=READING&type=SHORT_ANSWER');
+    expect(cards()).toHaveLength(2);
+    await write(
+        document.querySelector<HTMLInputElement>('input[type=search]')!,
+        'zzz',
+    );
+    await vi.waitFor(() =>
+        expect(text()).toContain(messages.content.list.noMatch),
+    );
+    await click(messages.content.list.clear);
+    expect(cards()).toHaveLength(4);
+});
+
+it('names a card after the test when its part has no name', async () => {
+    parts.mockResolvedValue([
+        {
+            ...paper('t-1', 'Test 1'),
+            parts: [part('s-1', 'READING_PASSAGE_1', { title: 'Passage 1' })],
+        },
+    ]);
+    await open('/practice?skill=READING');
+    expect(cards()).toEqual(['Phần 1: Test 1']);
+    expect(text().split('Test 1')).toHaveLength(2);
+});
+
+it('puts what was done last, with the score of a single part', async () => {
+    taken.mockResolvedValue([
+        {
+            testId: 't-2',
+            partCode: 'READING_PASSAGE_1',
+            rawScore: 10,
+            maxScore: 13,
+            submittedAt: '2026-12-20T01:00:00Z',
+        },
+    ]);
+    await open('/practice?skill=READING');
+    expect(cards().at(-1)).toBe('Phần 1: Urban t-2');
+    expect(text()).toContain('Đã làm 10/13');
+});
+
+it('starts exactly the chosen parts from the dialog', async () => {
+    vi.mocked(api.startAttempt).mockResolvedValue(attempt());
+    await open('/practice?skill=READING&parts=1');
+    await click(document.querySelector<HTMLElement>('article h3 button')!);
+    expect(button('Bắt đầu Phần 1')).toBeDefined();
+    await click(document.querySelectorAll<HTMLElement>('[role=checkbox]')[1]);
+    await click(t.start.timer);
+    await click('Bắt đầu Phần 1 và 2');
+    expect(vi.mocked(api.startAttempt).mock.calls[0][0]).toEqual({
+        testId: 't-2',
+        sectionIds: ['t-2-1', 't-2-2'],
+        timeLimitSeconds: 2400,
     });
 });
 
-it('filters by skill and takes the skill along to the test', async () => {
-    await open();
-    await click(messages.content.skill.LISTENING);
-    expect(tests).toHaveBeenLastCalledWith(
-        expect.objectContaining({ skill: 'LISTENING' }),
-    );
-    expect(links()).toContain('/practice/t-1?skill=LISTENING');
+it('gives the focus back to the card when the dialog closes', async () => {
+    await open('/practice?skill=READING');
+    const card = document.querySelector<HTMLElement>('article h3 button')!;
+    card.focus();
+    await click(card);
+    await click(messages.content.close);
+    expect(document.activeElement).toBe(card);
 });
 
-it('reads topic and difficulty from the address and shows them', async () => {
-    tests.mockResolvedValue({
-        data: [test({ topic: 'NATURE', difficulty: 'HARD' })],
+it('offers to go on with the open attempt of that test first', async () => {
+    attempts.mockResolvedValue({
+        data: [summary({ id: 'a-9', testId: 't-2' })],
         meta: { total: 1 },
     });
-    await open('/practice?topic=NATURE&difficulty=HARD');
-    expect(tests).toHaveBeenLastCalledWith(
-        expect.objectContaining({ topic: 'NATURE', difficulty: 'HARD' }),
-    );
-    const { topic, difficulty } = messages.content;
-    expect(document.querySelector('li a')?.textContent).toContain(
-        `${topic.NATURE} · ${difficulty.HARD}`,
-    );
+    await open('/practice?skill=READING');
+    await click(document.querySelector<HTMLElement>('article h3 button')!);
+    expect(button(t.resume)!.getAttribute('href')).toBe('/attempts/a-9');
 });
 
-it('ignores a topic and a difficulty that do not exist', async () => {
-    await open('/practice?topic=FOOTBALL&difficulty=B2');
-    expect(tests).toHaveBeenLastCalledWith(
-        expect.objectContaining({ topic: undefined, difficulty: undefined }),
-    );
+it('suggests the weak part with its reason and moves on when asked', async () => {
+    vi.mocked(analytics.getProgress).mockResolvedValue({
+        exam: 'IELTS',
+        exams: ['IELTS'],
+        skills: [
+            {
+                skill: 'READING',
+                weak: {
+                    status: 'FOUND',
+                    partCode: 'READING_PASSAGE_2',
+                    right: 12,
+                    total: 30,
+                    moreAttempts: 0,
+                    moreQuestions: 0,
+                },
+                points: [],
+                readiness: null,
+                start: null,
+                sureRatio: null,
+            },
+        ],
+    });
+    await open();
+    expect(text()).toContain('Bạn đúng 12/30 câu ở Phần 2');
+    await click(t.list.another);
+    expect(text()).toContain('Bạn chưa luyện Nghe');
 });
 
-it('says no match when only a topic is chosen', async () => {
-    tests.mockResolvedValue({ data: [], meta: { total: 0 } });
-    await open('/practice?topic=NATURE');
-    expect(text()).toContain(messages.content.list.noMatch);
+it('gives no reason it cannot prove', async () => {
+    vi.mocked(analytics.getProgress).mockRejectedValue(
+        new ApiError(503, 'SERVICE_UNAVAILABLE'),
+    );
+    attempts.mockRejectedValue(new ApiError(503, 'SERVICE_UNAVAILABLE'));
+    await open();
+    expect(text()).not.toContain(t.list.today);
+    expect(cards().length).toBeGreaterThan(0);
 });
 
 it('offers to go on with the newest open attempt', async () => {
-    attempts.mockResolvedValue({
-        data: [summary({ id: 'a-9', testTitle: 'Phiên chợ' })],
-        meta: { total: 3 },
-    });
+    attempts.mockImplementation(async ({ status }) =>
+        status?.includes('IN_PROGRESS')
+            ? {
+                  data: [summary({ id: 'a-9', testTitle: 'Phiên chợ' })],
+                  meta: { total: 3 },
+              }
+            : { data: [], meta: { total: 0 } },
+    );
     await open();
-    expect(attempts).toHaveBeenCalledWith({
-        status: ['IN_PROGRESS'],
-        size: 1,
-    });
     expect(text()).toContain('Phiên chợ');
     expect(button(t.resume)!.getAttribute('href')).toBe('/attempts/a-9');
-    expect(links()).toContain('/attempts?status=IN_PROGRESS');
-});
-
-it('lists the tests even when the open attempts cannot be read', async () => {
-    attempts.mockRejectedValue(new ApiError(503, 'SERVICE_UNAVAILABLE'));
-    await open();
-    expect(button(t.resume)).toBeUndefined();
-    expect(text()).toContain('Chuyến tàu sớm');
 });
 
 it('asks before it gives an attempt up, then forgets its answers', async () => {
@@ -165,37 +236,18 @@ it('asks before it gives an attempt up, then forgets its answers', async () => {
     expect(button(t.resume)).toBeUndefined();
 });
 
-it('tells no tests at all from no match', async () => {
-    tests.mockResolvedValue({ data: [], meta: { total: 0 } });
-    await open('/practice?title=zzz');
-    expect(text()).toContain(messages.content.list.noMatch);
-    // Without the goal too, or a goal nobody wrote tests for would hide the rest.
-    await click(messages.content.list.clear);
-    expect(location.search).toBe('?exam=ALL');
-    expect(text()).toContain(t.list.emptyTitle);
-});
-
-it('says when only the exam of the goal has no tests', async () => {
-    tests.mockResolvedValue({ data: [], meta: { total: 0 } });
-    await open();
-    expect(text()).toContain('Chưa có đề VSTEP nào');
-    await click(t.list.allExams);
-    expect(location.search).toBe('?exam=ALL');
+it('offers the other exam when this one has nothing for the skill', async () => {
+    parts.mockResolvedValue([]);
+    await open('/practice?skill=LISTENING', 'VSTEP');
+    expect(text()).toContain('Chưa có đề Nghe VSTEP nào');
+    await click('Xem đề IELTS');
+    expect(parts).toHaveBeenLastCalledWith('IELTS');
 });
 
 it('can try again after an error', async () => {
-    tests.mockRejectedValueOnce(new ApiError(503, 'SERVICE_UNAVAILABLE'));
-    await open();
+    parts.mockRejectedValueOnce(new ApiError(503, 'SERVICE_UNAVAILABLE'));
+    await open('/practice?skill=READING');
     expect(text()).toContain(messages.errors.SERVICE_UNAVAILABLE);
     await click(messages.content.retry);
-    expect(text()).toContain('Chuyến tàu sớm');
-});
-
-it('says which tests AI wrote', async () => {
-    tests.mockResolvedValue({
-        data: [test(), test({ id: 't-2', aiGenerated: true })],
-        meta: { total: 2 },
-    });
-    await open();
-    expect(text().split(messages.content.source.AI_GENERATED)).toHaveLength(2);
+    expect(cards()).toHaveLength(4);
 });

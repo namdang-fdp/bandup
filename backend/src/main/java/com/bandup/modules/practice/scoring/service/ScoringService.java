@@ -47,4 +47,7 @@ public interface ScoringService {
 
     /** Whole skills only, by attempt. Attempts without a score are absent. */
     Map<UUID, List<ScoreResponse>> skillScores(Collection<UUID> attemptIds);
+
+    /** Scores of single parts, by attempt. Attempts without one are absent. */
+    Map<UUID, List<ScoreResponse>> partScores(Collection<UUID> attemptIds);
 }

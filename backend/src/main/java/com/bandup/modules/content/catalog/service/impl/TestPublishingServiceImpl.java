@@ -2,6 +2,7 @@ package com.bandup.modules.content.catalog.service.impl;
 
 import com.bandup.common.exception.ApiException;
 import com.bandup.common.exception.CommonError;
+import com.bandup.modules.content.catalog.dto.request.UpdatePartRequest;
 import com.bandup.modules.content.catalog.dto.response.TestDraftResponse;
 import com.bandup.modules.content.catalog.entity.ExamTest;
 import com.bandup.modules.content.catalog.enumType.TestStatus;
@@ -13,6 +14,7 @@ import com.bandup.modules.content.catalog.service.TestDraftService;
 import com.bandup.modules.content.catalog.service.TestPublishingService;
 import com.bandup.modules.content.catalog.service.TestSnapshotService;
 import com.bandup.modules.content.review.enumType.ReviewAction;
+import com.bandup.modules.control.api.ControlApi;
 
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
@@ -35,6 +37,7 @@ public class TestPublishingServiceImpl implements TestPublishingService {
     ExamTestRepository tests;
     TestDraftService drafts;
     TestSnapshotService snapshots;
+    ControlApi control;
     List<ExamPolicy> policies;
     TransactionTemplate transaction;
 
@@ -75,6 +78,21 @@ public class TestPublishingServiceImpl implements TestPublishingService {
         requireStatus(test, TestStatus.PUBLISHED);
         test.setStatus(TestStatus.ARCHIVED);
         return test;
+    }
+
+    @Override
+    @Transactional
+    public void updatePart(UUID actorId, UUID testId, UUID sectionId, UpdatePartRequest request) {
+        var test = lock(testId);
+        if (test.getStatus() != TestStatus.PUBLISHED) throw notFound();
+        var section =
+                test.getSections().stream()
+                        .filter(part -> part.getId().equals(sectionId))
+                        .findFirst()
+                        .orElseThrow(TestPublishingServiceImpl::notFound);
+        section.setTitle(request.title());
+        section.setTopic(request.topic());
+        control.record(actorId, "PART_UPDATED", testId, section.getPartCode());
     }
 
     @Override

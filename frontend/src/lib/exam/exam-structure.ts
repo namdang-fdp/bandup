@@ -27,6 +27,7 @@ export const topics = [
     'NATURE',
     'OTHER',
 ] as const satisfies TestDraft['topic'][];
+export type TestTopic = (typeof topics)[number];
 export const difficulties = [
     'EASY',
     'MEDIUM',

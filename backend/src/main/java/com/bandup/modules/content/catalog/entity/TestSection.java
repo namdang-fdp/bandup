@@ -3,6 +3,7 @@ package com.bandup.modules.content.catalog.entity;
 import com.bandup.infrastructure.persistence.BaseEntity;
 import com.bandup.modules.content.catalog.enumType.MediaKind;
 import com.bandup.modules.content.catalog.enumType.Skill;
+import com.bandup.modules.content.catalog.enumType.TestTopic;
 
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Entity;
@@ -48,6 +49,10 @@ public class TestSection extends BaseEntity {
     private String instructions;
     private Integer durationSeconds;
 
+    /** What the part is about, when somebody said. Not part of a draft as its author sends it. */
+    @Enumerated(EnumType.STRING)
+    private TestTopic topic;
+
     @JdbcTypeCode(SqlTypes.JSON)
     private SectionContent content;
 
@@ -91,6 +96,7 @@ public class TestSection extends BaseEntity {
         copy.title = title;
         copy.instructions = instructions;
         copy.durationSeconds = durationSeconds;
+        copy.topic = topic;
         copy.content = content;
         groups.forEach(group -> copy.addGroup(group.copy()));
         media.forEach(asset -> copy.addMedia(asset.copy()));

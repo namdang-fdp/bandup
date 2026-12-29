@@ -1,5 +1,6 @@
 package com.bandup.modules.content.catalog.service;
 
+import com.bandup.modules.content.catalog.dto.request.UpdatePartRequest;
 import com.bandup.modules.content.catalog.dto.response.TestDraftResponse;
 import com.bandup.modules.content.catalog.entity.ExamTest;
 
@@ -30,6 +31,12 @@ public interface TestPublishingService {
 
     /** Takes a published test out of the catalog. Attempts can still read it. */
     ExamTest archive(UUID testId);
+
+    /**
+     * Names a part of a published test and says what it is about. Neither changes a question or an
+     * answer, so it needs no new version.
+     */
+    void updatePart(UUID actorId, UUID testId, UUID sectionId, UpdatePartRequest request);
 
     /** Copies the caller's own published test into a new draft. */
     TestDraftResponse createRevision(UUID actorId, boolean limited, UUID testId);

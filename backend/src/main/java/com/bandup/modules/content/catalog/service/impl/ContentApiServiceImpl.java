@@ -18,6 +18,7 @@ import com.bandup.modules.content.catalog.entity.MediaAsset;
 import com.bandup.modules.content.catalog.entity.Question;
 import com.bandup.modules.content.catalog.entity.QuestionGroup;
 import com.bandup.modules.content.catalog.entity.TestSection;
+import com.bandup.modules.content.catalog.entity.TestVersion;
 import com.bandup.modules.content.catalog.enumType.MediaKind;
 import com.bandup.modules.content.catalog.enumType.Skill;
 import com.bandup.modules.content.catalog.enumType.TestStatus;
@@ -46,6 +47,7 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
@@ -163,6 +165,33 @@ public class ContentApiServiceImpl implements ContentApi {
         for (int i = 0; i < versions.size(); i++)
             versions.addAll(tests.findVisibleVersions(versions.get(i)));
         return versions;
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Map<UUID, UUID> publishedVersions(Collection<UUID> testIds) {
+        // shortcut: reads every version there is. Query the families asked for past a few thousand.
+        var all = tests.findVersions();
+        var byId = all.stream().collect(Collectors.toMap(TestVersion::id, Function.identity()));
+        // Oldest first, so of two branches the one published last wins.
+        Map<UUID, UUID> published = new HashMap<>();
+        for (var version : all)
+            if (version.status() == TestStatus.PUBLISHED)
+                published.put(origin(version.id(), byId), version.id());
+        Map<UUID, UUID> found = new HashMap<>();
+        for (var id : testIds) {
+            var now = byId.containsKey(id) ? published.get(origin(id, byId)) : null;
+            if (now != null) found.put(id, now);
+        }
+        return found;
+    }
+
+    private static UUID origin(UUID id, Map<UUID, TestVersion> versions) {
+        var origin = id;
+        for (var version = versions.get(id);
+                version != null && version.derivedFromTestId() != null;
+                version = versions.get(origin)) origin = version.derivedFromTestId();
+        return origin;
     }
 
     @Override
