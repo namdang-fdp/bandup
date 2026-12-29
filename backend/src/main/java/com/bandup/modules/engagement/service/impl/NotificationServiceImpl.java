@@ -136,11 +136,12 @@ public class NotificationServiceImpl implements NotificationService {
             UUID userId,
             UUID roomId,
             String roomName,
+            UUID inviterId,
             String inviterName,
             Instant endsAt,
             Instant occurredAt) {
         notifications.insertInvitation(
-                id, userId, roomId, roomName, inviterName, endsAt, occurredAt);
+                id, userId, roomId, roomName, inviterId, inviterName, endsAt, occurredAt);
     }
 
     @Override

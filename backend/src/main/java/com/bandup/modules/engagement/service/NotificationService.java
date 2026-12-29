@@ -72,6 +72,7 @@ public interface NotificationService {
             UUID userId,
             UUID roomId,
             String roomName,
+            UUID inviterId,
             String inviterName,
             Instant endsAt,
             Instant occurredAt);

@@ -31,6 +31,7 @@ public class RoomListener {
                 event.userId(),
                 event.roomId(),
                 event.roomName(),
+                event.inviterId(),
                 event.inviterName(),
                 event.expiresAt(),
                 Instant.now());

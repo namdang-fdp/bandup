@@ -58,7 +58,9 @@ public class Notification {
 
     private String roomName;
 
-    /** Who invited. */
+    /** Who invited. The id is null in invitations from before it was kept. */
+    private UUID personId;
+
     private String personName;
 
     private Instant startsAt;
