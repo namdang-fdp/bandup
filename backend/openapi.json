@@ -34867,7 +34867,7 @@
           "feature" : {
             "type" : "string",
             "example" : "AI_WRITING_GRADING",
-            "pattern" : "AI_WRITING_GRADING|AI_SPEAKING_LIVE|AI_TEST_IMPORT"
+            "pattern" : "AI_WRITING_GRADING|AI_SPEAKING_LIVE|SPEAKING_FAST_PASS|AI_TEST_IMPORT"
           },
           "note" : {
             "type" : "string",
