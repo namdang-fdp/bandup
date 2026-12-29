@@ -3,7 +3,10 @@ package com.bandup.modules.room.service.impl;
 import com.bandup.infrastructure.realtime.RealtimeHub;
 import com.bandup.modules.community.api.CommunityApi;
 import com.bandup.modules.room.dto.request.WalkRequest;
+import com.bandup.modules.room.dto.response.GestureResponse;
 import com.bandup.modules.room.dto.response.WalkerResponse;
+import com.bandup.modules.room.enumType.AlleyGesture;
+import com.bandup.modules.room.policy.AlleyPolicy;
 import com.bandup.modules.room.policy.AlleyWalkPolicy;
 import com.bandup.modules.room.policy.AlleyWalkPolicy.Spot;
 import com.bandup.modules.room.service.AlleyWalkService;
@@ -32,6 +35,7 @@ import java.util.function.Predicate;
 public class AlleyWalkServiceImpl implements AlleyWalkService {
     RealtimeHub hub;
     CommunityApi community;
+    AlleyPolicy policy;
 
     Map<UUID, Alley> alleys = new ConcurrentHashMap<>();
 
@@ -39,6 +43,9 @@ public class AlleyWalkServiceImpl implements AlleyWalkService {
     private static final class Alley {
         final Map<UUID, Spot> spots = new HashMap<>();
         final Set<UUID> moved = new HashSet<>();
+
+        /** When somebody showed a gesture last. */
+        final Map<UUID, Instant> waved = new HashMap<>();
 
         /** By who listens, whom a block keeps from them. */
         final Map<UUID, Set<UUID>> unseen = new HashMap<>();
@@ -71,6 +78,7 @@ public class AlleyWalkServiceImpl implements AlleyWalkService {
         if (alley == null) return;
         synchronized (alley) {
             alley.unseen.remove(userId);
+            alley.waved.remove(userId);
             if (alley.spots.remove(userId) != null) alley.moved.add(userId);
         }
     }
@@ -108,6 +116,30 @@ public class AlleyWalkServiceImpl implements AlleyWalkService {
             return one == null || other == null
                     ? null
                     : (Double) AlleyWalkPolicy.apart(one.at(), other.at());
+        }
+    }
+
+    @Override
+    public void gesture(UUID userId, UUID roomId, AlleyGesture gesture) {
+        var alley = alleys.get(roomId);
+        if (alley == null) return;
+        synchronized (alley) {
+            var now = Instant.now();
+            var last = alley.waved.get(userId);
+            if (last != null && now.isBefore(last.plus(policy.gesture()))) return;
+            alley.waved.put(userId, now);
+            hub.publish(
+                    topic(roomId),
+                    Map.of(
+                            "type",
+                            "gesture",
+                            "topic",
+                            topic(roomId),
+                            "data",
+                            new GestureResponse(userId, gesture)),
+                    viewer ->
+                            alley.unseen.containsKey(viewer)
+                                    && !alley.unseen.get(viewer).contains(userId));
         }
     }
 

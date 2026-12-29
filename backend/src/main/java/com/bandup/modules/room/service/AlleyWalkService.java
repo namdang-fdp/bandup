@@ -1,6 +1,7 @@
 package com.bandup.modules.room.service;
 
 import com.bandup.modules.room.dto.request.WalkRequest;
+import com.bandup.modules.room.enumType.AlleyGesture;
 
 import java.util.UUID;
 
@@ -26,6 +27,9 @@ public interface AlleyWalkService {
      * until both have said where they are, as after a restart.
      */
     Double apart(UUID roomId, UUID userId, UUID otherId);
+
+    /** Everybody who may see them sees it. Too soon after the last one it is dropped. */
+    void gesture(UUID userId, UUID roomId, AlleyGesture gesture);
 
     /** Tells every alley who moved since the last time, in one frame. */
     void tick();

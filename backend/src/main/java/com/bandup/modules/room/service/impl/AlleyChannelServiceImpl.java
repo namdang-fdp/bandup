@@ -2,6 +2,7 @@ package com.bandup.modules.room.service.impl;
 
 import com.bandup.infrastructure.realtime.RealtimeChannel;
 import com.bandup.modules.room.dto.request.WalkRequest;
+import com.bandup.modules.room.enumType.AlleyGesture;
 import com.bandup.modules.room.enumType.RoomKind;
 import com.bandup.modules.room.policy.RoomSwitchPolicy;
 import com.bandup.modules.room.repository.RoomMemberRepository;
@@ -56,6 +57,11 @@ public class AlleyChannelServiceImpl implements RealtimeChannel {
                 var to = walk(frame);
                 if (to != null) walks.move(userId, id, to);
             }
+            case "gesture" -> {
+                var gesture = gesture(frame);
+                if (gesture != null && alleys.holds(userId, visit(frame)))
+                    walks.gesture(userId, id, gesture);
+            }
             default -> {}
         }
     }
@@ -63,6 +69,14 @@ public class AlleyChannelServiceImpl implements RealtimeChannel {
     private static UUID visit(JsonNode frame) {
         try {
             return UUID.fromString(frame.path("visitId").asString(""));
+        } catch (IllegalArgumentException e) {
+            return null;
+        }
+    }
+
+    private static AlleyGesture gesture(JsonNode frame) {
+        try {
+            return AlleyGesture.valueOf(frame.path("gesture").asString(""));
         } catch (IllegalArgumentException e) {
             return null;
         }

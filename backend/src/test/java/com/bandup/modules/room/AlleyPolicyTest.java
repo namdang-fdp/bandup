@@ -23,7 +23,11 @@ class AlleyPolicyTest {
                     Duration.ZERO,
                     Duration.ZERO,
                     Duration.ZERO,
+                    Duration.ZERO,
                     15,
+                    Duration.ZERO,
+                    3,
+                    Duration.ZERO,
                     Duration.ZERO);
 
     private static Alley alley(int id, int from, int people) {
