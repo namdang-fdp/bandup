@@ -30,6 +30,9 @@ public interface AlleyService {
     /** The last connection has been gone for the grace of the hub. */
     void lost(UUID userId, UUID roomId);
 
+    /** By an administrator. This alley stays closed to them; another one does not. */
+    void showOut(UUID userId, UUID roomId);
+
     /** When the account is deleted. */
     void leaveForGood(UUID userId);
 

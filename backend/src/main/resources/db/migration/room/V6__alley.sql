@@ -25,3 +25,7 @@ CREATE TABLE room.alley_choice (
   name_only boolean NOT NULL,
   CONSTRAINT pk_alley_choice PRIMARY KEY (user_id)
 );
+
+-- Without anybody in it, three people reported the learner within a day: no microphone and no chat
+-- in the alley until an administrator has looked. Everything else stays open to them.
+ALTER TABLE room.call_lock ALTER COLUMN locked_by DROP NOT NULL;

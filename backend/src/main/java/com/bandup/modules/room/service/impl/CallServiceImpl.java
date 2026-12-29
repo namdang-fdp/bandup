@@ -47,6 +47,7 @@ import com.bandup.modules.room.repository.CallTrackRepository;
 import com.bandup.modules.room.repository.CallViewRepository;
 import com.bandup.modules.room.repository.RoomMemberRepository;
 import com.bandup.modules.room.repository.StudyTimerRepository;
+import com.bandup.modules.room.service.AlleyLockService;
 import com.bandup.modules.room.service.AlleyWalkService;
 import com.bandup.modules.room.service.CallBudgetService;
 import com.bandup.modules.room.service.CallExitService;
@@ -101,6 +102,7 @@ public class CallServiceImpl implements CallService {
     CallPolicy policy;
     AlleyPolicy alleys;
     AlleyWalkService walks;
+    AlleyLockService silenced;
     VideoProvider video;
     RateLimiter limiter;
     TransactionTemplate transaction;
@@ -179,7 +181,9 @@ public class CallServiceImpl implements CallService {
 
     private UUID takeSeat(UUID actorId, UUID roomId, String cookie) {
         access.insideLocked(actorId, roomId);
-        if (locks.existsById(actorId)) throw new ApiException(RoomError.CALL_LOCKED, null);
+        // Reports alone leave the ears open.
+        if (locks.findById(actorId).filter(lock -> !lock.isAutomatic()).isPresent())
+            throw new ApiException(RoomError.CALL_LOCKED, null);
         var now = Instant.now();
         requireOn(now);
         long others =
@@ -254,6 +258,7 @@ public class CallServiceImpl implements CallService {
 
     private Started startTracks(SeatRequest at, PublishRequest request) {
         var room = access.insideLocked(at.userId(), at.roomId());
+        if (!room.isStudy()) silenced.requireOpen(at.userId());
         var seat = seat(at);
         limiter.check(MEDIA_LIMIT, at.userId());
         var now = Instant.now();

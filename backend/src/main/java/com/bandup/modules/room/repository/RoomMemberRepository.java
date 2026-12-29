@@ -82,6 +82,15 @@ public interface RoomMemberRepository extends JpaRepository<RoomMember, UUID> {
             "SELECT min(m.joinedAt) FROM RoomMember m WHERE m.roomId = :roomId AND m.userId = :userId")
     Instant firstJoined(UUID roomId, UUID userId);
 
+    /** From when on they read the chat: in an alley only while they are there this time. */
+    @Query(
+            """
+            SELECT min(m.joinedAt) FROM RoomMember m, Room r
+            WHERE r.id = m.roomId AND m.roomId = :roomId AND m.userId = :userId
+              AND (r.kind = STUDY OR m.leftAt IS NULL)
+            """)
+    Instant readsFrom(UUID roomId, UUID userId);
+
     @Modifying
     @Query(
             "UPDATE RoomMember m SET m.lastSeenAt = :now WHERE m.roomId = :roomId AND m.userId IN :userIds AND m.leftAt IS NULL")

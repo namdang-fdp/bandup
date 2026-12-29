@@ -32,6 +32,9 @@ public interface CallExitService {
     /** This viewer gets nothing from that person any more. */
     void hide(UUID viewerId, UUID senderId);
 
+    /** Their microphone in an alley ends. They go on hearing the others. */
+    void silence(UUID userId);
+
     void stop(Collection<CallTrack> tracks);
 
     void stopViews(Collection<CallView> views);

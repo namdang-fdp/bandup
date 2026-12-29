@@ -9,16 +9,20 @@ import com.bandup.modules.identity.api.IdentityApi;
 import com.bandup.modules.room.dto.request.SendMessageRequest;
 import com.bandup.modules.room.dto.response.MessageResponse;
 import com.bandup.modules.room.entity.MessageReaction;
+import com.bandup.modules.room.entity.Room;
 import com.bandup.modules.room.entity.RoomMessage;
 import com.bandup.modules.room.entity.UnreadMessages;
 import com.bandup.modules.room.enumType.ReactionKind;
+import com.bandup.modules.room.enumType.RoomKind;
 import com.bandup.modules.room.exception.RoomError;
 import com.bandup.modules.room.mapper.MessageMapper;
+import com.bandup.modules.room.policy.AlleyPolicy;
 import com.bandup.modules.room.policy.RoomPolicy;
 import com.bandup.modules.room.repository.MessageReactionRepository;
 import com.bandup.modules.room.repository.RoomMemberRepository;
 import com.bandup.modules.room.repository.RoomMessageRepository;
 import com.bandup.modules.room.repository.RoomReportRepository;
+import com.bandup.modules.room.service.AlleyLockService;
 import com.bandup.modules.room.service.MessageService;
 import com.bandup.modules.room.service.RoomAccessService;
 import com.bandup.modules.room.service.RoomLiveService;
@@ -66,6 +70,8 @@ public class MessageServiceImpl implements MessageService {
     IdentityApi identity;
     MessageMapper mapper;
     RoomPolicy policy;
+    AlleyPolicy alleys;
+    AlleyLockService silenced;
     RateLimiter limiter;
 
     @Override
@@ -77,7 +83,7 @@ public class MessageServiceImpl implements MessageService {
                 messages.findPage(
                         roomId,
                         before == null ? END : before,
-                        members.firstJoined(roomId, actorId),
+                        members.readsFrom(roomId, actorId),
                         hidden,
                         PAGE);
         return responses(found, hidden);
@@ -86,9 +92,10 @@ public class MessageServiceImpl implements MessageService {
     @Override
     @Transactional
     public MessageResponse send(UUID actorId, UUID roomId, SendMessageRequest request) {
-        access.inside(actorId, roomId);
+        var room = access.inside(actorId, roomId);
         var earlier = messages.findByUserIdAndClientId(actorId, request.clientId());
         if (earlier.isPresent()) return response(earlier.get(), hidden(actorId));
+        requireFit(room, actorId, request.content());
         limiter.check(SEND_LIMIT, actorId);
         var quoted =
                 request.replyToId() == null ? null : readable(actorId, roomId, request.replyToId());
@@ -106,16 +113,26 @@ public class MessageServiceImpl implements MessageService {
         return response(message, hidden(actorId));
     }
 
+    /** The alley shows words over heads, and not those of somebody several people reported. */
+    private void requireFit(Room room, UUID actorId, String content) {
+        if (room.isStudy()) return;
+        silenced.requireOpen(actorId);
+        if (content.strip().length() > AlleyPolicy.MESSAGE_LENGTH)
+            throw new ApiException(
+                    CommonError.INVALID_REQUEST, Map.of("limit", AlleyPolicy.MESSAGE_LENGTH));
+    }
+
     @Override
     @Transactional
     public MessageResponse edit(UUID actorId, UUID roomId, UUID messageId, String content) {
-        access.inside(actorId, roomId);
+        var room = access.inside(actorId, roomId);
         var message =
                 messages.findByIdAndRoomId(messageId, roomId)
                         .filter(found -> found.getUserId().equals(actorId) && !found.isDeleted())
                         .orElseThrow(MessageServiceImpl::notFound);
         if (!message.isEditable(Instant.now()))
             throw new ApiException(RoomError.MESSAGE_TOO_OLD, null);
+        requireFit(room, actorId, content);
         limiter.check(CHANGE_LIMIT, actorId);
         message.edit(content.strip(), Instant.now());
         messages.flush();
@@ -183,14 +200,15 @@ public class MessageServiceImpl implements MessageService {
     @Override
     @Transactional
     public void deleteOld(Instant now) {
-        messages.deleteBefore(now.minus(policy.messagesKept()));
+        messages.deleteBefore(RoomKind.STUDY, now.minus(policy.messagesKept()));
+        messages.deleteBefore(RoomKind.ALLEY, now.minus(alleys.messagesKept()));
     }
 
     @Override
     @Transactional(readOnly = true)
     public RoomMessage readable(UUID actorId, UUID roomId, UUID messageId) {
         var hidden = hidden(actorId);
-        var since = members.firstJoined(roomId, actorId);
+        var since = members.readsFrom(roomId, actorId);
         return messages.findByIdAndRoomId(messageId, roomId)
                 .filter(found -> !found.isDeleted() && isShown(found, hidden))
                 .filter(found -> !found.getCreatedAt().isBefore(since))

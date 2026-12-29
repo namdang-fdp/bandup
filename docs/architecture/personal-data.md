@@ -303,7 +303,7 @@ Xoá đề, bài viết, phòng của một người thì những gì người k
 | `room.study_session.user_id` | xoá | cả dòng |
 | `room.study_task.user_id` | xoá | cả dòng |
 | `room.study_timer.user_id` | xoá | cả dòng |
-| `room.call_lock.locked_by` | bỏ mã | người bị khoá gọi vẫn bị khoá |
+| `room.call_lock.locked_by` | bỏ mã | người bị khoá gọi vẫn bị khoá. Trống khi khoá tự động |
 | `room.room_report.handled_by` | bỏ mã | cách xử lý báo cáo ở lại |
 | `room.room_report.reporter_id` | bỏ mã | báo cáo đã đóng ở lại và mất lời nhắn, báo cáo đang mở thì xoá |
 | `room.study_plan.created_by` | bỏ mã | lịch của phòng còn người vẫn ở lại |

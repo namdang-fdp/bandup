@@ -12,4 +12,8 @@ public record AlleyVisitResponse(
                 UUID visitId,
         @Schema(description = "The learner, whom frames about people name as well") UUID userId,
         @Schema(description = "How many people fit in") int limit,
-        @Schema(description = "Whether people can hear each other") boolean calls) {}
+        @Schema(description = "Whether people can hear each other") boolean calls,
+        @Schema(
+                        description =
+                                "Several people reported the learner: no microphone and no chat here until an administrator has looked")
+                boolean locked) {}

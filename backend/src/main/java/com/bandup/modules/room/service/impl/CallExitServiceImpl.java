@@ -128,6 +128,18 @@ public class CallExitServiceImpl implements CallExitService {
 
     @Override
     @Transactional
+    public void silence(UUID userId) {
+        seats.findTaken(userId)
+                .ifPresent(seat -> {
+                    var room = rooms.findLockedById(seat.getRoomId());
+                    if (room.filter(found -> !found.isStudy()).isEmpty()) return;
+                    stop(tracks.findOpen(seat.getId()));
+                    live.changed(seat.getRoomId(), RoomPart.CALL);
+                });
+    }
+
+    @Override
+    @Transactional
     public void stop(Collection<CallTrack> stopped) {
         if (stopped.isEmpty()) return;
         var now = Instant.now();

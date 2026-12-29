@@ -13,6 +13,7 @@ import com.bandup.modules.room.dto.response.AlleyVisitResponse;
 import com.bandup.modules.room.entity.AlleyChoice;
 import com.bandup.modules.room.entity.AlleyGate;
 import com.bandup.modules.room.entity.Room;
+import com.bandup.modules.room.entity.RoomBan;
 import com.bandup.modules.room.entity.RoomMember;
 import com.bandup.modules.room.enumType.CallEnd;
 import com.bandup.modules.room.enumType.RoomKind;
@@ -29,6 +30,7 @@ import com.bandup.modules.room.repository.CallHiddenRepository;
 import com.bandup.modules.room.repository.RoomBanRepository;
 import com.bandup.modules.room.repository.RoomMemberRepository;
 import com.bandup.modules.room.repository.RoomRepository;
+import com.bandup.modules.room.service.AlleyLockService;
 import com.bandup.modules.room.service.AlleyService;
 import com.bandup.modules.room.service.AlleyWalkService;
 import com.bandup.modules.room.service.CallExitService;
@@ -67,6 +69,7 @@ public class AlleyServiceImpl implements AlleyService {
     CallExitService calls;
     RoomLiveService live;
     AlleyWalkService walks;
+    AlleyLockService locks;
     AlleyChoiceRepository choices;
     CallHiddenRepository hidden;
     CommunityApi community;
@@ -104,7 +107,12 @@ public class AlleyServiceImpl implements AlleyService {
         visits.put(actorId, visit);
         live.tell(actorId, "alley-visit", Map.of("visitId", visit));
         return new AlleyVisitResponse(
-                roomId, visit, actorId, policy.people(), switches.calling(actorId));
+                roomId,
+                visit,
+                actorId,
+                policy.people(),
+                switches.calling(actorId),
+                locks.isLocked(actorId));
     }
 
     private UUID place(UUID actorId, List<RoomMember> inside, Set<UUID> blocked, Instant now) {
@@ -205,6 +213,17 @@ public class AlleyServiceImpl implements AlleyService {
         if (live.present(roomId).contains(userId)) return;
         var stay = stay(strolling(), userId);
         if (stay != null && stay.getRoomId().equals(roomId)) end(stay, "LOST", Instant.now());
+    }
+
+    @Override
+    @Transactional
+    public void showOut(UUID userId, UUID roomId) {
+        lock();
+        var stay = stay(strolling(), userId);
+        if (stay == null || !stay.getRoomId().equals(roomId))
+            throw new ApiException(CommonError.NOT_FOUND, null);
+        bans.save(new RoomBan(roomId, userId, Instant.now()));
+        end(stay, "KICKED", Instant.now());
     }
 
     @Override
