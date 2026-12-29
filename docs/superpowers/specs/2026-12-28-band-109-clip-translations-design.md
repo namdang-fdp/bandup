@@ -59,8 +59,9 @@ flowchart LR
 ### Backend
 
 - `ClipReconcileJob` chạy mỗi 5 phút, nay thêm bước thứ ba: tìm bài đang mở, không ở `WAITING`, còn câu có `translation IS NULL`, và `translation_tries < 5`. Mỗi bài một `ClipTranslationJob`.
-- Bước này chỉ hỏi `AiGate`, không phụ thuộc công tắc `SHADOWING`, vì nghe chép cũng dùng bản dịch.
+- Bước này hỏi `AiGate` và công tắc tổng `AI`, không phụ thuộc công tắc `SHADOWING`, vì nghe chép cũng dùng bản dịch. `AiGate` chỉ biết ngân sách, nên không hỏi `AI` thì admin tắt hết AI mà việc dịch vẫn chạy.
 - Job lấy các câu còn thiếu, chia nhóm, gọi AI từng nhóm và **lưu ngay sau mỗi nhóm**. Đứt giữa chừng thì lần sau chỉ làm phần còn lại.
+- Một nhóm không nối qua câu đã dịch. Nhờ vậy chạy tiếp sau khi đứt vẫn ra đúng các nhóm cũ, và nhóm từng bị từ chối không bị gửi lại, trả tiền lại, cùng câu khác.
 - Trước khi lưu phải khoá bài và so `preparationId`. Lời bài vừa đổi thì bỏ kết quả. Chỉ ghi vào câu đang `NULL`.
 - Lần đầu mỗi nhóm tối đa 3.000 ký tự. Từ lần thứ hai tối đa 600, để một câu lạ không kéo cả nhóm hỏng theo.
 
