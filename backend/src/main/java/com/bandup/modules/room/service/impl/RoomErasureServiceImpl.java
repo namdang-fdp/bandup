@@ -9,6 +9,7 @@ import com.bandup.common.erasure.PersonalData;
 import com.bandup.infrastructure.erasure.ErasureStep;
 import com.bandup.infrastructure.erasure.SchemaEraser;
 import com.bandup.infrastructure.erasure.SchemaErasers;
+import com.bandup.modules.room.service.AlleyService;
 import com.bandup.modules.room.service.RoomService;
 
 import org.springframework.stereotype.Service;
@@ -65,10 +66,12 @@ public class RoomErasureServiceImpl implements PersonalData {
 
     private final SchemaEraser eraser;
     private final RoomService rooms;
+    private final AlleyService alleys;
 
-    RoomErasureServiceImpl(SchemaErasers erasers, RoomService rooms) {
+    RoomErasureServiceImpl(SchemaErasers erasers, RoomService rooms, AlleyService alleys) {
         eraser = erasers.of("room");
         this.rooms = rooms;
+        this.alleys = alleys;
     }
 
     @Override
@@ -88,6 +91,7 @@ public class RoomErasureServiceImpl implements PersonalData {
     @Override
     public void erase(UUID userId) {
         eraser.run(userId, FOCUS);
+        alleys.leaveForGood(userId);
         rooms.openOf(userId).forEach(roomId -> rooms.leaveForGood(userId, roomId));
         eraser.run(userId, STEPS);
     }

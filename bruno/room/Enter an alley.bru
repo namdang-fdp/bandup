@@ -1,0 +1,20 @@
+meta {
+  name: Enter an alley
+  type: http
+  seq: 717
+}
+
+post {
+  url: http://localhost:3000/api/v1/alleys/enter
+  body: none
+  auth: none
+}
+
+headers {
+  Origin: http://localhost:3000
+  X-XSRF-TOKEN: {{xsrf}}
+}
+
+docs {
+  Needs a session and the ALLEY switch. Keep id as alleyId and visitId from the answer. The alley with a friend comes first, then the fullest one. Listen to alley:{{alleyId}} within a minute, or the stay ends.
+}
