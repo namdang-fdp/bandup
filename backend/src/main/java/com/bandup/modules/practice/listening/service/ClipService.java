@@ -1,8 +1,11 @@
 package com.bandup.modules.practice.listening.service;
 
 import com.bandup.modules.practice.listening.entity.ClipPreparation;
+import com.bandup.modules.practice.listening.entity.ClipTranslation;
 import com.bandup.modules.practice.listening.entity.PreparationWork;
+import com.bandup.modules.practice.listening.entity.TranslationWork;
 
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -22,4 +25,24 @@ public interface ClipService {
 
     /** The clip stays without times. */
     void giveUp(UUID clipId, UUID preparationId);
+
+    /**
+     * Has the missing translations of prepared clips made, when AI is there. Shadowing may be off,
+     * as dictation shows them too. Repeating it makes no second job.
+     */
+    void enqueueUntranslated();
+
+    /** Nothing once the clip is translated, closed, in another round, or has other sentences. */
+    List<TranslationWork> untranslated(UUID clipId, UUID preparationId, int tries);
+
+    /**
+     * Stores the answer unless the clip has other sentences by now. Never replaces a translation.
+     *
+     * @return whether the rest of the clip is still wanted
+     */
+    boolean translated(
+            UUID clipId, UUID preparationId, TranslationWork work, ClipTranslation answer);
+
+    /** Counts the round when sentences are still missing. After the last one nobody asks again. */
+    void endRound(UUID clipId, UUID preparationId, int tries);
 }

@@ -10,6 +10,8 @@ from pydantic import ValidationError
 from bandup_ai.listening import (
     ClipPreparation,
     ClipPreparationInput,
+    ClipTranslation,
+    ClipTranslationInput,
     SpeechAssessment,
     SpeechAssessmentInput,
     TranscriptDraft,
@@ -28,6 +30,8 @@ def sample(name: str) -> dict[str, Any]:
     ("name", "key", "model"),
     [
         ("clip-preparations", "result", ClipPreparation),
+        ("clip-translations", "input", ClipTranslationInput),
+        ("clip-translations", "result", ClipTranslation),
         ("transcript-drafts", "result", TranscriptDraft),
         ("speech-assessments", "result", SpeechAssessment),
         ("speech-assessments", "silence", SpeechAssessment),

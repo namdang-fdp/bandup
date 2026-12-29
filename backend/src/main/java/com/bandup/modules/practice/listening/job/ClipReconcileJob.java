@@ -28,7 +28,11 @@ public class ClipReconcileJob {
         try {
             clips.compareWithContent();
         } finally {
-            clips.enqueueWaiting();
+            try {
+                clips.enqueueWaiting();
+            } finally {
+                clips.enqueueUntranslated();
+            }
         }
     }
 }

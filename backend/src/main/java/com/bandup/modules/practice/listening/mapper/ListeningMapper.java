@@ -30,16 +30,18 @@ public interface ListeningMapper {
     @Mapping(target = "durationMs", ignore = true)
     @Mapping(target = "timing", ignore = true)
     @Mapping(target = "preparationId", ignore = true)
+    @Mapping(target = "translationTries", ignore = true)
     @Mapping(target = "open", ignore = true)
     @Mapping(target = "createdAt", ignore = true)
     @Mapping(target = "updatedAt", ignore = true)
     void copy(ListeningClip source, @MappingTarget Clip clip);
 
-    /** Never the place or the text of the sentence. */
+    /** Never the place, the text or the translation of the sentence. */
     @Mapping(target = "clipId", ignore = true)
     @Mapping(target = "sentenceIndex", ignore = true)
     @Mapping(target = "text", ignore = true)
     @Mapping(target = "wordCount", ignore = true)
+    @Mapping(target = "translation", ignore = true)
     void copy(ClipPreparation.Sentence source, @MappingTarget ClipSentence sentence);
 
     @Mapping(target = "timed", source = "clip.timing")

@@ -25,6 +25,21 @@ public interface ClipRepository extends JpaRepository<Clip, UUID> {
 
     List<Clip> findByTimingAndOpenTrue(ClipTiming timing);
 
+    /** A clip that still waits for its times comes later: preparing it is the longer work. */
+    @Query(
+            """
+            SELECT c FROM Clip c
+            WHERE c.open
+              AND c.timing <> ClipTiming.WAITING
+              AND c.translationTries < :maxTries
+              AND EXISTS (
+                SELECT 1 FROM ClipSentence s
+                WHERE s.clipId = c.id
+                  AND s.translation IS NULL
+              )
+            """)
+    List<Clip> findUntranslated(int maxTries);
+
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     List<Clip> findLockedBySourceId(UUID sourceId);
 
