@@ -150,6 +150,7 @@ async def test_every_internal_route_needs_the_key(database_url: str) -> None:
                     checked.append(path)
     assert sorted(checked) == [
         "/internal/v1/clip-preparations",
+        "/internal/v1/clip-translations",
         "/internal/v1/costs",
         "/internal/v1/document-readings",
         "/internal/v1/generated-parts",

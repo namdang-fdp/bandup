@@ -15,6 +15,10 @@ import java.util.UUID;
 public interface ClipSentenceRepository extends JpaRepository<ClipSentence, UUID> {
     List<ClipSentence> findByClipIdOrderBySentenceIndex(UUID clipId);
 
+    List<ClipSentence> findByClipIdAndTranslationIsNullOrderBySentenceIndex(UUID clipId);
+
+    int countByClipIdAndTranslationIsNull(UUID clipId);
+
     Optional<ClipSentence> findByClipIdAndSentenceIndex(UUID clipId, int sentenceIndex);
 
     @Query(

@@ -58,10 +58,13 @@ def main() -> None:
     # 503 would mean that Compose did not set AI_MEDIA_ORIGIN.
     clip = {"mediaUrl": "http://elsewhere.example/clip", "sentences": [sentence]}
     assert ask("clip-preparations", clip)[0] == 400
+    status, translated = ask("clip-translations", {"sentences": ["Hello, Bob."]})
+    assert status == 200, translated
+    assert len(translated["data"]["result"]["translations"]) == 1
     window = "from=2026-01-01T00:00:00Z&to=2100-01-01T00:00:00Z"
     status, costs = call(f"/internal/v1/costs?{window}")
     assert status == 200, costs
-    assert [row["calls"] for row in costs["data"]] == [1, 1], costs
+    assert [row["calls"] for row in costs["data"]] == [1, 1, 1], costs
     print("AI service smoke test passed")
 
 

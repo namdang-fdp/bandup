@@ -58,7 +58,8 @@ Shapes are in `listening.py`, samples for both sides in `tests/contract/`.
 
 | Route | What it does | Gives up after |
 |---|---|---|
-| `POST /internal/v1/clip-preparations` | Start and end of each sentence, Vietnamese translation, IPA (`clips.py`) | 540 seconds |
+| `POST /internal/v1/clip-preparations` | Start and end of each sentence, IPA (`clips.py`) | 540 seconds |
+| `POST /internal/v1/clip-translations` | Vietnamese for 1 to 100 sentences of a clip, 3,000 characters in all (`clips.py`) | 100 seconds |
 | `POST /internal/v1/transcript-drafts` | A transcript for a person to correct, one sentence per line (`clips.py`) | 540 seconds |
 | `POST /internal/v1/speech-assessments` | Scores for one spoken sentence, down to the single sound (`assessment.py`) | 10 seconds |
 | `GET /internal/v1/usage` and `/usage/users` | What each day, feature and model cost, and who used the most. For the admin pages: numbers only | at once |
@@ -68,7 +69,8 @@ Shapes are in `listening.py`, samples for both sides in `tests/contract/`.
   answer is a 503.
 - **Times.** Under 80% of the words heard means `timed: false`. A sentence with less than half of its
   words heard has no times of its own.
-- **Translation** only uses the time that is left, in at most 4 calls. What is missing is `null`.
+- **Translation** is a request of its own without audio. It answers with every sentence or not at all.
+  The backend cuts a clip into requests and asks again for what is missing.
 - **Recordings** are 16 kHz, 16-bit, mono WAV of at most 20 seconds. Anything else is a 400. The audio is
   neither stored nor logged.
 - **Who listens to a clip.** Amazon Transcribe, then Whisper on Groq when that fails, never Azure. Three

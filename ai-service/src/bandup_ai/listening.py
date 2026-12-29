@@ -36,8 +36,6 @@ class PreparedSentence(_Reply):
     # Both or neither.
     start_ms: Milliseconds | None
     end_ms: Milliseconds | None
-    # Vietnamese. None when no model gave a usable one: the times are still worth having.
-    translation: Annotated[str, Field(max_length=4000)] | None
     # One per word, None for a word that is not in the dictionary.
     ipa: list[str | None]
 
@@ -48,6 +46,30 @@ class ClipPreparation(_Reply):
     timed: bool
     # One per sentence, in the same order.
     sentences: list[PreparedSentence]
+
+
+# Enough for about 3 minutes of fast speech.
+TRANSLATED_CHARACTERS = 3000
+
+
+def _short_enough(sentences: list[str]) -> list[str]:
+    if sum(map(len, sentences)) > TRANSLATED_CHARACTERS:
+        raise ValueError("too much text")
+    return sentences
+
+
+class ClipTranslationInput(ApiModel):
+    # In the order they are spoken.
+    sentences: Annotated[
+        list[Annotated[str, Field(min_length=1)]],
+        Field(min_length=1, max_length=100),
+        AfterValidator(_short_enough),
+    ]
+
+
+class ClipTranslation(_Reply):
+    # Vietnamese. One per sentence, in the same order.
+    translations: list[Annotated[str, Field(max_length=4000)]]
 
 
 class TranscriptDraftInput(ApiModel):
