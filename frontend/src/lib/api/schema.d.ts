@@ -6901,10 +6901,20 @@ export interface components {
             me: boolean;
             /** @description The reader does not want to hear them */
             muted: boolean;
-            /** @description They show nothing but their name, by choice or because their page is hidden; the four below are null then */
+            /** @description They show nothing but their name, by choice or because their page is hidden; everything below up to their place is null then */
             nameOnly: boolean;
+            /**
+             * Format: int32
+             * @description 1 is next; null unless they wait
+             */
+            place: number | null;
             /** @description Of a running plan */
             planCode: string | null;
+            /**
+             * @description Where they are on their way through the speaking room; null when they are not, or when they show only their name to the reader
+             * @enum {string|null}
+             */
+            speaking: "WAITING" | "CALLED" | "DONE" | null;
             /**
              * Format: int32
              * @description Days in a row

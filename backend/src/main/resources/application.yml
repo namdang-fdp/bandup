@@ -158,6 +158,7 @@ bandup:
       tick: PT0.2S
       earshot: 15 # Metres.
       listen: PT1S
+      turns: PT2S
       reporters: 3
       reported: PT24H
       gesture: PT1S

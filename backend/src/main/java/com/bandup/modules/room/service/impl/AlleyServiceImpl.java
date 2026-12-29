@@ -8,6 +8,7 @@ import com.bandup.infrastructure.ratelimit.RateLimiter;
 import com.bandup.modules.billing.api.BillingApi;
 import com.bandup.modules.community.api.CommunityApi;
 import com.bandup.modules.identity.api.IdentityApi;
+import com.bandup.modules.practice.api.PracticeApi;
 import com.bandup.modules.room.dto.response.AlleyPersonResponse;
 import com.bandup.modules.room.dto.response.AlleyVisitResponse;
 import com.bandup.modules.room.entity.AlleyChoice;
@@ -15,6 +16,7 @@ import com.bandup.modules.room.entity.AlleyGate;
 import com.bandup.modules.room.entity.Room;
 import com.bandup.modules.room.entity.RoomBan;
 import com.bandup.modules.room.entity.RoomMember;
+import com.bandup.modules.room.enumType.AlleyTurn;
 import com.bandup.modules.room.enumType.CallEnd;
 import com.bandup.modules.room.enumType.RoomKind;
 import com.bandup.modules.room.enumType.RoomPart;
@@ -76,6 +78,7 @@ public class AlleyServiceImpl implements AlleyService {
     IdentityApi identity;
     LearnerStandings learners;
     BillingApi billing;
+    PracticeApi practice;
     RoomSwitchPolicy switches;
     AlleyPolicy policy;
     RateLimiter limiter;
@@ -166,6 +169,12 @@ public class AlleyServiceImpl implements AlleyService {
         var shown = ids.stream().filter(id -> !nameOnly.contains(id)).toList();
         var standings = learners.standings(shown);
         var plans = billing.plans(shown);
+        // Everybody may know their own turn.
+        var turns =
+                practice.speakingTurns(
+                        ids.stream()
+                                .filter(id -> !nameOnly.contains(id) || id.equals(actorId))
+                                .toList());
         var friends = community.friends(actorId);
         var muted = hidden.findHidden(actorId);
         return ids.stream()
@@ -173,6 +182,7 @@ public class AlleyServiceImpl implements AlleyService {
                 .map(id -> {
                     var standing = standings.get(id);
                     boolean less = standing == null;
+                    var turn = turns.get(id);
                     return new AlleyPersonResponse(
                             id,
                             cards.get(id).displayName(),
@@ -182,6 +192,8 @@ public class AlleyServiceImpl implements AlleyService {
                             less ? null : standing.streak(),
                             less ? null : standing.division(),
                             plans.get(id),
+                            turn == null ? null : AlleyTurn.valueOf(turn.state()),
+                            turn == null || turn.place() == 0 ? null : turn.place(),
                             friends.contains(id),
                             muted.contains(id),
                             id.equals(actorId) && cards.get(id).visible());

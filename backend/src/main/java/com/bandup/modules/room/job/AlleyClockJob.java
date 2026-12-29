@@ -3,6 +3,7 @@ package com.bandup.modules.room.job;
 import com.bandup.infrastructure.realtime.RealtimeScheduler;
 import com.bandup.modules.room.policy.AlleyPolicy;
 import com.bandup.modules.room.service.AlleyService;
+import com.bandup.modules.room.service.AlleyTurnService;
 import com.bandup.modules.room.service.AlleyWalkService;
 import com.bandup.modules.room.service.CallExitService;
 
@@ -25,6 +26,7 @@ public class AlleyClockJob {
     AlleyService alleys;
     AlleyWalkService walks;
     CallExitService calls;
+    AlleyTurnService turns;
     AlleyPolicy policy;
 
     @PostConstruct
@@ -32,5 +34,6 @@ public class AlleyClockJob {
         scheduler.every(policy.sweep(), () -> alleys.sweep(Instant.now()));
         scheduler.every(policy.tick(), walks::tick);
         scheduler.every(policy.listen(), calls::leaveBehind);
+        scheduler.every(policy.turns(), turns::tick);
     }
 }

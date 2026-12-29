@@ -1,5 +1,7 @@
 package com.bandup.modules.room.dto.response;
 
+import com.bandup.modules.room.enumType.AlleyTurn;
+
 import java.util.UUID;
 
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -11,7 +13,7 @@ public record AlleyPersonResponse(
         boolean me,
         @Schema(
                         description =
-                                "They show nothing but their name, by choice or because their page is hidden; the four below are null then")
+                                "They show nothing but their name, by choice or because their page is hidden; everything below up to their place is null then")
                 boolean nameOnly,
         @Schema(
                         description = "Of their public page",
@@ -29,6 +31,15 @@ public record AlleyPersonResponse(
                         description = "Of a running plan",
                         types = {"string", "null"})
                 String planCode,
+        @Schema(
+                        description =
+                                "Where they are on their way through the speaking room; null when they are not, or when they show only their name to the reader",
+                        types = {"string", "null"})
+                AlleyTurn speaking,
+        @Schema(
+                        description = "1 is next; null unless they wait",
+                        types = {"integer", "null"})
+                Integer place,
         boolean friend,
         @Schema(description = "The reader does not want to hear them") boolean muted,
         @Schema(

@@ -25,6 +25,7 @@ import java.util.UUID;
  * @param earshot metres from which on nobody gets a voice, whatever their browser asks for. The
  *     screens ask within 10 and stop at 13
  * @param listen how often voices of people who walked apart are looked for
+ * @param turns how often it is looked who waits for the speaking room
  * @param reporters how many different people it takes to silence somebody, within {@code reported}
  * @param gesture the least time between two gestures of one person
  */
@@ -39,6 +40,7 @@ public record AlleyPolicy(
         Duration tick,
         double earshot,
         Duration listen,
+        Duration turns,
         int reporters,
         Duration reported,
         Duration gesture) {
