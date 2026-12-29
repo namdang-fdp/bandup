@@ -29628,13 +29628,18 @@
             "format" : "int32",
             "description" : "How many people fit in"
           },
+          "userId" : {
+            "type" : "string",
+            "format" : "uuid",
+            "description" : "The learner, whom frames about people name as well"
+          },
           "visitId" : {
             "type" : "string",
             "format" : "uuid",
             "description" : "This page. A page that enters later takes the learner over"
           }
         },
-        "required" : [ "calls", "id", "limit", "visitId" ]
+        "required" : [ "calls", "id", "limit", "userId", "visitId" ]
       },
       "AnnounceRequest" : {
         "type" : "object",

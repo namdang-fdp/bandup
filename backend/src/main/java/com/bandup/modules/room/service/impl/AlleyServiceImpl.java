@@ -88,7 +88,8 @@ public class AlleyServiceImpl implements AlleyService {
         var visit = UUID.randomUUID();
         visits.put(actorId, visit);
         live.tell(actorId, "alley-visit", Map.of("visitId", visit));
-        return new AlleyVisitResponse(roomId, visit, policy.people(), switches.calling(actorId));
+        return new AlleyVisitResponse(
+                roomId, visit, actorId, policy.people(), switches.calling(actorId));
     }
 
     private UUID place(UUID actorId, List<RoomMember> inside, Set<UUID> blocked, Instant now) {

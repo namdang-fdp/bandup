@@ -10,5 +10,6 @@ public record AlleyVisitResponse(
                 UUID id,
         @Schema(description = "This page. A page that enters later takes the learner over")
                 UUID visitId,
+        @Schema(description = "The learner, whom frames about people name as well") UUID userId,
         @Schema(description = "How many people fit in") int limit,
         @Schema(description = "Whether people can hear each other") boolean calls) {}
