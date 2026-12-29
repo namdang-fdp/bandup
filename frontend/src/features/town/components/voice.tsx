@@ -60,12 +60,9 @@ function Microphone({ alleyId, control, onSpeaking }: MicrophoneProps) {
     useEffect(() => onSpeaking(speaking), [onSpeaking, speaking]);
     useEffect(() => () => onSpeaking([]), [onSpeaking]);
     const on = talking !== 'no';
-    const place = 'absolute right-4.5 bottom-21';
     if (ended)
         return (
-            <div
-                className={`${place} flex max-w-72 flex-col items-end gap-2.5`}
-            >
+            <div className="flex max-w-72 flex-col items-end gap-2.5">
                 <p
                     role="status"
                     className={`${plate} bg-[#fff4e6] px-3 pt-2 pb-1.5 text-[15px] leading-normal font-medium`}
@@ -87,7 +84,7 @@ function Microphone({ alleyId, control, onSpeaking }: MicrophoneProps) {
         <button
             type="button"
             aria-pressed={on}
-            className={`${button} ${place} flex items-center gap-2 text-[15px] ${on ? 'bg-[#f2a3c0]' : 'bg-[#fff4e6]'}`}
+            className={`${button} flex items-center gap-2 text-[15px] ${on ? 'bg-[#f2a3c0]' : 'bg-[#fff4e6]'}`}
             onClick={control.talk.toggle}
         >
             {on ? (

@@ -12,7 +12,9 @@ import { useStroll } from '../hooks/use-stroll';
 import type { Pins } from '../live/pins';
 import { alley } from '../maps/alley';
 import { cafe } from '../maps/cafe';
+import { Chat } from './chat';
 import { Company } from './company';
+import { Gestures } from './gestures';
 import { Hud } from './hud';
 import { Cat, Maggie } from './neighbours';
 import { Others } from './others';
@@ -95,6 +97,10 @@ export function Scene({ signedIn = false }: SceneProps) {
                 {/* The rest looks at where the player and the camera are now. */}
                 <Player
                     town={town}
+                    gesture={() =>
+                        stroll.visit &&
+                        stroll.sayings.gesture(stroll.visit.userId)
+                    }
                     onOffer={setOffer}
                     onTalk={setTalk}
                     onDoor={go}
@@ -105,7 +111,12 @@ export function Scene({ signedIn = false }: SceneProps) {
                 <Tom town={town} />
                 <Maggie town={town} />
                 <Cat town={town} mood={mood} />
-                <Others town={town} crowd={stroll.crowd} ids={stroll.people} />
+                <Others
+                    town={town}
+                    crowd={stroll.crowd}
+                    sayings={stroll.sayings}
+                    ids={stroll.people}
+                />
                 <TagPins town={town} crowd={stroll.crowd} pins={pins} />
                 <Ink town={town} share={share} onShare={setShare} />
             </Canvas>
@@ -116,19 +127,33 @@ export function Scene({ signedIn = false }: SceneProps) {
             {stroll.visit && (
                 <Tags
                     alleyId={stroll.visit.id}
+                    me={stroll.visit.userId}
                     ids={stroll.people}
                     pins={pins}
+                    sayings={stroll.sayings}
                     speaking={speaking}
                 />
             )}
-            {stroll.state === 'inside' && stroll.visit?.calls && (
-                <Voice
-                    alleyId={stroll.visit.id}
-                    town={town}
-                    crowd={stroll.crowd}
-                    muted={muted}
-                    onSpeaking={setSpeaking}
-                />
+            {stroll.state === 'inside' && stroll.visit && (
+                <>
+                    <Chat
+                        alleyId={stroll.visit.id}
+                        me={stroll.visit.userId}
+                        locked={stroll.visit.locked}
+                    />
+                    <div className="absolute right-4.5 bottom-21 z-10 flex flex-col items-end gap-2.5">
+                        <Gestures onShow={stroll.show} />
+                        {stroll.visit.calls && (
+                            <Voice
+                                alleyId={stroll.visit.id}
+                                town={town}
+                                crowd={stroll.crowd}
+                                muted={muted}
+                                onSpeaking={setSpeaking}
+                            />
+                        )}
+                    </div>
+                </>
             )}
             <Company stroll={stroll} />
             <Hud

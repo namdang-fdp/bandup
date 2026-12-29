@@ -21,6 +21,14 @@ export function Company({ stroll }: { stroll: StrollView }) {
                     ? t('count', { count: people.length })
                     : t(text)}
             </output>
+            {visit?.locked && (
+                <p
+                    role="status"
+                    className={`${plate} max-w-md bg-[#fbd452] px-3 pt-2 pb-1.5 text-[15px] leading-normal font-medium`}
+                >
+                    {t('locked')}
+                </p>
+            )}
             {text === 'inside' && visit && <NameOnly alleyId={visit.id} />}
             {away && (
                 <button

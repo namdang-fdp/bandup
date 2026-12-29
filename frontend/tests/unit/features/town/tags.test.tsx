@@ -5,9 +5,11 @@ import { beforeEach, expect, it, vi } from 'vitest';
 import { Company } from '@/features/town/components/company';
 import { Tags } from '@/features/town/components/tags';
 import { createTown, type TownState } from '@/features/town/engine/town';
+import type { Message } from '@/features/room/api/chat';
 import type { AlleyPerson } from '@/features/town/live/api';
 import { createCrowd, type Walker } from '@/features/town/live/crowd';
 import { placePins, type Pins } from '@/features/town/live/pins';
+import { createSayings, type Sayings } from '@/features/town/live/sayings';
 import type { StrollView } from '@/features/town/hooks/use-stroll';
 import { alley } from '@/features/town/maps/alley';
 import { cafe } from '@/features/town/maps/cafe';
@@ -66,8 +68,17 @@ const me = { ...lan, userId: 'me', displayName: 'Tôi', me: true };
 
 const { render } = setup();
 let pins: Pins;
+let sayings: Sayings;
 const signs = () =>
-    render(<Tags alleyId="a1" ids={['lan', 'shy', 'me']} pins={pins} />);
+    render(
+        <Tags
+            alleyId="a1"
+            me="me"
+            ids={['lan', 'shy', 'me']}
+            pins={pins}
+            sayings={sayings}
+        />,
+    );
 const open = (name: string) => click(`${name}: xem việc bạn làm được`);
 const choices = () =>
     [...document.querySelectorAll('[role=menuitem]')].map(
@@ -77,6 +88,7 @@ const choices = () =>
 beforeEach(() => {
     vi.clearAllMocks();
     pins = new Map();
+    sayings = createSayings();
     api.getPeople.mockResolvedValue([me, lan, shy]);
 });
 
@@ -186,4 +198,31 @@ it('puts signs over heads: short from 12 m, gone from 25 m, behind you and throu
         Number(pins.get('far')!.style.zIndex),
     );
     town.dispose();
+});
+
+it('shows words over the head of who said them, yours too', async () => {
+    await signs();
+    const said = (id: string, userId: string, content: string) =>
+        act(async () =>
+            sayings.hear({
+                id,
+                userId,
+                content,
+                deleted: false,
+                editedAt: null,
+            } as Message),
+        );
+    await said('1', 'lan', 'Chào bạn');
+    await said('2', 'me', 'Chào Lan');
+    expect(pins.get('lan')!.textContent).toMatch(/^Chào bạn/);
+    expect(pins.get('me')!.textContent).toBe('Chào Lan');
+    await act(async () => sayings.see('shy', 'HEART'));
+    expect(
+        pins
+            .get('shy')!
+            .querySelector('[role=img]')!
+            .getAttribute('aria-label'),
+    ).toBe('Thả tim');
+    await act(async () => sayings.clear());
+    expect(pins.has('me')).toBe(false);
 });

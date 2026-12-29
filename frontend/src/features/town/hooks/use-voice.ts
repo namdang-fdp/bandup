@@ -44,6 +44,8 @@ export function useVoice(
                 const { seatId, reason } = data as Record<string, string>;
                 session.ended(seatId, reason);
             }
+            if (type === 'alley-locked' && (data as { locked: boolean }).locked)
+                void session.turnOff('MIC');
             if (topic !== `alley:${alleyId}`) return;
             if (type === 'joined' || (type === 'changed' && part === 'CALL'))
                 refresh();

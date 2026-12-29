@@ -1,7 +1,7 @@
 import { useFrame } from '@react-three/fiber';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
-import { useState } from 'react';
+import { useState, useSyncExternalStore, type ReactNode } from 'react';
 import {
     AlertDialog,
     AlertDialogAction,
@@ -26,7 +26,9 @@ import type { TownState } from '../engine/town';
 import { usePeople, useRefreshPeople } from '../hooks/use-people';
 import type { AlleyPerson } from '../live/api';
 import type { Crowd } from '../live/crowd';
-import { placePins, type Pins } from '../live/pins';
+import { ME, placePins, type Pins } from '../live/pins';
+import type { Saying, Sayings } from '../live/sayings';
+import { Bubble } from './bubble';
 import { plate } from './plate';
 import { Wave } from './voice';
 
@@ -50,14 +52,30 @@ const menuId = (userId: string) => `sign-${userId}`;
 
 type TagsProps = {
     alleyId: string;
+    /** Whose words show over your own head. */
+    me?: string;
     ids: readonly string[];
     pins: Pins;
+    sayings: Sayings;
     /** Who talks right now. */
     speaking?: readonly string[];
 };
 
 /** A sign over everybody's head. Pressing it says what you can do about them. */
-export function Tags({ alleyId, ids, pins, speaking = [] }: TagsProps) {
+export function Tags({
+    alleyId,
+    me,
+    ids,
+    pins,
+    sayings,
+    speaking = [],
+}: TagsProps) {
+    const said = useSyncExternalStore(
+        sayings.subscribe,
+        sayings.all,
+        sayings.all,
+    );
+    const mine = me && said.get(me);
     const { data = [] } = usePeople(alleyId);
     const [asking, ask] = useState<{
         type: 'block' | 'report';
@@ -69,16 +87,11 @@ export function Tags({ alleyId, ids, pins, speaking = [] }: TagsProps) {
             {data
                 .filter(({ me, userId }) => !me && ids.includes(userId))
                 .map((person) => (
-                    <div
+                    <Pin
                         key={person.userId}
-                        ref={(element) => {
-                            if (!element) return;
-                            pins.set(person.userId, element);
-                            return () => void pins.delete(person.userId);
-                        }}
-                        className="group absolute top-0 left-0 will-change-transform"
-                        // Out of sight until the first frame puts it somewhere.
-                        style={{ visibility: 'hidden' }}
+                        id={person.userId}
+                        pins={pins}
+                        said={said.get(person.userId)}
                     >
                         <Tag
                             alleyId={alleyId}
@@ -86,8 +99,9 @@ export function Tags({ alleyId, ids, pins, speaking = [] }: TagsProps) {
                             speaks={speaking.includes(person.userId)}
                             onAsk={(type) => ask({ type, person })}
                         />
-                    </div>
+                    </Pin>
                 ))}
+            {mine && <Pin id={ME} pins={pins} said={mine} />}
             {asking?.type === 'report' && (
                 <ReportDialog
                     roomId={alleyId}
@@ -109,6 +123,30 @@ export function Tags({ alleyId, ids, pins, speaking = [] }: TagsProps) {
         </div>
     );
 }
+
+type PinProps = {
+    id: string;
+    pins: Pins;
+    said?: Saying;
+    children?: ReactNode;
+};
+
+/** Something over a head, words above it. */
+const Pin = ({ id, pins, said, children }: PinProps) => (
+    <div
+        ref={(element) => {
+            if (!element) return;
+            pins.set(id, element);
+            return () => void pins.delete(id);
+        }}
+        className="group absolute top-0 left-0 flex flex-col items-center gap-1.5 will-change-transform"
+        // Out of sight until the first frame puts it somewhere.
+        style={{ visibility: 'hidden' }}
+    >
+        {said && <Bubble said={said} />}
+        {children}
+    </div>
+);
 
 type TagProps = {
     alleyId: string;

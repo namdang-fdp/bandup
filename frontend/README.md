@@ -170,6 +170,10 @@ http://localhost:3000/alley.
 - Everybody else is drawn by `components/others.tsx` with at most 1,800 triangles; the test counts
   the whole alley with eleven of them, which stays under 172,000. Below 30 fps only the nearest
   six are drawn.
+- `live/voice.ts` is a call like those of study rooms, in its own `CallSession`: it asks for the
+  five nearest within 10 m and lets go at 13 m. The server refuses from 15 m on, whatever is asked.
+- `live/sayings.ts` keeps what people just said or showed, for the bubbles over their heads. The
+  chat itself is the one of a study room, read again on the topic of the alley.
 - `tests/town-crowd.js` fills the alley with people who walk about, without a server. Load it
   before the page like the probe, with the cookie `bandup.session_token=any`, and open
   `/alley?crowd=11`.
