@@ -19,7 +19,8 @@ import java.util.UUID;
 
 /**
  * Tests for the modules that use them. Only published and archived ones exist here, any other id is
- * NOT_FOUND. They never change, so an id always means the same questions and answers.
+ * NOT_FOUND. Their questions and answers never change, so an id always means the same ones. Titles
+ * and topics of parts may be corrected.
  */
 public interface ContentApi {
     TestOutline outline(UUID testId);
@@ -57,6 +58,12 @@ public interface ContentApi {
      * version of a test has its own id.
      */
     List<UUID> versions(UUID testId);
+
+    /**
+     * For each id the version of that test learners can take now, itself when it is that one. Ids
+     * of tests without one are absent.
+     */
+    Map<UUID, UUID> publishedVersions(Collection<UUID> testIds);
 
     /**
      * Refuses with TEST_UNDER_EXAM while this learner is taking any version of the test as a mock

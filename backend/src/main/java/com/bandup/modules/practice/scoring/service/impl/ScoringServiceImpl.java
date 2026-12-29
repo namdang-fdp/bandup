@@ -166,6 +166,16 @@ public class ScoringServiceImpl implements ScoringService {
                                 Collectors.mapping(mapper::toResponse, Collectors.toList())));
     }
 
+    @Override
+    @Transactional(readOnly = true)
+    public Map<UUID, List<ScoreResponse>> partScores(Collection<UUID> attemptIds) {
+        return scores.findByAttemptIdInAndSectionIsNotNull(attemptIds).stream()
+                .collect(
+                        Collectors.groupingBy(
+                                ScoreResult::getAttemptId,
+                                Collectors.mapping(mapper::toResponse, Collectors.toList())));
+    }
+
     private static List<TestKey.Question> questions(TestKey.Section section) {
         return section.groups().stream().flatMap(group -> group.questions().stream()).toList();
     }

@@ -5,6 +5,7 @@ import com.bandup.common.response.ApiResponse;
 import com.bandup.common.response.PageResponse;
 import com.bandup.common.security.SessionAuthenticator.Principal;
 import com.bandup.modules.content.catalog.dto.request.ListManagedTestsRequest;
+import com.bandup.modules.content.catalog.dto.request.UpdatePartRequest;
 import com.bandup.modules.content.catalog.dto.response.ManagedTestResponse;
 import com.bandup.modules.content.catalog.dto.response.PreviousTestResponse;
 import com.bandup.modules.content.catalog.dto.response.TestDraftResponse;
@@ -24,8 +25,10 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
+import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
@@ -164,5 +167,36 @@ public class AdminTestController {
             @PathVariable UUID testId) {
         return ApiResponse.ok(
                 publishing.reviseAny(actor.id(), TestDraftService.limited(actor), testId));
+    }
+
+    @PatchMapping("/{testId}/parts/{sectionId}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    @Operation(
+            summary = "Name a part of a published test",
+            description =
+                    "Sets its title and topic, clearing what is left out. Questions and answers stay. Needs Origin and X-XSRF-TOKEN.")
+    @ApiResponses({
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                responseCode = "204",
+                description = "Saved"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                responseCode = "400",
+                description = "Invalid title or topic"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                responseCode = "401",
+                description = "Invalid session"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                responseCode = "403",
+                description = "Missing permission, wrong Origin or CSRF token"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                responseCode = "404",
+                description = "No such part in a published test")
+    })
+    public void updatePart(
+            @Parameter(hidden = true) @AuthenticationPrincipal Principal actor,
+            @PathVariable UUID testId,
+            @PathVariable UUID sectionId,
+            @Valid @RequestBody UpdatePartRequest request) {
+        publishing.updatePart(actor.id(), testId, sectionId, request);
     }
 }

@@ -1,6 +1,7 @@
 package com.bandup.modules.practice.attempt.repository;
 
 import com.bandup.modules.practice.attempt.entity.Attempt;
+import com.bandup.modules.practice.attempt.entity.TakenPart;
 import com.bandup.modules.practice.attempt.enumType.AttemptMode;
 import com.bandup.modules.practice.attempt.enumType.AttemptStatus;
 import com.bandup.modules.practice.enumType.Skill;
@@ -58,6 +59,18 @@ public interface AttemptRepository extends JpaRepository<Attempt, UUID> {
               AND s.submittedAt IS NOT NULL
             """)
     Set<String> findSubmittedParts(UUID userId, Collection<UUID> testIds);
+
+    /** Newest first. */
+    @Query(
+            """
+            SELECT a.id, a.testId, s.sectionId, s.partCode, a.submittedAt FROM AttemptSection s
+            JOIN s.attempt a
+            WHERE a.userId = :userId
+              AND a.submittedAt IS NOT NULL
+              AND s.submittedAt IS NOT NULL
+            ORDER BY a.submittedAt DESC, a.id DESC
+            """)
+    List<TakenPart> findTakenParts(UUID userId);
 
     boolean existsByUserIdAndTestIdInAndSubmittedAtBefore(
             UUID userId, Collection<UUID> testIds, Instant time);

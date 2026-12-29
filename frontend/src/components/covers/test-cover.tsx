@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import type { Skill } from '@/lib/exam/exam-structure';
+import type { Skill, TestTopic } from '@/lib/exam/exam-structure';
 import {
     blue,
     Bu,
@@ -14,6 +14,7 @@ import {
     yellow,
 } from './drawing';
 import { Picture } from './picture';
+import { topicDrawings } from './topic-drawings';
 
 const grounds = [yellow, mint, blue, '#f7b3cb', '#ffb884', '#c9b6f2'];
 
@@ -214,6 +215,21 @@ const pictures: Record<Skill, ReactNode[]> = {
     WRITING: [letterAndPencil, writingBu, typewriter],
     SPEAKING: [microphone, bubbles, speakingBu],
 };
+
+/** The drawing of one part: of its topic when it has one, else of its skill. Fills its parent. */
+export function PartDrawing({
+    part: { sectionId, skill, topic },
+}: {
+    part: { sectionId: string; skill: Skill; topic: TestTopic | null };
+}) {
+    const number = numberOf(sectionId);
+    const own = pictures[skill];
+    return (
+        <Drawing ground={grounds[Math.floor(number / 3) % grounds.length]}>
+            {(topic && topicDrawings[topic]) ?? own[number % own.length]}
+        </Drawing>
+    );
+}
 
 /** The uploaded picture of a test, or a drawing that always stays the same for it. Fills its parent. */
 export function TestCover({

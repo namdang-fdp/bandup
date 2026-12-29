@@ -10,6 +10,7 @@ import com.bandup.modules.practice.attempt.dto.request.SaveAnswersRequest;
 import com.bandup.modules.practice.attempt.dto.request.StartAttemptRequest;
 import com.bandup.modules.practice.attempt.dto.response.AttemptFlagResponse;
 import com.bandup.modules.practice.attempt.dto.response.AttemptPaperResponse;
+import com.bandup.modules.practice.attempt.dto.response.AttemptPartResponse;
 import com.bandup.modules.practice.attempt.dto.response.AttemptResponse;
 import com.bandup.modules.practice.attempt.dto.response.AttemptResultResponse;
 import com.bandup.modules.practice.attempt.dto.response.AttemptSummaryResponse;
@@ -110,6 +111,24 @@ public class AttemptController {
         return ApiResponse.ok(
                 found.getContent(),
                 new PageResponse(request.page(), request.size(), found.getTotalElements()));
+    }
+
+    @GetMapping("/parts")
+    @Operation(
+            summary = "List the parts I have handed in",
+            description =
+                    "The last time for each part of each open test. A test taken as a mock exam right now is left out.")
+    @ApiResponses({
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                responseCode = "200",
+                description = "Parts, newest first"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                responseCode = "401",
+                description = "Invalid session")
+    })
+    public ApiResponse<List<AttemptPartResponse>> parts(
+            @Parameter(hidden = true) @AuthenticationPrincipal Principal actor) {
+        return ApiResponse.ok(attempts.takenParts(actor.id()));
     }
 
     @GetMapping("/{attemptId}")

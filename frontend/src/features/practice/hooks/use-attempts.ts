@@ -13,6 +13,8 @@ import {
     getResult,
     getTest,
     listAttempts,
+    listParts,
+    listTakenParts,
     listTests,
     serverNow,
     startAttempt,
@@ -23,6 +25,7 @@ import { essaysOf, pollAfter, stateOf } from '../utils/gradings';
 
 export const attemptKey = (id: string) => ['practice', 'attempt', id];
 export const attemptsKey = ['practice', 'attempts'];
+export const partsKey = ['practice', 'parts'];
 export const resultKey = (id: string) => ['practice', 'result', id];
 
 export const useTests = (filter: TestFilter) =>
@@ -30,6 +33,19 @@ export const useTests = (filter: TestFilter) =>
         queryKey: ['practice', 'tests', filter],
         queryFn: () => listTests(filter),
         placeholderData: keepPreviousData,
+    });
+
+export const useParts = (examCode: 'IELTS' | 'VSTEP') =>
+    useQuery({
+        queryKey: [...partsKey, examCode],
+        queryFn: () => listParts(examCode),
+    });
+
+/** Under the attempts, so handing one in reads it again. */
+export const useTakenParts = () =>
+    useQuery({
+        queryKey: [...attemptsKey, 'parts'],
+        queryFn: listTakenParts,
     });
 
 export const useTest = (id: string) =>

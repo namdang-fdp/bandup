@@ -2,6 +2,7 @@ package com.bandup.modules.content.catalog.service;
 
 import com.bandup.modules.content.catalog.dto.request.ListTestsRequest;
 import com.bandup.modules.content.catalog.dto.response.TestOverviewResponse;
+import com.bandup.modules.content.catalog.dto.response.TestPartsResponse;
 import com.bandup.modules.content.catalog.dto.response.TestSampleResponse;
 import com.bandup.modules.content.catalog.dto.response.TestSummaryResponse;
 import com.bandup.modules.content.catalog.entity.TestContent;
@@ -18,6 +19,9 @@ public interface TestCatalogService {
     Page<TestSummaryResponse> list(ListTestsRequest request);
 
     TestOverviewResponse overview(UUID testId);
+
+    /** Every open test of the exam, newest first, without repeated ones. */
+    List<TestPartsResponse> parts(ExamCode examCode);
 
     /** Open tests that have this part, newest first, at most 20. */
     List<TestSampleResponse> samples(ExamCode examCode, String partCode, String title);

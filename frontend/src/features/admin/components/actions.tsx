@@ -28,6 +28,7 @@ const known = [
     'ACCOUNT_ERASE_RETRY',
     'JOB_RETRIED',
     'JOB_DISMISSED',
+    'PART_UPDATED',
 ] as const;
 
 /** Codes in a note of the history, in the words the other pages use for them. */
@@ -58,8 +59,8 @@ export function Actions({ actions }: { actions: AdminAction[] }) {
     const detailOf = useDetail();
     const ids = actions.flatMap(({ actorId, targetId, action }) => [
         actorId,
-        // The target of these is a piece of work and not a person.
-        ...(targetId && !action.startsWith('JOB_') ? [targetId] : []),
+        // The target of these is a piece of work or a test and not a person.
+        ...(targetId && !/^(JOB|PART)_/.test(action) ? [targetId] : []),
     ]);
     const names = useBuyers([...new Set(ids)].sort(), true);
     return (

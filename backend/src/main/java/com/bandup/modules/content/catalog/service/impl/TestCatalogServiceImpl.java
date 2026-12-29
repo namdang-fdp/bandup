@@ -5,13 +5,19 @@ import com.bandup.common.exception.CommonError;
 import com.bandup.infrastructure.storage.ObjectStorage;
 import com.bandup.modules.content.catalog.dto.request.ListTestsRequest;
 import com.bandup.modules.content.catalog.dto.response.TestOverviewResponse;
+import com.bandup.modules.content.catalog.dto.response.TestPartsResponse;
 import com.bandup.modules.content.catalog.dto.response.TestSampleResponse;
 import com.bandup.modules.content.catalog.dto.response.TestSummaryResponse;
 import com.bandup.modules.content.catalog.entity.ExamTest;
+import com.bandup.modules.content.catalog.entity.PartSection;
+import com.bandup.modules.content.catalog.entity.PartTest;
+import com.bandup.modules.content.catalog.entity.PartType;
 import com.bandup.modules.content.catalog.entity.TestContent;
+import com.bandup.modules.content.catalog.entity.TestPrint;
 import com.bandup.modules.content.catalog.entity.TestSection;
 import com.bandup.modules.content.catalog.enumType.ExamCode;
 import com.bandup.modules.content.catalog.mapper.TestMapper;
+import com.bandup.modules.content.catalog.policy.QuestionPrintPolicy;
 import com.bandup.modules.content.catalog.repository.ExamTestRepository;
 import com.bandup.modules.content.catalog.repository.MediaAssetRepository;
 import com.bandup.modules.content.catalog.service.TestCatalogService;
@@ -19,7 +25,9 @@ import com.bandup.modules.content.catalog.service.TestCatalogService;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
+import lombok.extern.slf4j.Slf4j;
 
+import org.springframework.data.domain.Limit;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -30,14 +38,20 @@ import java.time.Duration;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
+@Slf4j
 @Service
 @RequiredArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class TestCatalogServiceImpl implements TestCatalogService {
     private static final int MAX_SAMPLES = 20;
+
+    // shortcut: one reply with every part, filtered in the browser. Page it past this many tests.
+    private static final int MAX_PART_TESTS = 300;
 
     private static final Duration READ_TTL = Duration.ofHours(1);
 
@@ -73,6 +87,62 @@ public class TestCatalogServiceImpl implements TestCatalogService {
         var skills = test.getSections().stream().map(TestSection::getSkill);
         var cover = media.coversOf(List.of(testId)).get(testId);
         return mapper.toOverview(test, skills.distinct().sorted().toList(), sign(cover));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<TestPartsResponse> parts(ExamCode examCode) {
+        var found = tests.findPartTests(examCode, Limit.of(MAX_PART_TESTS + 1));
+        if (found.size() > MAX_PART_TESTS)
+            log.warn("More than {} {} tests, the oldest are not listed", MAX_PART_TESTS, examCode);
+        var shown = shown(examCode, found.stream().limit(MAX_PART_TESTS).toList());
+        var ids = shown.stream().map(PartTest::id).toList();
+        var types =
+                tests.findPartTypes(ids).stream()
+                        .collect(Collectors.groupingBy(PartType::sectionId));
+        var parts =
+                tests.findPartSections(ids).stream()
+                        .collect(Collectors.groupingBy(PartSection::testId));
+        var covers = media.coversOf(ids);
+        return shown.stream()
+                .filter(test -> parts.containsKey(test.id()))
+                .map(test ->
+                        new TestPartsResponse(
+                                test.id(),
+                                test.title(),
+                                sign(covers.get(test.id())),
+                                parts.get(test.id()).stream()
+                                        .map(part -> part(part, types))
+                                        .toList()))
+                .toList();
+    }
+
+    private List<PartTest> shown(ExamCode examCode, List<PartTest> found) {
+        Map<UUID, Set<UUID>> prints =
+                tests.findPrints(examCode).stream()
+                        .collect(
+                                Collectors.groupingBy(
+                                        TestPrint::testId,
+                                        Collectors.mapping(TestPrint::hash, Collectors.toSet())));
+        var oldestFirst = new ArrayList<>(found.stream().map(PartTest::id).toList());
+        Collections.reverse(oldestFirst);
+        var repeated = QuestionPrintPolicy.repeated(oldestFirst, prints);
+        return found.stream().filter(test -> !repeated.contains(test.id())).toList();
+    }
+
+    private static TestPartsResponse.Part part(
+            PartSection section, Map<UUID, List<PartType>> types) {
+        return new TestPartsResponse.Part(
+                section.id(),
+                section.skill(),
+                section.partCode(),
+                section.title(),
+                section.topic(),
+                section.durationSeconds(),
+                types.getOrDefault(section.id(), List.of()).stream()
+                        .map(PartType::type)
+                        .sorted()
+                        .toList());
     }
 
     @Override
