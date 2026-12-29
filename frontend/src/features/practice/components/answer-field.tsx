@@ -1,4 +1,4 @@
-import { X } from 'lucide-react';
+import { Strikethrough, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
 import { Markdown } from '@/components/markdown';
@@ -15,6 +15,11 @@ import {
     SelectValue,
 } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
+import {
+    Tooltip,
+    TooltipContent,
+    TooltipTrigger,
+} from '@/components/ui/tooltip';
 import {
     choicesOf,
     fixedKeys,
@@ -38,6 +43,9 @@ export function AnswerField({
     onChange,
     labelledBy,
     disabled = false,
+    inline = false,
+    struck = [],
+    onStrike,
 }: {
     group: PaperGroup;
     question: PaperQuestion;
@@ -46,6 +54,11 @@ export function AnswerField({
     /** The id of the element that holds the question. */
     labelledBy: string;
     disabled?: boolean;
+    /** Stands in the middle of a sentence. */
+    inline?: boolean;
+    /** Options that were ruled out, which changes no answer. */
+    struck?: string[];
+    onStrike?: (key: string) => void;
 }) {
     const t = useTranslations('practice.attempt');
     const content = useTranslations('content.answer');
@@ -119,7 +132,11 @@ export function AnswerField({
                 autoCorrect="off"
                 spellCheck={false}
                 onChange={({ target }) => onChange({ text: target.value })}
-                className="max-w-sm"
+                className={
+                    inline
+                        ? 'mx-1 my-0.5 inline-flex h-11 w-44 max-w-full'
+                        : 'max-w-sm'
+                }
             />
         );
 
@@ -154,37 +171,75 @@ export function AnswerField({
             </div>
         );
 
+    /** What is chosen cannot be ruled out at the same time. */
+    function choose(key: string, next: string[]) {
+        if (struck.includes(key)) onStrike?.(key);
+        onChange({ choices: next });
+    }
     const line = (key: string, text: string, i: number, control: ReactNode) => (
         <div key={i} className="relative">
             <Label
                 className={cn(
                     'bg-card has-[[data-state=checked]]:border-primary has-[[data-state=checked]]:bg-brand-soft has-[:focus-visible]:border-ring has-[:focus-visible]:ring-ring/50 min-h-12 gap-3 rounded-2xl border-2 px-3 py-2 text-base leading-normal font-medium transition-colors select-auto has-[:focus-visible]:ring-[3px]',
                     'has-[:enabled]:hover:border-ring has-[:disabled]:not-has-[[data-state=checked]]:opacity-55 has-[:enabled]:cursor-pointer',
-                    // Room for the button that takes the choice back.
-                    shape === 'ONE' && 'pr-13',
+                    // Room for the button at the end.
+                    (shape === 'ONE' || onStrike) && 'pr-13',
                 )}
             >
                 {control}
                 <span className="peer-data-[state=checked]:border-primary peer-data-[state=checked]:bg-primary peer-data-[state=checked]:text-primary-foreground grid size-7 shrink-0 place-items-center rounded-full border-2 text-sm font-extrabold transition-colors">
                     {!fixed && key.slice(0, 3)}
                 </span>
-                {fixed ? (
-                    <span className="font-semibold">
-                        {content(key as 'TRUE')}
-                    </span>
-                ) : (
-                    text && (
-                        <Markdown className="flex-1 font-medium">
-                            {text}
-                        </Markdown>
-                    )
-                )}
-            </Label>
-            {shape === 'ONE' && choices.includes(key) && (
-                <span className="absolute inset-y-0 right-1 flex items-center">
-                    {clear}
+                <span
+                    className={cn(
+                        'min-w-0 flex-1',
+                        struck.includes(key) &&
+                            'text-muted-foreground line-through decoration-2',
+                    )}
+                >
+                    {fixed ? (
+                        <span className="font-semibold">
+                            {content(key as 'TRUE')}
+                        </span>
+                    ) : (
+                        text && (
+                            <Markdown className="font-medium">{text}</Markdown>
+                        )
+                    )}
                 </span>
-            )}
+            </Label>
+            <span className="absolute inset-y-0 right-1 flex items-center">
+                {choices.includes(key)
+                    ? shape === 'ONE' && clear
+                    : onStrike &&
+                      !disabled && (
+                          <Tooltip>
+                              <TooltipTrigger asChild>
+                                  <Button
+                                      variant="ghost"
+                                      size="icon"
+                                      aria-label={t('strike', {
+                                          option: fixed
+                                              ? content(key as 'TRUE')
+                                              : key,
+                                      })}
+                                      aria-pressed={struck.includes(key)}
+                                      onClick={() => onStrike(key)}
+                                      className="text-muted-foreground aria-pressed:text-foreground"
+                                  >
+                                      <Strikethrough aria-hidden="true" />
+                                  </Button>
+                              </TooltipTrigger>
+                              <TooltipContent>
+                                  {t(
+                                      struck.includes(key)
+                                          ? 'unstrikeTip'
+                                          : 'strikeTip',
+                                  )}
+                              </TooltipContent>
+                          </Tooltip>
+                      )}
+            </span>
         </div>
     );
 
@@ -194,7 +249,7 @@ export function AnswerField({
                 aria-labelledby={labelledBy}
                 value={choices[0] ?? ''}
                 disabled={disabled}
-                onValueChange={(key) => onChange({ choices: [key] })}
+                onValueChange={(key) => choose(key, [key])}
                 className="gap-2"
             >
                 {options.map(({ key, text }, i) =>
@@ -230,11 +285,12 @@ export function AnswerField({
                             disabled || (enough && !choices.includes(key))
                         }
                         onCheckedChange={(on) =>
-                            onChange({
-                                choices: on
+                            choose(
+                                key,
+                                on
                                     ? [...choices, key]
                                     : choices.filter((other) => other !== key),
-                            })
+                            )
                         }
                         className="peer sr-only"
                     />,

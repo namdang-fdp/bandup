@@ -1,0 +1,25 @@
+meta {
+  name: Save marks
+  type: http
+  seq: 714
+}
+
+put {
+  url: http://localhost:3000/api/v1/attempts/{{attemptId}}/sections/{{sectionId}}/marks
+  body: json
+  auth: none
+}
+
+headers {
+  Origin: http://localhost:3000
+  Content-Type: application/json
+  X-XSRF-TOKEN: {{xsrf}}
+}
+
+body:json {
+  {"revision":0,"highlights":[{"start":0,"end":24,"color":"YELLOW","note":"Main idea"}],"scratch":"","struck":{},"words":[]}
+}
+
+docs {
+  Needs a session and an open attempt of yours. The part has to be a reading part. The body replaces every mark of the part. Send the revision you read last, 0 when there was none; 409 MARKS_CHANGED has the newer marks in its details. A mock exam takes no words.
+}

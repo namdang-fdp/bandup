@@ -11,6 +11,7 @@ import com.bandup.modules.practice.attempt.entity.Answer;
 import com.bandup.modules.practice.attempt.entity.Attempt;
 import com.bandup.modules.practice.attempt.entity.AttemptSection;
 import com.bandup.modules.practice.enumType.Skill;
+import com.bandup.modules.practice.policy.PassagePolicy.Span;
 import com.bandup.modules.practice.scoring.dto.response.GradingResponse;
 import com.bandup.modules.practice.scoring.dto.response.ScoreResponse;
 import com.bandup.modules.practice.scoring.enumType.GradingRefusal;
@@ -55,7 +56,11 @@ public interface AttemptMapper {
     @Mapping(target = "grading", source = "grading")
     @Mapping(target = "gradingRefusal", source = "refusal")
     AttemptResultResponse.Question toResult(
-            TestKey.Question key, Answer answer, GradingResponse grading, GradingRefusal refusal);
+            TestKey.Question key,
+            Answer answer,
+            List<Span> evidence,
+            GradingResponse grading,
+            GradingRefusal refusal);
 
     @Mapping(target = "sections", source = "sections")
     AttemptReport toReport(
