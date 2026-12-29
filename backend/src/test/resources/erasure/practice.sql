@@ -3,6 +3,7 @@ VALUES ('{id:examiner}', '{me}', 'Examiner', 'voice', true, 'READY', 'media/exam
 INSERT INTO practice.attempt (id, user_id, test_id, exam_code, mode, status, started_at, submitted_at, graded_at, created_at, updated_at)
 VALUES ('{id:attempt}', '{me}', '{id:test}', 'VSTEP', 'PRACTICE', 'GRADED', now(), now(), now(), now(), now());
 INSERT INTO practice.attempt_section (id, attempt_id, section_id, order_index, skill, part_code, status, created_at, updated_at) VALUES ('{id:attempt-section}', '{id:attempt}', '{id:section}', 0, 'READING', 'READING_1', 'SUBMITTED', now(), now());
+INSERT INTO practice.section_marks (id, attempt_section_id, revision, content, created_at, updated_at) VALUES ('{id:marks}', '{id:attempt-section}', 1, '{"scratch": "Notes of {key}"}', now(), now());
 INSERT INTO practice.answer (id, attempt_section_id, question_id, response, is_correct, points_awarded, marked_for_review, created_at, updated_at) VALUES ('{id:answer}', '{id:attempt-section}', '{id:question}', '{"text": "Answer of {key}"}', true, 1, false, now(), now());
 INSERT INTO practice.score_result (id, attempt_id, attempt_section_id, scoring_policy, raw_score, max_score, is_estimate, computed_at) VALUES ('{id:score}', '{id:attempt}', '{id:attempt-section}', 'VSTEP_V1', 1, 1, false, now());
 INSERT INTO practice.speaking_session (id, user_id, attempt_section_id, exam_code, mode, status, started_at, ended_at, created_at, updated_at, test_id, section_ids, examiner_id, voice, max_seconds, seconds, end_reason)
@@ -23,6 +24,7 @@ INSERT INTO practice.attempt (id, user_id, test_id, exam_code, mode, status, sta
   ('{new:attempt-there}', '{me}', '{their:test}', 'VSTEP', 'PRACTICE', 'GRADED', now(), now(), now(), now(), now()),
   ('{new:open-there}', '{me}', '{their:test}', 'VSTEP', 'PRACTICE', 'IN_PROGRESS', now(), NULL, NULL, now(), now());
 INSERT INTO practice.attempt_section (id, attempt_id, section_id, order_index, skill, part_code, status, created_at, updated_at) VALUES ('{new:section-there}', '{new:attempt-there}', '{their:section}', 0, 'READING', 'READING_1', 'SUBMITTED', now(), now());
+INSERT INTO practice.section_marks (id, attempt_section_id, revision, content, created_at, updated_at) VALUES ('{new:marks-there}', '{new:section-there}', 1, '{"scratch": "Notes of {key}"}', now(), now());
 INSERT INTO practice.answer (id, attempt_section_id, question_id, response, is_correct, points_awarded, marked_for_review, created_at, updated_at) VALUES ('{new:answer-there}', '{new:section-there}', '{their:question}', '{"text": "Answer of {key}"}', true, 1, false, now(), now());
 INSERT INTO practice.score_result (id, attempt_id, attempt_section_id, scoring_policy, raw_score, max_score, is_estimate, computed_at) VALUES ('{new:score-there}', '{new:attempt-there}', '{new:section-there}', 'VSTEP_V1', 1, 1, false, now());
 INSERT INTO practice.speaking_session (id, user_id, exam_code, mode, status, started_at, ended_at, created_at, updated_at, test_id, section_ids, examiner_id, voice, max_seconds, seconds, end_reason)
