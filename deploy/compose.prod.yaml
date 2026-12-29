@@ -89,7 +89,7 @@ services:
     depends_on:
       bandup-auth:
         condition: service_healthy
-    mem_limit: 768m
+    mem_limit: 1536m
     restart: unless-stopped
 
   bandup-frontend:
@@ -102,7 +102,7 @@ services:
     depends_on:
       bandup-backend:
         condition: service_healthy
-    mem_limit: 256m
+    mem_limit: 512m
     restart: unless-stopped
 
   # To turn the AI service off set `scale: 0` on `bandup-ai`.
@@ -150,7 +150,7 @@ services:
         # Without this, a failed AI migration stops the whole site from starting.
         required: false
     # Recordings of 10 minutes are decoded in memory, and five speaking rooms take 15 MB each.
-    mem_limit: 444m
+    mem_limit: 768m
     # 25 seconds for requests, then up to 10 for a speech call that hangs.
     stop_grace_period: 40s
     restart: unless-stopped
