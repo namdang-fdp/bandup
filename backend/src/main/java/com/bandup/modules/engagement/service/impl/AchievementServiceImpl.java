@@ -4,12 +4,14 @@ import com.bandup.modules.engagement.dto.response.AchievementsResponse;
 import com.bandup.modules.engagement.dto.response.AchievementsResponse.BadgeProgress;
 import com.bandup.modules.engagement.dto.response.AchievementsResponse.Best;
 import com.bandup.modules.engagement.dto.response.AchievementsResponse.Records;
+import com.bandup.modules.engagement.dto.response.AchievementsResponse.SpeakingGoal;
 import com.bandup.modules.engagement.dto.response.AchievementsResponse.XpRules;
 import com.bandup.modules.engagement.entity.LearnerBadge;
 import com.bandup.modules.engagement.entity.XpTotal;
 import com.bandup.modules.engagement.enumType.ActivitySource;
 import com.bandup.modules.engagement.enumType.Badge;
 import com.bandup.modules.engagement.enumType.BadgeKind;
+import com.bandup.modules.engagement.policy.RewardPolicy;
 import com.bandup.modules.engagement.policy.StreakPolicy;
 import com.bandup.modules.engagement.policy.XpPolicy;
 import com.bandup.modules.engagement.repository.DailyActivityRepository;
@@ -63,6 +65,7 @@ public class AchievementServiceImpl implements AchievementService {
         var streak = StreakPolicy.of(days.days(userId, today), today);
         // A longer streak that broke is no part of the way to the next badge.
         var reached = reached(userId, streak.current());
+        var earned = earned(userId);
         return new AchievementsResponse(
                 xpByDay.getOrDefault(today, 0),
                 xpByWeek.getOrDefault(StreakPolicy.monday(today), 0),
@@ -79,7 +82,10 @@ public class AchievementServiceImpl implements AchievementService {
                         best(xpByWeek),
                         best(minutesByDay),
                         streak.longest() == 0 ? null : streak.longest()),
-                badges(userId, reached));
+                badges(earned, reached),
+                rewards.next(userId, streak, earned, reached)
+                        .map(goal -> new SpeakingGoal(goal.kind(), goal.progress(), goal.target()))
+                        .orElse(null));
     }
 
     @Override
@@ -92,11 +98,19 @@ public class AchievementServiceImpl implements AchievementService {
             if (!earned.containsKey(badge) && reached.get(badge.getKind()) >= badge.getTarget())
                 badges.insertIfAbsent(userId, badge, today);
         // Last: the bulk updates of billing may clear what is not flushed.
-        rewards.reward(userId, streak);
+        rewards.reward(userId, streak, earned(userId));
     }
 
-    private List<BadgeProgress> badges(UUID userId, Map<BadgeKind, Integer> reached) {
-        var earned = earned(userId);
+    @Override
+    @Transactional
+    public void catchUp(UUID userId) {
+        // In turn with whatever the learner studies now. Without a total there is nothing yet.
+        if (totals.findLockedByUserId(userId).isEmpty()) return;
+        award(userId, LocalDate.ofInstant(Instant.now(), identity.timeZone(userId)));
+    }
+
+    private static List<BadgeProgress> badges(
+            Map<Badge, LocalDate> earned, Map<BadgeKind, Integer> reached) {
         return Arrays.stream(Badge.values())
                 .map(badge ->
                         new BadgeProgress(
@@ -104,7 +118,8 @@ public class AchievementServiceImpl implements AchievementService {
                                 badge.getKind(),
                                 badge.getTarget(),
                                 Math.min(reached.get(badge.getKind()), badge.getTarget()),
-                                earned.get(badge)))
+                                earned.get(badge),
+                                RewardPolicy.givesTrial(badge)))
                 .toList();
     }
 

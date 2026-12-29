@@ -28989,6 +28989,14 @@
               "$ref" : "#/components/schemas/BadgeProgress"
             }
           },
+          "nextSpeaking" : {
+            "anyOf" : [ {
+              "$ref" : "#/components/schemas/SpeakingGoal"
+            }, {
+              "type" : "null"
+            } ],
+            "description" : "The closest that gives one more free speaking session. Null for those who cannot earn one now"
+          },
           "records" : {
             "$ref" : "#/components/schemas/PersonalBests"
           },
@@ -29009,7 +29017,7 @@
             "format" : "int32"
           }
         },
-        "required" : [ "badges", "records", "rules", "xpThisWeek", "xpToday", "xpTotal" ]
+        "required" : [ "badges", "nextSpeaking", "records", "rules", "xpThisWeek", "xpToday", "xpTotal" ]
       },
       "ActiveDay" : {
         "type" : "object",
@@ -33094,12 +33102,16 @@
             "format" : "int32",
             "description" : "At most the target"
           },
+          "speaking" : {
+            "type" : "boolean",
+            "description" : "Gives a free speaking session on the free plan"
+          },
           "target" : {
             "type" : "integer",
             "format" : "int32"
           }
         },
-        "required" : [ "code", "earnedOn", "kind", "progress", "target" ]
+        "required" : [ "code", "earnedOn", "kind", "progress", "speaking", "target" ]
       },
       "BlogReportRequest" : {
         "type" : "object",
@@ -36599,7 +36611,7 @@
           },
           "type" : {
             "type" : "string",
-            "enum" : [ "TEST_PUBLISHED", "TEST_RETURNED", "TEST_ARCHIVED", "PACKAGE_PUBLISHED", "PACKAGE_RETURNED", "PACKAGE_RETRACTED", "DECK_PUBLISHED", "DECK_RETURNED", "DECK_ARCHIVED", "PLAN_ENDING", "POST_PUBLISHED", "POST_RETURNED", "POST_REMOVED", "POST_COMMENTED", "COMMENT_ANSWERED", "ROOM_INVITATION", "STUDY_REMINDER" ]
+            "enum" : [ "TEST_PUBLISHED", "TEST_RETURNED", "TEST_ARCHIVED", "PACKAGE_PUBLISHED", "PACKAGE_RETURNED", "PACKAGE_RETRACTED", "DECK_PUBLISHED", "DECK_RETURNED", "DECK_ARCHIVED", "PLAN_ENDING", "POST_PUBLISHED", "POST_RETURNED", "POST_REMOVED", "POST_COMMENTED", "COMMENT_ANSWERED", "ROOM_INVITATION", "STUDY_REMINDER", "SPEAKING_EARNED" ]
           }
         },
         "required" : [ "amount", "deckId", "endsAt", "id", "itemCount", "note", "occurredAt", "packageId", "personName", "planName", "postId", "postSlug", "read", "roomId", "roomName", "startsAt", "testId", "title", "type" ]
@@ -40023,7 +40035,7 @@
           },
           "code" : {
             "type" : "string",
-            "enum" : [ "AI_BUDGET_USD", "AI_CAP_USD", "AI_DAY_USD", "AI_DAY_PACKAGES_USD", "FREE_WRITING_DAY", "FREE_SPEAKING_DAY", "FREE_IMPORT_DAY", "CALL_VIDEO_GB", "CALL_AUDIO_GB", "USD_VND", "ALERT_CALL_PERCENT", "SPEECH_HOURS", "SPEECH_PAID_USD", "SPEECH_PAID_SHADOWING_USD", "ALERT_SPEECH_PERCENT", "ALERT_ERRORS", "ALERT_SLOW_MS", "ALERT_SIGN_INS", "ALERT_JOBS" ]
+            "enum" : [ "AI_BUDGET_USD", "AI_CAP_USD", "AI_DAY_USD", "AI_DAY_PACKAGES_USD", "FREE_WRITING_DAY", "FREE_SPEAKING_DAY", "FREE_IMPORT_DAY", "CALL_VIDEO_GB", "CALL_AUDIO_GB", "USD_VND", "ALERT_CALL_PERCENT", "SPEECH_HOURS", "SPEECH_PAID_USD", "SPEECH_PAID_SHADOWING_USD", "SPEECH_PAID_FREE_USD", "ALERT_SPEECH_PERCENT", "ALERT_ERRORS", "ALERT_SLOW_MS", "ALERT_SIGN_INS", "ALERT_JOBS" ]
           },
           "max" : {
             "type" : "integer",
@@ -40402,6 +40414,25 @@
           }
         },
         "required" : [ "code", "comment", "score" ]
+      },
+      "SpeakingGoal" : {
+        "type" : "object",
+        "description" : "Days in a row, tests or XP",
+        "properties" : {
+          "kind" : {
+            "type" : "string",
+            "enum" : [ "STREAK", "WORDS", "TESTS", "SENTENCES", "XP" ]
+          },
+          "progress" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "target" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        },
+        "required" : [ "kind", "progress", "target" ]
       },
       "SpeakingGrading" : {
         "type" : "object",

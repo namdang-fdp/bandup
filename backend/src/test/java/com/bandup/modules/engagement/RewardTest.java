@@ -1,8 +1,11 @@
 package com.bandup.modules.engagement;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.awaitility.Awaitility.await;
+import static org.mockito.Mockito.when;
 
 import com.bandup.modules.engagement.enumType.ActivitySource;
+import com.bandup.modules.engagement.job.RewardBackfillJob;
 import com.bandup.modules.engagement.service.ActivityService;
 import com.bandup.modules.engagement.service.ActivityService.Piece;
 
@@ -10,6 +13,9 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 
+import tools.jackson.databind.JsonNode;
+
+import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneId;
@@ -24,10 +30,11 @@ class RewardTest extends HabitTestBase {
     static final LocalDate TODAY = LocalDate.now(ZoneId.of("Asia/Ho_Chi_Minh"));
 
     @Autowired ActivityService activities;
+    @Autowired RewardBackfillJob backfill;
 
     @BeforeEach
     void clearUses() {
-        for (String table : List.of("feature_hold", "bonus_use"))
+        for (String table : List.of("feature_hold", "bonus_use", "free_ai_claim", "subscription"))
             jdbc.update("DELETE FROM billing." + table);
     }
 
@@ -88,5 +95,94 @@ class RewardTest extends HabitTestBase {
             for (var one : all) one.get();
         }
         assertThat(passes()).hasSize(1);
+    }
+
+    // Speaking trials
+
+    private static final String BADGE = "BADGE:STREAK_7";
+
+    private void claim() {
+        jdbc.update(
+                "INSERT INTO billing.free_ai_claim (user_id, google_hash, created_at)"
+                        + " VALUES (?, 'hash', now()) ON CONFLICT DO NOTHING",
+                learner);
+    }
+
+    private List<String> trials() {
+        return earned("AI_SPEAKING_TRIAL");
+    }
+
+    private int told() {
+        return habitRows("notification WHERE type = 'SPEAKING_EARNED'");
+    }
+
+    private JsonNode goal() {
+        return api.send("GET", "/achievements", "learner", null).data().path("nextSpeaking");
+    }
+
+    @Test
+    void theFirstWeekEarnsATrialOnceAndSaysSo() {
+        claim();
+        studiedBefore(5);
+        studyNow();
+        assertThat(trials()).isEmpty();
+        assertThat(goal().toString())
+                .isEqualTo("{\"kind\":\"STREAK\",\"progress\":6,\"target\":7}");
+        studied(TODAY.minusDays(6), 10, 10);
+        studyNow();
+        studyNow();
+        assertThat(trials()).containsExactly(BADGE);
+        assertThat(told()).isOne();
+        var news = api.send("GET", "/notifications", "learner", null).data().get(0);
+        assertThat(news.path("type").asString()).isEqualTo("SPEAKING_EARNED");
+    }
+
+    @Test
+    void anotherWeekInARowEarnsOneMore() {
+        claim();
+        studiedBefore(13);
+        studyNow();
+        assertThat(trials()).containsExactly(BADGE, "STREAK:" + TODAY.minusDays(13) + ":14");
+        assertThat(told()).isEqualTo(2);
+    }
+
+    @Test
+    void manyEventsAtOnceEarnOneTrial() throws Exception {
+        claim();
+        studiedBefore(6);
+        Callable<Void> study =
+                () -> {
+                    studyNow();
+                    return null;
+                };
+        try (var pool = Executors.newFixedThreadPool(8)) {
+            var all = pool.invokeAll(IntStream.range(0, 8).mapToObj(i -> study).toList());
+            for (var one : all) one.get();
+        }
+        assertThat(trials()).containsExactly(BADGE);
+        assertThat(told()).isOne();
+    }
+
+    @Test
+    void whoLinksGoogleLaterGetsWhatWasReachedBefore() {
+        studiedBefore(6);
+        studyNow();
+        assertThat(trials()).isEmpty();
+        assertThat(goal().isNull()).isTrue();
+        when(auth.googleAccount("learner")).thenReturn("hash-of-learner");
+        assertThat(api.send("POST", "/billing/free-ai", "learner", null).status()).isEqualTo(200);
+        await().atMost(Duration.ofSeconds(10))
+                .untilAsserted(() -> assertThat(trials()).containsExactly(BADGE));
+    }
+
+    @Test
+    void learnersFromBeforeGetTheirsOnce() {
+        studiedBefore(6);
+        studyNow();
+        claim();
+        backfill.run();
+        backfill.run();
+        assertThat(trials()).containsExactly(BADGE);
+        assertThat(told()).isOne();
     }
 }
