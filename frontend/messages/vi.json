@@ -5346,6 +5346,8 @@
             "ARCHIVED": "Đã gỡ",
             "RETURNED": "Chờ bạn gửi lại"
         },
+        "newVersion": "Bản mới",
+        "openNewVersion": "Mở bản mới của {title}",
         "finding": {
             "INVALID_DATA": "Dữ liệu sai dạng. {text}",
             "INVALID_REQUEST": "BandUp không nhận mục này. {text}",

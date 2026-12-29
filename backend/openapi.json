@@ -35960,6 +35960,14 @@
             "type" : "string",
             "format" : "uuid"
           },
+          "newVersion" : {
+            "anyOf" : [ {
+              "$ref" : "#/components/schemas/PackageNewVersionResponse"
+            }, {
+              "type" : "null"
+            } ],
+            "description" : "Changed since by its sender, and not published yet. null when there is none"
+          },
           "state" : {
             "type" : "string",
             "description" : "What it is now",
@@ -35969,7 +35977,7 @@
             "type" : "string"
           }
         },
-        "required" : [ "contentId", "state", "title" ]
+        "required" : [ "contentId", "newVersion", "state", "title" ]
       },
       "PackageItemNoteRequest" : {
         "type" : "object",
@@ -36074,6 +36082,20 @@
           }
         },
         "required" : [ "items" ]
+      },
+      "PackageNewVersionResponse" : {
+        "type" : "object",
+        "properties" : {
+          "contentId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "state" : {
+            "type" : "string",
+            "enum" : [ "DRAFT", "IN_REVIEW" ]
+          }
+        },
+        "required" : [ "contentId", "state" ]
       },
       "PackageSamplesResponse" : {
         "type" : "object",

@@ -5346,6 +5346,8 @@
             "ARCHIVED": "Taken down",
             "RETURNED": "Waiting for you to resend"
         },
+        "newVersion": "New version",
+        "openNewVersion": "Open the new version of {title}",
         "finding": {
             "INVALID_DATA": "The data has the wrong shape. {text}",
             "INVALID_REQUEST": "BandUp does not take this item. {text}",

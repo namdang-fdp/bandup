@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import type { PackageItem, SentPackage } from '../api/packages';
 import { Findings } from './findings';
+import { NewVersion } from './new-version';
 import { StateBadge } from './state-badge';
 
 /** Where the sender goes on with what they sent. */
@@ -75,6 +76,13 @@ function Item({
                 </div>
                 <StateBadge state={state} />
             </div>
+            {content?.newVersion && (
+                <NewVersion
+                    title={content.title}
+                    version={content.newVersion}
+                    href={home && `${home}/${content.newVersion.contentId}`}
+                />
+            )}
             <Findings findings={findings} />
         </li>
     );

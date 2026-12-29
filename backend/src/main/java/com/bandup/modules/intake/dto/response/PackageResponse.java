@@ -43,5 +43,14 @@ public record PackageResponse(
             @Schema(
                             allowableValues = {"DRAFT", "IN_REVIEW", "PUBLISHED", "ARCHIVED"},
                             description = "What it is now")
-                    String state) {}
+                    String state,
+            @Schema(
+                            types = {"object", "null"},
+                            description =
+                                    "Changed since by its sender, and not published yet. null when there is none")
+                    NewVersion newVersion) {}
+
+    @Schema(name = "PackageNewVersionResponse")
+    public record NewVersion(
+            UUID contentId, @Schema(allowableValues = {"DRAFT", "IN_REVIEW"}) String state) {}
 }

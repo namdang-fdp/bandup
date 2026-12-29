@@ -44,6 +44,7 @@ Sau khi gửi, AI còn làm được:
 |---|---|
 | Đọc lại nội dung hiện tại của một mục | `get_item` |
 | Sửa một đề hoặc bộ thẻ chưa đăng | `update_item`, kèm `version` từ `get_item` |
+| Sửa một đề đã đăng: tạo phiên bản mới chờ duyệt, người học vẫn thấy bản cũ | `update_item`, như trên |
 | Thêm thẻ vào bộ thẻ chưa đăng, mỗi lần chừng 100 thẻ | `append_cards` |
 | Xoá một bản nháp | `delete_draft` |
 | Hỏi từ nào đã có trong bộ thẻ của bạn hoặc thư viện chung | `lookup_terms` |

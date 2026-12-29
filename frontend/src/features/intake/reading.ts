@@ -21,6 +21,18 @@ export const readingHref = (
         ? `/admin/${pages[type]}/${content.contentId}?package=${id}&item=${itemId}`
         : undefined;
 
+/**
+ * Where a reviewer reads the new version of what is published. It is decided on its own, not with
+ * the package, so the address names none.
+ */
+export const newVersionHref = (
+    type: string,
+    content: NonNullable<ReviewItem['content']>,
+) =>
+    pages[type] && content.newVersion?.state === 'IN_REVIEW'
+        ? `/admin/${pages[type]}/${content.newVersion.contentId}`
+        : undefined;
+
 /** What this reviewer still has to open, samples first: they unlock publishing. */
 export const nextToRead = ({ type, items }: ReviewPackage, current?: string) =>
     pages[type]
