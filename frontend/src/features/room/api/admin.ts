@@ -12,6 +12,7 @@ export type AdminReport = Schemas['AdminReportResponse'];
 export type ReportStatus = AdminReport['status'];
 export type RoomTotals = Schemas['RoomTotalsResponse'];
 export type CallLock = Schemas['CallLockResponse'];
+export type AdminAlley = Schemas['AdminAlleyResponse'];
 export type RoomFilter = NonNullable<
     paths['/api/v1/admin/rooms']['get']['parameters']['query']
 >;
@@ -32,6 +33,12 @@ export const listReports = (params: ReportFilter) =>
 
 export const listLocks = () =>
     apiClient.get<{ data: CallLock[] }>(`${base}/call-locks`).then(unwrap);
+
+export const listAlleys = () =>
+    apiClient.get<{ data: AdminAlley[] }>(`${base}/alleys`).then(unwrap);
+
+export const showOut = (alleyId: string, userId: string) =>
+    apiClient.delete(`${base}/alleys/${alleyId}/people/${userId}`);
 
 export const closeAnyRoom = (id: string) => apiClient.delete(`${base}/${id}`);
 

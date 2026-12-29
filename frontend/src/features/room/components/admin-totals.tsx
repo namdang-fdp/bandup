@@ -32,12 +32,14 @@ function Numbers({ totals }: { totals: RoomTotals }) {
         ['people', count(totals.members)],
         ['present', count(totals.present)],
         ['calling', count(totals.calling)],
+        ['strolling', count(totals.strolling)],
+        ['openAlleys', count(totals.openAlleys)],
         ['focus', time(totals.focusSeconds)],
         ['waiting', count(totals.openReports)],
     ] as const;
     return (
         <Card className="p-5">
-            <dl className="grid flex-1 grid-cols-2 content-around gap-x-4 gap-y-5 sm:grid-cols-3">
+            <dl className="grid flex-1 grid-cols-2 content-around gap-x-4 gap-y-5 sm:grid-cols-4">
                 {all.map(([key, value]) => (
                     <div
                         key={key}
