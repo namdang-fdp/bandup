@@ -72,7 +72,7 @@ xuống { type: "people", topic, data: [ { id, place, x, z, ... } ] }  5 lần m
 - Tên, chuỗi ngày, hạng giải đấu, viền theo gói. Gói và hạng có chữ, không chỉ dùng màu.
 - Nhãn: "Chờ phòng nói · thứ N", "Tới lượt", "Vừa thi xong" trong 10 phút.
 - Là phần tử HTML đặt theo vị trí trên màn hình. Xa quá 12 m chỉ còn tên, xa quá 25 m thì ẩn.
-- Mỗi người có công tắc **"Chỉ hiện tên"** trong hẻm. Hồ sơ đang ẩn thì mặc định bật.
+- Mỗi người có công tắc **"Chỉ hiện tên"** trong hẻm. Hồ sơ đang ẩn (`LearnerCard.visible` là false) thì luôn như vậy, hiện tên theo đúng cách phòng học đang làm, và không có liên kết tới trang cá nhân.
 - Bấm vào bảng tên: xem trang cá nhân, kết bạn, tắt tiếng, chặn, báo cáo.
 - `room` là tầng trên cùng nên lấy dữ liệu qua API công khai: thêm chuỗi và hạng vào `EngagementApi`, vị trí trong hàng vào API của `practice`.
 
@@ -98,7 +98,7 @@ Dùng `CallService` và `CallSession` sẵn có, chỉ có tiếng: hẻm từ c
 ## An toàn
 
 - Chặn thì hai bên không thấy, không nghe, không đọc được nhau, kể cả khi đang chung hẻm.
-- Báo cáo dùng `RoomReport`. **3 người khác nhau từng ở chung hẻm báo cùng một người trong 24 giờ** thì khoá mic và chat trong hẻm của người đó tới khi admin xử lý. Người bị khoá thấy lý do.
+- Báo cáo dùng `RoomReport`. **3 người khác nhau từng ở chung hẻm báo cùng một người trong 24 giờ** thì khoá mic và chat trong hẻm của người đó tới khi admin xử lý. Người bị khoá thấy lý do. `CallLock` hiện luôn do một admin đặt, nên cần ghi được là khoá tự động.
 - Admin thấy số hẻm đang mở, số người, và mời ra được.
 
 ## Khi đang chờ phòng nói
@@ -132,4 +132,4 @@ Chỗ đang báo cần chuột hoặc WebGL đổi thành **ghế đá cạnh gi
 
 Mỗi phần commit riêng: loại phòng `ALLEY` và xếp hẻm → vị trí → nhân vật và đo hiệu năng → bảng tên → giọng nói → chat, cử chỉ, an toàn → hàng đợi và bảng gọi tên → ghế đá.
 
-Phần hàng đợi cần nhánh `feature/speaking-queue`. Cập nhật ADR-014, `docs/architecture/database.md`, `personal-data.md` và phần xoá tài khoản, trang `/privacy` (vi, en: vị trí không lưu, giọng nói đi qua Cloudflare và không ghi âm, chat giữ 7 ngày), `openapi.json`, `schema.d.ts`.
+Nhánh `feature/speaking-queue` đã có kết nối dùng chung, nên bắt đầu từ nhánh đó. Phần hàng đợi làm sau cùng, khi nhánh đó xong. Cập nhật ADR-014, `docs/architecture/database.md`, `personal-data.md` và phần xoá tài khoản, trang `/privacy` (vi, en: vị trí không lưu, giọng nói đi qua Cloudflare và không ghi âm, chat giữ 7 ngày), `openapi.json`, `schema.d.ts`.
