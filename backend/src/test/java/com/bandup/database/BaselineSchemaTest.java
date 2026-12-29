@@ -22,7 +22,7 @@ class BaselineSchemaTest {
     private static final Map<String, Integer> TABLES =
             Map.ofEntries(
                     Map.entry("control", 5),
-                    Map.entry("identity", 9),
+                    Map.entry("identity", 11),
                     Map.entry("intake", 4),
                     Map.entry("billing", 11),
                     Map.entry("content", 22),
@@ -59,7 +59,7 @@ class BaselineSchemaTest {
                                         r -> (String) r.get("s"),
                                         r -> ((Number) r.get("n")).intValue()));
         assertThat(perSchema).isEqualTo(TABLES);
-        assertThat(perSchema.values().stream().mapToInt(Integer::intValue).sum()).isEqualTo(143);
+        assertThat(perSchema.values().stream().mapToInt(Integer::intValue).sum()).isEqualTo(145);
     }
 
     @Test
@@ -72,7 +72,9 @@ class BaselineSchemaTest {
                                 String.class,
                                 (Object) ModuleMigrations.MODULES.toArray(String[]::new)))
                 .containsExactlyInAnyOrder(
-                        "platform.event_publication", "platform.flyway_schema_history");
+                        "platform.erased_object",
+                        "platform.event_publication",
+                        "platform.flyway_schema_history");
         assertThat(
                         jdbc.queryForList(
                                 "SELECT table_name FROM information_schema.tables WHERE table_schema = ANY(?)"
@@ -103,7 +105,7 @@ class BaselineSchemaTest {
                                 case "identity" ->
                                         List.of(
                                                 "1", "2", "3", "4", "5", "6", "7", "8", "9", "10",
-                                                "11");
+                                                "11", "12");
                                 case "practice" ->
                                         List.of(
                                                 "1", "2", "3", "4", "5", "6", "7", "8", "9", "10",
@@ -112,8 +114,8 @@ class BaselineSchemaTest {
                                 case "vocabulary" ->
                                         List.of("1", "2", "3", "4", "5", "6", "7", "8", "9");
                                 case "engagement" ->
-                                        List.of("1", "2", "3", "4", "5", "6", "7", "8", "9");
-                                case "billing" -> List.of("1", "2", "3", "4", "5", "6");
+                                        List.of("1", "2", "3", "4", "5", "6", "7", "8", "9", "10");
+                                case "billing" -> List.of("1", "2", "3", "4", "5", "6", "7");
                                 case "room" -> List.of("1", "2", "3", "4", "5");
                                 case "content" ->
                                         List.of(
