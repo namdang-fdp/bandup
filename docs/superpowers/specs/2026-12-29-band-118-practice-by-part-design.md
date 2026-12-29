@@ -1,6 +1,6 @@
 # BAND-118: Luyện đề chọn theo phần
 
-**Owner đã duyệt hướng ngày 28/12/2026, bản mẫu đã sửa theo góp ý ngày 29/12/2026, chờ duyệt spec** · Kaneo BAND-118
+**Owner đã duyệt hướng ngày 28/12/2026, bản mẫu đã sửa theo góp ý ngày 29/12/2026, spec đã duyệt ngày 29/12/2026** · Kaneo BAND-118
 
 Bản mẫu bấm thử nằm ngoài Git, trên máy owner: `~/orca/workspaces/bandup/.mockups/band-118.html`. Bố cục và nút bấm làm theo bản mẫu.
 
