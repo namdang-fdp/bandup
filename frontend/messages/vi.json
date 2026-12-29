@@ -2086,10 +2086,27 @@
             "keyReplay": "nghe lại",
             "keyReveal": "mở một từ",
             "keySpace": "Phím cách",
+            "keyPlay": "phát / dừng",
+            "keySentence": "câu kế",
             "next": "Câu tiếp",
             "redo": "Chép lại câu này",
             "others": "Chọn đoạn khác",
             "allDone": "Bạn đã chép hết đoạn này"
+        },
+        "shortcuts": {
+            "title": "Phím tắt",
+            "text": "Tay không cần rời bàn phím.",
+            "close": "Đóng",
+            "word": "Sang từ kế",
+            "reveal": "Mở một từ",
+            "finish": "Xong câu này, rồi sang câu tiếp",
+            "redo": "Chép lại, khi đang xem kết quả",
+            "speak": "Nói, bấm lần nữa để dừng",
+            "replay": "Nghe lại câu này",
+            "play": "Phát hoặc dừng",
+            "next": "Câu kế",
+            "previous": "Câu trước",
+            "table": "Mở bảng này, khi không đang gõ"
         },
         "player": {
             "label": "Nghe từng câu",
