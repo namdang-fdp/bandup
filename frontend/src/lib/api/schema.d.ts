@@ -2170,6 +2170,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/alleys/enter": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Enter an alley
+         * @description One with a friend in it, else the fullest with a place left, else a new one. Never one with somebody a block stands between. Whoever is in one stays there; the page that entered last has the learner, and older ones hear alley-visit.
+         */
+        post: operations["enter_1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/alleys/{alleyId}/visits/{visitId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Leave the alley
+         * @description Fine to repeat. Nothing happens when another page has the learner.
+         */
+        delete: operations["leave_2"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/analytics/attempts/{attemptId}": {
         parameters: {
             query?: never;
@@ -5180,7 +5220,7 @@ export interface paths {
         };
         /**
          * Read what is switched on
-         * @description Always answers, so the web knows whether to show rooms and calls.
+         * @description Always answers, so the web knows whether to show rooms, calls and others in the alley.
          */
         get: operations["features"];
         put?: never;
@@ -6755,6 +6795,25 @@ export interface components {
             /** @description Whether Discord took it */
             told: boolean;
         };
+        AlleyVisitResponse: {
+            /** @description Whether people can hear each other */
+            calls: boolean;
+            /**
+             * Format: uuid
+             * @description The alley; its topic is alley:{id}, and chat and calls take it too
+             */
+            id: string;
+            /**
+             * Format: int32
+             * @description How many people fit in
+             */
+            limit: number;
+            /**
+             * Format: uuid
+             * @description This page. A page that enters later takes the learner over
+             */
+            visitId: string;
+        };
         AnnounceRequest: {
             /** Format: date-time */
             endsAt?: string;
@@ -6810,6 +6869,12 @@ export interface components {
         };
         ApiResponseAiImportResponse: {
             data?: components["schemas"]["AiImportResponse"];
+            error?: components["schemas"]["ApiError"];
+            meta?: unknown;
+            success?: boolean;
+        };
+        ApiResponseAlleyVisitResponse: {
+            data?: components["schemas"]["AlleyVisitResponse"];
             error?: components["schemas"]["ApiError"];
             meta?: unknown;
             success?: boolean;
@@ -8808,18 +8873,18 @@ export interface components {
             /** Format: date-time */
             endsAt: string | null;
             /** @enum {string} */
-            feature: "ROOMS" | "CALLS" | "AI" | "SPEAKING_ROOM" | "WRITING_GRADING" | "IDEA_FEEDBACK" | "SHADOWING" | "TEST_IMPORT" | "TEST_GENERATION" | "TRANSCRIPT_DRAFT" | "MOCK_EXAM" | "SIGN_UP";
+            feature: "ROOMS" | "CALLS" | "ALLEY" | "AI" | "SPEAKING_ROOM" | "WRITING_GRADING" | "IDEA_FEEDBACK" | "SHADOWING" | "TEST_IMPORT" | "TEST_GENERATION" | "TRANSCRIPT_DRAFT" | "MOCK_EXAM" | "SIGN_UP";
             note: string | null;
             /** Format: uuid */
             userId: string;
         };
         FeatureResponse: {
             /** @enum {string} */
-            code: "ROOMS" | "CALLS" | "AI" | "SPEAKING_ROOM" | "WRITING_GRADING" | "IDEA_FEEDBACK" | "SHADOWING" | "TEST_IMPORT" | "TEST_GENERATION" | "TRANSCRIPT_DRAFT" | "MOCK_EXAM" | "SIGN_UP";
+            code: "ROOMS" | "CALLS" | "ALLEY" | "AI" | "SPEAKING_ROOM" | "WRITING_GRADING" | "IDEA_FEEDBACK" | "SHADOWING" | "TEST_IMPORT" | "TEST_GENERATION" | "TRANSCRIPT_DRAFT" | "MOCK_EXAM" | "SIGN_UP";
             /** @enum {string} */
             level: "OFF" | "CHOSEN" | "EVERYONE";
             /** @enum {string|null} */
-            parent: "ROOMS" | "CALLS" | "AI" | "SPEAKING_ROOM" | "WRITING_GRADING" | "IDEA_FEEDBACK" | "SHADOWING" | "TEST_IMPORT" | "TEST_GENERATION" | "TRANSCRIPT_DRAFT" | "MOCK_EXAM" | "SIGN_UP" | null;
+            parent: "ROOMS" | "CALLS" | "ALLEY" | "AI" | "SPEAKING_ROOM" | "WRITING_GRADING" | "IDEA_FEEDBACK" | "SHADOWING" | "TEST_IMPORT" | "TEST_GENERATION" | "TRANSCRIPT_DRAFT" | "MOCK_EXAM" | "SIGN_UP" | null;
             /** Format: int64 */
             people: number;
             personal: boolean;
@@ -10975,6 +11040,8 @@ export interface components {
             unread: number;
         };
         RoomFeaturesResponse: {
+            /** @description Whether other people walk in the alley */
+            alley: boolean;
             calls: boolean;
             /** @description Whether the reader is reminded of a study time within a day, so an open page should listen */
             reminded: boolean;
@@ -20330,6 +20397,103 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["ApiResponseUserResponse"];
+                };
+            };
+        };
+    };
+    enter_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The alley to listen to */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseAlleyVisitResponse"];
+                };
+            };
+            /** @description Invalid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseAlleyVisitResponse"];
+                };
+            };
+            /** @description The alley is switched off, or a write with a wrong Origin or CSRF token */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseAlleyVisitResponse"];
+                };
+            };
+            /** @description More than 30 times a minute */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseAlleyVisitResponse"];
+                };
+            };
+        };
+    };
+    leave_2: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                alleyId: string;
+                visitId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Gone */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseVoid"];
+                };
+            };
+            /** @description Invalid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseVoid"];
+                };
+            };
+            /** @description The alley is switched off, or a write with a wrong Origin or CSRF token */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseVoid"];
+                };
+            };
+            /** @description RATE_LIMITED with details.retryAfterSeconds */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseVoid"];
                 };
             };
         };
@@ -31036,7 +31200,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Both switches, and whether to listen for reminders */
+            /** @description The switches, and whether to listen for reminders */
             200: {
                 headers: {
                     [name: string]: unknown;
