@@ -22,6 +22,14 @@ class RealSettings(BaseModel):
     foundry_key: Annotated[SecretStr, Field(alias="AZURE_FOUNDRY_API_KEY", min_length=1)]
     speech_region: Annotated[str, Field(alias="AZURE_SPEECH_REGION", pattern=r"^[a-z0-9]+$")]
     speech_key: Annotated[SecretStr, Field(alias="AZURE_SPEECH_KEY", min_length=1)]
+    # The paid key (S0), for learners when the free one is taken or used up.
+    speech_region_s0: Annotated[str, Field(alias="AZURE_SPEECH_REGION_S0", pattern=r"^[a-z0-9]+$")]
+    speech_key_s0: Annotated[SecretStr, Field(alias="AZURE_SPEECH_KEY_S0", min_length=1)]
+    transcribe_region: Annotated[
+        str, Field(alias="AWS_TRANSCRIBE_REGION", pattern=r"^[a-z]{2}(-[a-z]+)+-[0-9]$")
+    ]
+    aws_key_id: Annotated[SecretStr, Field(alias="AWS_ACCESS_KEY_ID", min_length=1)]
+    aws_secret: Annotated[SecretStr, Field(alias="AWS_SECRET_ACCESS_KEY", min_length=1)]
     groq_key: Annotated[SecretStr, Field(alias="GROQ_API_KEY", min_length=1)]
     # Part of a URL.
     cloudflare_account_id: Annotated[

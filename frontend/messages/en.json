@@ -2086,10 +2086,27 @@
             "keyReplay": "hear it again",
             "keyReveal": "show a word",
             "keySpace": "Space",
+            "keyPlay": "play / pause",
+            "keySentence": "following sentence",
             "next": "Next sentence",
             "redo": "Write it again",
             "others": "Choose another clip",
             "allDone": "You have written down this whole clip"
+        },
+        "shortcuts": {
+            "title": "Keyboard shortcuts",
+            "text": "Your hands can stay on the keyboard.",
+            "close": "Close",
+            "word": "Go to the next word",
+            "reveal": "Show a word",
+            "finish": "Finish this sentence, then go to the next",
+            "redo": "Write it again, while you see the result",
+            "speak": "Speak, press again to stop",
+            "replay": "Hear this sentence again",
+            "play": "Play or pause",
+            "next": "Following sentence",
+            "previous": "Previous sentence",
+            "table": "Open this table, while you are not typing"
         },
         "player": {
             "label": "Sentence player",
@@ -2304,7 +2321,7 @@
             "enter": "Enter the speaking room",
             "later": "See the results first",
             "againTitle": "You could not speak last time",
-            "busy": "Someone else is in the room. No use was taken. Try again in a few minutes.",
+            "busy": "The speaking room is full. No use was taken. Try again in a few minutes.",
             "failed": "The room failed on our side. No use was taken. Try again in a few minutes.",
             "unspoken": "The last session closed before you said anything, so no use was taken. You can go in again.",
             "skip": {
@@ -2525,8 +2542,8 @@
                     "text": "Your sign-in or your plan has just changed. What you have said is kept."
                 },
                 "BUSY": {
-                    "title": "The room is taken",
-                    "text": "Only one person can speak at a time. Try again in a few minutes. It cost you nothing."
+                    "title": "The speaking room is full",
+                    "text": "No use was taken. Try again in a few minutes."
                 },
                 "FAILED": {
                     "title": "Something went wrong in the room",
@@ -2700,7 +2717,7 @@
     "privacy": {
         "title": "Privacy policy",
         "description": "What data BandUp keeps, why, who receives it, for how long, and how to ask for deletion.",
-        "updated": "Last updated: 27 December 2026",
+        "updated": "Last updated: 28 December 2026",
         "summaryLabel": "In short:",
         "summary": "BandUp keeps only what you need to sign in and study, and to personalise your study. No ads, no selling of data, no tracking cookies. To see or delete your data, email us.",
         "sections": [
@@ -2966,7 +2983,15 @@
                         ],
                         [
                             "Microsoft Azure",
-                            "When you ask AI to grade or comment: the task and what you wrote. When you practise shadowing: the model sentence and the recording of your voice. When an author asks for a transcript or publishes a listening: its audio and transcript. When a reviewer generates a test with AI: the topic they typed and the text of published sample tests. When a reviewer lets AI solve tests of a package that wait for review: the text of the test, without its answers. When BandUp reads a test for you: the text of the test and its answers, and pictures of pages that are only pictures. When you use the speaking room: your voice while you answer, the questions and what you said. We do not send your name, email or account number with them"
+                            "When you ask AI to grade or comment: the task and what you wrote. When you practise shadowing: the model sentence and the recording of your voice. When a reviewer generates a test with AI: the topic they typed and the text of published sample tests. When a reviewer lets AI solve tests of a package that wait for review: the text of the test, without its answers. When BandUp reads a test for you: the text of the test and its answers, and pictures of pages that are only pictures. When you use the speaking room: your voice while you answer, the questions and what you said. We do not send your name, email or account number with them"
+                        ],
+                        [
+                            "Amazon Web Services (Mumbai, India)",
+                            "When an author asks for a transcript or publishes a listening: its audio. Recordings of your speaking practice are never sent here"
+                        ],
+                        [
+                            "Groq",
+                            "When Amazon Web Services cannot process the audio of a listening: that same audio. Recordings of your speaking practice are never sent here"
                         ],
                         [
                             "Avaturn (avaturn.me)",
@@ -2987,7 +3012,7 @@
                     ]
                 },
                 "after": [
-                    "BandUp's server is in Vietnam. Cloudflare, Microsoft, Resend, Google, Facebook, GitHub and Avaturn have servers outside Vietnam. We do not sell your data or share it for advertising.",
+                    "BandUp's server is in Vietnam. Cloudflare, Microsoft, Amazon Web Services, Groq, Resend, Google, Facebook, GitHub and Avaturn have servers outside Vietnam. We do not sell your data or share it for advertising.",
                     "Leave private details, such as a real phone number or address, out of writing you ask AI to grade and tests you ask BandUp to read."
                 ]
             },
@@ -5531,6 +5556,8 @@
             "callLimits": "Calls in study rooms",
             "callLimitsHint": "Cloudflare gives 1,000 GB a month for free. Video stops at the first limit, calls at the second.",
             "rate": "Exchange rate",
+            "speechLimits": "Azure Speech",
+            "speechLimitsHint": "Learners use the free key first, and the paid one when it is busy or used up. Enter 0 USD to switch the paid key off.",
             "rateHint": "Turns AI costs into đồng on the page for income and costs.",
             "people": "{count, plural, =0 {Choose people} one {# person} other {# people}}",
             "peopleHint": "People on the list can use it while it is set to \"Chosen\". Administrators always can.",
@@ -5574,7 +5601,7 @@
                 "SPEAKING_ROOM": "Mock speaking tests. A session under way can still finish.",
                 "WRITING_GRADING": "Scores and comments on essays.",
                 "IDEA_FEEDBACK": "Comments on answers on the ideas page.",
-                "SHADOWING": "Scores every sentence. Uses the free hours of Azure Speech.",
+                "SHADOWING": "Scores every sentence. Uses the free Azure Speech key first, then the paid one.",
                 "TEST_IMPORT": "People send files, BandUp copies them into a draft.",
                 "TEST_GENERATION": "For content reviewers.",
                 "TRANSCRIPT_DRAFT": "Writes down the audio of a listening lesson.",
@@ -5618,8 +5645,10 @@
                 "CALL_AUDIO_GB": "Calls stop at",
                 "USD_VND": "1 USD",
                 "ALERT_CALL_PERCENT": "Calls used",
-                "SPEECH_HOURS": "Free Azure Speech hours a month",
-                "ALERT_SPEECH_PERCENT": "Azure Speech used",
+                "SPEECH_HOURS": "Free key: most per month",
+                "SPEECH_PAID_USD": "Paid key: stop when the month reaches",
+                "SPEECH_PAID_SHADOWING_USD": "Paid key: no more shadowing from",
+                "ALERT_SPEECH_PERCENT": "Free Azure Speech hours used",
                 "ALERT_ERRORS": "Errors within 5 minutes",
                 "ALERT_SLOW_MS": "Route slower than",
                 "ALERT_SIGN_INS": "Refused sign-ins within 5 minutes",
@@ -5638,6 +5667,8 @@
                 "USD_VND": "VND",
                 "ALERT_CALL_PERCENT": "%",
                 "SPEECH_HOURS": "h",
+                "SPEECH_PAID_USD": "USD",
+                "SPEECH_PAID_SHADOWING_USD": "USD",
                 "ALERT_SPEECH_PERCENT": "%",
                 "ALERT_ERRORS": "errors",
                 "ALERT_SLOW_MS": "ms",
@@ -5673,9 +5704,11 @@
             "plansHint": "Who has a plan right now, gifts included.",
             "gifts": "{count} of them as a gift",
             "noPlans": "Nobody has a plan yet.",
-            "free": "Free parts of the month",
-            "freeHint": "Beyond these, it costs money.",
-            "speech": "Azure Speech",
+            "free": "Azure Speech and calls this month",
+            "freeHint": "Each one stops at its limit, so that it costs no more.",
+            "speech": "Azure Speech, free key",
+            "speechPaid": "Azure Speech, paid key",
+            "speechPaidOff": "Off",
             "hoursOf": "{used} / {free} h",
             "callVideo": "Calls, until video stops",
             "callAudio": "Calls, until they stop"
@@ -5875,6 +5908,7 @@
                 "AI_MONEY": "AI costs reached a mark of the budget",
                 "CALL_GB": "Calls are close to the end of the free part",
                 "SPEECH_HOURS": "Azure Speech is running out of free hours",
+                "SPEECH_MONEY": "The paid Azure Speech key reached a limit",
                 "ERRORS": "Unusually many errors",
                 "SLOW_ROUTE": "A slow route",
                 "JOBS": "Background jobs failed",

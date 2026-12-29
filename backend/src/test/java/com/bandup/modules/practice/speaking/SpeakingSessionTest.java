@@ -390,6 +390,8 @@ class SpeakingSessionTest extends SpeakingTestBase {
         end(id, "COMPLETED");
         awaitGrading(id, "FAILED");
         AI.answer = call -> AiServer.ok(vstepGrade());
+        // Reading what was said needs no speech.
+        noSpeechLeft();
         assertThat(of("learner", "POST", id, "/grading").data().at("/grading/status").asString())
                 .isEqualTo("QUEUED");
         awaitGrading(id, "SUCCEEDED");
@@ -513,5 +515,32 @@ class SpeakingSessionTest extends SpeakingTestBase {
                 .isEqualTo("SPEAKING_UNAVAILABLE");
         choose("SPEAKING_ROOM", "learner");
         assertThat(ticket(waiting)).isNotBlank();
+    }
+
+    @Test
+    void aRoomIsToldWhichKeysItMayUse() {
+        assertThat(entered(id(begun())).path("accounts").toString())
+                .isEqualTo("[\"FREE\",\"PAID\"]");
+    }
+
+    @Test
+    void whoIsInsideFinishesWhenSpeechIsUsedUpAndNobodyElseBegins() {
+        String waiting = id(begun());
+        noSpeechLeft();
+        assertThat(of("learner", "POST", waiting, "/ticket").error())
+                .isEqualTo("SPEAKING_UNAVAILABLE");
+        limit("SPEECH_HOURS", 2);
+        entered(waiting);
+        noSpeechLeft();
+        // ai-service lets them back into the room that is still open.
+        assertThat(entered(waiting).path("accounts").isEmpty()).isTrue();
+        assertThat(end(waiting, "COMPLETED").status()).isEqualTo(200);
+
+        int before =
+                jdbc.queryForObject("SELECT count(*) FROM billing.feature_hold", Integer.class);
+        String test = published(vstepSpeaking());
+        assertThat(begin("learner", test, "EXAM", null).error()).isEqualTo("SPEAKING_UNAVAILABLE");
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM billing.feature_hold", Integer.class))
+                .isEqualTo(before);
     }
 }

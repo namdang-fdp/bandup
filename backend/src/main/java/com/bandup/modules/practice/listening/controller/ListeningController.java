@@ -164,7 +164,7 @@ public class ListeningController {
     @Operation(
             summary = "Score a spoken sentence",
             description =
-                    "Answers within 12 seconds; do not repeat it automatically. The recording is never stored. At most 20 a minute and 150 a day. Needs Origin and X-XSRF-TOKEN.",
+                    "Answers within 12 seconds; do not repeat it automatically. The recording is never stored. At most 20 a minute and 50 a day. Needs Origin and X-XSRF-TOKEN.",
             requestBody =
                     @io.swagger.v3.oas.annotations.parameters.RequestBody(
                             required = true,
@@ -194,7 +194,8 @@ public class ListeningController {
                 description = "RATE_LIMITED with details.retryAfterSeconds"),
         @io.swagger.v3.oas.annotations.responses.ApiResponse(
                 responseCode = "503",
-                description = "SPEECH_OFF: scoring is turned off. SPEECH_BUSY: try again")
+                description =
+                        "SPEECH_OFF: scoring is turned off, or used up for this month. SPEECH_BUSY: try again")
     })
     public ApiResponse<SentenceShadowingResponse> shadowing(
             @Parameter(hidden = true) @AuthenticationPrincipal Principal actor,

@@ -7,7 +7,7 @@ from typing import Annotated, Literal
 
 from pydantic import AfterValidator, ConfigDict, Field
 
-from bandup_ai.routes import ApiModel
+from bandup_ai.routes import Accounts, ApiModel
 
 Word = Annotated[str, Field(min_length=1, max_length=100)]
 Score = Annotated[int, Field(ge=0, le=100)]
@@ -64,6 +64,8 @@ class SpeechAssessmentInput(ApiModel):
     sentence: Sentence
     # Base64 of a 16 kHz, 16-bit, mono WAV of at most 20 seconds.
     audio: Annotated[str, Field(min_length=1, max_length=860_000)]
+    # Not part of the request: it can change before the learner sends the same one again.
+    accounts: Annotated[Accounts, Field(exclude=True)] = ["FREE"]
 
 
 class Phoneme(_Reply):

@@ -297,7 +297,10 @@ def test_quotes_must_stand_in_the_passage() -> None:
     assert (three.number, three.answers, three.quote) == (3, [], None)
 
 
-TTS_PRICE = "UPDATE ai_cost.price SET input_per_million = {} WHERE model = 'tts-neural'"
+TTS_PRICE = (
+    "UPDATE ai_cost.price SET input_per_million = {}"
+    " WHERE provider = 'azure-speech' AND model = 'tts-neural'"
+)
 
 
 async def test_the_estimate_uses_the_prices_of_the_ledger(

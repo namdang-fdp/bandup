@@ -16,7 +16,7 @@ Web / Android → Cloudflare Tunnel → core_nginx
 Spring → Better Auth (xác minh phiên, thao tác bảo mật của admin)
 Spring → Cloudflare Realtime (thương lượng video của phòng học)
 Trình duyệt ↔ Cloudflare Realtime (hình và tiếng, không qua VPS)
-Spring → ai-service (REST nội bộ) → Foundry / Groq / Cloudflare / Azure Speech
+Spring → ai-service (REST nội bộ) → Foundry / Groq / Cloudflare / Amazon Transcribe / Azure Speech (F0, S0)
 ai-service → Spring (đổi vé, kiểm lại phiên và gói, gửi câu trả lời)
 Spring → avatar-service (REST nội bộ) → Blender
 ```

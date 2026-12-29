@@ -12,6 +12,8 @@ public final class AlertTextPolicy {
                     case AI_MONEY -> "Tiền AI đã tới mốc cảnh báo, " + alert.getSubject();
                     case CALL_GB -> "Cuộc gọi trong phòng học sắp hết phần miễn phí";
                     case SPEECH_HOURS -> "Azure Speech sắp hết giờ miễn phí";
+                    case SPEECH_MONEY ->
+                            "Tiền Azure Speech S0 đã chạm mức dừng, " + alert.getSubject();
                     case ERRORS -> "Web đang lỗi nhiều";
                     case SLOW_ROUTE -> "Chậm: " + alert.getSubject();
                     case JOBS -> "Có việc chạy nền bị hỏng hẳn";
@@ -26,7 +28,7 @@ public final class AlertTextPolicy {
     /** Where the owner can look or act. */
     public static String page(Alert alert) {
         return switch (alert.getKind()) {
-            case AI_MONEY, CALL_GB, SPEECH_HOURS -> "/admin/money";
+            case AI_MONEY, CALL_GB, SPEECH_HOURS, SPEECH_MONEY -> "/admin/money";
             case PAYMENT -> "/admin/orders";
             case JOBS, SERVICE -> "/admin/system";
             default -> "/admin/alerts";

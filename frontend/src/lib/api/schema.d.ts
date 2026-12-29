@@ -3625,7 +3625,7 @@ export interface paths {
         put?: never;
         /**
          * Score a spoken sentence
-         * @description Answers within 12 seconds; do not repeat it automatically. The recording is never stored. At most 20 a minute and 150 a day. Needs Origin and X-XSRF-TOKEN.
+         * @description Answers within 12 seconds; do not repeat it automatically. The recording is never stored. At most 20 a minute and 50 a day. Needs Origin and X-XSRF-TOKEN.
          */
         post: operations["shadowing"];
         delete?: never;
@@ -6524,7 +6524,7 @@ export interface components {
             /** Format: uuid */
             id: string;
             /** @enum {string} */
-            kind: "AI_MONEY" | "CALL_GB" | "SPEECH_HOURS" | "ERRORS" | "SLOW_ROUTE" | "JOBS" | "SIGN_INS" | "SERVICE" | "PAYMENT";
+            kind: "AI_MONEY" | "CALL_GB" | "SPEECH_HOURS" | "SPEECH_MONEY" | "ERRORS" | "SLOW_ROUTE" | "JOBS" | "SIGN_INS" | "SERVICE" | "PAYMENT";
             /** Format: date-time */
             openedAt: string;
             subject: string;
@@ -8585,6 +8585,9 @@ export interface components {
             callMonth: string;
             /** Format: int64 */
             callVideoCap: number;
+            speechPaidCapUsd: number;
+            /** @description What the paid Azure Speech key cost. Null while the ledger does not answer */
+            speechPaidUsd: number | null;
             /**
              * Format: int64
              * @description Null while the ledger does not answer
@@ -10984,7 +10987,7 @@ export interface components {
         SettingResponse: {
             amount: number | null;
             /** @enum {string} */
-            code: "AI_BUDGET_USD" | "AI_CAP_USD" | "AI_DAY_USD" | "AI_DAY_PACKAGES_USD" | "FREE_WRITING_DAY" | "FREE_SPEAKING_DAY" | "FREE_IMPORT_DAY" | "CALL_VIDEO_GB" | "CALL_AUDIO_GB" | "USD_VND" | "ALERT_CALL_PERCENT" | "SPEECH_HOURS" | "ALERT_SPEECH_PERCENT" | "ALERT_ERRORS" | "ALERT_SLOW_MS" | "ALERT_SIGN_INS" | "ALERT_JOBS";
+            code: "AI_BUDGET_USD" | "AI_CAP_USD" | "AI_DAY_USD" | "AI_DAY_PACKAGES_USD" | "FREE_WRITING_DAY" | "FREE_SPEAKING_DAY" | "FREE_IMPORT_DAY" | "CALL_VIDEO_GB" | "CALL_AUDIO_GB" | "USD_VND" | "ALERT_CALL_PERCENT" | "SPEECH_HOURS" | "SPEECH_PAID_USD" | "SPEECH_PAID_SHADOWING_USD" | "ALERT_SPEECH_PERCENT" | "ALERT_ERRORS" | "ALERT_SLOW_MS" | "ALERT_SIGN_INS" | "ALERT_JOBS";
             /** Format: int32 */
             max: number;
             /** Format: int32 */
@@ -24854,7 +24857,7 @@ export interface operations {
                     "*/*": components["schemas"]["ApiResponseSentenceShadowingResponse"];
                 };
             };
-            /** @description SPEECH_OFF: scoring is turned off. SPEECH_BUSY: try again */
+            /** @description SPEECH_OFF: scoring is turned off, or used up for this month. SPEECH_BUSY: try again */
             503: {
                 headers: {
                     [name: string]: unknown;

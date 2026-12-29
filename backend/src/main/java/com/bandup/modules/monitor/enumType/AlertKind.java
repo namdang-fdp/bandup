@@ -5,6 +5,8 @@ public enum AlertKind {
     AI_MONEY,
     CALL_GB,
     SPEECH_HOURS,
+    /** A limit of the paid Azure Speech key was reached. Told once for each limit and month. */
+    SPEECH_MONEY,
     ERRORS,
     SLOW_ROUTE,
     JOBS,

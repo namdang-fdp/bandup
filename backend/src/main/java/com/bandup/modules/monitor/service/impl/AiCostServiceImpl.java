@@ -3,13 +3,13 @@ package com.bandup.modules.monitor.service.impl;
 import com.bandup.common.exception.ApiException;
 import com.bandup.infrastructure.ai.AiServiceAdapter;
 import com.bandup.infrastructure.ai.AiUnavailableException;
+import com.bandup.infrastructure.ai.SpeechUse;
 import com.bandup.modules.control.api.ControlApi;
 import com.bandup.modules.identity.api.IdentityApi;
 import com.bandup.modules.monitor.dto.response.AiUsageResponse;
 import com.bandup.modules.monitor.dto.response.AiUserResponse;
 import com.bandup.modules.monitor.dto.response.FreeTierResponse;
 import com.bandup.modules.monitor.exception.MonitorError;
-import com.bandup.modules.monitor.policy.SpeechPolicy;
 import com.bandup.modules.monitor.policy.VietnamPolicy;
 import com.bandup.modules.monitor.service.AiCostService;
 import com.bandup.modules.room.api.RoomApi;
@@ -88,9 +88,9 @@ public class AiCostServiceImpl implements AiCostService {
     @Override
     public FreeTierResponse freeTier() {
         var calls = rooms.callUse();
-        Long speech;
+        SpeechUse speech;
         try {
-            speech = SpeechPolicy.seconds(ai, Instant.now());
+            speech = SpeechUse.of(ai, Instant.now());
         } catch (AiUnavailableException e) {
             speech = null;
         }
@@ -99,10 +99,12 @@ public class AiCostServiceImpl implements AiCostService {
                 calls.bytes(),
                 calls.videoCap(),
                 calls.audioCap(),
-                speech,
+                speech == null ? null : speech.freeSeconds(),
                 control.amount(ControlApi.SPEECH_HOURS)
                         .map(hours -> hours.multiply(BigDecimal.valueOf(3600)).longValue())
-                        .orElse(0L));
+                        .orElse(0L),
+                speech == null ? null : speech.paidUsd(),
+                control.amount(ControlApi.SPEECH_PAID_USD).orElse(BigDecimal.ZERO));
     }
 
     private static <T> T asked(Supplier<T> question) {

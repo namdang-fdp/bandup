@@ -2,6 +2,7 @@ package com.bandup.modules.practice.speaking.service.impl;
 
 import com.bandup.common.exception.ApiException;
 import com.bandup.common.exception.CommonError;
+import com.bandup.infrastructure.ai.SpeechGate;
 import com.bandup.infrastructure.storage.ObjectStorage;
 import com.bandup.modules.billing.api.BillingApi;
 import com.bandup.modules.billing.api.dto.FeatureAccess;
@@ -57,6 +58,7 @@ public class SpeakingRoomServiceImpl implements SpeakingRoomService {
     SpeakingAnswerRepository answers;
     SpeakingGradingService gradings;
     RoomScriptPolicy scripts;
+    SpeechGate speech;
     SpeakingMapper mapper;
     ContentApi content;
     IdentityApi identity;
@@ -80,7 +82,7 @@ public class SpeakingRoomServiceImpl implements SpeakingRoomService {
             session.setStartedAt(Instant.now());
         }
         var paper = content.paper(session.getTestId(), Set.copyOf(session.getSectionIds()));
-        return scripts.plan(session, paper, resumed);
+        return scripts.plan(session, paper, resumed, speech.rooms());
     }
 
     // Not @Transactional: asking the auth service must not hold a DB connection.

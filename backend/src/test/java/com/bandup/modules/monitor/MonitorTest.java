@@ -393,11 +393,17 @@ class MonitorTest {
         assertThat(usage.at("/0/usd").asDouble()).isEqualTo(0.5);
         assertThat(admin("/ai/users" + window(TODAY, TODAY)).at("/0/name").asString())
                 .isEqualTo("admin");
-        assertThat(admin("/ai/free-tier").path("speechSeconds").asLong()).isEqualTo(7200);
+        var free = admin("/ai/free-tier");
+        assertThat(free.path("speechSeconds").asLong()).isEqualTo(7200);
+        assertThat(free.path("speechSecondsFree").asLong()).isEqualTo(7200);
+        assertThat(free.path("speechPaidUsd").asDouble(-1)).isZero();
+        assertThat(free.path("speechPaidCapUsd").asDouble()).isEqualTo(10);
         when(ai.usage(any(), any(), any())).thenThrow(new AiUnavailableException("HTTP_502"));
         assertThat(api.send("GET", "/admin/ai/usage" + window(TODAY, TODAY), "admin", null).error())
                 .isEqualTo("AI_COSTS_UNAVAILABLE");
-        assertThat(admin("/ai/free-tier").path("speechSeconds").isNull()).isTrue();
+        var unknown = admin("/ai/free-tier");
+        assertThat(unknown.path("speechSeconds").isNull()).isTrue();
+        assertThat(unknown.path("speechPaidUsd").isNull()).isTrue();
     }
 
     private void spent(String usd) {
@@ -441,6 +447,65 @@ class MonitorTest {
         watch.watch();
         verify(discord, times(2)).send(contains("chạy nền"), anyString());
         assertThat(admin("/alerts").get(0).path("closedAt").isNull()).isTrue();
+    }
+
+    private void spoken(String usd) {
+        when(ai.configured()).thenReturn(true);
+        when(ai.usage(any(), any(), isNull()))
+                .thenReturn(
+                        List.of(
+                                new Usage(
+                                        TODAY,
+                                        "speaking-listen",
+                                        "azure-speech-s0",
+                                        "stt",
+                                        "SECOND",
+                                        1,
+                                        0,
+                                        new BigDecimal(usd),
+                                        60,
+                                        0)));
+    }
+
+    private void paidLimit(String setting, int usd) {
+        jdbc.update("UPDATE control.setting SET amount = ? WHERE code = ?", usd, setting);
+    }
+
+    @Test
+    void eachLimitOfThePaidSpeechKeyIsToldOnce() {
+        String month = TODAY.toString().substring(0, 7);
+        try {
+            spoken("6.99");
+            watch.watch();
+            assertThat(open("SPEECH_MONEY")).isEmpty();
+            spoken("7");
+            watch.watch();
+            watch.watch();
+            assertThat(open("SPEECH_MONEY")).containsExactly(month + " 7 USD");
+            // An unclear call was cheaper than feared, and then the money went on.
+            spoken("6.9");
+            watch.watch();
+            assertThat(open("SPEECH_MONEY")).isEmpty();
+            spoken("7.1");
+            watch.watch();
+            verify(discord, times(1)).send(contains("7 USD"), eq("/admin/money"));
+            spoken("10.2");
+            watch.watch();
+            watch.watch();
+            verify(discord, times(1)).send(contains("10 USD (10.20 / 10.00 USD)"), anyString());
+            assertThat(admin("/ai/free-tier").path("speechPaidUsd").asDouble()).isEqualTo(10.2);
+
+            paidLimit("SPEECH_PAID_USD", 12);
+            spoken("12");
+            watch.watch();
+            verify(discord, times(1)).send(contains("12 USD (12.00"), anyString());
+            // Switched off, there is nothing to reach.
+            paidLimit("SPEECH_PAID_USD", 0);
+            watch.watch();
+            assertThat(open("SPEECH_MONEY")).isEmpty();
+        } finally {
+            paidLimit("SPEECH_PAID_USD", 10);
+        }
     }
 
     @Test

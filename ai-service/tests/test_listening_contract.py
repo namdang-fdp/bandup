@@ -29,7 +29,6 @@ def sample(name: str) -> dict[str, Any]:
     [
         ("clip-preparations", "result", ClipPreparation),
         ("transcript-drafts", "result", TranscriptDraft),
-        ("speech-assessments", "input", SpeechAssessmentInput),
         ("speech-assessments", "result", SpeechAssessment),
         ("speech-assessments", "silence", SpeechAssessment),
     ],
@@ -49,6 +48,15 @@ def test_a_new_link_is_the_same_request(name: str, model: type[ApiModel]) -> Non
     dumped = model.model_validate(first).model_dump(mode="json")
     assert "media_url" not in dumped
     assert dumped == model.model_validate(second).model_dump(mode="json")
+
+
+def test_the_accounts_are_not_part_of_the_request() -> None:
+    data = sample("speech-assessments")["input"]
+    read = SpeechAssessmentInput.model_validate(data)
+    assert read.accounts == data.pop("accounts") == ["FREE", "PAID"]
+    assert read.model_dump(mode="json", by_alias=True) == data
+    # A backend from before them.
+    assert SpeechAssessmentInput.model_validate(data).accounts == ["FREE"]
 
 
 def test_a_word_of_the_sentence_appears_once() -> None:
