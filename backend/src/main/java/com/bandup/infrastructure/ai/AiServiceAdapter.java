@@ -31,6 +31,7 @@ import java.util.function.Function;
 @EnableConfigurationProperties(AiServiceProperties.class)
 public class AiServiceAdapter {
     private static final Duration COSTS_TIMEOUT = Duration.ofSeconds(15);
+    private static final Duration FORGET_TIMEOUT = Duration.ofSeconds(60);
     private static final Duration LIST_TIMEOUT = Duration.ofSeconds(10);
     private static final Set<Integer> FINAL = Set.of(400, 409, 410, 422);
 
@@ -175,6 +176,26 @@ public class AiServiceAdapter {
         return list(
                 "/internal/v1/usage/users?from=%s&to=%s&limit=%d".formatted(from, to, limit),
                 UserCost.class);
+    }
+
+    /**
+     * Drops this person's stored answers and their id from the ledger. The costs stay.
+     *
+     * @throws AiUnavailableException when that is not confirmed; asking again is safe
+     */
+    public void forget(UUID userId) {
+        call(
+                FORGET_TIMEOUT,
+                client ->
+                        client.delete()
+                                .uri("/internal/v1/users/{userId}", userId)
+                                .exchange((req, res) -> {
+                                    int status = res.getStatusCode().value();
+                                    if (status != 204)
+                                        throw new AiUnavailableException(
+                                                code(status, res.getBody().readAllBytes()));
+                                    return true;
+                                }));
     }
 
     public boolean ready() {
