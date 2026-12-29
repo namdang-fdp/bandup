@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
-import type { LiveState } from '../live/live-socket';
+import type { LiveState } from '@/lib/live/live-socket';
 
 type RoomSession = {
     /** The room this tab is in, also while the learner is on another page. */

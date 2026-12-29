@@ -67,7 +67,7 @@ vi.mock(
     '@/features/room/api/reports',
     async () => (await import('./fakes')).reports,
 );
-vi.mock('@/features/room/live/live-socket', () => ({
+vi.mock('@/lib/live/live-socket', () => ({
     LiveSocket: class {
         constructor(options: never) {
             line.options = options;

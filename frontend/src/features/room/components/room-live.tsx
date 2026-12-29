@@ -13,7 +13,7 @@ import { callSession } from '../call/session';
 import { roomKeys, studyKeys } from '../hooks/keys';
 import { useAmbience } from '../hooks/use-ambience';
 import { useToast } from '../hooks/use-toast';
-import { LiveSocket, type Frame } from '../live/live-socket';
+import { LiveSocket, type Frame } from '@/lib/live/live-socket';
 import { useCallPreferences } from '../stores/call';
 import { useRoomPreferences } from '../stores/room-preferences';
 import { useLive, useRoomSession } from '../stores/room-session';
