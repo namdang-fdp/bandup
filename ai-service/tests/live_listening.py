@@ -78,15 +78,18 @@ async def try_clip(client: Client, origin: str, clip: Path, script: Path) -> Non
         (s, t) for s, t in zip(sentences, out["sentences"], strict=True) if t["startMs"] is not None
     ]
     missing = len(sentences) - len(timed)
-    translated = sum(t["translation"] is not None for t in out["sentences"])
     print(f"   timed {out['timed']}, {missing} of {len(sentences)} without times")
-    print(f"   {translated} translated")
+    # The first ones only: the backend cuts a clip into requests, this script does not.
+    texts = [sentence["text"] for sentence in sentences[:10]]
+    translated = await client.ask("clip-translations", {"sentences": texts})
     pcm = decode(clip.open("rb"))
     for sentence, at in timed[:: max(1, len(timed) // SCORED)][:SCORED]:
         sound = pcm[at["startMs"] * 32 : at["endMs"] * 32]
         scores.append(await practise(client, sound, sentence, sentence["text"]))
     script.with_suffix(".out.json").write_text(
-        json.dumps({"clip": out, "scores": scores}, ensure_ascii=False, indent=1)
+        json.dumps(
+            {"clip": out, "translated": translated, "scores": scores}, ensure_ascii=False, indent=1
+        )
     )
 
 
