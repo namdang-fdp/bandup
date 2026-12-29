@@ -165,6 +165,22 @@
                 "title": "Block {name}?",
                 "text": "You can no longer see, hear or read each other, and you stop being friends. You can unblock them on the Friends page.",
                 "keep": "Not now"
+            },
+            "speaks": "talking"
+        },
+        "voice": {
+            "no": "Hold V to talk, press it twice to keep the mic on",
+            "held": "Talking",
+            "open": "Mic is on, press V to turn it off",
+            "connecting": "Connecting voices…",
+            "again": "Talk and listen here",
+            "ended": {
+                "MOVED": "You are talking and listening somewhere else.",
+                "REMOVED": "You are no longer in the voices of the alley.",
+                "LOCKED": "An administrator has locked your voice. You can still walk around.",
+                "PAUSED": "Voices are off until next month. You can still write messages.",
+                "FAILED": "Voices could not connect.",
+                "FULL": "The alley has no more room for voices."
             }
         },
         "leave": "Back to home",

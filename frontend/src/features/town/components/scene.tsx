@@ -21,6 +21,7 @@ import { Player } from './player';
 import { TagPins, Tags } from './tags';
 import { Sky } from './sky';
 import { Tom } from './tom';
+import { Voice } from './voice';
 
 /** Pixels drawn for each one of the page. */
 const SHARP: [number, number] = [1.25, 1.5];
@@ -61,6 +62,7 @@ export function Scene({ signedIn = false }: SceneProps) {
     const [talk, setTalk] = useState<Talk>();
     const { leaving, go } = useDoor(town);
     const stroll = useStroll(town.spot, signedIn);
+    const [speaking, setSpeaking] = useState<readonly string[]>([]);
     const [pins] = useState<Pins>(() => new Map());
 
     useEffect(() => {
@@ -116,6 +118,16 @@ export function Scene({ signedIn = false }: SceneProps) {
                     alleyId={stroll.visit.id}
                     ids={stroll.people}
                     pins={pins}
+                    speaking={speaking}
+                />
+            )}
+            {stroll.state === 'inside' && stroll.visit?.calls && (
+                <Voice
+                    alleyId={stroll.visit.id}
+                    town={town}
+                    crowd={stroll.crowd}
+                    muted={muted}
+                    onSpeaking={setSpeaking}
                 />
             )}
             <Company stroll={stroll} />

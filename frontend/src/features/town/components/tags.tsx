@@ -28,6 +28,7 @@ import type { AlleyPerson } from '../live/api';
 import type { Crowd } from '../live/crowd';
 import { placePins, type Pins } from '../live/pins';
 import { plate } from './plate';
+import { Wave } from './voice';
 
 type TagPinsProps = { town: TownState; crowd: Crowd; pins: Pins };
 
@@ -47,10 +48,16 @@ const borders: Record<string, string> = {
 
 const menuId = (userId: string) => `sign-${userId}`;
 
-type TagsProps = { alleyId: string; ids: readonly string[]; pins: Pins };
+type TagsProps = {
+    alleyId: string;
+    ids: readonly string[];
+    pins: Pins;
+    /** Who talks right now. */
+    speaking?: readonly string[];
+};
 
 /** A sign over everybody's head. Pressing it says what you can do about them. */
-export function Tags({ alleyId, ids, pins }: TagsProps) {
+export function Tags({ alleyId, ids, pins, speaking = [] }: TagsProps) {
     const { data = [] } = usePeople(alleyId);
     const [asking, ask] = useState<{
         type: 'block' | 'report';
@@ -76,6 +83,7 @@ export function Tags({ alleyId, ids, pins }: TagsProps) {
                         <Tag
                             alleyId={alleyId}
                             person={person}
+                            speaks={speaking.includes(person.userId)}
                             onAsk={(type) => ask({ type, person })}
                         />
                     </div>
@@ -108,7 +116,12 @@ type TagProps = {
     onAsk: (type: 'block' | 'report') => void;
 };
 
-function Tag({ alleyId, person, onAsk }: TagProps) {
+function Tag({
+    alleyId,
+    person,
+    speaks,
+    onAsk,
+}: TagProps & { speaks: boolean }) {
     const t = useTranslations('town.sign');
     const { displayName: name, streak, division, planCode } = person;
     const plan = planCode && planNames[planCode];
@@ -119,6 +132,7 @@ function Tag({ alleyId, person, onAsk }: TagProps) {
                 aria-label={t('actions', { name })}
                 className={`${plate} pointer-events-auto flex max-w-60 cursor-pointer items-baseline gap-2 bg-[#fff4e6] px-2.5 pt-1.5 pb-1 text-[15px] outline-offset-2 outline-[#ba4374] focus-visible:outline-3 ${plan ? `border-3 ${borders[planCode]}` : ''}`}
             >
+                {speaks && <Wave label={t('speaks')} />}
                 <span className="truncate leading-normal">{name}</span>
                 <span className="flex shrink-0 gap-2 text-[13px] font-semibold group-data-far:hidden">
                     {!!streak && (

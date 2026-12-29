@@ -165,6 +165,22 @@
                 "title": "Chặn {name}?",
                 "text": "Hai bạn không còn thấy, nghe và đọc được nhau, và không còn là bạn bè. Bạn bỏ chặn được ở trang Bạn bè.",
                 "keep": "Thôi"
+            },
+            "speaks": "đang nói"
+        },
+        "voice": {
+            "no": "Giữ V để nói, nhấn đúp để mở mic",
+            "held": "Đang nói",
+            "open": "Mic đang mở, nhấn V để tắt",
+            "connecting": "Đang nối giọng nói…",
+            "again": "Nghe và nói ở đây",
+            "ended": {
+                "MOVED": "Bạn đang nghe và nói ở một nơi khác.",
+                "REMOVED": "Bạn không còn trong phần nói chuyện của hẻm.",
+                "LOCKED": "Quản trị viên đang khoá giọng nói của bạn. Bạn vẫn đi lượn được.",
+                "PAUSED": "Giọng nói tạm nghỉ đến tháng sau. Bạn vẫn nhắn tin được.",
+                "FAILED": "Chưa nối được giọng nói.",
+                "FULL": "Hẻm đã đủ người nói chuyện."
             }
         },
         "leave": "Về trang chủ",
