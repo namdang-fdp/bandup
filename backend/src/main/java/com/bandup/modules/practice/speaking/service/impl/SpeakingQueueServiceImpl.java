@@ -40,6 +40,7 @@ import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.stream.Collectors;
@@ -114,7 +115,7 @@ public class SpeakingQueueServiceImpl implements SpeakingQueueService {
                         && entry.getAbsentSince().plus(policy.absent()).isBefore(now))
                     out.put(entry, QueueExit.ABSENT);
             everybody.removeAll(out.keySet());
-            callNext(everybody, seats, out, now);
+            callNext(everybody, seats, freeKeyOnly(everybody), out, now);
         }
         // Written before billing is asked: its bulk updates may clear what is not flushed.
         everybody.removeAll(out.keySet());
@@ -136,6 +137,25 @@ public class SpeakingQueueServiceImpl implements SpeakingQueueService {
         return accounts.isEmpty() ? 0 : Math.min(1, policy.rooms());
     }
 
+    /**
+     * Sessions of the free plan while the rest of the money is kept for those who pay. They use the
+     * free key, so they need the room to themselves, and nobody behind them waits for that.
+     */
+    private Set<UUID> freeKeyOnly(List<SpeakingQueueEntry> everybody) {
+        if (!speech.rooms().contains(SpeechAccount.PAID)
+                || speech.trials().contains(SpeechAccount.PAID)) return Set.of();
+        return sessions
+                .findAllById(everybody.stream().map(SpeakingQueueEntry::getSessionId).toList())
+                .stream()
+                .filter(SpeakingQueueServiceImpl::isTrial)
+                .map(SpeakingSession::getId)
+                .collect(Collectors.toSet());
+    }
+
+    private static boolean isTrial(SpeakingSession session) {
+        return BillingApi.SPEAKING_TRIAL.equals(session.getFeatureCode());
+    }
+
     /** Somebody who bought a plan while waiting moves ahead now. */
     private void startAhead(List<SpeakingQueueEntry> everybody) {
         var plans = billing.plans(everybody.stream().map(SpeakingQueueEntry::getUserId).toList());
@@ -147,6 +167,7 @@ public class SpeakingQueueServiceImpl implements SpeakingQueueService {
     private void callNext(
             List<SpeakingQueueEntry> everybody,
             int seats,
+            Set<UUID> freeKeyOnly,
             Map<SpeakingQueueEntry, QueueExit> out,
             Instant now) {
         var called = everybody.stream().filter(e -> e.getCalledUntil() != null).toList();
@@ -168,10 +189,23 @@ public class SpeakingQueueServiceImpl implements SpeakingQueueService {
             }
         }
         long taken = sessions.countByStatus(SpeakingStatus.LIVE) + called.size() - late.size();
-        while (taken < seats && !waiting.isEmpty()) {
-            var next = waiting.getFirst();
+        // The free key is used up too: there will be no place for them this month.
+        if (speech.trials().isEmpty())
+            for (var entry : List.copyOf(waiting))
+                if (freeKeyOnly.contains(entry.getSessionId())) {
+                    out.put(entry, QueueExit.CLOSED);
+                    waiting.remove(entry);
+                }
+        while (taken < seats) {
+            boolean alone = taken == 0;
+            var next =
+                    waiting.stream()
+                            .filter(entry -> alone || !freeKeyOnly.contains(entry.getSessionId()))
+                            .findFirst()
+                            .orElse(null);
+            if (next == null) break;
             if (next.getRestsUntil() != null && next.getRestsUntil().isAfter(now)) break;
-            waiting.removeFirst();
+            waiting.remove(next);
             if (control.open(ControlApi.SPEAKING_ROOM, next.getUserId())) {
                 next.call(now.plus(policy.called()));
                 taken++;
@@ -299,23 +333,31 @@ public class SpeakingQueueServiceImpl implements SpeakingQueueService {
                     queue.findExams(wanted.stream().map(SpeakingQueueEntry::getSessionId).toList()))
                 exams.put((UUID) row[0], (UUID) row[1]);
         int seats = seats();
+        var freeKeyOnly = freeKeyOnly(everybody);
+        // They wait until every room is empty.
+        var last = taken.stream().max(Comparator.naturalOrder()).map(List::of).orElse(List.of());
         var turns = new HashMap<UUID, SpeakingQueueResponse>();
         for (var entry : wanted) {
-            int ahead = waiting.indexOf(entry);
             boolean called = entry.getCalledUntil() != null;
-            var first = called ? List.<SpeakingQueueEntry>of() : waiting.subList(0, ahead);
+            boolean alone = freeKeyOnly.contains(entry.getSessionId());
+            var first =
+                    called
+                            ? List.<SpeakingQueueEntry>of()
+                            : waiting.subList(0, waiting.indexOf(entry)).stream()
+                                    .filter(e -> alone || !freeKeyOnly.contains(e.getSessionId()))
+                                    .toList();
             turns.put(
                     entry.getSessionId(),
                     new SpeakingQueueResponse(
                             entry.getSessionId(),
                             exams.get(entry.getSessionId()),
                             called ? QueueState.CALLED : QueueState.WAITING,
-                            ahead + 1,
+                            called ? 0 : first.size() + 1,
                             called
                                     ? 0
                                     : QueueOrderPolicy.minutes(
-                                            seats,
-                                            taken,
+                                            alone ? 1 : seats,
+                                            alone ? last : taken,
                                             first.stream()
                                                     .map(e -> usual.get(e.getSessionId()))
                                                     .toList()),
@@ -336,9 +378,7 @@ public class SpeakingQueueServiceImpl implements SpeakingQueueService {
     }
 
     private Duration usual(SpeakingSession session) {
-        return BillingApi.SPEAKING_TRIAL.equals(session.getFeatureCode())
-                ? policy.trial()
-                : policy.session();
+        return isTrial(session) ? policy.trial() : policy.session();
     }
 
     private int passesLeft(UUID userId) {

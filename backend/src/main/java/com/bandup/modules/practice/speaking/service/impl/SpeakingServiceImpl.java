@@ -137,6 +137,9 @@ public class SpeakingServiceImpl implements SpeakingService {
     private SpeakingSessionResponse save(SpeakingOrder order, String feature) {
         requireSwitchedOn(order.userId());
         requireSpeech();
+        // Asked before a use is taken, so that nobody waits for a place that cannot come.
+        if (BillingApi.SPEAKING_TRIAL.equals(feature) && speech.trials().isEmpty())
+            throw new ApiException(SpeakingError.SPEAKING_UNAVAILABLE, null);
         var outline = content.outline(order.testId());
         if (!outline.open()) throw new ApiException(PracticeError.TEST_NOT_OPEN, null);
         var exam = ExamCode.valueOf(outline.examCode());

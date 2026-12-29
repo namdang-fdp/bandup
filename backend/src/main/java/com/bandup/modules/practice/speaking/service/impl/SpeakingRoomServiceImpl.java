@@ -87,7 +87,8 @@ public class SpeakingRoomServiceImpl implements SpeakingRoomService {
             queue.enter(session.getId(), session.getStartedAt());
         }
         var paper = content.paper(session.getTestId(), Set.copyOf(session.getSectionIds()));
-        return scripts.plan(session, paper, resumed, speech.rooms());
+        boolean trial = BillingApi.SPEAKING_TRIAL.equals(session.getFeatureCode());
+        return scripts.plan(session, paper, resumed, trial ? speech.trials() : speech.rooms());
     }
 
     // Not @Transactional: asking the auth service must not hold a DB connection.
