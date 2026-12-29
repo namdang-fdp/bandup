@@ -166,7 +166,7 @@ CREATE TABLE room.call_hidden (
 
 CREATE TABLE room.call_lock (
   user_id     uuid PRIMARY KEY,
-  locked_by   uuid,           -- NULL: ba người báo cáo, chỉ khoá mic và chat trong hẻm
+  locked_by   uuid,           -- null: three people reported them, only the alley is silent
   created_at  timestamptz NOT NULL
 );
 
