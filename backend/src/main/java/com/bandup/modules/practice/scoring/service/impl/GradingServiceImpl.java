@@ -239,6 +239,8 @@ public class GradingServiceImpl implements GradingService {
             if (scores == null && !blank(answer)) return false;
             parts.put(part, scores == null ? List.of() : scores);
         }
+        // Each essay has its grade, but only the test knows how they make one score.
+        if (!content.exists(attempt.getTestId())) return false;
         parts.forEach((part, scores) -> {
             if (scores.isEmpty()) scoring.gradeWritingPart(attempt, part, scores);
         });

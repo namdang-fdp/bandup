@@ -51,6 +51,13 @@ public class ObjectStorageTest {
     }
 
     @Test
+    void remembersDeletedAccountsOutsideTheDatabase() {
+        storage.noteErasure(owner);
+        storage.noteErasure(owner);
+        assertThat(storage.erasures()).containsOnlyOnce(owner);
+    }
+
+    @Test
     void rejectsOversizeAndEmptyFiles() throws IOException {
         var upload = storage.presignUpload(AUDIO, owner, "audio/webm");
         var oversize = post(upload, new byte[11]);

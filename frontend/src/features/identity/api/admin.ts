@@ -4,6 +4,10 @@ import type { components } from '@/lib/api/schema';
 export type Member = components['schemas']['UserResponse'];
 type SecurityRequest = components['schemas']['SecurityActionRequest'];
 export type SecurityAction = SecurityRequest['action'];
+export type Erasure = components['schemas']['ErasureResponse'];
+export type ErasurePreview = components['schemas']['ErasurePreviewResponse'];
+type ErasureOrder = components['schemas']['EraseAccountRequest'];
+type ErasureCancel = components['schemas']['CancelErasureRequest'];
 export type Role = 'USER' | 'ADMIN' | 'CONTENT_REVIEWER';
 
 export const getMember = (id: string) =>
@@ -29,3 +33,27 @@ export const applySecurityAction = (userId: string, request: SecurityRequest) =>
         `/admin/users/${encodeURIComponent(userId)}/security-actions`,
         request,
     );
+
+const erasurePath = (userId: string) =>
+    `/admin/users/${encodeURIComponent(userId)}/erasure`;
+
+/** What deleting this account would delete. */
+export const getErasurePreview = (userId: string) =>
+    apiClient
+        .get<{ data: ErasurePreview }>(`${erasurePath(userId)}/preview`)
+        .then(({ data }) => data.data);
+
+/** The latest order. Null when nobody asked to delete this account. */
+export const getErasure = (userId: string) =>
+    apiClient
+        .get<{ data?: Erasure }>(erasurePath(userId))
+        .then(({ data }) => data.data ?? null);
+
+export const orderErasure = (userId: string, request: ErasureOrder) =>
+    apiClient.post(erasurePath(userId), request);
+
+export const cancelErasure = (userId: string, request: ErasureCancel) =>
+    apiClient.post(`${erasurePath(userId)}/cancel`, request);
+
+export const retryErasure = (userId: string) =>
+    apiClient.post(`${erasurePath(userId)}/retry`);

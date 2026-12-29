@@ -301,11 +301,13 @@ public class SpeakingServiceImpl implements SpeakingService {
     }
 
     private SpeakingSessionResponse describe(SpeakingSession session) {
-        var outline = content.outline(session.getTestId());
+        // The test may have gone with the account of whoever made it.
         var speaking =
-                outline.sections().stream()
-                        .filter(section -> section.skill().equals(Skill.SPEAKING.name()))
-                        .toList();
+                content.exists(session.getTestId())
+                        ? content.outline(session.getTestId()).sections().stream()
+                                .filter(section -> section.skill().equals(Skill.SPEAKING.name()))
+                                .toList()
+                        : List.<TestOutline.Section>of();
         var given = answers.findBySessionIdOrderByTurn(session.getId());
         var grading = gradings.latest(List.of(session.getId())).get(session.getId());
         return mapper.toResponse(

@@ -5,6 +5,7 @@ import { get, post } from "./routes";
 const internal = [
   "admin",
   "devices",
+  "erase",
   "google-account",
   "people",
   "plan-ending",

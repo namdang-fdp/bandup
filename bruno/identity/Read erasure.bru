@@ -1,0 +1,15 @@
+meta {
+  name: Read erasure
+  type: http
+  seq: 23
+}
+
+get {
+  url: http://localhost:3000/api/v1/admin/users/{{userId}}/erasure
+  body: none
+  auth: none
+}
+
+docs {
+  The latest order with every part of it. There is no data when nobody ordered a deletion.
+}

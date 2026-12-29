@@ -15,6 +15,7 @@ import { AttemptScores } from './attempt-scores';
 export function LatestAttempts() {
     const t = useTranslations('practice.history');
     const home = useTranslations('home');
+    const removed = useTranslations('practice.removed');
     const text = useAttemptText();
     const list = useAttempts({
         status: ['GRADED', 'GRADING', 'SUBMITTED'],
@@ -51,7 +52,8 @@ export function LatestAttempts() {
                                             />
                                             <span className="min-w-0 flex-1">
                                                 <span className="block truncate font-bold group-hover:underline">
-                                                    {attempt.testTitle}
+                                                    {attempt.testTitle ??
+                                                        removed('title')}
                                                 </span>
                                                 <span className="text-muted-foreground block truncate text-sm font-semibold">
                                                     {`${text.date(attempt.startedAt)} · ${text.parts(attempt)}`}

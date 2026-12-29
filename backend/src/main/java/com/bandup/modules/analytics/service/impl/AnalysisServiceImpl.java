@@ -191,6 +191,8 @@ public class AnalysisServiceImpl implements AnalysisService {
         // Read behind the lock: it may have been submitted while this one waited.
         var report = practice.attempt(analysis.getAttemptId());
         if (report.submittedAt() == null) return;
+        // Only the test knows the types. What was computed before stays.
+        if (!content.exists(report.testId())) return;
         var types = questionTypes(report);
         // With the drafts too: without them their places would look like lost events.
         var traces = ConfidencePolicy.traces(events.findByAttemptId(report.id()));

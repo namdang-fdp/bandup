@@ -232,3 +232,10 @@ it('prints everything under a name that says what it is', async () => {
     // What is in the other tabs is in the page too.
     expect(text()).toContain('Where do you live?');
 });
+
+it('keeps the grade when the test is gone', async () => {
+    await open({ testTitle: null, partCodes: [], fullTest: false });
+    expect(text()).toContain('6.5/10');
+    expect(text()).toContain(messages.speaking.history.testRemoved);
+    expect(button(t.again)).toBeUndefined();
+});

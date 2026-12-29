@@ -38,6 +38,7 @@ import org.springframework.transaction.support.TransactionTemplate;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.time.Instant;
+import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 
@@ -187,6 +188,15 @@ public class SpeakingRoomServiceImpl implements SpeakingRoomService {
         if (session.getFeatureCode() == null) return;
         if (counts) billing.commit(session.getId());
         else billing.release(session.getId());
+    }
+
+    @Override
+    @Transactional
+    public void endOf(UUID userId) {
+        queue.lock();
+        sessions.findLockedByUserIdAndStatusIn(
+                        userId, List.of(SpeakingStatus.CREATED, SpeakingStatus.LIVE))
+                .ifPresent(session -> end(session.getId(), EndReason.REVOKED, null));
     }
 
     @Override

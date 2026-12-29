@@ -1,0 +1,27 @@
+meta {
+  name: Cancel erasure
+  type: http
+  seq: 25
+}
+
+post {
+  url: http://localhost:3000/api/v1/admin/users/{{userId}}/erasure/cancel
+  body: json
+  auth: none
+}
+
+headers {
+  Origin: http://localhost:3000
+  Content-Type: application/json
+  X-XSRF-TOKEN: {{xsrf}}
+}
+
+body:json {
+  {"code":"{{adminCode}}"}
+}
+
+docs {
+  Works until the 24 hours are over.
+  Set adminCode to a fresh code from your own authenticator app, or to a backup code. It works once.
+  Set xsrf to the value of the XSRF-TOKEN cookie that any GET under /api/v1 returns.
+}

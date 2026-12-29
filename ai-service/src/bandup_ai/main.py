@@ -30,7 +30,7 @@ from bandup_ai.room.lobby import Lobby
 from bandup_ai.room.socket import speaking_socket
 from bandup_ai.room.speech import CASES as ROOM_CASES
 from bandup_ai.room.speech import LedgerSpeech
-from bandup_ai.routes import SMOKE, costs_router, smoke_router, usage_router
+from bandup_ai.routes import SMOKE, costs_router, smoke_router, usage_router, users_router
 from bandup_ai.speaking import PACE, SPEECH_PIECE, speaking_router
 from bandup_ai.speaking_grading import SPEAKING_GRADING, speaking_grading_router
 from bandup_ai.voices import VOICE_SAMPLE, VoiceList, voices_router
@@ -171,6 +171,8 @@ def create_app(settings: Settings, providers: Mapping[str, LlmProvider] | None =
         app.add_exception_handler(failure, _ledger_down)
     app.include_router(costs_router())
     app.include_router(usage_router())
+    app.include_router(users_router())
+    app.include_router(users_router())
     app.include_router(writing_router())
     app.include_router(ideas_router())
     app.include_router(clips_router())

@@ -32,6 +32,7 @@ import org.springframework.transaction.support.TransactionTemplate;
 
 import java.math.BigDecimal;
 import java.time.Instant;
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
@@ -67,12 +68,14 @@ public class PlacementServiceImpl implements PlacementService {
         var open =
                 mine.stream()
                         .filter(attempt -> attempt.getStatus() == AttemptStatus.IN_PROGRESS)
+                        .filter(attempt -> content.exists(attempt.getTestId()))
                         .findFirst();
         if (open.isPresent()) {
             var outline = content.outline(open.get().getTestId());
             return Optional.of(part(skill, outline, PlacementStatus.IN_PROGRESS, open.get()));
         }
         return papers.findById(skill)
+                .filter(paper -> content.exists(paper.getTestId()))
                 .map(paper -> content.outline(paper.getTestId()))
                 .filter(TestOutline::open)
                 .map(outline -> {
@@ -173,5 +176,11 @@ public class PlacementServiceImpl implements PlacementService {
         paper.setChosenBy(actorId);
         paper.setChosenAt(Instant.now());
         papers.save(paper);
+    }
+
+    @Override
+    @Transactional
+    public void withdraw(Collection<UUID> testIds) {
+        papers.deleteByTestIdIn(testIds);
     }
 }

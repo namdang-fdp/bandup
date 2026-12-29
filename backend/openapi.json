@@ -3270,7 +3270,7 @@
     "/api/v1/admin/decks/{deckId}" : {
       "get" : {
         "description" : "The copy that waits, else the one learners see or saw.",
-        "operationId" : "get_8",
+        "operationId" : "get_9",
         "parameters" : [ {
           "in" : "path",
           "name" : "deckId",
@@ -4282,7 +4282,7 @@
     "/api/v1/admin/idea-questions/{questionId}" : {
       "get" : {
         "description" : "Whatever its status is.",
-        "operationId" : "get_7",
+        "operationId" : "get_8",
         "parameters" : [ {
           "in" : "path",
           "name" : "questionId",
@@ -4580,7 +4580,7 @@
     "/api/v1/admin/intake/packages/{id}" : {
       "get" : {
         "description" : "Every item with what the machine noticed, your samples and the last action. While processing is true or action.status is RUNNING, ask again in a few seconds.",
-        "operationId" : "get_6",
+        "operationId" : "get_7",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -6115,7 +6115,7 @@
     "/api/v1/admin/people/{userId}" : {
       "get" : {
         "description" : "With its devices, active days and last pages. Never what they wrote.",
-        "operationId" : "get_5",
+        "operationId" : "get_6",
         "parameters" : [ {
           "in" : "path",
           "name" : "userId",
@@ -6950,7 +6950,7 @@
     "/api/v1/admin/system" : {
       "get" : {
         "description" : "Services are asked every minute.",
-        "operationId" : "get_4",
+        "operationId" : "get_5",
         "responses" : {
           "200" : {
             "content" : {
@@ -7118,7 +7118,7 @@
     "/api/v1/admin/system/jobs/{jobId}/retry" : {
       "post" : {
         "description" : "Needs Origin and X-XSRF-TOKEN.",
-        "operationId" : "retry_2",
+        "operationId" : "retry_3",
         "parameters" : [ {
           "in" : "path",
           "name" : "jobId",
@@ -8702,6 +8702,439 @@
           }
         },
         "summary" : "List users",
+        "tags" : [ "Admin users" ]
+      }
+    },
+    "/api/v1/admin/users/{userId}/erasure" : {
+      "get" : {
+        "description" : "The latest order. Also answers after the account is gone, for 100 days. data is null when nobody ever ordered one.",
+        "operationId" : "get_1",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "userId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseErasureResponse"
+                }
+              }
+            },
+            "description" : "The order with every part, or null"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseErasureResponse"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseErasureResponse"
+                }
+              }
+            },
+            "description" : "Missing permission"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseErasureResponse"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
+          }
+        },
+        "summary" : "How far the deletion of an account is",
+        "tags" : [ "Admin users" ]
+      },
+      "post" : {
+        "description" : "Locks the account, ends its sessions and emails the user at once. The deletion starts 24 hours later and cannot be undone after that. Needs the user's address and a fresh code from the administrator. Needs Origin and X-XSRF-TOKEN.",
+        "operationId" : "order",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "userId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/EraseAccountRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseErasureResponse"
+                }
+              }
+            },
+            "description" : "The order"
+          },
+          "400" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseErasureResponse"
+                }
+              }
+            },
+            "description" : "INVALID_REQUEST"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseErasureResponse"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseErasureResponse"
+                }
+              }
+            },
+            "description" : "FORBIDDEN, or INVALID_CODE for a wrong, old or used code"
+          },
+          "404" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseErasureResponse"
+                }
+              }
+            },
+            "description" : "Unknown or deleted user"
+          },
+          "409" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseErasureResponse"
+                }
+              }
+            },
+            "description" : "OWN_ACCOUNT, TARGET_IS_ADMIN, EMAIL_MISMATCH or ERASURE_PENDING"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseErasureResponse"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
+          },
+          "503" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseErasureResponse"
+                }
+              }
+            },
+            "description" : "AUTH_UNAVAILABLE. The account may be locked; repeating it is safe"
+          }
+        },
+        "summary" : "Delete an account and everything that belongs to it",
+        "tags" : [ "Admin users" ]
+      }
+    },
+    "/api/v1/admin/users/{userId}/erasure/cancel" : {
+      "post" : {
+        "description" : "The account is as open as it was, but signed out everywhere and without its access tokens. Needs a fresh code from the administrator, Origin and X-XSRF-TOKEN.",
+        "operationId" : "cancel_1",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "userId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CancelErasureRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseErasureResponse"
+                }
+              }
+            },
+            "description" : "The cancelled order"
+          },
+          "400" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseErasureResponse"
+                }
+              }
+            },
+            "description" : "INVALID_REQUEST"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseErasureResponse"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseErasureResponse"
+                }
+              }
+            },
+            "description" : "FORBIDDEN, or INVALID_CODE for a wrong, old or used code"
+          },
+          "404" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseErasureResponse"
+                }
+              }
+            },
+            "description" : "No open order"
+          },
+          "409" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseErasureResponse"
+                }
+              }
+            },
+            "description" : "ERASURE_STARTED"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseErasureResponse"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
+          },
+          "503" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseErasureResponse"
+                }
+              }
+            },
+            "description" : "AUTH_UNAVAILABLE. Repeating it is safe"
+          }
+        },
+        "summary" : "Take a deletion back before it starts",
+        "tags" : [ "Admin users" ]
+      }
+    },
+    "/api/v1/admin/users/{userId}/erasure/preview" : {
+      "get" : {
+        "description" : "Changes nothing.",
+        "operationId" : "preview_2",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "userId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseErasurePreviewResponse"
+                }
+              }
+            },
+            "description" : "What there is of this user"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseErasurePreviewResponse"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseErasurePreviewResponse"
+                }
+              }
+            },
+            "description" : "Missing permission"
+          },
+          "404" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseErasurePreviewResponse"
+                }
+              }
+            },
+            "description" : "Unknown or deleted user"
+          },
+          "409" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseErasurePreviewResponse"
+                }
+              }
+            },
+            "description" : "OWN_ACCOUNT or TARGET_IS_ADMIN"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseErasurePreviewResponse"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
+          }
+        },
+        "summary" : "What deleting an account would delete",
+        "tags" : [ "Admin users" ]
+      }
+    },
+    "/api/v1/admin/users/{userId}/erasure/retry" : {
+      "post" : {
+        "description" : "Starts within a minute at the part that went wrong. Needs Origin and X-XSRF-TOKEN.",
+        "operationId" : "retry_2",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "userId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseErasureResponse"
+                }
+              }
+            },
+            "description" : "The order"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseErasureResponse"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseErasureResponse"
+                }
+              }
+            },
+            "description" : "Missing permission"
+          },
+          "404" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseErasureResponse"
+                }
+              }
+            },
+            "description" : "No open order"
+          },
+          "409" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseErasureResponse"
+                }
+              }
+            },
+            "description" : "ERASURE_NOT_FAILED"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseErasureResponse"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
+          }
+        },
+        "summary" : "Go on with a deletion that stopped",
         "tags" : [ "Admin users" ]
       }
     },
@@ -15094,7 +15527,7 @@
     "/api/v1/intake/packages/{id}" : {
       "get" : {
         "description" : "What became of every item, as it is now.",
-        "operationId" : "get_3",
+        "operationId" : "get_4",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -22407,7 +22840,7 @@
     "/api/v1/rooms/{roomId}/call" : {
       "get" : {
         "description" : "Who is in it and what they send. Load it again after a CALL change.",
-        "operationId" : "get_2",
+        "operationId" : "get_3",
         "parameters" : [ {
           "in" : "path",
           "name" : "roomId",
@@ -27466,7 +27899,7 @@
     "/api/v1/study" : {
       "get" : {
         "description" : "The own clock, the session that runs in a room or alone, and the focus of their day.",
-        "operationId" : "get_1",
+        "operationId" : "get_2",
         "responses" : {
           "200" : {
             "content" : {
@@ -28719,7 +29152,7 @@
           "problem" : {
             "type" : [ "string", "null" ],
             "description" : "Money arrived that does not fit the order",
-            "enum" : [ "PAID_IN_PART", "MISMATCH" ]
+            "enum" : [ "PAID_IN_PART", "MISMATCH", "BUYER_ERASED" ]
           },
           "refundedAt" : {
             "type" : [ "string", "null" ],
@@ -29463,6 +29896,36 @@
         "properties" : {
           "data" : {
             "$ref" : "#/components/schemas/DeckReviewResponse"
+          },
+          "error" : {
+            "$ref" : "#/components/schemas/ApiError"
+          },
+          "meta" : { },
+          "success" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "ApiResponseErasurePreviewResponse" : {
+        "type" : "object",
+        "properties" : {
+          "data" : {
+            "$ref" : "#/components/schemas/ErasurePreviewResponse"
+          },
+          "error" : {
+            "$ref" : "#/components/schemas/ApiError"
+          },
+          "meta" : { },
+          "success" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "ApiResponseErasureResponse" : {
+        "type" : "object",
+        "properties" : {
+          "data" : {
+            "$ref" : "#/components/schemas/ErasureResponse"
           },
           "error" : {
             "$ref" : "#/components/schemas/ApiError"
@@ -32440,7 +32903,8 @@
             "enum" : [ "GRADING_UNAVAILABLE", "GRADING_NOT_SUPPORTED", "WRITING_EMPTY" ]
           },
           "maxPoints" : {
-            "type" : "number"
+            "type" : [ "number", "null" ],
+            "description" : "Null when the test no longer exists"
           },
           "points" : {
             "type" : [ "number", "null" ]
@@ -32490,6 +32954,10 @@
             "type" : "string",
             "format" : "uuid"
           },
+          "testRemoved" : {
+            "type" : "boolean",
+            "description" : "The test no longer exists. Sections hold only what the learner answered, and the paper is NOT_FOUND"
+          },
           "ungradedSkills" : {
             "type" : "array",
             "description" : "Skills nobody graded yet",
@@ -32499,7 +32967,7 @@
             }
           }
         },
-        "required" : [ "attemptId", "examCode", "scores", "sections", "status", "submittedAt", "testId", "ungradedSkills" ]
+        "required" : [ "attemptId", "examCode", "scores", "sections", "status", "submittedAt", "testId", "testRemoved", "ungradedSkills" ]
       },
       "AttemptResultSection" : {
         "type" : "object",
@@ -32599,7 +33067,8 @@
             "format" : "uuid"
           },
           "testTitle" : {
-            "type" : "string"
+            "type" : [ "string", "null" ],
+            "description" : "Null when the test no longer exists"
           }
         },
         "required" : [ "deadlineAt", "examCode", "id", "mode", "partCodes", "scores", "startedAt", "status", "submittedAt", "testId", "testTitle" ]
@@ -32847,6 +33316,18 @@
           }
         },
         "required" : [ "id", "mid", "quality", "trackId" ]
+      },
+      "CancelErasureRequest" : {
+        "type" : "object",
+        "properties" : {
+          "code" : {
+            "type" : "string",
+            "description" : "The administrator's own TOTP code or one backup code. Works once.",
+            "maxLength" : 64,
+            "minLength" : 0
+          }
+        },
+        "required" : [ "code" ]
       },
       "ChoosePaperRequest" : {
         "type" : "object",
@@ -33744,6 +34225,85 @@
           }
         },
         "required" : [ "content" ]
+      },
+      "EraseAccountRequest" : {
+        "type" : "object",
+        "properties" : {
+          "code" : {
+            "type" : "string",
+            "description" : "The administrator's own TOTP code or one backup code. Works once.",
+            "maxLength" : 64,
+            "minLength" : 0
+          },
+          "email" : {
+            "type" : "string",
+            "description" : "The user's address, typed again",
+            "maxLength" : 320,
+            "minLength" : 0
+          },
+          "reason" : {
+            "type" : "string",
+            "description" : "Kept in the audit log until the account is gone. No personal data.",
+            "maxLength" : 200,
+            "minLength" : 0
+          }
+        },
+        "required" : [ "code", "email", "reason" ]
+      },
+      "ErasurePreviewResponse" : {
+        "type" : "object",
+        "properties" : {
+          "items" : {
+            "type" : "array",
+            "description" : "Only what there is, in the order it goes",
+            "items" : {
+              "$ref" : "#/components/schemas/Item"
+            }
+          },
+          "orders" : {
+            "type" : "integer",
+            "format" : "int64",
+            "description" : "Orders that stay, by id alone"
+          },
+          "paidPlan" : {
+            "type" : "boolean",
+            "description" : "A paid plan is still running; talk about the money first"
+          }
+        },
+        "required" : [ "items", "orders", "paidPlan" ]
+      },
+      "ErasureResponse" : {
+        "type" : "object",
+        "properties" : {
+          "finishedAt" : {
+            "type" : [ "string", "null" ],
+            "format" : "date-time"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "orderedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "startsAt" : {
+            "type" : "string",
+            "format" : "date-time",
+            "description" : "Nothing is deleted before it, nothing can be taken back after it"
+          },
+          "status" : {
+            "type" : "string",
+            "enum" : [ "WAITING", "RUNNING", "FAILED", "DONE", "CANCELLED" ]
+          },
+          "steps" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/Step"
+            }
+          }
+        },
+        "required" : [ "finishedAt", "id", "orderedAt", "startsAt", "status", "steps" ]
       },
       "ExaminerListResponse" : {
         "type" : "object",
@@ -34944,6 +35504,21 @@
         },
         "required" : [ "expiresAt", "fields", "key", "url" ]
       },
+      "Item" : {
+        "type" : "object",
+        "properties" : {
+          "amount" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "name" : {
+            "type" : "string",
+            "description" : "What is counted",
+            "example" : "attempts"
+          }
+        },
+        "required" : [ "amount", "name" ]
+      },
       "Jobs" : {
         "type" : "object",
         "properties" : {
@@ -35697,7 +36272,8 @@
             "format" : "uuid"
           },
           "testTitle" : {
-            "type" : "string"
+            "type" : [ "string", "null" ],
+            "description" : "Null when the test no longer exists"
           }
         },
         "required" : [ "examCode", "id", "missing", "overall", "scores", "speaking", "startedAt", "submittedAt", "takenBefore", "testId", "testTitle" ]
@@ -40035,7 +40611,8 @@
             "format" : "uuid"
           },
           "testTitle" : {
-            "type" : "string"
+            "type" : [ "string", "null" ],
+            "description" : "Null when the test no longer exists"
           },
           "voice" : {
             "type" : "string"
@@ -40094,7 +40671,8 @@
             "format" : "uuid"
           },
           "testTitle" : {
-            "type" : "string"
+            "type" : [ "string", "null" ],
+            "description" : "Null when the test no longer exists"
           }
         },
         "required" : [ "createdAt", "endReason", "examCode", "grading", "id", "maxScore", "mode", "parts", "score", "seconds", "status", "testId", "testTitle" ]
@@ -40414,6 +40992,29 @@
           }
         },
         "required" : [ "page", "seconds", "startedAt" ]
+      },
+      "Step" : {
+        "type" : "object",
+        "properties" : {
+          "error" : {
+            "type" : [ "string", "null" ],
+            "description" : "The type of the error when it failed"
+          },
+          "finishedAt" : {
+            "type" : [ "string", "null" ],
+            "format" : "date-time"
+          },
+          "part" : {
+            "type" : "string",
+            "description" : "One part of the system",
+            "example" : "practice"
+          },
+          "state" : {
+            "type" : "string",
+            "enum" : [ "WAITING", "DONE", "FAILED" ]
+          }
+        },
+        "required" : [ "error", "finishedAt", "part", "state" ]
       },
       "StudyDayResponse" : {
         "type" : "object",

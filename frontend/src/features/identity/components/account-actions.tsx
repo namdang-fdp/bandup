@@ -32,10 +32,11 @@ import { useAccount } from '@/lib/auth/use-account';
 import { useUserPlans } from '@/lib/billing/admin';
 import { useErrorMessage } from '@/lib/hooks/use-error-message';
 import type { Member, Role, SecurityAction } from '../api/admin';
-import { useChangeRole, useMember } from '../hooks/use-admin';
+import { useChangeRole, useErasure, useMember } from '../hooks/use-admin';
 import { useToast } from '../hooks/use-toast';
 import { AdminPlanDialog } from './admin-plan-dialog';
 import { AdminSecurityDialog } from './admin-security-dialog';
+import { EraseDialog } from './erase-dialog';
 
 /** Nothing for a deleted account, or for an administrator until that role is revoked. */
 function securityActions({ status, roles }: Member): SecurityAction[] {
@@ -60,11 +61,18 @@ export function AccountActions({ userId }: { userId: string }) {
         session.permissions.includes('billing:manage'),
     );
     const plan = plans.data?.get(userId);
-    const [open, setOpen] = useState<'plan' | 'roles' | SecurityAction>();
+    const erasure = useErasure(userId);
+    const [open, setOpen] = useState<
+        'plan' | 'roles' | 'erase' | SecurityAction
+    >();
     const close = () => setOpen(undefined);
     if (!user) return null;
     const own = user.id === session.id;
-    const actions = own ? [] : securityActions(user);
+    // The server takes no other action while a deletion waits or runs.
+    const pending = ['WAITING', 'RUNNING', 'FAILED'].includes(
+        erasure.data?.status ?? '',
+    );
+    const actions = own || pending ? [] : securityActions(user);
     return (
         <>
             {plan && (
@@ -96,6 +104,14 @@ export function AccountActions({ userId }: { userId: string }) {
                                 {t(`securityActions.${action}.title`)}
                             </DropdownMenuItem>
                         ))}
+                        {actions.length > 0 && (
+                            <DropdownMenuItem
+                                variant="destructive"
+                                onSelect={() => setOpen('erase')}
+                            >
+                                {t('erasure.order')}
+                            </DropdownMenuItem>
+                        )}
                     </DropdownMenuContent>
                 </DropdownMenu>
             )}
@@ -117,16 +133,32 @@ export function AccountActions({ userId }: { userId: string }) {
                     {open === 'roles' && (
                         <Roles user={user} onDone={close} message={message} />
                     )}
-                    {open && open !== 'plan' && open !== 'roles' && (
-                        <AdminSecurityDialog
+                    {open === 'erase' && (
+                        <EraseDialog
                             user={user}
-                            action={open}
                             onDone={() => {
-                                toast.success(open, { user: user.displayName });
+                                toast.success('erasureOrdered', {
+                                    user: user.displayName,
+                                });
                                 close();
                             }}
                         />
                     )}
+                    {open &&
+                        open !== 'plan' &&
+                        open !== 'roles' &&
+                        open !== 'erase' && (
+                            <AdminSecurityDialog
+                                user={user}
+                                action={open}
+                                onDone={() => {
+                                    toast.success(open, {
+                                        user: user.displayName,
+                                    });
+                                    close();
+                                }}
+                            />
+                        )}
                 </DialogContent>
             </Dialog>
         </>

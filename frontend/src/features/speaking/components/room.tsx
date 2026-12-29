@@ -205,7 +205,7 @@ function OpenRoom({
                     )}
                 >
                     <h1 className="truncate font-sans text-base font-extrabold text-white max-md:hidden">
-                        {topicOf(session.testTitle)}
+                        {topicOf(session.testTitle ?? '')}
                     </h1>
                     {!!state && state.parts.length > 0 && (
                         <Parts

@@ -62,6 +62,7 @@ Shapes are in `listening.py`, samples for both sides in `tests/contract/`.
 | `POST /internal/v1/clip-translations` | Vietnamese for 1 to 100 sentences of a clip, 3,000 characters in all (`clips.py`) | 100 seconds |
 | `POST /internal/v1/transcript-drafts` | A transcript for a person to correct, one sentence per line (`clips.py`) | 540 seconds |
 | `POST /internal/v1/speech-assessments` | Scores for one spoken sentence, down to the single sound (`assessment.py`) | 10 seconds |
+| `DELETE /internal/v1/users/{userId}` | Somebody's account is being deleted: takes the user ID and the stored results out of the ledger and keeps the costs. Safe to repeat | at once |
 | `GET /internal/v1/usage` and `/usage/users` | What each day, feature and model cost, and who used the most. For the admin pages: numbers only | at once |
 
 - **Media.** Only links to `AI_MEDIA_ORIGIN`, no redirects, at most 100 MB and 10 minutes. Another

@@ -50,6 +50,9 @@ public interface ContentApi {
     /** Unknown ids are absent from the result. */
     Map<UUID, String> titles(Collection<UUID> testIds);
 
+    /** False once the account of whoever made the test was deleted. */
+    boolean exists(UUID testId);
+
     /**
      * This test and every published or archived version before and after it, oldest first. A new
      * version of a test has its own id.

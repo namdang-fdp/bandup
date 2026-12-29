@@ -29,6 +29,9 @@ public interface SpeakingRoomService {
     /** Gives free places to whoever waits, and ends the sessions that lost their turn. */
     void moveQueue(Instant now);
 
+    /** Ends the session this person has open, if any. */
+    void endOf(UUID userId);
+
     /** Ends sessions that nobody will end any more. */
     void endForgotten();
 }

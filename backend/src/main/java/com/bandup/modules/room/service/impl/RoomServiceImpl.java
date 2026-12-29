@@ -453,6 +453,21 @@ public class RoomServiceImpl implements RoomService {
     }
 
     @Override
+    @Transactional(readOnly = true)
+    public List<UUID> openOf(UUID userId) {
+        return rooms.findOpenOf(userId);
+    }
+
+    @Override
+    @Transactional
+    public void leaveForGood(UUID userId, UUID roomId) {
+        var room = rooms.findLockedById(roomId).filter(Room::isOpen).orElse(null);
+        if (room == null) return;
+        members.findActive(roomId, userId).ifPresent(member -> end(member, "LEFT", Instant.now()));
+        if (room.getHostId().equals(userId)) replaceHost(room);
+    }
+
+    @Override
     @Transactional
     public void separate(UUID a, UUID b) {
         // In a fixed order, so two of these never wait for each other.

@@ -142,4 +142,49 @@ export const securityNotice: Template = {
     action: signIn,
     note: administrator,
   },
+  erase: {
+    title: ["Tài khoản của bạn sẽ bị xóa", "Your account will be deleted"],
+    body: [
+      "Người quản trị đã nhận yêu cầu xóa tài khoản BandUp của bạn. Tài khoản đã bị khóa và đăng xuất trên mọi thiết bị. Sau 24 giờ, tài khoản cùng dữ liệu của bạn sẽ bị xóa và không lấy lại được.",
+      "An administrator received the request to delete your BandUp account. It is locked and signed out on every device. In 24 hours the account and your data will be deleted, and nobody can bring them back.",
+    ],
+    note: [
+      "Bạn không yêu cầu, hoặc đã đổi ý? Hãy liên hệ người quản trị BandUp trong vòng 24 giờ.",
+      "You did not ask for this, or changed your mind? Contact the BandUp administrator within 24 hours.",
+    ],
+  },
+  spare: {
+    title: [
+      "Tài khoản của bạn không bị xóa nữa",
+      "Your account will not be deleted",
+    ],
+    body: [
+      "Yêu cầu xóa tài khoản đã được hủy. Mọi dữ liệu còn nguyên, bạn chỉ cần đăng nhập lại.",
+      "The deletion was cancelled. All your data is still there. Just sign in again.",
+    ],
+    action: signIn,
+    note: administrator,
+  },
+  keep: {
+    title: [
+      "Tài khoản của bạn không bị xóa nữa",
+      "Your account will not be deleted",
+    ],
+    body: [
+      "Yêu cầu xóa tài khoản đã được hủy. Mọi dữ liệu còn nguyên. Tài khoản vẫn bị khóa như trước khi có yêu cầu.",
+      "The deletion was cancelled. All your data is still there. The account is still locked, as it was before.",
+    ],
+    note: administrator,
+  },
+  erased: {
+    title: ["Tài khoản đã được xóa", "Your account is deleted"],
+    body: [
+      "Tài khoản BandUp và dữ liệu của bạn đã được xóa. Đây là email cuối cùng BandUp gửi cho bạn. Cảm ơn bạn đã học cùng BandUp.",
+      "Your BandUp account and your data are deleted. This is the last email from BandUp. Thank you for learning with us.",
+    ],
+    note: [
+      "Bạn có thể đăng ký lại bằng chính địa chỉ này bất cứ lúc nào. Đó sẽ là một tài khoản mới và trống.",
+      "You can sign up again with this address at any time. That will be a new, empty account.",
+    ],
+  },
 };

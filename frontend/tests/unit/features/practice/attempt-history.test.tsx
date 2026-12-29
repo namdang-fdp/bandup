@@ -210,3 +210,12 @@ it('ignores a filter nobody offers, and says when it cannot load', async () => {
     await click(messages.content.retry);
     expect(text()).toContain('Chuyến tàu sớm');
 });
+
+it('names an attempt at a test that is gone', async () => {
+    const gone = messages.practice.removed.title;
+    show(summary({ id: 'gone', testTitle: null, status: 'GRADED' }));
+    await open();
+    expect(row(gone).querySelector('a')!.getAttribute('href')).toBe(
+        '/attempts/gone/result',
+    );
+});
