@@ -8,6 +8,7 @@ import com.bandup.modules.practice.mockexam.dto.response.MockExamPaperResponse;
 import com.bandup.modules.practice.mockexam.dto.response.MockExamResponse;
 import com.bandup.modules.practice.mockexam.dto.response.MockExamResultResponse;
 
+import java.util.Collection;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -42,6 +43,9 @@ public interface MockExamService {
 
     /** EXAM_NOT_SUBMITTED until the papers are handed in. */
     MockExamResultResponse result(UUID actorId, UUID examId);
+
+    /** Stops the clocks of exams whose tests no longer exist. */
+    void stopOn(Collection<UUID> testIds);
 
     /** For the job: closes what is over, with what was saved. */
     void closeOverdue(UUID examId);

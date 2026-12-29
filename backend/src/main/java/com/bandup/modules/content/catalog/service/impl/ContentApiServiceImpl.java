@@ -153,6 +153,12 @@ public class ContentApiServiceImpl implements ContentApi {
 
     @Override
     @Transactional(readOnly = true)
+    public boolean exists(UUID testId) {
+        return tests.existsById(testId);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
     public List<UUID> versions(UUID testId) {
         UUID first = visible(testId).getId();
         for (var before = Optional.of(first); before.isPresent(); ) {

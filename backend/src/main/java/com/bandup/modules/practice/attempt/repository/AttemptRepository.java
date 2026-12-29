@@ -65,6 +65,9 @@ public interface AttemptRepository extends JpaRepository<Attempt, UUID> {
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     Optional<Attempt> findLockedByIdAndUserId(UUID id, UUID userId);
 
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    List<Attempt> findLockedByTestIdInAndStatus(Collection<UUID> testIds, AttemptStatus status);
+
     /** For jobs, which act for nobody. */
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     Optional<Attempt> findLockedById(UUID id);

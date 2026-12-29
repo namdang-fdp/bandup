@@ -37,6 +37,7 @@ import java.security.NoSuchAlgorithmException;
 import java.time.LocalDate;
 import java.time.ZoneOffset;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.HexFormat;
 import java.util.List;
 import java.util.Map;
@@ -145,6 +146,16 @@ public class ClipServiceImpl implements ClipService {
         } catch (NoSuchAlgorithmException e) {
             throw new IllegalStateException(e);
         }
+    }
+
+    @Override
+    @Transactional
+    public void empty(Collection<UUID> sourceIds) {
+        for (UUID sourceId : sourceIds)
+            for (var clip : clips.findLockedBySourceId(sourceId)) {
+                clip.empty();
+                sentences.deleteAllOf(clip.getId());
+            }
     }
 
     @Override

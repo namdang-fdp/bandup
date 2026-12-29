@@ -56,6 +56,9 @@ public interface AttemptService {
 
     void abandon(UUID actorId, UUID attemptId);
 
+    /** Ends what is still open on tests that no longer exist. Nobody could read the paper. */
+    void abandonOn(Collection<UUID> testIds);
+
     /** Whether the learner handed in any part of one of these tests by then. */
     boolean took(UUID actorId, Collection<UUID> testIds, Instant then);
 

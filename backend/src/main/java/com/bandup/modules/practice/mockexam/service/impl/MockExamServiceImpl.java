@@ -49,6 +49,7 @@ import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collection;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
@@ -365,12 +366,22 @@ public class MockExamServiceImpl implements MockExamService {
         return mapper.toResult(
                 attempt,
                 title(attempt.getTestId()),
-                attempts.took(
-                        actorId, content.versions(attempt.getTestId()), attempt.getStartedAt()),
+                attempts.took(actorId, versions(attempt.getTestId()), attempt.getStartedAt()),
                 scores,
                 Arrays.stream(Skill.values()).filter(skill -> !scored.contains(skill)).toList(),
                 scoring.overall(examId).orElse(null),
                 speaking.describe(attempt, exam.run()));
+    }
+
+    @Override
+    @Transactional
+    public void stopOn(Collection<UUID> testIds) {
+        runs.stopOn(testIds);
+    }
+
+    /** The test alone when it no longer exists. */
+    private List<UUID> versions(UUID testId) {
+        return content.exists(testId) ? content.versions(testId) : List.of(testId);
     }
 
     private String title(UUID testId) {

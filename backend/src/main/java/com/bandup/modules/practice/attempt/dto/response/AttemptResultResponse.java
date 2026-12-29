@@ -21,6 +21,10 @@ public record AttemptResultResponse(
         ExamCode examCode,
         AttemptStatus status,
         Instant submittedAt,
+        @Schema(
+                        description =
+                                "The test no longer exists. Sections hold only what the learner answered, and the paper is NOT_FOUND")
+                boolean testRemoved,
         List<ScoreResponse> scores,
         @Schema(description = "Skills nobody graded yet") List<Skill> ungradedSkills,
         List<Section> sections) {
@@ -49,7 +53,10 @@ public record AttemptResultResponse(
                             description = "Null when it is not graded")
                     Boolean correct,
             @Schema(types = {"number", "null"}) BigDecimal points,
-            BigDecimal maxPoints,
+            @Schema(
+                            types = {"number", "null"},
+                            description = "Null when the test no longer exists")
+                    BigDecimal maxPoints,
             @Schema(description = "Option keys, or every accepted spelling") List<String> answers,
             @Schema(types = {"string", "null"}) String explanationVi,
             @Schema(types = {"string", "null"}) String explanationEn,
