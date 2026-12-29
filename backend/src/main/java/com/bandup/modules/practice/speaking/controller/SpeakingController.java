@@ -4,9 +4,11 @@ import com.bandup.common.config.ApiConfiguration;
 import com.bandup.common.response.ApiResponse;
 import com.bandup.common.response.PageResponse;
 import com.bandup.common.security.SessionAuthenticator.Principal;
+import com.bandup.modules.practice.speaking.dto.request.JoinQueueRequest;
 import com.bandup.modules.practice.speaking.dto.request.ListSpeakingRequest;
 import com.bandup.modules.practice.speaking.dto.request.StartSpeakingRequest;
 import com.bandup.modules.practice.speaking.dto.response.RoomTicketResponse;
+import com.bandup.modules.practice.speaking.dto.response.SpeakingQueueResponse;
 import com.bandup.modules.practice.speaking.dto.response.SpeakingSessionResponse;
 import com.bandup.modules.practice.speaking.dto.response.SpeakingSummaryResponse;
 import com.bandup.modules.practice.speaking.service.SpeakingService;
@@ -140,11 +142,43 @@ public class SpeakingController {
         return ApiResponse.ok(speaking.get(actor.id(), sessionId));
     }
 
+    @PostMapping("/{sessionId}/queue")
+    @Operation(
+            summary = "Ask for a place in the room",
+            description =
+                    "CALLED at once when a place is free and nobody waits. Otherwise WAITING, and the learner is told over the WebSocket /socket. Again keeps the turn, and usePass adds a fast pass. The pass comes back unless the learner gets into the room. Needs Origin and X-XSRF-TOKEN.")
+    @ApiResponses({
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                responseCode = "200",
+                description = "My turn"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                responseCode = "401",
+                description = "Invalid session"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                responseCode = "404",
+                description = "Unknown, or not mine"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                responseCode = "409",
+                description = "SESSION_OVER, SPEAKING_RUNNING or QUOTA_EXCEEDED"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                responseCode = "429",
+                description = "RATE_LIMITED"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                responseCode = "503",
+                description = "SPEAKING_UNAVAILABLE")
+    })
+    public ApiResponse<SpeakingQueueResponse> queue(
+            @Parameter(hidden = true) @AuthenticationPrincipal Principal actor,
+            @PathVariable UUID sessionId,
+            @Valid @RequestBody JoinQueueRequest request) {
+        return ApiResponse.ok(speaking.queue(actor.id(), sessionId, request.usePass()));
+    }
+
     @PostMapping("/{sessionId}/ticket")
     @Operation(
             summary = "Get a ticket for the room",
             description =
-                    "Works once, for 30 seconds. Coming back after a lost connection needs a new one. Needs Origin and X-XSRF-TOKEN.")
+                    "Works once, for 30 seconds. Only for a learner the queue has called. Coming back after a lost connection needs a new one. Needs Origin and X-XSRF-TOKEN.")
     @ApiResponses({
         @io.swagger.v3.oas.annotations.responses.ApiResponse(
                 responseCode = "200",
@@ -157,7 +191,7 @@ public class SpeakingController {
                 description = "Unknown, or not mine"),
         @io.swagger.v3.oas.annotations.responses.ApiResponse(
                 responseCode = "409",
-                description = "SESSION_OVER"),
+                description = "SESSION_OVER or NOT_YOUR_TURN"),
         @io.swagger.v3.oas.annotations.responses.ApiResponse(
                 responseCode = "429",
                 description = "RATE_LIMITED"),
@@ -179,7 +213,7 @@ public class SpeakingController {
     @Operation(
             summary = "Give up a session before it begins",
             description =
-                    "Gives the use back. Changes nothing once the room was entered. Needs Origin and X-XSRF-TOKEN.")
+                    "Leaves the queue, and gives the use and the fast pass back. Changes nothing once the room was entered. Needs Origin and X-XSRF-TOKEN.")
     @ApiResponses({
         @io.swagger.v3.oas.annotations.responses.ApiResponse(
                 responseCode = "204",

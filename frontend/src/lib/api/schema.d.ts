@@ -2565,7 +2565,7 @@ export interface paths {
          * Read my plan
          * @description The plan, when it ends, and what is left of every AI feature in it.
          */
-        get: operations["mine_1"];
+        get: operations["mine_2"];
         put?: never;
         post?: never;
         delete?: never;
@@ -4629,7 +4629,7 @@ export interface paths {
          * The files and text of your test
          * @description Both lists are empty for a test AI did not import. The text goes once the test is published. Needs content:write.
          */
-        get: operations["mine"];
+        get: operations["mine_1"];
         put?: never;
         post?: never;
         delete?: never;
@@ -5163,7 +5163,7 @@ export interface paths {
         post?: never;
         /**
          * Close the sockets of this session
-         * @description Called right before signing out, which the auth service handles alone.
+         * @description Called right before signing out, which the auth service handles alone. Works while rooms are off, because sockets serve more than rooms.
          */
         delete: operations["disconnect"];
         options?: never;
@@ -6109,6 +6109,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/speaking/queue": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read my turn
+         * @description No data when I do not wait for a place. Changes also come over the WebSocket /socket.
+         */
+        get: operations["mine"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/speaking/sessions": {
         parameters: {
             query?: never;
@@ -6164,7 +6184,7 @@ export interface paths {
         put?: never;
         /**
          * Give up a session before it begins
-         * @description Gives the use back. Changes nothing once the room was entered. Needs Origin and X-XSRF-TOKEN.
+         * @description Leaves the queue, and gives the use and the fast pass back. Changes nothing once the room was entered. Needs Origin and X-XSRF-TOKEN.
          */
         post: operations["cancel"];
         delete?: never;
@@ -6187,6 +6207,26 @@ export interface paths {
          * @description Only after the grading FAILED, and free. Otherwise it answers with the session as it is. Needs Origin and X-XSRF-TOKEN.
          */
         post: operations["grade"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/speaking/sessions/{sessionId}/queue": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Ask for a place in the room
+         * @description CALLED at once when a place is free and nobody waits. Otherwise WAITING, and the learner is told over the WebSocket /socket. Again keeps the turn, and usePass adds a fast pass. The pass comes back unless the learner gets into the room. Needs Origin and X-XSRF-TOKEN.
+         */
+        post: operations["queue"];
         delete?: never;
         options?: never;
         head?: never;
@@ -6224,7 +6264,7 @@ export interface paths {
         put?: never;
         /**
          * Get a ticket for the room
-         * @description Works once, for 30 seconds. Coming back after a lost connection needs a new one. Needs Origin and X-XSRF-TOKEN.
+         * @description Works once, for 30 seconds. Only for a learner the queue has called. Coming back after a lost connection needs a new one. Needs Origin and X-XSRF-TOKEN.
          */
         post: operations["ticket"];
         delete?: never;
@@ -7694,6 +7734,12 @@ export interface components {
         };
         ApiResponseSolveCostResponse: {
             data?: components["schemas"]["SolveCostResponse"];
+            error?: components["schemas"]["ApiError"];
+            meta?: unknown;
+            success?: boolean;
+        };
+        ApiResponseSpeakingQueueResponse: {
+            data?: components["schemas"]["SpeakingQueueResponse"];
             error?: components["schemas"]["ApiError"];
             meta?: unknown;
             success?: boolean;
@@ -9252,6 +9298,10 @@ export interface components {
             succeeded: number;
             /** Format: int64 */
             waiting: number;
+        };
+        JoinQueueRequest: {
+            /** @description Uses a fast pass, if the learner really has to wait. Again while waiting adds one, and at most one counts. */
+            usePass?: boolean;
         };
         JoinRoomRequest: {
             /** @description Only a private room asks for it */
@@ -11534,6 +11584,52 @@ export interface components {
             words: number;
             /** Format: int32 */
             wordsPerMinute: number;
+        };
+        /** @description My turn in the queue of the speaking room */
+        SpeakingQueueResponse: {
+            /**
+             * Format: date-time
+             * @description When the place goes to somebody else
+             */
+            calledUntil: string | null;
+            /**
+             * Format: uuid
+             * @description The mock exam that this session belongs to
+             */
+            examId: string | null;
+            /**
+             * Format: int32
+             * @description What the plan and the pass are worth
+             */
+            headStartMinutes: number;
+            /**
+             * Format: int32
+             * @description Rough wait: 1, or a multiple of 5. 0 when called
+             */
+            minutes: number;
+            /**
+             * Format: int32
+             * @description How often a call went unanswered. The second time ends the session
+             */
+            missed: number;
+            passUsed: boolean;
+            /**
+             * Format: int32
+             * @description Fast passes the learner can still use
+             */
+            passesLeft: number;
+            /**
+             * Format: int32
+             * @description 1 is next. 0 when called
+             */
+            place: number;
+            /** Format: uuid */
+            sessionId: string;
+            /**
+             * @description CALLED: a place is kept, ask for a ticket
+             * @enum {string}
+             */
+            state: "WAITING" | "CALLED";
         };
         SpeakingSessionResponse: {
             answers: components["schemas"]["SpeakingAnswer"][];
@@ -21516,7 +21612,7 @@ export interface operations {
             };
         };
     };
-    mine_1: {
+    mine_2: {
         parameters: {
             query?: never;
             header?: never;
@@ -29162,7 +29258,7 @@ export interface operations {
             };
         };
     };
-    mine: {
+    mine_1: {
         parameters: {
             query?: never;
             header?: never;
@@ -34774,6 +34870,44 @@ export interface operations {
             };
         };
     };
+    mine: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description My turn, or no data */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseSpeakingQueueResponse"];
+                };
+            };
+            /** @description Invalid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseSpeakingQueueResponse"];
+                };
+            };
+            /** @description RATE_LIMITED with details.retryAfterSeconds */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseSpeakingQueueResponse"];
+                };
+            };
+        };
+    };
     list: {
         parameters: {
             query?: {
@@ -35070,6 +35204,77 @@ export interface operations {
             };
         };
     };
+    queue: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                sessionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["JoinQueueRequest"];
+            };
+        };
+        responses: {
+            /** @description My turn */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseSpeakingQueueResponse"];
+                };
+            };
+            /** @description Invalid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseSpeakingQueueResponse"];
+                };
+            };
+            /** @description Unknown, or not mine */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseSpeakingQueueResponse"];
+                };
+            };
+            /** @description SESSION_OVER, SPEAKING_RUNNING or QUOTA_EXCEEDED */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseSpeakingQueueResponse"];
+                };
+            };
+            /** @description RATE_LIMITED */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseSpeakingQueueResponse"];
+                };
+            };
+            /** @description SPEAKING_UNAVAILABLE */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseSpeakingQueueResponse"];
+                };
+            };
+        };
+    };
     deleteRecordings: {
         parameters: {
             query?: never;
@@ -35163,7 +35368,7 @@ export interface operations {
                     "*/*": components["schemas"]["ApiResponseRoomTicketResponse"];
                 };
             };
-            /** @description SESSION_OVER */
+            /** @description SESSION_OVER or NOT_YOUR_TURN */
             409: {
                 headers: {
                     [name: string]: unknown;

@@ -84,6 +84,12 @@ public class SpeakingSession extends BaseEntity {
     @Setter(AccessLevel.NONE)
     private List<SpeakingAnswer> answers = new ArrayList<>();
 
+    /** The room had no place after all, so nothing has begun. */
+    public void comeBackLater() {
+        status = SpeakingStatus.CREATED;
+        startedAt = null;
+    }
+
     public void close(EndReason reason, Integer lasted, Instant now) {
         status = reason.ours() ? SpeakingStatus.FAILED : SpeakingStatus.ENDED;
         endReason = reason;

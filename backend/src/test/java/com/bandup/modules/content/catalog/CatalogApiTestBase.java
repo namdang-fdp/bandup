@@ -86,6 +86,7 @@ public abstract class CatalogApiTestBase {
         registry.add("bandup.monitor.interval", () -> "P1D");
         // Tests of the speaking room clean up themselves.
         registry.add("bandup.speaking.upkeep-interval", () -> "P1D");
+        registry.add("bandup.speaking.queue.tick", () -> "P1D");
         registry.add("bandup.speaking.retention-interval", () -> "P1D");
         // Tests of sentence practice compare with content themselves.
         registry.add("bandup.listening.reconcile-interval", () -> "P1D");

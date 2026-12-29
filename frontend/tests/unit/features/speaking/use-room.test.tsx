@@ -2,6 +2,8 @@
 import { act, useEffect } from 'react';
 import { beforeEach, expect, it, vi } from 'vitest';
 import { useRoom, type RoomControls } from '@/features/speaking/hooks/use-room';
+import { getTicket } from '@/features/speaking/api/speaking';
+import { ApiError } from '@/lib/api/errors';
 import { connect } from '@/features/speaking/room/connection';
 import { MicError, openMicrophone } from '@/features/speaking/room/microphone';
 import type { Phase, ServerMessage } from '@/features/speaking/room/protocol';
@@ -25,9 +27,10 @@ let says: (message: ServerMessage) => void;
 let unplug: () => void;
 let hears: (pcm: Int16Array) => void;
 const sound = vi.fn();
+const turnedAway = vi.fn();
 
 function Probe() {
-    const controls = useRoom('s-1');
+    const controls = useRoom('s-1', turnedAway);
     useEffect(() => {
         room = controls;
     });
@@ -184,4 +187,19 @@ it('asks to repeat, to explain and to go on, and stops a line that was read', as
     // The same words once more are spoken once more.
     await act(async () => says({ ...line, take: 3 }));
     expect(speak).toHaveBeenCalledTimes(2);
+});
+
+it('hands a full room back to the queue instead of showing an end', async () => {
+    await act(async () =>
+        says({ type: 'end', reason: 'BUSY' } as ServerMessage),
+    );
+    expect(turnedAway).toHaveBeenCalledExactlyOnceWith(true);
+    expect(room.state?.phase).not.toBe('ENDED');
+});
+
+it('hands a ticket that comes too early back to the queue', async () => {
+    vi.mocked(getTicket).mockRejectedValue(new ApiError(409, 'NOT_YOUR_TURN'));
+    const { ticket } = vi.mocked(connect).mock.lastCall![0];
+    await expect(ticket()).rejects.toThrow();
+    expect(turnedAway).toHaveBeenCalledExactlyOnceWith(false);
 });

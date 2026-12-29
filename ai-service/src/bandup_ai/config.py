@@ -54,6 +54,8 @@ class Settings(BaseModel):
         Field(alias="AI_APP_ORIGIN", pattern=ORIGIN.replace("$", "/?$")),
         AfterValidator(_bare),
     ] = None
+    # Open at once, about 15 MB of memory each. Spring lets as many in: give both the same number.
+    speaking_rooms: Annotated[int, Field(alias="SPEAKING_ROOMS", ge=1, le=50)] = 5
     # Set exactly when the provider is real.
     real: RealSettings | None = None
 
@@ -62,4 +64,5 @@ class Settings(BaseModel):
         real = RealSettings.model_validate(dict(env)) if env.get("AI_PROVIDER") == "real" else None
         # Compose passes a missing variable as an empty one.
         optional = {name: env.get(name) or None for name in OPTIONAL}
-        return cls.model_validate({**env, **optional, "real": real})
+        rooms = env.get("SPEAKING_ROOMS") or cls.model_fields["speaking_rooms"].default
+        return cls.model_validate({**env, **optional, "SPEAKING_ROOMS": rooms, "real": real})

@@ -3,6 +3,7 @@ package com.bandup.modules.practice.speaking.service;
 import com.bandup.modules.practice.speaking.dto.request.ListSpeakingRequest;
 import com.bandup.modules.practice.speaking.dto.request.StartSpeakingRequest;
 import com.bandup.modules.practice.speaking.dto.response.RoomTicketResponse;
+import com.bandup.modules.practice.speaking.dto.response.SpeakingQueueResponse;
 import com.bandup.modules.practice.speaking.dto.response.SpeakingSessionResponse;
 import com.bandup.modules.practice.speaking.dto.response.SpeakingSummaryResponse;
 import com.bandup.modules.practice.speaking.entity.SpeakingOrder;
@@ -25,7 +26,15 @@ public interface SpeakingService {
     SpeakingSessionResponse open(SpeakingOrder order);
 
     /**
-     * Lets the learner into the room, once and soon. A new ticket ends the last one.
+     * Asks for a place in the room. Again changes nothing but the pass.
+     *
+     * @param usePass takes a fast pass if the learner has to wait
+     */
+    SpeakingQueueResponse queue(UUID actorId, UUID sessionId, boolean usePass);
+
+    /**
+     * Lets the learner into the room, once and soon, after the queue called them. A new ticket ends
+     * the last one.
      *
      * @param login the learner's session cookie
      */

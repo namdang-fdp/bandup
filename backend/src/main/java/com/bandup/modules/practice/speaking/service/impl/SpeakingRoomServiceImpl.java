@@ -22,6 +22,7 @@ import com.bandup.modules.practice.speaking.policy.RoomTicketPolicy;
 import com.bandup.modules.practice.speaking.repository.SpeakingAnswerRepository;
 import com.bandup.modules.practice.speaking.repository.SpeakingSessionRepository;
 import com.bandup.modules.practice.speaking.service.SpeakingGradingService;
+import com.bandup.modules.practice.speaking.service.SpeakingQueueService;
 import com.bandup.modules.practice.speaking.service.SpeakingRoomService;
 
 import lombok.AccessLevel;
@@ -58,6 +59,7 @@ public class SpeakingRoomServiceImpl implements SpeakingRoomService {
     SpeakingSessionRepository sessions;
     SpeakingAnswerRepository answers;
     SpeakingGradingService gradings;
+    SpeakingQueueService queue;
     RoomScriptPolicy scripts;
     SpeechGate speech;
     SpeakingMapper mapper;
@@ -71,6 +73,7 @@ public class SpeakingRoomServiceImpl implements SpeakingRoomService {
     @Override
     @Transactional
     public RoomPlanResponse exchange(String ticket) {
+        queue.lock();
         var session = sessions.findLockedByTicketHash(RoomTicketPolicy.hash(ticket)).orElse(null);
         if (session == null) throw new ApiException(SpeakingError.TICKET_INVALID, null);
         boolean late = session.getTicketExpiresAt().isBefore(Instant.now());
@@ -81,6 +84,7 @@ public class SpeakingRoomServiceImpl implements SpeakingRoomService {
         if (!resumed) {
             session.setStatus(SpeakingStatus.LIVE);
             session.setStartedAt(Instant.now());
+            queue.enter(session.getId(), session.getStartedAt());
         }
         var paper = content.paper(session.getTestId(), Set.copyOf(session.getSectionIds()));
         return scripts.plan(session, paper, resumed, speech.rooms());
@@ -91,6 +95,7 @@ public class SpeakingRoomServiceImpl implements SpeakingRoomService {
     public boolean allowed(UUID sessionId) {
         var session = found(sessionId);
         if (session.getStatus() != SpeakingStatus.LIVE) return false;
+        queue.confirm(sessionId);
         if (!identity.loginActive(session.getUserId(), session.getLoginId())) return false;
         // The use is held, so a used up plan is fine. One without the feature is not.
         return session.getFeatureCode() == null
@@ -116,6 +121,8 @@ public class SpeakingRoomServiceImpl implements SpeakingRoomService {
     @Override
     @Transactional
     public void answer(UUID sessionId, RoomAnswerRequest request) {
+        // Before the session is locked, as everywhere.
+        queue.confirm(sessionId);
         // Locked, so that the end of the session sees every answer that came before it.
         var session =
                 sessions.findLockedById(sessionId).orElseThrow(SpeakingRoomServiceImpl::unknown);
@@ -139,9 +146,30 @@ public class SpeakingRoomServiceImpl implements SpeakingRoomService {
     @Override
     @Transactional
     public void end(UUID sessionId, EndReason reason, Integer seconds) {
+        var now = Instant.now();
+        queue.lock();
         var session =
                 sessions.findLockedById(sessionId).orElseThrow(SpeakingRoomServiceImpl::unknown);
         if (!session.getStatus().open()) return;
+        if (reason == EndReason.BUSY && queue.putBack(sessionId, now)) session.comeBackLater();
+        else {
+            close(session, reason, seconds);
+            queue.leave(sessionId, reason);
+        }
+        moveQueue(now);
+    }
+
+    @Override
+    @Transactional
+    public void moveQueue(Instant now) {
+        for (UUID id : queue.advance(now))
+            sessions.findLockedById(id)
+                    .filter(session -> session.getStatus().open())
+                    .ifPresent(session -> close(session, EndReason.EXPIRED, null));
+    }
+
+    private void close(SpeakingSession session, EndReason reason, Integer seconds) {
+        var sessionId = session.getId();
         session.close(reason, seconds, Instant.now());
         boolean said =
                 answers.findBySessionIdOrderByTurn(sessionId).stream()
@@ -167,6 +195,7 @@ public class SpeakingRoomServiceImpl implements SpeakingRoomService {
     @Override
     @Transactional
     public void endOf(UUID userId) {
+        queue.lock();
         sessions.findLockedByUserIdAndStatusIn(
                         userId, List.of(SpeakingStatus.CREATED, SpeakingStatus.LIVE))
                 .ifPresent(session -> end(session.getId(), EndReason.REVOKED, null));

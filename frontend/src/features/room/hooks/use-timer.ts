@@ -1,8 +1,9 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
 import { ApiError } from '@/lib/api/errors';
+import { useLive } from '@/lib/live/live';
 import * as api from '../api/study';
-import { useLive, useRoomSession } from '../stores/room-session';
+import { useRoomSession } from '../stores/room-session';
 import { readClock } from '../utils/clock';
 import { roomKeys, studyKeys } from './keys';
 import { useToast } from './use-toast';

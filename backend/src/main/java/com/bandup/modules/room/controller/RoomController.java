@@ -237,9 +237,12 @@ public class RoomController {
     }
 
     @DeleteMapping("/connections")
+    @PreAuthorize("isAuthenticated()")
     @Operation(
             summary = "Close the sockets of this session",
-            description = "Called right before signing out, which the auth service handles alone.")
+            description =
+                    "Called right before signing out, which the auth service handles alone. Works"
+                            + " while rooms are off, because sockets serve more than rooms.")
     @io.swagger.v3.oas.annotations.responses.ApiResponse(
             responseCode = "200",
             description = "Closed")

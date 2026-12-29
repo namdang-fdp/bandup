@@ -174,13 +174,13 @@ Then put the new role and password into `AI_DATABASE_URL` with `sops edit` and m
 
 It needs 2.2 GB of disk. It uses 40 MB while it waits, 510 MB for about six seconds to convert a face and 725 MB for about 15 seconds to take its picture, one at a time. Avaturn's terms for a paid service are not confirmed yet: ask them before you advertise this feature.
 
-**What it costs.** Five rooms can be open at once, and the sixth learner is told to come back later. The first uses the free key of Azure Speech (F0), the others the paid one (S0). The admin pages hold the limits: `SPEECH_HOURS` for the free key, `SPEECH_PAID_USD` for the paid one, and `SPEECH_PAID_SHADOWING_USD`, where shadowing stops so that the rooms can go on. To open more rooms, raise `ROOMS` in `ai-service/src/bandup_ai/room/lobby.py`, and `mem_limit` of `bandup-ai` by about 15 MB for each (measured: 114 MB at rest, 131 with one room, 179 with six). Every session is in the ledger like all other AI calls.
+**What it costs.** Five rooms can be open at once. The sixth learner waits in a queue and is called when a room is free. When only the free key is left, there is one room. The first uses the free key of Azure Speech (F0), the others the paid one (S0). The admin pages hold the limits: `SPEECH_HOURS` for the free key, `SPEECH_PAID_USD` for the paid one, and `SPEECH_PAID_SHADOWING_USD`, where shadowing stops so that the rooms can go on. To open more rooms, raise `SPEAKING_ROOMS` on **both** `bandup-backend` and `bandup-ai` in `compose.prod.yaml`, and `mem_limit` of `bandup-ai` by about 15 MB for each (measured: 114 MB at rest, 131 with one room, 179 with six). Every session is in the ledger like all other AI calls.
 
 **Recordings** are deleted after 30 days by a job of the backend. They are not in any backup.
 
 ## Study rooms
 
-Two switches on `bandup-backend`, both `"true"` since 26 December 2026: `ROOM_ENABLED` for the rooms and `ROOM_VIDEO_ENABLED` for calls inside them. While rooms are off, the menu entry is gone and the API and the socket refuse. Merging a change to a switch takes effect in about a minute.
+Two switches on `bandup-backend`, both `"true"` since 26 December 2026: `ROOM_ENABLED` for the rooms and `ROOM_VIDEO_ENABLED` for calls inside them. While rooms are off, the menu entry is gone and the API refuses. The socket stays open to anybody who is signed in, because other features use it, but it tells nothing about rooms. Merging a change to a switch takes effect in about a minute.
 
 **Let the socket through first.** The Nginx of dorriss-server already does: its BandUp server passes `Upgrade` on for every path. On another server, add the blocks below. Rooms keep one WebSocket open at `/api/v1/socket`, and the Nginx on the server is not part of this repository. In its `http` block:
 

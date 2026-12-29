@@ -1,0 +1,26 @@
+meta {
+  name: Join speaking queue
+  type: http
+  seq: 715
+}
+
+post {
+  url: http://localhost:3000/api/v1/speaking/sessions/{{sessionId}}/queue
+  body: json
+  auth: none
+}
+
+headers {
+  Origin: http://localhost:3000
+  X-XSRF-TOKEN: {{xsrf}}
+}
+
+body:json {
+  {
+    "usePass": false
+  }
+}
+
+docs {
+  Needs a session. state is CALLED when a place is kept for you: get a ticket before calledUntil. While it is WAITING, listen to speaking-queue:<sessionId> on /api/v1/socket or read the turn again. usePass true uses one fast pass if you have to wait.
+}

@@ -3,6 +3,7 @@ const shown = [
     'AI_WRITING_GRADING',
     'AI_SPEAKING_LIVE',
     'AI_SPEAKING_TRIAL',
+    'SPEAKING_FAST_PASS',
     'AI_TEST_IMPORT',
 ] as const;
 

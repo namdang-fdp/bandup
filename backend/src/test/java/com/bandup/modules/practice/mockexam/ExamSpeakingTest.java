@@ -184,7 +184,7 @@ class ExamSpeakingTest extends MockExamTestBase {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"BUSY", "FAILED", "DISCONNECTED", "LEFT"})
+    @ValueSource(strings = {"FAILED", "DISCONNECTED", "LEFT"})
     void aRoomWhereNothingWasSaidCostsNothingAndMayBeTriedAgain(String reason) {
         AI.answer = call -> AiServer.ok(vstepGrade());
         String exam = handedIn();
@@ -375,6 +375,48 @@ class ExamSpeakingTest extends MockExamTestBase {
         assertThat(speakingState(exam)).isEqualTo("EXPIRED");
         assertThat(room("learner", exam).error()).isEqualTo("EXAM_PART_CLOSED");
         assertThat(result(exam).path("scores")).hasSize(3);
+    }
+
+    @Test
+    void aSessionOpenedInTimeMayWaitPastTheDeadline() {
+        AI.answer = call -> AiServer.ok(vstepGrade());
+        String exam = handedIn();
+        String session = opened(exam);
+        ticket(session);
+        jdbc.update(
+                "UPDATE practice.mock_exam_run SET speaking_deadline_at = now() - interval '1 second'");
+        assertThat(speakingState(exam)).isEqualTo("OPEN");
+        entered(session);
+        said(session, 2, "I live in Hue");
+        end(session, "COMPLETED");
+        awaitState(exam, "GRADED");
+    }
+
+    @Test
+    void anExamThatEndsSoonGoesFirst() {
+        // One place, and somebody is in it.
+        limit("SPEECH_PAID_USD", 0);
+        String exam = handedIn();
+        String other = published(vstepSpeaking());
+        for (String user : List.of("an", "binh", "chi")) {
+            subscribe(user, "PRO_MAX");
+            queue(user, id(begin(user, other, "EXAM", null).data()), false);
+        }
+        String session = opened(exam);
+        assertThat(queue("learner", session, false).data().path("place").asInt()).isEqualTo(3);
+        jdbc.update(
+                "UPDATE practice.mock_exam_run SET speaking_deadline_at = now() + interval '29 minutes'");
+        assertThat(queue("learner", session, false).data().path("place").asInt()).isEqualTo(2);
+    }
+
+    @Test
+    void aBusyRoomKeepsTheSessionOfTheExam() {
+        String exam = handedIn();
+        String session = talked(exam, null, "BUSY");
+        assertThat(speakingState(exam)).isEqualTo("OPEN");
+        assertThat(use(session)).startsWith("HELD");
+        var turn = api.send("GET", "/speaking/queue", "learner", null).data();
+        assertThat(turn.path("examId").asString()).isEqualTo(exam);
     }
 
     @Test

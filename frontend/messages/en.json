@@ -362,7 +362,8 @@
         "ERASURE_PENDING": "This account is waiting to be deleted. Cancel the deletion first.",
         "ERASURE_STARTED": "Deleting has started, so it cannot be cancelled any more.",
         "ERASURE_NOT_FAILED": "This deletion did not fail, so there is nothing to try again.",
-        "MARKS_CHANGED": "These marks were just changed somewhere else."
+        "MARKS_CHANGED": "These marks were just changed somewhere else.",
+        "NOT_YOUR_TURN": "It is not your turn in the speaking room yet."
     },
     "status": {
         "notFoundTitle": "Oops, this page got lost",
@@ -2763,6 +2764,41 @@
                 }
             }
         },
+        "queue": {
+            "label": "Queue for the speaking room",
+            "asking": "Looking for a place",
+            "retry": "Try again",
+            "place": "You are number {place}",
+            "wait": "about {minutes, plural, one {# minute} other {# minutes}}",
+            "placeAndWait": "You are number {place} in the queue, about {minutes, plural, one {# minute} other {# minutes}} to wait",
+            "bar": "Speaking room · number {place} · ~{minutes} min",
+            "ahead": "{plan} · {minutes} minutes ahead",
+            "aheadWithPass": "{plan} and a fast pass · {minutes} minutes ahead",
+            "plansFirst": "Pro plans get in sooner",
+            "usePass": "Use a fast pass · {count} left",
+            "alert": "Tell me",
+            "alertsOn": "We will tell you when it is your turn",
+            "alertsRefused": "Your browser blocks notifications. You will still hear a chime.",
+            "goOn": "You can study on other pages and keep your place. Just leave BandUp open.",
+            "missed": "You missed a call. Miss one more and you leave the queue.",
+            "calledTitle": "It is your turn",
+            "calledAlert": "Enter the speaking room within 60 seconds.",
+            "enter": "Enter the room",
+            "firstCall": "When time runs out, the next person goes first.",
+            "lastCall": "This is the last call. When time runs out, you leave the queue.",
+            "leave": "Leave the queue",
+            "outTitle": "You left the queue",
+            "out": {
+                "MISSED": "You missed two calls. You did not lose your speaking session.",
+                "ABSENT": "You were offline for over 3 minutes. You did not lose your speaking session.",
+                "BUSY": "The speaking room was full after all. You did not lose your speaking session.",
+                "CLOSED": "The speaking room has just closed. You did not lose your speaking session.",
+                "LOST": "Your place in the queue is gone. You did not lose your speaking session."
+            },
+            "again": "Queue again",
+            "back": "Go back",
+            "close": "Close"
+        },
         "history": {
             "title": "Earlier sessions",
             "mode": {
@@ -4263,6 +4299,11 @@
                 "name": "Test import by AI",
                 "count": "{count, plural, one {# AI test import} other {# AI test imports}}",
                 "claim": "{count, plural, one {# AI test import} other {# AI test imports}} a month"
+            },
+            "SPEAKING_FAST_PASS": {
+                "name": "Fast pass for the speaking room",
+                "count": "{count, plural, one {# fast pass} other {# fast passes}} for the speaking room",
+                "claim": "{count, plural, one {# fast pass} other {# fast passes}} a month"
             }
         },
         "claim": {

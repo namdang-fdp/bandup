@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-import { LiveSocket } from '@/features/room/live/live-socket';
+import { LiveSocket } from '@/lib/live/live-socket';
 
 class FakeSocket {
     static all: FakeSocket[] = [];

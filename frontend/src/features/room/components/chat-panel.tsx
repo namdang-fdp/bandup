@@ -13,11 +13,12 @@ import { ListState } from '@/components/list-state';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { useAccount } from '@/lib/auth/use-account';
+import { live } from '@/lib/live/live';
 import { markRead, type Message } from '../api/chat';
 import { roomKeys } from '../hooks/keys';
 import { useMessages, useSendMessage } from '../hooks/use-chat';
 import { usePeople } from '../hooks/use-rooms';
-import { useLive } from '../stores/room-session';
+import { useTyping } from '../stores/room-session';
 import { ChatMessage, OutgoingMessage } from './chat-message';
 import { ReportDialog } from './report-dialog';
 
@@ -173,7 +174,7 @@ let told = 0;
 function tellTyping(roomId: string) {
     if (Date.now() - told < typingEvery) return;
     told = Date.now();
-    useLive.getState().send({ type: 'typing', topic: `room:${roomId}` });
+    live.send({ type: 'typing', topic: `room:${roomId}` });
 }
 
 /** The messages, oldest first. It stays at the end until the learner scrolls up to read. */
@@ -325,7 +326,7 @@ function Log({
 function Typing({ roomId }: { roomId: string }) {
     const t = useTranslations('room.chat');
     const { session } = useAccount();
-    const typing = useLive((live) => live.typing);
+    const typing = useTyping();
     const { data: people } = usePeople(roomId);
     const [now, setNow] = useState(() => Date.now());
     useEffect(() => {

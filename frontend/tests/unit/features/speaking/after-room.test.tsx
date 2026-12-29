@@ -62,6 +62,10 @@ const inRoom = (changes: Partial<RoomState>, room: object = {}) =>
 beforeEach(() => {
     vi.resetAllMocks();
     get.mockResolvedValue(fresh);
+    vi.mocked(api.joinQueue).mockResolvedValue({
+        sessionId: 's-1',
+        state: 'CALLED',
+    } as api.Turn);
     inRoom({});
 });
 

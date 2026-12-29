@@ -275,7 +275,6 @@ class SpeakingSessionTest extends SpeakingTestBase {
         "COMPLETED, false, ENDED, RELEASED 0",
         "LEFT, false, ENDED, RELEASED 0",
         "FAILED, true, FAILED, RELEASED 0",
-        "BUSY, false, FAILED, RELEASED 0",
     })
     void whatEachEndCosts(String reason, boolean spoke, String status, String use) {
         String id = id(begun());
@@ -348,6 +347,7 @@ class SpeakingSessionTest extends SpeakingTestBase {
 
     /** The ticket of somebody else than the learner. */
     private String exchangeable(String user, String session) {
+        assertThat(queue(user, session, false).status()).isEqualTo(200);
         var reply = of(user, "POST", session, "/ticket");
         assertThat(exchange(reply.data().path("ticket").asString()).status()).isEqualTo(200);
         jdbc.update(

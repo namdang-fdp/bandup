@@ -362,7 +362,8 @@
         "ERASURE_PENDING": "Tài khoản này đang chờ xoá. Huỷ lệnh xoá trước đã nhé.",
         "ERASURE_STARTED": "Đã bắt đầu xoá nên không huỷ được nữa.",
         "ERASURE_NOT_FAILED": "Lệnh xoá này không bị lỗi nên không cần chạy lại.",
-        "MARKS_CHANGED": "Đánh dấu của bài này vừa đổi ở nơi khác."
+        "MARKS_CHANGED": "Đánh dấu của bài này vừa đổi ở nơi khác.",
+        "NOT_YOUR_TURN": "Chưa tới lượt bạn vào phòng nói."
     },
     "status": {
         "notFoundTitle": "Ối, trang này lạc mất rồi",
@@ -2763,6 +2764,41 @@
                 }
             }
         },
+        "queue": {
+            "label": "Hàng đợi phòng nói",
+            "asking": "Đang tìm chỗ",
+            "retry": "Thử lại",
+            "place": "Bạn thứ {place}",
+            "wait": "khoảng {minutes} phút",
+            "placeAndWait": "Bạn thứ {place} trong hàng, chờ khoảng {minutes} phút",
+            "bar": "Phòng nói · thứ {place} · ~{minutes} phút",
+            "ahead": "{plan} · cộng {minutes} phút",
+            "aheadWithPass": "{plan} và vé nhanh · cộng {minutes} phút",
+            "plansFirst": "Gói Pro được vào sớm hơn",
+            "usePass": "Dùng vé nhanh · còn {count}",
+            "alert": "Báo cho tôi",
+            "alertsOn": "Tới lượt sẽ báo cho bạn",
+            "alertsRefused": "Trình duyệt đang chặn thông báo. Bạn vẫn nghe chuông khi tới lượt.",
+            "goOn": "Bạn cứ học ở trang khác, chỗ của bạn vẫn giữ. Đừng đóng BandUp.",
+            "missed": "Bạn vừa lỡ một lượt gọi. Lỡ lần nữa là ra khỏi hàng.",
+            "calledTitle": "Tới lượt bạn",
+            "calledAlert": "Vào phòng nói trong 60 giây nhé.",
+            "enter": "Vào phòng",
+            "firstCall": "Hết giờ thì người kế tiếp vào trước bạn.",
+            "lastCall": "Đây là lần gọi cuối. Hết giờ là ra khỏi hàng.",
+            "leave": "Rời hàng",
+            "outTitle": "Bạn đã ra khỏi hàng",
+            "out": {
+                "MISSED": "Bạn lỡ hai lượt gọi. Lượt nói vẫn còn nguyên.",
+                "ABSENT": "Bạn mất kết nối quá 3 phút. Lượt nói vẫn còn nguyên.",
+                "BUSY": "Phòng nói kín chỗ ngoài dự tính. Lượt nói vẫn còn nguyên.",
+                "CLOSED": "Phòng nói vừa đóng. Lượt nói vẫn còn nguyên.",
+                "LOST": "Chỗ trong hàng không còn. Lượt nói vẫn còn nguyên."
+            },
+            "again": "Xếp hàng lại",
+            "back": "Quay lại",
+            "close": "Đóng"
+        },
         "history": {
             "title": "Các buổi trước",
             "mode": {
@@ -4263,6 +4299,11 @@
                 "name": "Nhập đề bằng AI",
                 "count": "{count} lượt nhập đề bằng AI",
                 "claim": "{count} lượt nhập đề bằng AI mỗi tháng"
+            },
+            "SPEAKING_FAST_PASS": {
+                "name": "Vé nhanh phòng nói",
+                "count": "{count} vé nhanh vào phòng nói",
+                "claim": "{count} vé nhanh mỗi tháng"
             }
         },
         "claim": {

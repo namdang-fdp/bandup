@@ -21,6 +21,7 @@ import com.bandup.modules.practice.speaking.dto.request.ListSpeakingRequest;
 import com.bandup.modules.practice.speaking.dto.request.StartSpeakingRequest;
 import com.bandup.modules.practice.speaking.dto.response.ExaminerResponse;
 import com.bandup.modules.practice.speaking.dto.response.RoomTicketResponse;
+import com.bandup.modules.practice.speaking.dto.response.SpeakingQueueResponse;
 import com.bandup.modules.practice.speaking.dto.response.SpeakingSessionResponse;
 import com.bandup.modules.practice.speaking.dto.response.SpeakingSummaryResponse;
 import com.bandup.modules.practice.speaking.entity.Examiner;
@@ -40,6 +41,7 @@ import com.bandup.modules.practice.speaking.repository.SpeakingAnswerRepository;
 import com.bandup.modules.practice.speaking.repository.SpeakingSessionRepository;
 import com.bandup.modules.practice.speaking.service.ExaminerService;
 import com.bandup.modules.practice.speaking.service.SpeakingGradingService;
+import com.bandup.modules.practice.speaking.service.SpeakingQueueService;
 import com.bandup.modules.practice.speaking.service.SpeakingRoomService;
 import com.bandup.modules.practice.speaking.service.SpeakingService;
 import com.bandup.modules.practice.speaking.service.VoiceService;
@@ -60,6 +62,7 @@ import java.time.Instant;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
 
 @Service
@@ -83,6 +86,7 @@ public class SpeakingServiceImpl implements SpeakingService {
     SpeakingGradingService gradings;
     ExaminerService examiners;
     SpeakingRoomService room;
+    SpeakingQueueService queue;
     ContentApi content;
     BillingApi billing;
     IdentityApi identity;
@@ -188,12 +192,45 @@ public class SpeakingServiceImpl implements SpeakingService {
 
     /** One room for each learner. A session that was never entered makes way. */
     private void leaveOpenOne(UUID userId) {
+        queue.lock();
         var open = sessions.findLockedByUserIdAndStatusIn(userId, OPEN).orElse(null);
         if (open == null) return;
         if (open.getStatus() == SpeakingStatus.LIVE)
             throw new ApiException(
                     SpeakingError.SPEAKING_RUNNING, Map.of("sessionId", open.getId()));
         room.end(open.getId(), EndReason.EXPIRED, null);
+    }
+
+    // Not @Transactional: whether the room is open may have to be asked elsewhere.
+    @Override
+    public SpeakingQueueResponse queue(UUID actorId, UUID sessionId, boolean usePass) {
+        limiter.check(TICKETS, actorId);
+        var asked = mine(actorId, sessionId);
+        checkSeal(asked);
+        requireNotEntered(asked);
+        requireSwitchedOn(actorId);
+        requireSpeech();
+        return transaction.execute(status -> {
+            queue.lock();
+            requireNotEntered(locked(actorId, sessionId));
+            queue.join(sessionId, actorId, Instant.now());
+            room.moveQueue(Instant.now());
+            if (usePass) {
+                // Only now, as a pass is no use to somebody who gets a place at once.
+                queue.usePass(sessionId);
+                room.moveQueue(Instant.now());
+            }
+            return Optional.ofNullable(queue.mine(actorId))
+                    .orElseThrow(() -> new ApiException(SpeakingError.SPEAKING_UNAVAILABLE, null));
+        });
+    }
+
+    /** Whoever is inside comes back with a ticket alone, even after a switch was turned. */
+    private static void requireNotEntered(SpeakingSession session) {
+        requireOpen(session);
+        if (session.getStatus() == SpeakingStatus.LIVE)
+            throw new ApiException(
+                    SpeakingError.SPEAKING_RUNNING, Map.of("sessionId", session.getId()));
     }
 
     // Not @Transactional: asking the auth service must not hold a DB connection.
@@ -212,8 +249,11 @@ public class SpeakingServiceImpl implements SpeakingService {
         String ticket = RoomTicketPolicy.create();
         var expiresAt = Instant.now().plus(RoomTicketPolicy.LIFETIME);
         transaction.executeWithoutResult(status -> {
+            queue.lock();
             var session = locked(actorId, sessionId);
             requireOpen(session);
+            if (session.getStatus() == SpeakingStatus.CREATED)
+                queue.keepPlace(sessionId, expiresAt);
             session.setTicketHash(RoomTicketPolicy.hash(ticket));
             session.setTicketExpiresAt(expiresAt);
             session.setLoginId(loginId);
@@ -245,6 +285,7 @@ public class SpeakingServiceImpl implements SpeakingService {
     @Override
     @Transactional
     public void cancel(UUID actorId, UUID sessionId) {
+        queue.lock();
         var session = locked(actorId, sessionId);
         // The room itself ends a session that somebody has entered.
         if (session.getStatus() == SpeakingStatus.CREATED)

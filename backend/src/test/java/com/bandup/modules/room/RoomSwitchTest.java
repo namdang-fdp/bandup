@@ -59,6 +59,22 @@ class RoomSwitchTest extends RoomTestBase {
     }
 
     @Test
+    void theSocketOpensWithoutRoomsButHearsNoneOfThem() {
+        String room = together("an", "binh");
+        var inside = visit("an", room);
+        level("ROOMS", "OFF");
+        assertThat(inside.await("removed").path("reason").asString()).isEqualTo("REFUSED");
+        var later = connect("binh").join("room:" + room);
+        later.await("refused");
+        assertThat(later.isOpen()).isTrue();
+
+        ok(delete("binh", "/rooms/connections"));
+        assertThat(later.awaitClose()).as("signed out").isEqualTo(4401);
+        assertThat(inside.isOpen()).isTrue();
+        assertThat(delete(null, "/rooms/connections").status()).isEqualTo(401);
+    }
+
+    @Test
     void whoeverMayNoLongerCallIsOutAtTheNextSweep() {
         String room = together("an", "binh");
         ok(post("an", "/rooms/" + room + "/call/seats", null));

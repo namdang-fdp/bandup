@@ -179,6 +179,7 @@ Xoá đề, bài viết, phòng của một người thì những gì người k
 | `practice.sentence_practice.user_id` | xoá | cả dòng và mọi thứ bên trong |
 | `practice.sentence_try.user_id` | xoá | cả dòng và mọi thứ bên trong |
 | `practice.speaking_answer.recording_key` | xoá | file |
+| `practice.speaking_queue.user_id` | xoá | cả dòng |
 | `practice.speaking_session.user_id` | xoá | cả dòng và mọi thứ bên trong |
 | `practice.clip` | bỏ mã | bản chép từ đề và bài nghe: nguồn bị xoá thì mất tên và lời, dòng ở lại vì kết quả luyện của người khác trỏ tới |
 | `practice.placement_paper.chosen_by` | bỏ mã | đề xếp trình độ vẫn dùng |
@@ -190,6 +191,8 @@ Xoá đề, bài viết, phòng của một người thì những gì người k
 | `practice.clip.source_id` | không phải người | mã kỹ thuật |
 | `practice.placement_paper.test_id` | không phải người | mã đề |
 | `practice.speaking_answer.question_id` | không phải người | mã câu hỏi |
+| `practice.speaking_queue.pass_id` | không phải người | mã lần giữ vé nhanh |
+| `practice.speaking_queue_gate` | không phải người | một dòng để khoá |
 | `practice.speaking_session.login_id` | không phải người | mã phiên đăng nhập, đi theo buổi nói |
 | `practice.speaking_session.test_id` | không phải người | mã đề |
 | `practice.voice_sample` | không phải người | dữ liệu tham chiếu |
