@@ -397,7 +397,7 @@ class MonitorTest {
         assertThat(free.path("speechSeconds").asLong()).isEqualTo(7200);
         assertThat(free.path("speechSecondsFree").asLong()).isEqualTo(7200);
         assertThat(free.path("speechPaidUsd").asDouble(-1)).isZero();
-        assertThat(free.path("speechPaidCapUsd").asDouble()).isEqualTo(10);
+        assertThat(free.path("speechPaidCapUsd").asDouble()).isEqualTo(25);
         when(ai.usage(any(), any(), any())).thenThrow(new AiUnavailableException("HTTP_502"));
         assertThat(api.send("GET", "/admin/ai/usage" + window(TODAY, TODAY), "admin", null).error())
                 .isEqualTo("AI_COSTS_UNAVAILABLE");
@@ -474,6 +474,7 @@ class MonitorTest {
     @Test
     void eachLimitOfThePaidSpeechKeyIsToldOnce() {
         String month = TODAY.toString().substring(0, 7);
+        paidLimit("SPEECH_PAID_USD", 10);
         try {
             spoken("6.99");
             watch.watch();
@@ -495,6 +496,12 @@ class MonitorTest {
             verify(discord, times(1)).send(contains("10 USD (10.20 / 10.00 USD)"), anyString());
             assertThat(admin("/ai/free-tier").path("speechPaidUsd").asDouble()).isEqualTo(10.2);
 
+            paidLimit("SPEECH_PAID_USD", 25);
+            spoken("15");
+            watch.watch();
+            watch.watch();
+            verify(discord, times(1)).send(contains("15 USD (15.00 / 25.00 USD)"), anyString());
+
             paidLimit("SPEECH_PAID_USD", 12);
             spoken("12");
             watch.watch();
@@ -504,7 +511,7 @@ class MonitorTest {
             watch.watch();
             assertThat(open("SPEECH_MONEY")).isEmpty();
         } finally {
-            paidLimit("SPEECH_PAID_USD", 10);
+            paidLimit("SPEECH_PAID_USD", 25);
         }
     }
 

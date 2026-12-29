@@ -117,6 +117,7 @@ public abstract class CatalogApiTestBase {
         limit("SPEECH_HOURS", 2);
         limit("SPEECH_PAID_USD", 10);
         limit("SPEECH_PAID_SHADOWING_USD", 7);
+        limit("SPEECH_PAID_FREE_USD", 10);
         jdbc.update("DELETE FROM identity.user_role");
         jdbc.update("DELETE FROM identity.learner_profile");
         jdbc.update("DELETE FROM identity.app_user");
