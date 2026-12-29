@@ -20,6 +20,8 @@ export type Placement = Schemas['PlacementResponse'];
 export type PlacementPart = Schemas['PlacementPart'];
 export type FlagReason = Schemas['FlagTestRequest']['reason'];
 export type AnswerItem = Schemas['AnswerItemRequest'];
+export type SectionMarks = Schemas['SectionMarksResponse'];
+export type SaveMarks = Schemas['SaveMarksRequest'];
 
 export type TestFilter = NonNullable<
     paths['/api/v1/tests']['get']['parameters']['query']
@@ -88,6 +90,19 @@ export const saveAnswers = (id: string, answers: AnswerItem[]) =>
             `${at(id)}/answers`,
             { answers },
             { timeout: 30_000 },
+        )
+        .then(unwrap);
+
+/** What the learner left on each part, also of a mock exam. Fails while its test is an exam. */
+export const getMarks = (id: string) =>
+    apiClient.get<{ data: SectionMarks[] }>(`${at(id)}/marks`).then(unwrap);
+
+/** Replaces the marks of one part. MARKS_CHANGED holds newer ones from another device. */
+export const saveMarks = (id: string, sectionId: string, body: SaveMarks) =>
+    apiClient
+        .put<{ data: SectionMarks }>(
+            `${at(id)}/sections/${encodeURIComponent(sectionId)}/marks`,
+            body,
         )
         .then(unwrap);
 
