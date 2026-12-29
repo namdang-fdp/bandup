@@ -160,7 +160,7 @@ class ApiContractTest {
     void brunoMatchesOpenApi() throws Exception {
         var request =
                 Pattern.compile(
-                        "^(get|post|put|delete) \\{\\s+url: http://localhost:3000(/api/v1/[^\\s?]+)",
+                        "^(get|post|put|patch|delete) \\{\\s+url: http://localhost:3000(/api/v1/[^\\s?]+)",
                         Pattern.MULTILINE);
         var bruno = new TreeSet<String>();
         try (var files = Files.walk(Path.of("../bruno"))) {
