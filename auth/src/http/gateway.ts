@@ -5,6 +5,7 @@ import { constantTimeEqual } from "better-auth/crypto";
 import type { Pool } from "pg";
 import type { Config, Send } from "../auth";
 import { administer, refusals } from "../admin/internal";
+import { erase } from "../admin/erase";
 import { devices, people, refusedSignIns } from "../admin/people";
 import { audit, identify, record } from "../audit";
 import { planEnding } from "../email/plan-ending";
@@ -205,7 +206,7 @@ export function gateway(
       );
     }
   }
-  /** Something to read for the administrators' pages. */
+  /** Answers with what it found or did. */
   async function internalAnswer(
     req: Request,
     answer: (pool: Pool, input: unknown) => Promise<object>,
@@ -268,6 +269,10 @@ export function gateway(
       return internalSession(req);
     if (url.pathname === "/internal/admin" && req.method === "POST")
       return internalAdmin(req);
+    if (url.pathname === "/internal/erase" && req.method === "POST")
+      return internalAnswer(req, (pool, input) =>
+        erase(pool, send, c.secret, input),
+      );
     if (url.pathname === "/internal/reminder" && req.method === "POST")
       return internalMail(req, remind);
     if (url.pathname === "/internal/plan-ending" && req.method === "POST")

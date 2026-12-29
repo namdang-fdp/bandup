@@ -14,6 +14,7 @@ import org.springframework.web.client.RestClient;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 
+import java.time.Duration;
 import java.time.Instant;
 import java.util.Arrays;
 import java.util.Collection;
@@ -28,6 +29,9 @@ import com.fasterxml.jackson.annotation.JsonInclude;
 @RequiredArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class BetterAuthAdapter {
+    /** Until the last mail is out: afterwards nobody knows the address any more. */
+    private static final Duration LAST_MAIL = Duration.ofSeconds(60);
+
     /** subject is null when Better Auth does not accept the session. */
     public record Result(
             String subject,
@@ -258,10 +262,13 @@ public class BetterAuthAdapter {
     }
 
     private JsonNode answer(String path, Object body) {
+        return answer(betterAuthClient, path, body);
+    }
+
+    private JsonNode answer(RestClient client, String path, Object body) {
         String key = properties.serviceKey();
         if (key.isBlank()) throw new IllegalStateException();
-        return betterAuthClient
-                .post()
+        return client.post()
                 .uri(path)
                 .header("X-Auth-Service", key)
                 .contentType(MediaType.APPLICATION_JSON)
@@ -284,6 +291,26 @@ public class BetterAuthAdapter {
     /** As {@link #remind}. */
     public boolean planEnding(PlanEndingMail mail) {
         return mail("/internal/plan-ending", mail);
+    }
+
+    /**
+     * Deletes the account with its sessions and ways to sign in. The person gets a last mail first,
+     * unless they had it before. True as well when it is gone already.
+     *
+     * @param id of the deletion; stops the mail service from delivering the mail twice
+     */
+    public void erase(UUID id, String subject, String locale, boolean silent) {
+        var patient =
+                betterAuthClient
+                        .mutate()
+                        .requestFactory(BetterAuthConfiguration.requests(LAST_MAIL))
+                        .build();
+        var gone =
+                answer(
+                        patient,
+                        "/internal/erase",
+                        Map.of("id", id, "subject", subject, "locale", locale, "silent", silent));
+        if (!gone.path("erased").asBoolean(false)) throw new IllegalStateException();
     }
 
     private boolean mail(String path, Object mail) {
