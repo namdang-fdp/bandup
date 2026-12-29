@@ -19,6 +19,9 @@ abstract class AlleyTestBase extends RoomTestBase {
         level("CALLS", "EVERYONE");
         level("ALLEY", "EVERYONE");
         jdbc.update("DELETE FROM control.feature_person");
+        jdbc.update("DELETE FROM room.alley_choice");
+        jdbc.update("DELETE FROM engagement.daily_activity");
+        jdbc.update("DELETE FROM engagement.league_member");
     }
 
     @AfterEach

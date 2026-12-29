@@ -18,3 +18,10 @@ CREATE TABLE room.alley_gate (
 );
 
 INSERT INTO room.alley_gate (id) VALUES (1);
+
+-- Who wants to be seen by name only. No row means everything is shown.
+CREATE TABLE room.alley_choice (
+  user_id uuid NOT NULL,
+  name_only boolean NOT NULL,
+  CONSTRAINT pk_alley_choice PRIMARY KEY (user_id)
+);

@@ -42,6 +42,7 @@ public class RoomErasureServiceImpl implements PersonalData {
                     delete("call_minutes", "user_id = :user"),
                     delete("call_hidden", "user_id = :user OR hidden_id = :user"),
                     delete("call_lock", "user_id = :user"),
+                    delete("alley_choice", "user_id = :user"),
                     anonymise("call_lock", "locked_by"),
                     delete("plan_reminder", "user_id = :user"),
                     delete("plan_score", "user_id = :user"),

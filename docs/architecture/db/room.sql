@@ -19,6 +19,11 @@ CREATE TABLE room.alley_gate (
   id  int PRIMARY KEY CHECK (id = 1)
 );
 
+CREATE TABLE room.alley_choice (
+  user_id    uuid PRIMARY KEY,
+  name_only  boolean NOT NULL       -- the others see no streak, division, plan or link
+);
+
 CREATE TABLE room.room_member (
   id            uuid PRIMARY KEY,
   room_id       uuid NOT NULL REFERENCES room.room(id),

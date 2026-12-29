@@ -859,7 +859,7 @@ export interface paths {
          * List the people chosen for a feature
          * @description The latest first, those whose time ran out included.
          */
-        get: operations["people_1"];
+        get: operations["people_2"];
         put?: never;
         post?: never;
         delete?: never;
@@ -880,7 +880,7 @@ export interface paths {
          * Choose a person for a feature
          * @description Or change the end and the note. The user id is not checked.
          */
-        put: operations["choose_1"];
+        put: operations["choose_2"];
         post?: never;
         /**
          * Take a person off the list
@@ -2170,6 +2170,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/alleys/choice": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Show the name only, or everything again
+         * @description Kept for the next time, too.
+         */
+        put: operations["choose_1"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/alleys/enter": {
         parameters: {
             query?: never;
@@ -2184,6 +2204,26 @@ export interface paths {
          * @description One with a friend in it, else the fullest with a place left, else a new one. Never one with somebody a block stands between. Whoever is in one stays there; the page that entered last has the learner, and older ones hear alley-visit.
          */
         post: operations["enter_1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/alleys/{alleyId}/people": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List the people in the alley
+         * @description For who is in it, the reader included. People a block stands between are left out. Ask again when alley:{alleyId} says that people changed.
+         */
+        get: operations["people_1"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -6795,6 +6835,31 @@ export interface components {
             /** @description Whether Discord took it */
             told: boolean;
         };
+        AlleyChoiceRequest: {
+            nameOnly: boolean;
+        };
+        AlleyPersonResponse: {
+            displayName: string;
+            /** @description BRONZE, SILVER or GOLD; null outside the league */
+            division: string | null;
+            friend: boolean;
+            /** @description Of their public page */
+            handle: string | null;
+            me: boolean;
+            /** @description The reader does not want to hear them */
+            muted: boolean;
+            /** @description They show nothing but their name, by choice or because their page is hidden; the four below are null then */
+            nameOnly: boolean;
+            /** @description Of a running plan */
+            planCode: string | null;
+            /**
+             * Format: int32
+             * @description Days in a row
+             */
+            streak: number | null;
+            /** Format: uuid */
+            userId: string;
+        };
         AlleyVisitResponse: {
             /** @description Whether people can hear each other */
             calls: boolean;
@@ -7144,6 +7209,12 @@ export interface components {
         };
         ApiResponseListAlertResponse: {
             data?: components["schemas"]["AlertResponse"][];
+            error?: components["schemas"]["ApiError"];
+            meta?: unknown;
+            success?: boolean;
+        };
+        ApiResponseListAlleyPersonResponse: {
+            data?: components["schemas"]["AlleyPersonResponse"][];
             error?: components["schemas"]["ApiError"];
             meta?: unknown;
             success?: boolean;
@@ -15740,7 +15811,7 @@ export interface operations {
             };
         };
     };
-    people_1: {
+    people_2: {
         parameters: {
             query?: never;
             header?: never;
@@ -15789,7 +15860,7 @@ export interface operations {
             };
         };
     };
-    choose_1: {
+    choose_2: {
         parameters: {
             query?: never;
             header?: never;
@@ -20406,6 +20477,57 @@ export interface operations {
             };
         };
     };
+    choose_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AlleyChoiceRequest"];
+            };
+        };
+        responses: {
+            /** @description Everybody in the alley sees it at once */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseVoid"];
+                };
+            };
+            /** @description Invalid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseVoid"];
+                };
+            };
+            /** @description The alley is switched off, or a write with a wrong Origin or CSRF token */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseVoid"];
+                };
+            };
+            /** @description RATE_LIMITED with details.retryAfterSeconds */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseVoid"];
+                };
+            };
+        };
+    };
     enter_1: {
         parameters: {
             query?: never;
@@ -20449,6 +20571,64 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["ApiResponseAlleyVisitResponse"];
+                };
+            };
+        };
+    };
+    people_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                alleyId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Everybody the reader may see */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListAlleyPersonResponse"];
+                };
+            };
+            /** @description Invalid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListAlleyPersonResponse"];
+                };
+            };
+            /** @description The alley is switched off, or a write with a wrong Origin or CSRF token */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListAlleyPersonResponse"];
+                };
+            };
+            /** @description Not in this alley */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListAlleyPersonResponse"];
+                };
+            };
+            /** @description RATE_LIMITED with details.retryAfterSeconds */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListAlleyPersonResponse"];
                 };
             };
         };

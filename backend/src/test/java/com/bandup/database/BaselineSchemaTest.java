@@ -30,7 +30,7 @@ class BaselineSchemaTest {
                     Map.entry("vocabulary", 12),
                     Map.entry("analytics", 7),
                     Map.entry("engagement", 14),
-                    Map.entry("room", 23),
+                    Map.entry("room", 24),
                     Map.entry("community", 16),
                     Map.entry("monitor", 6));
 
@@ -59,7 +59,7 @@ class BaselineSchemaTest {
                                         r -> (String) r.get("s"),
                                         r -> ((Number) r.get("n")).intValue()));
         assertThat(perSchema).isEqualTo(TABLES);
-        assertThat(perSchema.values().stream().mapToInt(Integer::intValue).sum()).isEqualTo(147);
+        assertThat(perSchema.values().stream().mapToInt(Integer::intValue).sum()).isEqualTo(148);
     }
 
     @Test

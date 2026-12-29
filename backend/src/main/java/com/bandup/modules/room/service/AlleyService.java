@@ -1,8 +1,10 @@
 package com.bandup.modules.room.service;
 
+import com.bandup.modules.room.dto.response.AlleyPersonResponse;
 import com.bandup.modules.room.dto.response.AlleyVisitResponse;
 
 import java.time.Instant;
+import java.util.List;
 import java.util.UUID;
 
 /** Who is in which alley. Being in one lasts as long as the page, and nobody is in two. */
@@ -15,6 +17,12 @@ public interface AlleyService {
 
     /** By the page that has the learner. Fine to repeat, and nothing for an older page. */
     void leave(UUID actorId, UUID roomId, UUID visitId);
+
+    /** Everybody in the alley the reader is in, but for those a block keeps from them. */
+    List<AlleyPersonResponse> people(UUID actorId, UUID roomId);
+
+    /** Whether the others see more than the name. Kept for the next time. */
+    void choose(UUID actorId, boolean nameOnly);
 
     /** Whether this page has the learner. After a restart the first one that asks does. */
     boolean holds(UUID userId, UUID visitId);

@@ -3737,7 +3737,7 @@
     "/api/v1/admin/features/{feature}/people" : {
       "get" : {
         "description" : "The latest first, those whose time ran out included.",
-        "operationId" : "people_1",
+        "operationId" : "people_2",
         "parameters" : [ {
           "in" : "path",
           "name" : "feature",
@@ -3859,7 +3859,7 @@
       },
       "put" : {
         "description" : "Or change the end and the note. The user id is not checked.",
-        "operationId" : "choose_1",
+        "operationId" : "choose_2",
         "parameters" : [ {
           "in" : "path",
           "name" : "feature",
@@ -9550,6 +9550,66 @@
         "tags" : [ "Admin users" ]
       }
     },
+    "/api/v1/alleys/choice" : {
+      "put" : {
+        "description" : "Kept for the next time, too.",
+        "operationId" : "choose_1",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/AlleyChoiceRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            },
+            "description" : "Everybody in the alley sees it at once"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            },
+            "description" : "The alley is switched off, or a write with a wrong Origin or CSRF token"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
+          }
+        },
+        "summary" : "Show the name only, or everything again",
+        "tags" : [ "Alley" ]
+      }
+    },
     "/api/v1/alleys/enter" : {
       "post" : {
         "description" : "One with a friend in it, else the fullest with a place left, else a new one. Never one with somebody a block stands between. Whoever is in one stays there; the page that entered last has the learner, and older ones hear alley-visit.",
@@ -9597,6 +9657,75 @@
           }
         },
         "summary" : "Enter an alley",
+        "tags" : [ "Alley" ]
+      }
+    },
+    "/api/v1/alleys/{alleyId}/people" : {
+      "get" : {
+        "description" : "For who is in it, the reader included. People a block stands between are left out. Ask again when alley:{alleyId} says that people changed.",
+        "operationId" : "people_1",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "alleyId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListAlleyPersonResponse"
+                }
+              }
+            },
+            "description" : "Everybody the reader may see"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListAlleyPersonResponse"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListAlleyPersonResponse"
+                }
+              }
+            },
+            "description" : "The alley is switched off, or a write with a wrong Origin or CSRF token"
+          },
+          "404" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListAlleyPersonResponse"
+                }
+              }
+            },
+            "description" : "Not in this alley"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListAlleyPersonResponse"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
+          }
+        },
+        "summary" : "List the people in the alley",
         "tags" : [ "Alley" ]
       }
     },
@@ -29611,6 +29740,59 @@
         },
         "required" : [ "closedAt", "detail", "id", "kind", "openedAt", "subject", "told" ]
       },
+      "AlleyChoiceRequest" : {
+        "type" : "object",
+        "properties" : {
+          "nameOnly" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "nameOnly" ]
+      },
+      "AlleyPersonResponse" : {
+        "type" : "object",
+        "properties" : {
+          "displayName" : {
+            "type" : "string"
+          },
+          "division" : {
+            "type" : [ "string", "null" ],
+            "description" : "BRONZE, SILVER or GOLD; null outside the league"
+          },
+          "friend" : {
+            "type" : "boolean"
+          },
+          "handle" : {
+            "type" : [ "string", "null" ],
+            "description" : "Of their public page"
+          },
+          "me" : {
+            "type" : "boolean"
+          },
+          "muted" : {
+            "type" : "boolean",
+            "description" : "The reader does not want to hear them"
+          },
+          "nameOnly" : {
+            "type" : "boolean",
+            "description" : "They show nothing but their name, by choice or because their page is hidden; the four below are null then"
+          },
+          "planCode" : {
+            "type" : [ "string", "null" ],
+            "description" : "Of a running plan"
+          },
+          "streak" : {
+            "type" : [ "integer", "null" ],
+            "format" : "int32",
+            "description" : "Days in a row"
+          },
+          "userId" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        },
+        "required" : [ "displayName", "division", "friend", "handle", "me", "muted", "nameOnly", "planCode", "streak", "userId" ]
+      },
       "AlleyVisitResponse" : {
         "type" : "object",
         "properties" : {
@@ -30486,6 +30668,24 @@
             "type" : "array",
             "items" : {
               "$ref" : "#/components/schemas/AlertResponse"
+            }
+          },
+          "error" : {
+            "$ref" : "#/components/schemas/ApiError"
+          },
+          "meta" : { },
+          "success" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "ApiResponseListAlleyPersonResponse" : {
+        "type" : "object",
+        "properties" : {
+          "data" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/AlleyPersonResponse"
             }
           },
           "error" : {

@@ -1,9 +1,16 @@
 package com.bandup.modules.room.service.impl;
 
+import com.bandup.common.exception.ApiException;
+import com.bandup.common.exception.CommonError;
+import com.bandup.common.standing.LearnerStandings;
 import com.bandup.infrastructure.ratelimit.RateLimit;
 import com.bandup.infrastructure.ratelimit.RateLimiter;
+import com.bandup.modules.billing.api.BillingApi;
 import com.bandup.modules.community.api.CommunityApi;
+import com.bandup.modules.identity.api.IdentityApi;
+import com.bandup.modules.room.dto.response.AlleyPersonResponse;
 import com.bandup.modules.room.dto.response.AlleyVisitResponse;
+import com.bandup.modules.room.entity.AlleyChoice;
 import com.bandup.modules.room.entity.AlleyGate;
 import com.bandup.modules.room.entity.Room;
 import com.bandup.modules.room.entity.RoomMember;
@@ -16,7 +23,9 @@ import com.bandup.modules.room.enumType.RoomStatus;
 import com.bandup.modules.room.policy.AlleyPolicy;
 import com.bandup.modules.room.policy.RoomCodePolicy;
 import com.bandup.modules.room.policy.RoomSwitchPolicy;
+import com.bandup.modules.room.repository.AlleyChoiceRepository;
 import com.bandup.modules.room.repository.AlleyGateRepository;
+import com.bandup.modules.room.repository.CallHiddenRepository;
 import com.bandup.modules.room.repository.RoomBanRepository;
 import com.bandup.modules.room.repository.RoomMemberRepository;
 import com.bandup.modules.room.repository.RoomRepository;
@@ -34,6 +43,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
 import java.util.Collections;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -57,7 +67,12 @@ public class AlleyServiceImpl implements AlleyService {
     CallExitService calls;
     RoomLiveService live;
     AlleyWalkService walks;
+    AlleyChoiceRepository choices;
+    CallHiddenRepository hidden;
     CommunityApi community;
+    IdentityApi identity;
+    LearnerStandings learners;
+    BillingApi billing;
     RoomSwitchPolicy switches;
     AlleyPolicy policy;
     RateLimiter limiter;
@@ -124,6 +139,56 @@ public class AlleyServiceImpl implements AlleyService {
         var stay = stay(strolling(), actorId);
         if (stay == null || !stay.getRoomId().equals(roomId)) return;
         end(stay, "LEFT", Instant.now());
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<AlleyPersonResponse> people(UUID actorId, UUID roomId) {
+        if (!members.isActive(roomId, actorId, RoomKind.ALLEY))
+            throw new ApiException(CommonError.NOT_FOUND, null);
+        var blocked = community.blocked(actorId);
+        var ids =
+                members.findActive(roomId).stream()
+                        .map(RoomMember::getUserId)
+                        .filter(id -> !blocked.contains(id))
+                        .toList();
+        var cards = identity.learnerCards(ids);
+        var nameOnly = new HashSet<>(choices.findNameOnly(ids));
+        cards.values().stream().filter(card -> !card.visible()).forEach(c -> nameOnly.add(c.id()));
+        var shown = ids.stream().filter(id -> !nameOnly.contains(id)).toList();
+        var standings = learners.standings(shown);
+        var plans = billing.plans(shown);
+        var friends = community.friends(actorId);
+        var muted = hidden.findHidden(actorId);
+        return ids.stream()
+                .filter(cards::containsKey)
+                .map(id -> {
+                    var standing = standings.get(id);
+                    boolean less = standing == null;
+                    return new AlleyPersonResponse(
+                            id,
+                            cards.get(id).displayName(),
+                            id.equals(actorId),
+                            less,
+                            less ? null : cards.get(id).handle(),
+                            less ? null : standing.streak(),
+                            less ? null : standing.division(),
+                            plans.get(id),
+                            friends.contains(id),
+                            muted.contains(id));
+                })
+                .toList();
+    }
+
+    @Override
+    @Transactional
+    public void choose(UUID actorId, boolean nameOnly) {
+        lock();
+        var choice = choices.findById(actorId).orElseGet(() -> new AlleyChoice(actorId));
+        choice.setNameOnly(nameOnly);
+        choices.save(choice);
+        var stay = stay(strolling(), actorId);
+        if (stay != null) live.changed(stay.getRoomId(), RoomPart.PEOPLE);
     }
 
     @Override

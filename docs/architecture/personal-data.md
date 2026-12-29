@@ -281,6 +281,7 @@ Xoá đề, bài viết, phòng của một người thì những gì người k
 
 | Cột hoặc bảng | Cách | Lý do |
 |---|---|---|
+| `room.alley_choice.user_id` | xoá | cả dòng |
 | `room.call_hidden.hidden_id` | xoá | cả dòng |
 | `room.call_hidden.user_id` | xoá | cả dòng |
 | `room.call_lock.user_id` | xoá | cả dòng |
