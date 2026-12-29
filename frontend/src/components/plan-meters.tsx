@@ -11,6 +11,7 @@ const stickers = {
     AI_WRITING_GRADING: 'paper',
     AI_SPEAKING_LIVE: 'voice',
     AI_SPEAKING_TRIAL: 'voice',
+    SPEAKING_FAST_PASS: 'voice',
     AI_TEST_IMPORT: 'target',
 } as const;
 
@@ -90,7 +91,9 @@ export function PlanMeters({
 export const leastLeft = (features: Features) => {
     const shares = shownFeatures(features)
         .filter(
-            ({ status, quota, resetsAt }) =>
+            ({ feature, status, quota, resetsAt }) =>
+                // Passes only shorten a wait: without them everything still works.
+                feature !== 'SPEAKING_FAST_PASS' &&
                 (status === 'AVAILABLE' || status === 'EXHAUSTED') &&
                 quota > 0 &&
                 resetsAt,
