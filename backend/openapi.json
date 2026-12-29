@@ -21927,7 +21927,7 @@
     },
     "/api/v1/rooms/connections" : {
       "delete" : {
-        "description" : "Called right before signing out, which the auth service handles alone.",
+        "description" : "Called right before signing out, which the auth service handles alone. Works while rooms are off, because sockets serve more than rooms.",
         "operationId" : "disconnect",
         "responses" : {
           "200" : {

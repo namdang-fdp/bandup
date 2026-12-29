@@ -36,6 +36,7 @@ import java.util.UUID;
 /**
  * GET /api/v1/socket. SessionFilter has already turned the cookie into a user or refused the
  * request, so the handshake only adds the Origin check that browsers do not make for sockets.
+ * Anybody with a session may connect; what they hear is decided by the channel of each topic.
  */
 @Configuration
 @EnableWebSocket
@@ -47,7 +48,6 @@ public class RealtimeConfiguration implements WebSocketConfigurer {
     private static final long SEND_TIMEOUT_MILLIS = 5_000;
 
     RealtimeHub hub;
-    RealtimeDoor door;
 
     @NonFinal
     @Value("${APP_URL:http://localhost:3000}")
@@ -57,10 +57,10 @@ public class RealtimeConfiguration implements WebSocketConfigurer {
     public void registerWebSocketHandlers(WebSocketHandlerRegistry registry) {
         registry.addHandler(new Handler(hub), ApiConfiguration.V1 + "/socket")
                 .setAllowedOrigins(origin)
-                .addInterceptors(new Handshake(door, origin));
+                .addInterceptors(new Handshake(origin));
     }
 
-    private record Handshake(RealtimeDoor door, String origin) implements HandshakeInterceptor {
+    private record Handshake(String origin) implements HandshakeInterceptor {
         @Override
         public boolean beforeHandshake(
                 ServerHttpRequest request,
@@ -71,8 +71,7 @@ public class RealtimeConfiguration implements WebSocketConfigurer {
             if (origin.equals(request.getHeaders().getOrigin())
                     && SecurityContextHolder.getContext().getAuthentication()
                             instanceof UsernamePasswordAuthenticationToken session
-                    && session.getPrincipal() instanceof SessionAuthenticator.Principal user
-                    && door.open(user.id())) {
+                    && session.getPrincipal() instanceof SessionAuthenticator.Principal user) {
                 attributes.put("user", user.id());
                 attributes.put("cookie", session.getCredentials());
                 return true;

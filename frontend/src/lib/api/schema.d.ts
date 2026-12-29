@@ -5079,7 +5079,7 @@ export interface paths {
         post?: never;
         /**
          * Close the sockets of this session
-         * @description Called right before signing out, which the auth service handles alone.
+         * @description Called right before signing out, which the auth service handles alone. Works while rooms are off, because sockets serve more than rooms.
          */
         delete: operations["disconnect"];
         options?: never;
