@@ -139,7 +139,7 @@ export interface paths {
          * List alerts
          * @description Those that go on first, then the latest. meta holds page, size, total.
          */
-        get: operations["list_28"];
+        get: operations["list_29"];
         put?: never;
         post?: never;
         delete?: never;
@@ -395,7 +395,7 @@ export interface paths {
          * List submitted, public and removed articles
          * @description What waits longest comes first, then the last changed.
          */
-        get: operations["list_27"];
+        get: operations["list_28"];
         put?: never;
         post?: never;
         delete?: never;
@@ -535,7 +535,7 @@ export interface paths {
          * List open reports
          * @description Oldest first, with what they are about.
          */
-        get: operations["list_26"];
+        get: operations["list_27"];
         put?: never;
         post?: never;
         delete?: never;
@@ -659,7 +659,7 @@ export interface paths {
          * List open reports about decks
          * @description COPYRIGHT and INAPPROPRIATE first, then the oldest. Says nowhere who sent them. meta holds page, size, total.
          */
-        get: operations["list_25"];
+        get: operations["list_26"];
         put?: never;
         post?: never;
         delete?: never;
@@ -719,7 +719,7 @@ export interface paths {
          * List decks that wait for a review
          * @description Oldest first. meta holds page, size, total.
          */
-        get: operations["list_24"];
+        get: operations["list_25"];
         put?: never;
         post?: never;
         delete?: never;
@@ -903,7 +903,7 @@ export interface paths {
          * List open reports
          * @description COPYRIGHT and INAPPROPRIATE first, then the oldest. Says nowhere who sent them. meta holds page, size, total.
          */
-        get: operations["list_23"];
+        get: operations["list_24"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1043,7 +1043,7 @@ export interface paths {
          * List packages that ask for a review
          * @description Newest first, also those that are done. meta holds page, size, total.
          */
-        get: operations["list_22"];
+        get: operations["list_23"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1331,7 +1331,7 @@ export interface paths {
          * Search accounts
          * @description The newest first, with address, plan and last visit. meta holds page, size, total.
          */
-        get: operations["list_21"];
+        get: operations["list_22"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1540,7 +1540,7 @@ export interface paths {
          * Change limits
          * @description All together or none. What is left out stays as it is.
          */
-        put: operations["save_5"];
+        put: operations["save_6"];
         post?: never;
         delete?: never;
         options?: never;
@@ -1636,7 +1636,7 @@ export interface paths {
          * List submitted tests
          * @description Every test but drafts, newest first. meta holds page, size, total.
          */
-        get: operations["list_20"];
+        get: operations["list_21"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1973,7 +1973,7 @@ export interface paths {
          * List users
          * @description Newest first. meta holds page, size, total.
          */
-        get: operations["list_19"];
+        get: operations["list_20"];
         put?: never;
         post?: never;
         delete?: never;
@@ -2242,7 +2242,7 @@ export interface paths {
          * Save answers
          * @description Replaces the answers that are sent and keeps the others. Saves all of them or none. Needs Origin and X-XSRF-TOKEN.
          */
-        put: operations["save_4"];
+        put: operations["save_5"];
         post?: never;
         delete?: never;
         options?: never;
@@ -2290,6 +2290,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/attempts/{attemptId}/marks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read my marks
+         * @description Highlights, notes, scratch pad, options that were ruled out and words, for every part. Also after submitting. Mock exams have the same id here.
+         */
+        get: operations["list_19"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/attempts/{attemptId}/paper": {
         parameters: {
             query?: never;
@@ -2323,6 +2343,26 @@ export interface paths {
          */
         get: operations["result_1"];
         put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/attempts/{attemptId}/sections/{sectionId}/marks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Save my marks
+         * @description Replaces all marks of one reading part while it takes answers. A mock exam takes no words. Needs Origin and X-XSRF-TOKEN.
+         */
+        put: operations["save_4"];
         post?: never;
         delete?: never;
         options?: never;
@@ -3339,7 +3379,7 @@ export interface paths {
          * Save a missing word as a card
          * @description Into the deck that got the last one, or a new deck. Safe to repeat. Needs Origin and X-XSRF-TOKEN.
          */
-        post: operations["save_6"];
+        post: operations["save_7"];
         delete?: never;
         options?: never;
         head?: never;
@@ -7094,6 +7134,12 @@ export interface components {
             meta?: unknown;
             success?: boolean;
         };
+        ApiResponseListSectionMarksResponse: {
+            data?: components["schemas"]["SectionMarksResponse"][];
+            error?: components["schemas"]["ApiError"];
+            meta?: unknown;
+            success?: boolean;
+        };
         ApiResponseListSettingResponse: {
             data?: components["schemas"]["SettingResponse"][];
             error?: components["schemas"]["ApiError"];
@@ -7442,6 +7488,12 @@ export interface components {
             meta?: unknown;
             success?: boolean;
         };
+        ApiResponseSectionMarksResponse: {
+            data?: components["schemas"]["SectionMarksResponse"];
+            error?: components["schemas"]["ApiError"];
+            meta?: unknown;
+            success?: boolean;
+        };
         ApiResponseSentPackageResponse: {
             data?: components["schemas"]["SentPackageResponse"];
             error?: components["schemas"]["ApiError"];
@@ -7706,6 +7758,13 @@ export interface components {
             /** @enum {string} */
             type: "ATTEMPT_OPEN" | "TAB_HIDDEN" | "TAB_VISIBLE" | "PART_OPEN" | "QUESTION_VIEW" | "ANSWER_CHANGE" | "QUESTION_FLAG" | "AUDIO_PLAY" | "AUDIO_PAUSE" | "AUDIO_SEEK" | "AUDIO_RATE" | "WRITING_DRAFT" | "WRITING_PAUSE";
         };
+        /** @description From start up to and without end, in the text without its Markdown */
+        AttemptEvidence: {
+            /** Format: int32 */
+            end: number;
+            /** Format: int32 */
+            start: number;
+        };
         AttemptFlagResponse: {
             /** Format: date-time */
             createdAt: string;
@@ -7758,6 +7817,8 @@ export interface components {
             choices: string[];
             /** @description Null when it is not graded */
             correct: boolean | null;
+            /** @description The sentences of the passage that hold the answer. Empty when nobody knows */
+            evidence: components["schemas"]["AttemptEvidence"][];
             explanationEn: string | null;
             explanationVi: string | null;
             /** @description Null unless AI was asked to grade this essay */
@@ -8800,6 +8861,28 @@ export interface components {
              */
             status: "OPEN" | "RESOLVED" | "DISMISSED";
         };
+        Highlight: {
+            /** @enum {string} */
+            color: "YELLOW" | "GREEN" | "PINK";
+            /** Format: int32 */
+            end: number;
+            note: string;
+            /** Format: int32 */
+            start: number;
+        };
+        /** @description Places count in the text of the passage without its Markdown */
+        HighlightRequest: {
+            /** @enum {string} */
+            color: "YELLOW" | "GREEN" | "PINK";
+            /**
+             * Format: int32
+             * @description The first place behind it
+             */
+            end: number;
+            note?: string;
+            /** Format: int32 */
+            start: number;
+        };
         IceServerResponse: {
             credential: string | null;
             urls: string[];
@@ -9092,6 +9175,19 @@ export interface components {
             /** @enum {string} */
             status: "DRAFT" | "IN_REVIEW" | "PUBLISHED" | "ARCHIVED";
             title: string;
+        };
+        MarkedWord: {
+            sentence: string;
+            /** Format: int32 */
+            start: number;
+            text: string;
+        };
+        MarkedWordRequest: {
+            /** @description The sentence the word was met in */
+            sentence: string;
+            /** Format: int32 */
+            start: number;
+            text: string;
         };
         MatchRecordResponse: {
             /**
@@ -10711,6 +10807,21 @@ export interface components {
             /** @example en-US-JennyNeural */
             voice: string;
         };
+        SaveMarksRequest: {
+            highlights?: components["schemas"]["HighlightRequest"][];
+            /**
+             * Format: int32
+             * @description The one these marks started from. 0 before the first save
+             */
+            revision: number;
+            scratch?: string;
+            /** @description Option keys that were ruled out, by question id */
+            struck?: {
+                [key: string]: string[];
+            };
+            /** @description Always empty in a mock exam */
+            words?: components["schemas"]["MarkedWordRequest"][];
+        };
         SaveMatchRecordRequest: {
             /**
              * Format: int32
@@ -10833,6 +10944,21 @@ export interface components {
         SdpRequest: {
             /** @description The browser's answer */
             sdp: string;
+        };
+        SectionMarksResponse: {
+            highlights: components["schemas"]["Highlight"][];
+            /**
+             * Format: int32
+             * @description Send it back with the next save. 0 when nothing was saved
+             */
+            revision: number;
+            scratch: string;
+            /** Format: uuid */
+            sectionId: string;
+            struck: {
+                [key: string]: string[];
+            };
+            words: components["schemas"]["MarkedWord"][];
         };
         SecurityActionRequest: {
             /** @enum {string} */
@@ -12644,7 +12770,7 @@ export interface operations {
             };
         };
     };
-    list_28: {
+    list_29: {
         parameters: {
             query?: {
                 page?: number;
@@ -13569,7 +13695,7 @@ export interface operations {
             };
         };
     };
-    list_27: {
+    list_28: {
         parameters: {
             query?: {
                 status?: "DRAFT" | "IN_REVIEW" | "PUBLISHED" | "REMOVED";
@@ -14064,7 +14190,7 @@ export interface operations {
             };
         };
     };
-    list_26: {
+    list_27: {
         parameters: {
             query?: {
                 /** @description First page is 0; default 0 */
@@ -14528,7 +14654,7 @@ export interface operations {
             };
         };
     };
-    list_25: {
+    list_26: {
         parameters: {
             query?: {
                 /** @description First page is 0; default 0 */
@@ -14723,7 +14849,7 @@ export interface operations {
             };
         };
     };
-    list_24: {
+    list_25: {
         parameters: {
             query?: {
                 /** @description First page is 0; default 0 */
@@ -15335,7 +15461,7 @@ export interface operations {
             };
         };
     };
-    list_23: {
+    list_24: {
         parameters: {
             query?: {
                 /** @description First page is 0; default 0 */
@@ -15773,7 +15899,7 @@ export interface operations {
             };
         };
     };
-    list_22: {
+    list_23: {
         parameters: {
             query?: {
                 page?: number;
@@ -16975,7 +17101,7 @@ export interface operations {
             };
         };
     };
-    list_21: {
+    list_22: {
         parameters: {
             query?: {
                 q?: string;
@@ -17647,7 +17773,7 @@ export interface operations {
             };
         };
     };
-    save_5: {
+    save_6: {
         parameters: {
             query?: never;
             header?: never;
@@ -17926,7 +18052,7 @@ export interface operations {
             };
         };
     };
-    list_20: {
+    list_21: {
         parameters: {
             query?: {
                 status?: "DRAFT" | "IN_REVIEW" | "PUBLISHED" | "ARCHIVED";
@@ -19013,7 +19139,7 @@ export interface operations {
             };
         };
     };
-    list_19: {
+    list_20: {
         parameters: {
             query?: {
                 /** @description Only these users; unknown ids are left out */
@@ -19978,7 +20104,7 @@ export interface operations {
             };
         };
     };
-    save_4: {
+    save_5: {
         parameters: {
             query?: never;
             header?: never;
@@ -20215,6 +20341,64 @@ export interface operations {
             };
         };
     };
+    list_19: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                attemptId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The marks of each part, in the order of the paper */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListSectionMarksResponse"];
+                };
+            };
+            /** @description Invalid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListSectionMarksResponse"];
+                };
+            };
+            /** @description Unknown attempt, or not yours */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListSectionMarksResponse"];
+                };
+            };
+            /** @description TEST_UNDER_EXAM: a mock exam on this test is running */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListSectionMarksResponse"];
+                };
+            };
+            /** @description RATE_LIMITED with details.retryAfterSeconds */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListSectionMarksResponse"];
+                };
+            };
+        };
+    };
     paper_1: {
         parameters: {
             query?: never;
@@ -20318,6 +20502,87 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["ApiResponseAttemptResultResponse"];
+                };
+            };
+        };
+    };
+    save_4: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                attemptId: string;
+                sectionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SaveMarksRequest"];
+            };
+        };
+        responses: {
+            /** @description The marks with their new revision */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseSectionMarksResponse"];
+                };
+            };
+            /** @description Over a limit, not a reading part, or a question of another part */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseSectionMarksResponse"];
+                };
+            };
+            /** @description Invalid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseSectionMarksResponse"];
+                };
+            };
+            /** @description Wrong Origin or CSRF token */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseSectionMarksResponse"];
+                };
+            };
+            /** @description Unknown attempt or part, or not yours */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseSectionMarksResponse"];
+                };
+            };
+            /** @description MARKS_CHANGED with the newer marks in details, ATTEMPT_CLOSED, ATTEMPT_EXPIRED, EXAM_PART_CLOSED, EXAM_ON_BREAK, EXAM_TIME_UP or EXAM_CLOSED */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseSectionMarksResponse"];
+                };
+            };
+            /** @description RATE_LIMITED with details.retryAfterSeconds */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseSectionMarksResponse"];
                 };
             };
         };
@@ -23848,7 +24113,7 @@ export interface operations {
             };
         };
     };
-    save_6: {
+    save_7: {
         parameters: {
             query?: never;
             header?: never;
