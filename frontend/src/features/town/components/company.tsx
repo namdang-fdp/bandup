@@ -13,7 +13,7 @@ export function Company({ stroll }: { stroll: StrollView }) {
     const away = state === 'elsewhere' || state === 'removed';
     const text = state === 'inside' && !online ? 'lost' : state;
     return (
-        <div className="absolute top-19 left-4.5 z-10 flex max-w-[calc(100%-2.25rem)] flex-wrap items-center gap-2.5">
+        <div className="flex flex-wrap items-center gap-2.5">
             <output
                 className={`${plate} bg-[#fff4e6] px-3 pt-2 pb-1.5 text-[15px] leading-normal font-medium`}
             >

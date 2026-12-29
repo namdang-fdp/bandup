@@ -155,7 +155,9 @@ export function Scene({ signedIn = false }: SceneProps) {
                     </div>
                 </>
             )}
-            <Company stroll={stroll} />
+            <div className="pointer-events-none absolute top-19 left-4.5 z-10 max-w-[calc(100%-2.25rem)] *:pointer-events-auto">
+                <Company stroll={stroll} />
+            </div>
             <Hud
                 mood={mood}
                 onMood={setMood}

@@ -6,14 +6,22 @@ import { openDevice } from '@/features/room/call/devices';
 import { callSession, CallSession } from '@/features/room/call/session';
 import { outside } from '@/features/room/stores/call';
 import { earshot, LOST } from '../engine/earshot';
+import type { Point } from '../engine/neighbours';
 import { hear, SILENT } from '../engine/hearing';
 import { createTalkKey, type Talking } from '../engine/talk-key';
-import type { TownState } from '../engine/town';
 import type { Crowd } from './crowd';
 import { createSpeakers, type Speakers } from './speakers';
 
 /** Milliseconds between two looks at who stands where. */
 const LOOK = 200;
+
+/** Where you stand and look, and what gets quieter while people talk. */
+export type Ears = {
+    player: Point;
+    controls: { look: { yaw: number } };
+    place: { room?: unknown };
+    sound: { duck: (on: boolean) => void };
+};
 
 export type Voice = {
     talking: Talking;
@@ -26,7 +34,7 @@ export type Voice = {
  * nearest people only and hear them from where they stand.
  */
 export function createVoice(
-    town: TownState,
+    town: Ears,
     crowd: Crowd,
     onProblem: (error: unknown) => void,
     speakers: Speakers = createSpeakers(),

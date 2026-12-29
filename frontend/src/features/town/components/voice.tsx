@@ -2,10 +2,9 @@ import { Mic, MicOff } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useEffect } from 'react';
 import { useStore } from 'zustand';
-import type { TownState } from '../engine/town';
 import { useVoice } from '../hooks/use-voice';
 import type { Crowd } from '../live/crowd';
-import type { VoiceControl } from '../live/voice';
+import type { Ears, VoiceControl } from '../live/voice';
 import { button, plate } from './plate';
 
 /** Bars that move while somebody talks. */
@@ -27,20 +26,30 @@ export const Wave = ({ label }: { label: string }) => (
 
 type VoiceProps = {
     alleyId: string;
-    town: TownState;
+    town: Ears;
     crowd: Crowd;
     muted: boolean;
+    /** There is no V to hold. */
+    touch?: boolean;
     onSpeaking: (userIds: readonly string[]) => void;
 };
 
 /** The microphone, and what stands in its way. */
-export function Voice({ alleyId, town, crowd, muted, onSpeaking }: VoiceProps) {
+export function Voice({
+    alleyId,
+    town,
+    crowd,
+    muted,
+    touch = false,
+    onSpeaking,
+}: VoiceProps) {
     const control = useVoice(alleyId, town, crowd, muted);
     return (
         control && (
             <Microphone
                 alleyId={alleyId}
                 control={control}
+                touch={touch}
                 onSpeaking={onSpeaking}
             />
         )
@@ -50,10 +59,11 @@ export function Voice({ alleyId, town, crowd, muted, onSpeaking }: VoiceProps) {
 type MicrophoneProps = {
     alleyId: string;
     control: VoiceControl;
+    touch: boolean;
     onSpeaking: (userIds: readonly string[]) => void;
 };
 
-function Microphone({ alleyId, control, onSpeaking }: MicrophoneProps) {
+function Microphone({ alleyId, control, touch, onSpeaking }: MicrophoneProps) {
     const t = useTranslations('town.voice');
     const { status, ended } = useStore(control.call);
     const { talking, speaking } = useStore(control.voice);
@@ -92,7 +102,11 @@ function Microphone({ alleyId, control, onSpeaking }: MicrophoneProps) {
             ) : (
                 <MicOff aria-hidden className="size-4.5" />
             )}
-            {t(status === 'in' ? talking : 'connecting')}
+            {status !== 'in'
+                ? t('connecting')
+                : touch
+                  ? t(on ? 'touch.on' : 'touch.off')
+                  : t(talking)}
         </button>
     );
 }

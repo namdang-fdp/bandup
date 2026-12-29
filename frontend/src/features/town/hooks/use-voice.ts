@@ -7,15 +7,14 @@ import { useRoomCall } from '@/features/room/hooks/use-call';
 import { useToast } from '@/features/room/hooks/use-toast';
 import { useCallPreferences } from '@/features/room/stores/call';
 import { live } from '@/lib/live/live';
-import type { TownState } from '../engine/town';
 import { isTyping } from '../engine/typing';
 import type { Crowd } from '../live/crowd';
-import { createVoice, type VoiceControl } from '../live/voice';
+import { createVoice, type Ears, type VoiceControl } from '../live/voice';
 
 /** Talking to and hearing the people around you, for as long as this is on the page. */
 export function useVoice(
     alleyId: string,
-    town: TownState,
+    town: Ears,
     crowd: Crowd,
     muted: boolean,
 ) {
