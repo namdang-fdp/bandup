@@ -57,6 +57,7 @@ it('unfolds a package to its items', async () => {
                         contentId: 'd-1',
                         title: 'Du lịch',
                         state: 'PUBLISHED',
+                        newVersion: null,
                     },
                 }),
             ],
@@ -156,6 +157,28 @@ it('says where an item is wrong and why', async () => {
     expect(text().indexOf('de-2.json')).toBeGreaterThan(-1);
     expect(text().indexOf('de-2.json')).toBeLessThan(text().indexOf('Đề số 1'));
     expect(button('Đề số 1')!.getAttribute('href')).toBe('/my/tests/test-1');
+});
+
+it('shows a new version next to what is published', async () => {
+    vi.mocked(api.getPackage).mockResolvedValue(
+        sent([
+            item({
+                content: {
+                    contentId: 'test-1',
+                    title: 'Đề số 1',
+                    state: 'PUBLISHED',
+                    newVersion: { contentId: 'test-2', state: 'IN_REVIEW' },
+                },
+            }),
+        ]),
+    );
+    await screen.render(<MyPackage id="p-1" />);
+    expect(text()).toContain(t.state.PUBLISHED);
+    expect(text()).toContain(t.state.IN_REVIEW);
+    expect(button('Đề số 1')!.getAttribute('href')).toBe('/my/tests/test-1');
+    expect(
+        document.querySelector('a[href="/my/tests/test-2"]')!.textContent,
+    ).toBe(t.newVersion);
 });
 
 it('looks again while items are waiting', async () => {

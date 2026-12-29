@@ -9598,6 +9598,8 @@ export interface components {
         PackageContentResponse: {
             /** Format: uuid */
             contentId: string;
+            /** @description Changed since by its sender, and not published yet. null when there is none */
+            newVersion: components["schemas"]["PackageNewVersionResponse"] | null;
             /**
              * @description What it is now
              * @enum {string}
@@ -9643,6 +9645,12 @@ export interface components {
         };
         PackageItemsRequest: {
             items: components["schemas"]["ReviewedItemRequest"][];
+        };
+        PackageNewVersionResponse: {
+            /** Format: uuid */
+            contentId: string;
+            /** @enum {string} */
+            state: "DRAFT" | "IN_REVIEW";
         };
         /** @description What you must read before publishing */
         PackageSamplesResponse: {

@@ -1,6 +1,6 @@
 # ADR-016 — Một cổng nhận chung cho mọi nội dung
 
-Accepted · 2026-12-26, bổ sung 2026-12-27 · BAND-100 đến BAND-103, BAND-105, BAND-106
+Accepted · 2026-12-26, bổ sung 2026-12-27 và 2026-12-29 · BAND-100 đến BAND-103, BAND-105, BAND-106, BAND-120
 
 ## Bối cảnh
 
@@ -26,11 +26,20 @@ Cổng và module kia không chung transaction. Vì vậy `create` nhận mã m�
 
 **Người gửi sửa được nội dung chưa đăng** (BAND-106). Trước đây sai một chỗ thì phải gửi lô mới và nháp cũ nằm lại. Loại nào cho sửa thì bean của nó là `IntakeEditor`, một `IntakeHandler` có thêm đọc lại, thay và xoá; hiện là `TEST` và `DECK`. Các luật:
 
-- Chỉ người gửi, và chỉ khi chưa đăng. Đã đăng hoặc đã gỡ thì sửa trên web.
+- Chỉ người gửi, và chỉ khi chưa đăng. Đã đăng hoặc đã gỡ thì sửa trên web; riêng đề đã đăng xem BAND-120 bên dưới.
 - `update_item` phải kèm `version` lấy từ `get_item`. Nội dung đã đổi trên web từ lúc đó thì bị từ chối, không ghi đè.
 - Dữ liệu mới bị kiểm như một mục mới. Không đạt thì không có gì thay đổi.
 - Mục đang chờ duyệt được rút về và gửi lại thành lần gửi mới, nên người duyệt không đăng nhầm bản chưa đọc.
 - `delete_draft` chỉ xoá bản nháp. Vẫn không công cụ nào đăng được.
+
+**Đề đã đăng thì sửa thành phiên bản mới** (BAND-120, [thiết kế](../superpowers/specs/2026-12-29-band-120-mcp-edit-published-design.md)). `IntakeEditor` có thêm `revisable` và `revise`; hiện chỉ `TEST` dùng. Các luật:
+
+- `update_item` trên đề đã đăng tạo một phiên bản mới và gửi duyệt. Người học thấy bản cũ cho tới khi người duyệt đăng bản mới trên web.
+- Mỗi người gửi có một phiên bản mới cho mỗi đề. Gọi lại thì sửa đúng bản đó, kể cả bản tạo trên web.
+- Tạo, thay nội dung và gửi duyệt nằm trong một transaction, nên lỗi giữa chừng không để lại gì.
+- Phiên bản mới dùng chung file trong kho với bản đang đăng. Dữ liệu gửi lên được gọi tên file bằng mã của bản nào cũng được.
+- `IntakeContent.newVersion` cho biết có bản mới. Mục vẫn tính là đã đăng, và bản mới được duyệt ở trang đề, không theo lô.
+- `IntakeItemApi.change` không tạo phiên bản mới: module khác vẫn bị từ chối khi đề đã đăng.
 
 **Danh sách mục gửi được dưới dạng chuỗi JSON** (BAND-106), ở tham số `content`. Có app điền được một chuỗi từ file, nhờ vậy AI không phải viết lại từng chữ.
 

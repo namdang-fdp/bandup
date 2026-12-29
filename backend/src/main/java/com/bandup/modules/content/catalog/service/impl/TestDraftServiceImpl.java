@@ -57,6 +57,8 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.locks.ReentrantLock;
+import java.util.function.BiFunction;
+import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.function.Supplier;
 import java.util.stream.Collectors;
@@ -215,12 +217,32 @@ public class TestDraftServiceImpl implements TestDraftService {
     @Transactional(readOnly = true)
     public Map<UUID, ExamTest> findByIntakeItems(Collection<UUID> itemIds) {
         return tests.findByIntakeItemIdInOrderById(itemIds).stream()
+                .filter(test -> test.isVisible() || test.getDerivedFromTestId() == null)
                 .collect(
                         Collectors.toMap(
                                 ExamTest::getIntakeItemId,
                                 Function.identity(),
                                 (older, newer) ->
                                         older.getStatus() == TestStatus.PUBLISHED ? older : newer));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Map<UUID, ExamTest> findNewVersions(Collection<ExamTest> published) {
+        Map<UUID, UUID> authors =
+                published.stream()
+                        .collect(Collectors.toMap(ExamTest::getId, ExamTest::getCreatedBy));
+        if (authors.isEmpty()) return Map.of();
+        return tests
+                .findByDerivedFromTestIdInAndStatusInOrderById(authors.keySet(), UNFINISHED)
+                .stream()
+                .filter(next ->
+                        next.getCreatedBy().equals(authors.get(next.getDerivedFromTestId())))
+                .collect(
+                        Collectors.toMap(
+                                ExamTest::getDerivedFromTestId,
+                                Function.identity(),
+                                (older, newer) -> newer));
     }
 
     @Override
@@ -334,6 +356,46 @@ public class TestDraftServiceImpl implements TestDraftService {
     }
 
     @Override
+    public void revise(
+            UUID actorId,
+            boolean limited,
+            ExamTest published,
+            SaveTestRequest request,
+            Consumer<UUID> withdraw,
+            Consumer<UUID> submit) {
+        oneAtATime(
+                actorId,
+                () -> {
+                    var known = findNewVersions(List.of(published)).get(published.getId());
+                    if (known == null && limited) requireRoom(actorId);
+                    return storing(
+                            actorId,
+                            limited,
+                            request,
+                            Map.of(),
+                            (stored, replaced) -> {
+                                // The new version is locked before the old one, as in publishing.
+                                var next = known == null ? null : reopen(actorId, known, withdraw);
+                                var original =
+                                        own(tests.findLockedById(published.getId()), actorId);
+                                if (original.getStatus() != TestStatus.PUBLISHED)
+                                    throw new ApiException(CatalogError.TEST_NOT_EDITABLE, null);
+                                if (next == null) next = original.next(actorId);
+                                next.setEditVersion(next.getEditVersion() + 1);
+                                replaced.addAll(rewrite(next, request, stored, media(original)));
+                                submit.accept(next.getId());
+                                return next.getId();
+                            });
+                });
+    }
+
+    private ExamTest reopen(UUID actorId, ExamTest known, Consumer<UUID> withdraw) {
+        var next = own(tests.findLockedById(known.getId()), actorId);
+        if (next.getStatus() == TestStatus.IN_REVIEW) withdraw.accept(next.getId());
+        return requireDraft(next);
+    }
+
+    @Override
     public void delete(UUID actorId, UUID testId) {
         Set<String> files =
                 transaction.execute(status -> {
@@ -379,10 +441,33 @@ public class TestDraftServiceImpl implements TestDraftService {
             SaveTestRequest request,
             Map<Upload, StoredObject> ready,
             Supplier<ExamTest> target) {
+        return storing(
+                actorId,
+                limited,
+                request,
+                ready,
+                (stored, replaced) -> {
+                    var test = target.get();
+                    replaced.addAll(rewrite(test, request, stored, Stream.empty()));
+                    return response(test);
+                });
+    }
+
+    /**
+     * Copies the new files, runs {@code change} in a transaction and deletes what is not used.
+     *
+     * @param change gets the new files, and a set for the keys it no longer uses
+     */
+    private <T> T storing(
+            UUID actorId,
+            boolean limited,
+            SaveTestRequest request,
+            Map<Upload, StoredObject> ready,
+            BiFunction<Map<Upload, StoredObject>, Set<String>, T> change) {
         requireCovers(request);
         Map<Upload, StoredObject> stored = new HashMap<>(ready);
         Set<String> replaced = new HashSet<>();
-        TestDraftResponse saved;
+        T saved;
         try {
             // Outside the transaction: copying a file can take seconds.
             media(request)
@@ -395,12 +480,11 @@ public class TestDraftServiceImpl implements TestDraftService {
                                     u, storage.promote(UPLOADS.get(u.kind()), actorId, u.key())));
             saved =
                     transaction.execute(status -> {
-                        var test = target.get();
-                        replaced.addAll(rewrite(test, request, stored));
+                        var changed = change.apply(stored, replaced);
                         // Without a new file nothing grows. A revision may start above the limit,
                         // and its author must still be able to edit it.
                         if (limited && !stored.isEmpty()) requireMediaRoom(actorId);
-                        return response(test);
+                        return changed;
                     });
         } catch (RuntimeException e) {
             stored.keySet().removeAll(ready.keySet());
@@ -411,12 +495,21 @@ public class TestDraftServiceImpl implements TestDraftService {
         return saved;
     }
 
-    /** Returns the object keys the test no longer uses. */
+    /**
+     * Returns the object keys the test no longer uses.
+     *
+     * @param lent files of another version the request may name too
+     */
     private Set<String> rewrite(
-            ExamTest test, SaveTestRequest request, Map<Upload, StoredObject> stored) {
-        Map<UUID, MediaAsset> current =
-                media(test).collect(Collectors.toMap(MediaAsset::getId, Function.identity()));
-        var sections = request.sections().stream().map(s -> section(s, current, stored)).toList();
+            ExamTest test,
+            SaveTestRequest request,
+            Map<Upload, StoredObject> stored,
+            Stream<MediaAsset> lent) {
+        var current = media(test).toList();
+        Map<UUID, MediaAsset> known =
+                Stream.concat(current.stream(), lent)
+                        .collect(Collectors.toMap(MediaAsset::getId, Function.identity()));
+        var sections = request.sections().stream().map(s -> section(s, known, stored)).toList();
         boolean generated = test.isAiGenerated();
         // Nobody else may say that AI wrote a test, and nobody can hide it.
         if (!generated && request.sourceType() == SourceType.AI_GENERATED) throw invalid();
@@ -430,7 +523,7 @@ public class TestDraftServiceImpl implements TestDraftService {
         requireSize(test);
         tests.flush();
         Set<String> dropped =
-                current.values().stream().map(MediaAsset::getObjectKey).collect(Collectors.toSet());
+                current.stream().map(MediaAsset::getObjectKey).collect(Collectors.toSet());
         media(test).map(MediaAsset::getObjectKey).forEach(dropped::remove);
         return dropped;
     }

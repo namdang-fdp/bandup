@@ -273,6 +273,7 @@ it('takes a whole package down only after a reason', async () => {
                     contentId: 'test-1',
                     title: 'Đề số 1',
                     state: 'PUBLISHED',
+                    newVersion: { contentId: 'test-9', state: 'IN_REVIEW' },
                 },
             }),
         ]),
@@ -281,6 +282,9 @@ it('takes a whole package down only after a reason', async () => {
         action({ kind: 'RETRACT' }),
     );
     await open();
+    expect(
+        document.querySelector('a[href="/admin/tests/test-9"]')!.textContent,
+    ).toBe(messages.intake.newVersion);
     await click('Gỡ 1 mục đã đăng');
     await write(dialog()!.querySelector('textarea')!, 'Bản quyền');
     await confirm(t.ask.RETRACT.confirm);

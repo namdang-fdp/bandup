@@ -13,8 +13,10 @@ public interface DuplicateService {
     /**
      * For each test the published one and the earlier one of this list that have most of its
      * questions, if any.
+     *
+     * @param exceptItems published tests from these items do not count
      */
-    List<List<DuplicateResponse>> find(List<SaveTestRequest> tests);
+    List<List<DuplicateResponse>> find(List<SaveTestRequest> tests, Collection<UUID> exceptItems);
 
     /** The published test that has most of the questions of this one, which is not published. */
     Optional<DuplicateResponse> findPublished(UUID testId);

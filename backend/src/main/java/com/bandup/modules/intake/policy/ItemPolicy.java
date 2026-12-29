@@ -27,11 +27,11 @@ public final class ItemPolicy {
         };
     }
 
-    /** Since the machine looked at it. */
+    /** Since the machine looked at it, or at a new version of it. */
     public static boolean edited(ItemSummary item, IntakeContent content) {
         return content != null
                 && item.checkedVersion() != null
-                && item.checkedVersion() != content.version();
+                && item.checkedVersion() < content.version();
     }
 
     public static boolean solved(ItemSummary item, IntakeContent content) {
@@ -42,6 +42,11 @@ public final class ItemPolicy {
 
     public static boolean waiting(IntakeContent content) {
         return content != null && IN_REVIEW.equals(content.state());
+    }
+
+    /** The version of what its sender works on. */
+    public static int latestVersion(IntakeContent content) {
+        return content.newVersion() == null ? content.version() : content.newVersion().version();
     }
 
     /** Only its sender sees it, or reviewers too. */

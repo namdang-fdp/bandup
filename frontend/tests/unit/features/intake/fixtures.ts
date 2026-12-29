@@ -22,7 +22,12 @@ export const item = (changes: Partial<PackageItem> = {}): PackageItem => ({
     ref: 'de-1.json',
     state: 'CREATED',
     findings: [],
-    content: { contentId: 'test-1', title: 'Đề số 1', state: 'DRAFT' },
+    content: {
+        contentId: 'test-1',
+        title: 'Đề số 1',
+        state: 'DRAFT',
+        newVersion: null,
+    },
     ...changes,
 });
 
@@ -82,6 +87,7 @@ export const waiting = (
         contentId: `test-${number}`,
         title: `Đề số ${number}`,
         state: 'IN_REVIEW',
+        newVersion: null,
     },
     ...changes,
 });

@@ -11,11 +11,16 @@ public interface ItemService {
     ItemDetailResponse get(UUID senderId, UUID itemId);
 
     /**
-     * Replaces a draft, or what is waiting for a review, which then waits again. Refuses with
-     * ITEM_REFUSED and the findings when the new data would not be accepted.
+     * Replaces a draft, or what is waiting for a review, which then waits again. What is published
+     * stays: where its type allows it, a new version waits for a review. Refuses with ITEM_REFUSED
+     * and the findings when the new data would not be accepted.
      */
     ItemDetailResponse update(UUID senderId, Token token, UUID itemId, UpdateItemRequest request);
 
-    /** Only a draft. */
-    void delete(UUID senderId, Token token, UUID itemId);
+    /**
+     * Only a draft, or a new version that is one.
+     *
+     * @return the state the item has now
+     */
+    String delete(UUID senderId, Token token, UUID itemId);
 }
