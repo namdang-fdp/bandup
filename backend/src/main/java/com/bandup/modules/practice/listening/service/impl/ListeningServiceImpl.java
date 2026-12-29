@@ -6,6 +6,8 @@ import com.bandup.infrastructure.ai.AiGate;
 import com.bandup.infrastructure.ai.AiRefusedException;
 import com.bandup.infrastructure.ai.AiServiceAdapter;
 import com.bandup.infrastructure.ai.AiUnavailableException;
+import com.bandup.infrastructure.ai.SpeechAccount;
+import com.bandup.infrastructure.ai.SpeechGate;
 import com.bandup.infrastructure.ratelimit.RateLimit;
 import com.bandup.infrastructure.ratelimit.RateLimiter;
 import com.bandup.modules.content.api.ContentApi;
@@ -73,17 +75,18 @@ import java.util.stream.IntStream;
 @RequiredArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class ListeningServiceImpl implements ListeningService {
-    private static final RateLimit SHADOWING = new RateLimit("practice-shadowing", 20, 150);
+    private static final RateLimit SHADOWING = new RateLimit("practice-shadowing", 20, 50);
 
     /** ai-service gives up after 10 seconds, waiting for its turn included. */
     private static final Duration ASSESSMENT_TIMEOUT = Duration.ofSeconds(12);
 
     private record Target(UUID clipId, UUID preparationId, int index, String text) {}
 
-    private record Recording(SpokenText sentence, String audio) {}
+    private record Recording(SpokenText sentence, String audio, List<SpeechAccount> accounts) {}
 
     ControlApi control;
     AiGate gate;
+    SpeechGate speech;
     ClipRepository clips;
     ClipSentenceRepository sentences;
     SentencePracticeRepository practices;
@@ -161,7 +164,9 @@ public class ListeningServiceImpl implements ListeningService {
                 clip.getSourceName(),
                 clip.getSourceUrl(),
                 clip.isBurnedInCaptions(),
-                gate.accepting() && control.open(ControlApi.SHADOWING, actorId),
+                gate.accepting()
+                        && control.open(ControlApi.SHADOWING, actorId)
+                        && !speech.shadowing().isEmpty(),
                 all.stream()
                         .map(sentence -> {
                             var written = dictation.get(sentence.getSentenceIndex());
@@ -242,11 +247,13 @@ public class ListeningServiceImpl implements ListeningService {
         var target = target(actorId, clipId, index);
         if (!gate.accepting() || !control.open(ControlApi.SHADOWING, actorId))
             throw new ApiException(PracticeError.SPEECH_OFF, null);
+        var accounts = speech.shadowing();
+        if (accounts.isEmpty()) throw new ApiException(PracticeError.SPEECH_OFF, null);
         limiter.check(SHADOWING, actorId);
         byte[] wav = recording.readNBytes(RecordingPolicy.MAX_BYTES + 1);
         if (!RecordingPolicy.accepts(wav))
             throw new ApiException(CommonError.INVALID_REQUEST, null);
-        var assessment = assess(actorId, target, wav);
+        var assessment = assess(actorId, target, wav, accounts);
         // The contract: without speech every score is null, the best one too.
         if (!assessment.heard())
             return new SentenceShadowingResponse(
@@ -262,7 +269,8 @@ public class ListeningServiceImpl implements ListeningService {
                 assessment, best, SoundToFixPolicy.choose(assessment.words()).orElse(null));
     }
 
-    private SpeechAssessment assess(UUID actorId, Target target, byte[] wav) {
+    private SpeechAssessment assess(
+            UUID actorId, Target target, byte[] wav, List<SpeechAccount> accounts) {
         var sentence = SpokenText.of(target.text());
         try {
             var result =
@@ -272,7 +280,9 @@ public class ListeningServiceImpl implements ListeningService {
                                     UUID.randomUUID(),
                                     actorId,
                                     new Recording(
-                                            sentence, Base64.getEncoder().encodeToString(wav)),
+                                            sentence,
+                                            Base64.getEncoder().encodeToString(wav),
+                                            accounts),
                                     SpeechAssessment.class,
                                     ASSESSMENT_TIMEOUT)
                             .result();

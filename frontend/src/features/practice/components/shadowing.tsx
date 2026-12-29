@@ -40,6 +40,7 @@ import type {
     SpokenSentence,
 } from '../api/listening';
 import { useModelLevels, type ModelSound } from '../hooks/use-model-levels';
+import { isPlain, useKeys } from '../hooks/use-keys';
 import type { Takes } from '../hooks/use-takes';
 import {
     markWords,
@@ -48,6 +49,7 @@ import {
     type MarkedWord,
 } from '../utils/speech';
 import { scoreLook, SentenceTitle } from './sentence-title';
+import { ButtonKey } from './shortcuts';
 import { barCount, Waveform } from './waveform';
 
 /** A recording that is one sentence. */
@@ -126,6 +128,10 @@ export function Shadowing({
             .forEach((media) => media.pause());
         record(index, text);
     }
+    // Works while recording too: it stops.
+    useKeys((event) =>
+        isPlain(event, 'r') ? () => speak.current?.click() : undefined,
+    );
     const playWord = (at: number) => mine.play(spanOf(marked, at));
 
     let unscored: string | undefined;
@@ -311,6 +317,7 @@ export function Shadowing({
 
                 <MorphButton
                     ref={speak}
+                    aria-keyshortcuts="R"
                     phase={
                         phase === 'asking' || take?.scoring ? 'busy' : 'idle'
                     }
@@ -329,6 +336,7 @@ export function Shadowing({
                               ? 'again'
                               : 'speak',
                     )}
+                    <ButtonKey>R</ButtonKey>
                 </MorphButton>
                 {idle &&
                     take &&

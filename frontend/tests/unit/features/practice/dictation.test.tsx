@@ -14,6 +14,7 @@ vi.mock('@/features/practice/api/listening');
 
 const t = messages.practice.dictation;
 const player = messages.practice.player;
+const shortcuts = messages.practice.shortcuts;
 const screen = setup();
 const getClip = vi.mocked(api.getClip);
 const openSentence = vi.mocked(api.openSentence);
@@ -184,7 +185,7 @@ it('leaves the keys of the field and Tab alone', async () => {
     await open();
     await focus(0);
     await type('a');
-    for (const key of ['Tab', 'ArrowUp', 'Home', ' ', '1', 'Escape'])
+    for (const key of ['Tab', 'ArrowUp', 'Home', ' ', '1', 'r', '?'])
         expect((await press(key)).defaultPrevented).toBe(false);
     expect(at()).toBe(0);
 });
@@ -482,4 +483,96 @@ it('covers a whole video until every sentence is done', async () => {
     await screen.render(null);
     await open();
     expect(text()).not.toContain(player.covered);
+});
+
+/** What a click beside every button leaves behind. */
+const blur = () =>
+    act(async () => (document.activeElement as HTMLElement).blur());
+
+it('goes on with Enter after a click elsewhere, and to the other clips at the end', async () => {
+    getClip.mockResolvedValue(detail([0, 1, 2]));
+    await open();
+    await blur();
+    await press('Enter', { repeat: true });
+    expect(text()).toContain('Câu 1 trên 3');
+    await press('Enter');
+    expect(text()).toContain('Câu 2 trên 3');
+    await blur();
+    await press('Enter');
+    expect(text()).toContain('Câu 3 trên 3');
+    await blur();
+    const followed = vi.fn((event: Event) => event.preventDefault());
+    button(t.others)!.addEventListener('click', followed);
+    await press('Enter');
+    expect(followed).toHaveBeenCalledTimes(1);
+});
+
+it('leaves Enter to the button that has the focus', async () => {
+    getClip.mockResolvedValue(detail([0, 1, 2]));
+    await open();
+    await act(async () => button(t.redo)!.focus());
+    expect((await press('Enter')).defaultPrevented).toBe(false);
+    expect(text()).toContain('Câu 1 trên 3');
+});
+
+it('changes sentence with Alt and the arrows, and keeps what was typed', async () => {
+    await open();
+    await press('ArrowUp', { altKey: true });
+    expect(text()).toContain('Câu 1 trên 3');
+    await focus(0);
+    await type('the');
+    expect((await press('ArrowDown', { altKey: true })).defaultPrevented).toBe(
+        true,
+    );
+    expect(text()).toContain('Câu 2 trên 3');
+    expect(at()).toBe(0);
+    await press('ArrowDown', { altKey: true });
+    await press('ArrowDown', { altKey: true });
+    expect(text()).toContain('Câu 3 trên 3');
+    await press('ArrowUp', { altKey: true });
+    await press('ArrowUp', { altKey: true });
+    expect(values()[0]).toBe('the');
+});
+
+it('plays and pauses with Escape without leaving the word', async () => {
+    const play = vi.mocked(HTMLMediaElement.prototype.play);
+    const pause = vi.mocked(HTMLMediaElement.prototype.pause);
+    await open();
+    await focus(0);
+    await press('Escape', { isComposing: true });
+    expect(play).not.toHaveBeenCalled();
+    await press('Escape');
+    expect(play).toHaveBeenCalledTimes(1);
+    pause.mockClear();
+    await press('Escape');
+    expect(pause).toHaveBeenCalledTimes(1);
+    expect(at()).toBe(0);
+});
+
+it('writes a sentence again with R, but Ctrl + R loads the page', async () => {
+    getClip.mockResolvedValue(detail([0, 1, 2]));
+    await open();
+    expect((await press('r', { ctrlKey: true })).defaultPrevented).toBe(false);
+    expect(boxes()).toHaveLength(0);
+    // Else the letter would land in the first box.
+    expect((await press('r')).defaultPrevented).toBe(true);
+    expect(values()).toEqual(['', '', '', '']);
+    expect(at()).toBe(0);
+});
+
+it('shows the keys with ?, and gives the focus back', async () => {
+    const play = vi.mocked(HTMLMediaElement.prototype.play);
+    getClip.mockResolvedValue(detail([0, 1, 2]));
+    await open();
+    await act(async () => button(t.next)!.focus());
+    await press('?', { shiftKey: true });
+    const dialog = document.querySelector('[role=dialog]')!;
+    expect(dialog.textContent).toContain(shortcuts.redo);
+    // Nothing on the page behind it moves.
+    await press('ArrowDown', { altKey: true });
+    await press('Escape');
+    expect(document.querySelector('[role=dialog]')).toBeNull();
+    expect(text()).toContain('Câu 1 trên 3');
+    expect(play).not.toHaveBeenCalled();
+    expect(document.activeElement).toBe(button(t.next));
 });

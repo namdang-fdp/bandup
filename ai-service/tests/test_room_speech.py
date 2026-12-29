@@ -25,16 +25,27 @@ from bandup_ai.providers import (
 from bandup_ai.room import speech as room_speech
 from bandup_ai.room.follow_up import SAMPLE, Answered, read_reply
 from bandup_ai.room.speech import LedgerSpeech, recording
+from bandup_ai.routes import Account
 
 
-def build(ledger: Ledger, speech: Any = None, llm: Any = None) -> LedgerSpeech:
+def build(
+    ledger: Ledger,
+    speech: Any = None,
+    llm: Any = None,
+    paid: Any = None,
+    accounts: tuple[Account, ...] = ("FREE",),
+    account: Account = "FREE",
+) -> LedgerSpeech:
     model = FakeLlm(llm or {})
     runner = OperationRunner(
         ledger,
         {"foundry": model, "cloudflare": model},
-        {"azure-speech": FakeSpeech(speech or {})},
+        {
+            "azure-speech": FakeSpeech(speech or {}),
+            "azure-speech-s0": FakeSpeech(paid or {}),
+        },
     )
-    return LedgerSpeech(runner, plan())
+    return LedgerSpeech(runner, plan(accounts=list(accounts)), account)
 
 
 async def pieces(pcm: bytes, size: int = 3200) -> AsyncIterator[bytes]:
@@ -99,6 +110,77 @@ async def test_nobody_can_speak(ledger: Ledger) -> None:
     down = ProviderUnavailable("HTTP_401")
     speech = build(ledger, {"voice": [down] * 2, "tts": [down] * 2})
     assert await speech.say("Why?") is None
+
+
+BOTH: tuple[Account, ...] = ("FREE", "PAID")
+SPENT = ProviderUnavailable("HTTP_429")
+
+
+async def paid_with(engine: AsyncEngine) -> list[tuple[str, str, str]]:
+    async with engine.connect() as db:
+        found = await db.execute(
+            text(
+                "SELECT p.provider, a.step, a.status FROM ai_cost.attempt a"
+                " JOIN ai_cost.price p ON p.id = a.price_id ORDER BY a.started_at"
+            )
+        )
+        return [(provider, step, status) for provider, step, status in found]
+
+
+async def test_a_room_uses_the_key_it_was_given(ledger: Ledger, engine: AsyncEngine) -> None:
+    speech = build(ledger, accounts=BOTH, account="PAID")
+    assert await speech.say("Why?") is not None
+    assert await speech.hear(pieces(loud(1)), lambda _: None, 60) is not None
+    assert await speech.again(loud(1)) is not None
+    assert await paid_with(engine) == [
+        ("azure-speech-s0", "voice", "SUCCEEDED"),
+        ("azure-speech-s0", "listen", "SUCCEEDED"),
+        ("azure-speech-s0", "again", "SUCCEEDED"),
+    ]
+
+
+async def test_a_refused_voice_goes_on_with_the_paid_key(
+    ledger: Ledger, engine: AsyncEngine
+) -> None:
+    speech = build(ledger, {"voice": [SPENT]}, accounts=BOTH)
+    voiced = await speech.say("Why?")
+    assert voiced is not None
+    # Not the way without mouth shapes.
+    assert voiced.visemes
+    # The free key would answer again, but the room stays with the paid one.
+    assert await speech.hear(pieces(loud(1)), lambda _: None, 60) is not None
+    assert await paid_with(engine) == [
+        ("azure-speech", "voice", "FAILED"),
+        ("azure-speech-s0", "voice", "SUCCEEDED"),
+        ("azure-speech-s0", "listen", "SUCCEEDED"),
+    ]
+
+
+async def test_an_answer_the_free_key_refuses_is_heard_by_the_paid_one(
+    ledger: Ledger, engine: AsyncEngine
+) -> None:
+    speech = build(ledger, {"listen": [SPENT]}, accounts=BOTH)
+    assert await speech.hear(pieces(loud(1)), lambda _: None, 60) is None
+    # The room repeats it with the sound it kept.
+    assert await speech.again(loud(1)) is not None
+    assert await paid_with(engine) == [
+        ("azure-speech", "listen", "FAILED"),
+        ("azure-speech-s0", "again", "SUCCEEDED"),
+    ]
+
+
+async def test_a_room_that_may_not_pay_stays_on_the_free_key(
+    ledger: Ledger, engine: AsyncEngine
+) -> None:
+    speech = build(ledger, {"voice": [SPENT]})
+    assert await speech.say("Why?") is not None
+    assert {provider for provider, *_ in await paid_with(engine)} == {"azure-speech"}
+
+
+async def test_a_short_trouble_does_not_cost_money(ledger: Ledger, engine: AsyncEngine) -> None:
+    speech = build(ledger, {"voice": [ProviderUnclear("X")]}, accounts=BOTH)
+    assert await speech.say("Why?") is not None
+    assert {provider for provider, *_ in await paid_with(engine)} == {"azure-speech"}
 
 
 async def test_a_session_cannot_speak_without_end(

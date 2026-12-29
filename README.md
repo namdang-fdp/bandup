@@ -17,7 +17,7 @@ project (IELTS trial tests) and is now maintained as an independent project.
 | Frontend | Next.js |
 | Auth | Better Auth (standalone service) |
 | Backend | Spring Boot 4, Java 25, modular monolith (Spring Modulith), Flyway, JobRunr, MapStruct |
-| AI service | Python service with a provider layer and a usage-cost ledger (Microsoft Foundry, Azure Speech) |
+| AI service | Python service with a provider layer and a usage-cost ledger (Microsoft Foundry, Groq, Cloudflare Workers AI, Amazon Transcribe, Azure Speech) |
 | Data | PostgreSQL, Redis, MinIO |
 | Delivery | GitHub Actions, GHCR, GitOps with doco-cd, SOPS-encrypted secrets, Cloudflare Tunnel |
 

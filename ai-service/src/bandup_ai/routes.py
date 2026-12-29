@@ -3,7 +3,7 @@
 from collections.abc import Mapping
 from datetime import datetime
 from decimal import Decimal
-from typing import Annotated, Any
+from typing import Annotated, Any, Literal
 from uuid import UUID
 
 from fastapi import APIRouter, Query, Request
@@ -20,6 +20,20 @@ CLOUDFLARE = "cloudflare:@cf/openai/gpt-oss-120b"
 FOUNDRY = "foundry:gpt-5.4-mini"
 TTS = "azure-speech:tts-neural"
 STT = "azure-speech:stt"
+PRONUNCIATION = "azure-speech:pronunciation"
+# The same on the paid key.
+TTS_S0 = "azure-speech-s0:tts-neural"
+STT_S0 = "azure-speech-s0:stt"
+PRONUNCIATION_S0 = "azure-speech-s0:pronunciation"
+# For recordings that nobody waits for.
+AWS_STT = "aws:transcribe"
+GROQ_STT = "groq:whisper-large-v3"
+
+# The two keys of Azure Speech, as the backend calls them. It alone knows what may still be spent,
+# so it sends those that a learner may use now. An empty list means that speech is off.
+Account = Literal["FREE", "PAID"]
+Accounts = Annotated[list[Account], Field(max_length=2)]
+ACCOUNTS: Mapping[Account, str] = {"FREE": "azure-speech", "PAID": "azure-speech-s0"}
 
 # Shared orders for Route, with seconds for short answers of about 300 tokens.
 # Careful work, such as grading, uses FOUNDRY alone.

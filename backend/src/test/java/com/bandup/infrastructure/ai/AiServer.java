@@ -15,7 +15,7 @@ import java.util.function.Function;
 import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpServer;
 
-/** Stands in for ai-service over real HTTP. */
+/** Stands in for ai-service over real HTTP. Its ledger is empty. */
 public final class AiServer {
     public static final String KEY = "fixture-ai-key";
     private static final JsonMapper JSON = JsonMapper.shared();
@@ -79,8 +79,11 @@ public final class AiServer {
                             ex.getRequestURI().getPath(),
                             ex.getRequestHeaders().getFirst("Authorization"),
                             JSON.readTree(ex.getRequestBody().readAllBytes()));
-            calls.add(call);
-            var reply = answer.apply(call);
+            // The gates read the ledger whenever they like, so nobody counts these.
+            boolean usage = call.path().equals("/internal/v1/usage");
+            if (!usage) calls.add(call);
+            var reply =
+                    usage ? new Reply(200, "{\"success\":true,\"data\":[]}") : answer.apply(call);
             byte[] bytes = reply.body().getBytes(StandardCharsets.UTF_8);
             ex.getResponseHeaders().add("Content-Type", "application/json");
             ex.sendResponseHeaders(reply.status(), bytes.length);

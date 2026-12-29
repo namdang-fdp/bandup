@@ -197,6 +197,7 @@ async def test_users_never_write_instructions(ledger: Ledger, feature: str) -> N
         dict.fromkeys(names, llm),
         {"azure-speech": FakeSpeech()},
         LocalMedia("http://x"),
+        transcribers={"aws": FakeSpeech()},
     )
     await runner.run(case, uuid4(), uuid4(), SAMPLES[feature])
     assert bool(llm.requests) == (feature not in WITHOUT_MODEL)

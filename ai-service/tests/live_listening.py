@@ -1,7 +1,8 @@
 """Prepares real clips and scores real sentences with Azure. CI never runs it.
 
-Uses minutes of the free tier: twice the length of each clip at most. Run from ai-service/ with the
-real-mode variables of .env.example and a migrated database:
+AWS, or Groq when that fails, hears each clip up to twice, for about 0.42 USD per hour of sound. The
+scored sentences use the free key of Azure Speech. Run from ai-service/ with the real-mode
+variables of .env.example and a migrated database:
     uv run python tests/live_listening.py clip.mp3 clip.json [video.mp4 video.json ...]
 
 The JSON is a list of sentences as in tests/contract/clip-preparations.json. Without a file of that

@@ -3,10 +3,10 @@
 import asyncio
 import io
 import logging
-from collections.abc import AsyncIterator, Awaitable, Callable, Iterable
+from collections.abc import AsyncIterator, Awaitable, Callable, Iterable, Mapping
 from contextlib import suppress
-from dataclasses import replace
-from typing import Protocol
+from dataclasses import dataclass, replace
+from typing import Any, Protocol
 from uuid import UUID, uuid5
 
 import av
@@ -18,7 +18,7 @@ from bandup_ai.providers import Segment, SpeechText, Voiced, audio_seconds
 from bandup_ai.room.explain import EXPLAIN, Unclear
 from bandup_ai.room.follow_up import FOLLOW_UP, Answered
 from bandup_ai.room.script import Plan
-from bandup_ai.routes import STT, TTS
+from bandup_ai.routes import STT, STT_S0, TTS, TTS_S0, Account
 
 log = logging.getLogger(__name__)
 
@@ -48,26 +48,46 @@ async def _unset(_: Steps, __: BaseModel) -> Told:
     raise NotImplementedError
 
 
-SAY = UseCase(
-    feature="speaking-voice",
-    # Two providers after one wait each.
-    deadline=2 * (VOICE_SECONDS + CALM),
-    routes={"voice": Route({TTS: VOICE_SECONDS}), "read": Route({TTS: VOICE_SECONDS})},
-    run=_unset,
+@dataclass(frozen=True)
+class Cases:
+    say: UseCase[BaseModel, Told]
+    hear: UseCase[BaseModel, Told]
+    again: UseCase[BaseModel, Told]
+
+
+def _cases(tts: str, stt: str) -> Cases:
+    return Cases(
+        say=UseCase(
+            feature="speaking-voice",
+            # Two providers after one wait each.
+            deadline=2 * (VOICE_SECONDS + CALM),
+            routes={"voice": Route({tts: VOICE_SECONDS}), "read": Route({tts: VOICE_SECONDS})},
+            run=_unset,
+        ),
+        hear=UseCase(
+            feature="speaking-listen",
+            deadline=HEAR_SECONDS + PATIENCE + FINISH_SECONDS,
+            routes={"listen": Route({stt: HEAR_SECONDS + FINISH_SECONDS})},
+            run=_unset,
+        ),
+        again=UseCase(
+            feature="speaking-listen",
+            deadline=2 * AGAIN_SECONDS,
+            routes={"again": Route({stt: AGAIN_SECONDS})},
+            run=_unset,
+        ),
+    )
+
+
+BY_ACCOUNT: Mapping[Account, Cases] = {
+    "FREE": _cases(TTS, STT),
+    "PAID": _cases(TTS_S0, STT_S0),
+}
+CASES: tuple[UseCase[Any, Any], ...] = (
+    *(case for cases in BY_ACCOUNT.values() for case in (cases.say, cases.hear, cases.again)),
+    FOLLOW_UP,
+    EXPLAIN,
 )
-HEAR = UseCase(
-    feature="speaking-listen",
-    deadline=HEAR_SECONDS + PATIENCE + FINISH_SECONDS,
-    routes={"listen": Route({STT: HEAR_SECONDS + FINISH_SECONDS})},
-    run=_unset,
-)
-AGAIN = UseCase(
-    feature="speaking-listen",
-    deadline=2 * AGAIN_SECONDS,
-    routes={"again": Route({STT: AGAIN_SECONDS})},
-    run=_unset,
-)
-CASES = (SAY, HEAR, AGAIN, FOLLOW_UP, EXPLAIN)
 
 
 class RoomSpeech(Protocol):
@@ -91,9 +111,10 @@ class RoomSpeech(Protocol):
 
 
 class LedgerSpeech:
-    def __init__(self, runner: OperationRunner, plan: Plan) -> None:
+    def __init__(self, runner: OperationRunner, plan: Plan, account: Account = "FREE") -> None:
         self._runner = runner
         self._plan = plan
+        self._account = account
         self._calls = 0
         self._characters = 0
         self._follow_ups = 0
@@ -139,11 +160,13 @@ class LedgerSpeech:
             try:
                 said.append(await steps.voice("voice", speech, patience=patience))
             except NoAnswer:
+                if steps.refused and self._may_pay():
+                    raise  # Then the paid key says it, with mouth shapes.
                 # The other way has no mouth shapes, so the face follows the sound.
                 said.append(Voiced(await steps.synthesize("read", speech), (), ()))
             return Told(amount=len(text))
 
-        await self._run(SAY, run, len(text))
+        await self._run(BY_ACCOUNT[self._account].say, run, len(text))
         return said[-1] if said else None
 
     async def hear(
@@ -164,7 +187,7 @@ class LedgerSpeech:
             )
             return Told(amount=seconds)
 
-        await self._run(HEAR, run, seconds)
+        await self._run(BY_ACCOUNT[self._account].hear, run, seconds)
         return understood[0] if understood else None
 
     async def again(self, pcm: bytes) -> tuple[Segment, ...] | None:
@@ -174,7 +197,7 @@ class LedgerSpeech:
             understood.append(await steps.transcribe("again", pcm))
             return Told(amount=audio_seconds(pcm))
 
-        await self._run(AGAIN, run, audio_seconds(pcm))
+        await self._run(BY_ACCOUNT[self._account].again, run, audio_seconds(pcm))
         return understood[0] if understood else None
 
     async def follow_up(self, answered: Answered) -> str | None:
@@ -201,15 +224,27 @@ class LedgerSpeech:
             return text
         return None
 
+    def _may_pay(self) -> bool:
+        """The free key is taken or used up, which does not get better soon."""
+        return self._account == "FREE" and "PAID" in self._plan.accounts
+
     async def _run(
         self,
         case: UseCase[BaseModel, Told],
         run: Callable[[Steps, BaseModel], Awaitable[Told]],
         amount: int,
     ) -> None:
+        async def watched(steps: Steps, told: BaseModel) -> Told:
+            try:
+                return await run(steps, told)
+            finally:
+                if steps.refused and self._may_pay():
+                    log.info("%s goes on with the paid key", self._plan.session_id)
+                    self._account = "PAID"
+
         with suppress(ApiError):
             await self._runner.run(
-                replace(case, run=run),
+                replace(case, run=watched),
                 self._request(),
                 self._plan.user_id,
                 Told(amount=amount),

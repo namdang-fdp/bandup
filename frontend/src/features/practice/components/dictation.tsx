@@ -4,13 +4,7 @@ import { ArrowLeft } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
-import {
-    useEffect,
-    useEffectEvent,
-    useRef,
-    useState,
-    type ReactNode,
-} from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { AudioPlayer } from '@/components/exam/audio-player';
 import { useExamText } from '@/components/exam/exam-labels';
 import { MediaScreen } from '@/components/exam/media-screen';
@@ -52,10 +46,12 @@ import {
     useSentence,
 } from '../hooks/use-listening';
 import { useTakes } from '../hooks/use-takes';
+import { isPlain, useKeys, within } from '../hooks/use-keys';
 import { clipNames } from '../utils/clip-names';
 import { normalize } from '../utils/words';
 import { scoreLook, SentenceTitle } from './sentence-title';
 import { Shadowing } from './shadowing';
+import { ButtonKey, Keycap, Shortcuts } from './shortcuts';
 import { WordBoxes, WordTile } from './word-boxes';
 
 /** What is being typed in one sentence, and the words the learner had shown. */
@@ -178,25 +174,25 @@ function Sentences({
         );
     }
 
-    // In a field Shift + Enter types nothing, and neither do screen readers use it.
-    const onKey = useEffectEvent((event: KeyboardEvent) => {
-        if (
-            !timed ||
-            phase !== 'idle' ||
-            event.key !== 'Enter' ||
-            !event.shiftKey ||
-            event.isComposing ||
-            (event.target as Element).closest?.('[role=alertdialog]')
-        )
+    const [keysShown, showKeys] = useState(false);
+    useKeys((event) => {
+        const { key, shiftKey, altKey, ctrlKey, metaKey } = event;
+        if (phase !== 'idle' || ctrlKey || metaKey) return;
+        const step = (by: number) => () => {
+            const next = index + by;
+            if (!save.isPending && next >= 0 && next < total) go(next);
+        };
+        if (altKey) {
+            if (shiftKey) return;
+            if (key === 'ArrowDown') return step(1);
+            if (key === 'ArrowUp') return step(-1);
             return;
-        event.preventDefault();
-        if (!event.repeat) player.play();
+        }
+        // In a field Shift + Enter types nothing, and neither do screen readers use it.
+        if (timed && key === 'Enter' && shiftKey) return () => player.play();
+        if (timed && isPlain(event, 'escape')) return player.toggle;
+        if (key === '?' && !within(event, 'input')) return () => showKeys(true);
     });
-    useEffect(() => {
-        const listen = (event: KeyboardEvent) => onKey(event);
-        window.addEventListener('keydown', listen);
-        return () => window.removeEventListener('keydown', listen);
-    }, []);
 
     const names = clipNames(clip, part);
     const busy = save.isPending;
@@ -260,6 +256,12 @@ function Sentences({
                         )}
                     </p>
                 </div>
+                <Shortcuts
+                    speaks={speaks}
+                    timed={timed}
+                    open={keysShown}
+                    onOpenChange={showKeys}
+                />
                 <div className="grid shrink-0 items-center gap-x-4 gap-y-1 pr-2 md:grid-flow-col">
                     <p
                         aria-live="polite"
@@ -462,8 +464,6 @@ function Sentences({
 }
 
 const difficulties = ['EASY', 'MEDIUM', 'HARD'] as const;
-const key =
-    'bg-muted rounded-md border px-1.5 py-0.5 font-sans text-xs font-bold';
 
 function Sentence({
     sentence: { index, words: said, givenOnEasy, givenOnMedium },
@@ -611,29 +611,35 @@ function Sentence({
                     )}
                     <MorphButton
                         ref={finishing}
+                        aria-keyshortcuts="Enter"
                         phase={busy ? 'busy' : 'idle'}
                         busyLabel={t('saving')}
                         onClick={finish}
                     >
                         {t('finish')}
-                        <kbd className="bg-card text-foreground rounded-md px-1.5 py-0.5 font-sans text-xs pointer-coarse:hidden">
-                            Enter
-                        </kbd>
+                        <ButtonKey>Enter</ButtonKey>
                     </MorphButton>
                 </div>
             </div>
             <p className="text-muted-foreground flex flex-wrap gap-x-5 gap-y-2 border-t pt-3 text-sm font-semibold pointer-coarse:hidden">
                 <span>
-                    <kbd className={key}>{t('keySpace')}</kbd> {t('keyNext')}
+                    <Keycap>{t('keySpace')}</Keycap> {t('keyNext')}
                 </span>
                 {timed && (
                     <span>
-                        <kbd className={key}>Shift + Enter</kbd>{' '}
-                        {t('keyReplay')}
+                        <Keycap>Shift + Enter</Keycap> {t('keyReplay')}
                     </span>
                 )}
                 <span>
-                    <kbd className={key}>Ctrl + Enter</kbd> {t('keyReveal')}
+                    <Keycap>Ctrl + Enter</Keycap> {t('keyReveal')}
+                </span>
+                {timed && (
+                    <span>
+                        <Keycap>Esc</Keycap> {t('keyPlay')}
+                    </span>
+                )}
+                <span>
+                    <Keycap>Alt + ↓</Keycap> {t('keySentence')}
                 </span>
             </p>
             <AlertDialog open={asking} onOpenChange={setAsking}>
@@ -694,6 +700,12 @@ function Result({
     useEffect(() => {
         if (grab) onward.current?.focus();
     }, [grab]);
+    useKeys((event) => {
+        if (isPlain(event, 'r')) return onRedo;
+        // Enter on something else that can be pressed presses that.
+        if (isPlain(event, 'enter') && !within(event, 'a, button'))
+            return () => onward.current?.click();
+    });
     const score = saved?.result.score ?? earlier!.lastScore;
     const best = saved?.result.bestScore ?? earlier!.bestScore;
     return (
@@ -765,17 +777,32 @@ function Result({
                 </p>
             )}
             <div className="flex flex-wrap justify-end gap-3">
-                <Button variant="outline" onClick={onRedo}>
+                <Button
+                    variant="outline"
+                    aria-keyshortcuts="R"
+                    onClick={onRedo}
+                >
                     {t('redo')}
+                    <ButtonKey>R</ButtonKey>
                 </Button>
                 {onNext ? (
-                    <Button ref={onward} onClick={onNext}>
+                    <Button
+                        ref={onward}
+                        aria-keyshortcuts="Enter"
+                        onClick={onNext}
+                    >
                         {t('next')}
+                        <ButtonKey>Enter</ButtonKey>
                     </Button>
                 ) : (
                     <Button asChild>
-                        <Link ref={onward} href={list}>
+                        <Link
+                            ref={onward}
+                            href={list}
+                            aria-keyshortcuts="Enter"
+                        >
                             {t('others')}
+                            <ButtonKey>Enter</ButtonKey>
                         </Link>
                     </Button>
                 )}

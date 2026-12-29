@@ -6,7 +6,7 @@ from uuid import UUID
 
 from pydantic import ConfigDict, Field
 
-from bandup_ai.routes import ApiModel
+from bandup_ai.routes import Accounts, ApiModel
 
 Line = Annotated[str, Field(min_length=1, max_length=2000)]
 
@@ -56,3 +56,5 @@ class Plan(RoomModel):
     closing: Line
     # Somebody was in this room before. Without a running room it cannot go on.
     resumed: bool = False
+    # Those that a new room may use. Somebody who comes back does not need any.
+    accounts: Accounts = ["FREE"]

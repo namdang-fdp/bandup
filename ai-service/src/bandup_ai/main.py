@@ -4,6 +4,7 @@ import os
 from collections.abc import AsyncIterator, Mapping
 from contextlib import AsyncExitStack, asynccontextmanager
 from datetime import UTC, datetime, timedelta
+from typing import Any
 
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
@@ -11,16 +12,18 @@ from sqlalchemy.ext.asyncio import create_async_engine
 
 from bandup_ai.api import error_response, install
 from bandup_ai.assessment import SPEECH_ASSESSMENT, assessment_router
+from bandup_ai.aws_speech import AwsSpeech
 from bandup_ai.azure_speech import AzureSpeech
 from bandup_ai.chat import cloudflare, foundry, groq
 from bandup_ai.clips import CLIP_PREPARATION, TRANSCRIPT_DRAFT, clips_router
 from bandup_ai.config import Settings
 from bandup_ai.generating import GENERATED_PART, PART_CHECK, PART_SOLUTION, generating_router
+from bandup_ai.groq_speech import GroqSpeech
 from bandup_ai.ideas import IDEA_FEEDBACK, ideas_router
 from bandup_ai.importing import TEST_OUTLINE, TEST_PAGE, TEST_PART, importing_router
 from bandup_ai.ledger import Ledger
 from bandup_ai.media import MediaStore
-from bandup_ai.operations import LEDGER_DOWN, OperationRunner, ledger_unavailable
+from bandup_ai.operations import LEDGER_DOWN, OperationRunner, UseCase, ledger_unavailable
 from bandup_ai.providers import FakeLlm, FakeSpeech, LlmProvider
 from bandup_ai.room.backend import SpringBackend
 from bandup_ai.room.lobby import Lobby
@@ -66,7 +69,7 @@ def create_app(settings: Settings, providers: Mapping[str, LlmProvider] | None =
     )
     ledger = Ledger(engine)
     media = MediaStore(settings.media_origin)
-    cases = (
+    cases: tuple[UseCase[Any, Any], ...] = (
         SMOKE,
         WRITING_GRADING,
         IDEA_FEEDBACK,
@@ -90,7 +93,9 @@ def create_app(settings: Settings, providers: Mapping[str, LlmProvider] | None =
     lobby: Lobby | None = None
     if settings.backend_url and settings.app_origin:
         spring = SpringBackend(settings.backend_url, settings.service_key.get_secret_value())
-        lobby = Lobby(spring, lambda plan: LedgerSpeech(app.state.runner, plan), media)
+        lobby = Lobby(
+            spring, lambda plan, account: LedgerSpeech(app.state.runner, plan, account), media
+        )
         app.include_router(speaking_socket(lobby, settings.app_origin))
 
     @asynccontextmanager
@@ -114,8 +119,9 @@ def create_app(settings: Settings, providers: Mapping[str, LlmProvider] | None =
                 app.state.runner = OperationRunner(
                     ledger,
                     providers or dict.fromkeys(("fake", "groq", "cloudflare", "foundry"), llm),
-                    dict.fromkeys(("fake", "azure-speech"), speech),
+                    dict.fromkeys(("fake", "azure-speech", "azure-speech-s0"), speech),
                     media,
+                    transcribers=dict.fromkeys(("aws", "groq"), speech),
                 )
             else:
                 real = settings.real
@@ -130,9 +136,24 @@ def create_app(settings: Settings, providers: Mapping[str, LlmProvider] | None =
                     closing.push_async_callback(adapter.close)
                 azure = AzureSpeech(real.speech_region, real.speech_key.get_secret_value())
                 closing.push_async_callback(azure.close)
+                paid = AzureSpeech(real.speech_region_s0, real.speech_key_s0.get_secret_value())
+                closing.push_async_callback(paid.close)
+                aws = AwsSpeech(
+                    real.transcribe_region,
+                    real.aws_key_id.get_secret_value(),
+                    real.aws_secret.get_secret_value(),
+                )
+                closing.push_async_callback(aws.close)
+                whisper = GroqSpeech(real.groq_key.get_secret_value())
+                closing.push_async_callback(whisper.close)
                 app.state.voices = VoiceList(azure.voices)
                 app.state.runner = OperationRunner(
-                    ledger, llms, {"azure-speech": azure}, media, PACE
+                    ledger,
+                    llms,
+                    {"azure-speech": azure, "azure-speech-s0": paid},
+                    media,
+                    PACE,
+                    {"aws": aws, "groq": whisper},
                 )
             if lobby is not None:
                 # Before anything it speaks with is closed.

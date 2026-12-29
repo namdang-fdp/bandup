@@ -3,9 +3,9 @@
 import asyncio
 import json
 from base64 import b64encode
-from collections.abc import AsyncIterator, Mapping, Sequence
+from collections.abc import AsyncIterator, Callable, Mapping, Sequence
 from contextlib import asynccontextmanager
-from typing import Any
+from typing import Any, cast
 from uuid import uuid4
 
 import httpx2
@@ -30,6 +30,7 @@ from bandup_ai.providers import (
     LlmReply,
     ProviderRejected,
     ProviderUnavailable,
+    ProviderUnclear,
     Segment,
     Word,
 )
@@ -48,6 +49,15 @@ class Service:
         self.client = client
         self.origin = origin
         self.downloads = 0
+        self.app: Any = None
+
+    def hears(self, aws: FakeSpeech) -> None:
+        """Another provider in the place of AWS."""
+        state = self.app.state
+        llms = dict.fromkeys(("cloudflare", "foundry"), FakeLlm())
+        state.runner = OperationRunner(
+            state.ledger, llms, {}, state.media, transcribers={"aws": aws}
+        )
 
     async def post(self, path: str, body: dict[str, Any], request: Any = None) -> httpx2.Response:
         sent = {"requestId": str(request or uuid4()), "userId": str(uuid4()), "input": body}
@@ -59,16 +69,24 @@ class Service:
         body = {"mediaUrl": self.origin + link, "sentences": SENTENCES}
         return await self.post("clip-preparations", body, request)
 
-    async def assess(self, sound: bytes, request: Any = None) -> httpx2.Response:
-        audio = b64encode(_wav(sound)).decode()
-        return await self.post(
-            "speech-assessments", {"sentence": SENTENCES[0], "audio": audio}, request
-        )
+    async def assess(
+        self, sound: bytes, request: Any = None, accounts: list[str] | None = None
+    ) -> httpx2.Response:
+        body = {"sentence": SENTENCES[0], "audio": b64encode(_wav(sound)).decode()}
+        if accounts is not None:
+            body["accounts"] = accounts
+        return await self.post("speech-assessments", body, request)
 
 
 @asynccontextmanager
 async def service(
-    database_url: str, *, speech: Script | None = None, llm: Script | None = None
+    database_url: str,
+    *,
+    speech: Script | None = None,
+    paid: Script | None = None,
+    llm: Script | None = None,
+    aws: Script | None = None,
+    groq: Script | None = None,
 ) -> AsyncIterator[Service]:
     sound = _wav(tone(10))
 
@@ -97,9 +115,11 @@ async def service(
             app.state.runner = OperationRunner(
                 app.state.ledger,
                 dict.fromkeys(names, FakeLlm(llm)),
-                {"azure-speech": FakeSpeech(speech)},
+                {"azure-speech": FakeSpeech(speech), "azure-speech-s0": FakeSpeech(paid)},
                 app.state.media,
+                transcribers={"aws": FakeSpeech(aws), "groq": FakeSpeech(groq)},
             )
+            running.app = app
             yield running
 
 
@@ -149,8 +169,8 @@ HEARD = tuple(
 
 
 async def test_too_few_words_means_no_times(database_url: str) -> None:
-    speech = {"stt": [(Segment("", 0, 600, None, None, HEARD),)]}
-    async with service(database_url, speech=speech) as running:
+    heard = {"stt": [(Segment("", 0, 600, None, None, HEARD),)]}
+    async with service(database_url, aws=heard) as running:
         result = (await running.prepare()).json()["data"]["result"]
     assert result["timed"] is False
     assert {s["startMs"] for s in result["sentences"]} == {None}
@@ -257,7 +277,7 @@ async def test_a_draft_has_one_sentence_per_line(database_url: str) -> None:
         Segment(said, 0, 500, None, None, ())
         for said in ("Hi, Mr. Smith. It's 9.30 a.m. now! Ready?", "Go.")
     )
-    async with service(database_url, speech={"stt": [heard, ()]}) as running:
+    async with service(database_url, aws={"stt": [heard, ()]}) as running:
         drafts = [
             await running.post("transcript-drafts", {"mediaUrl": running.origin + "/clip"})
             for _ in range(2)
@@ -267,6 +287,95 @@ async def test_a_draft_has_one_sentence_per_line(database_url: str) -> None:
         {"durationMs": 10_000, "text": "Hi, Mr. Smith.\nIt's 9.30 a.m. now!\nReady?\nGo."},
         {"durationMs": 10_000, "text": ""},
     ]
+
+
+async def heard_by(engine: AsyncEngine) -> list[tuple[Any, ...]]:
+    async with engine.connect() as db:
+        rows = await db.execute(
+            text(
+                "SELECT p.provider, a.status, a.error_code, a.cost IS NULL OR a.cost > 0 AS paid"
+                " FROM ai_cost.attempt a JOIN ai_cost.price p ON p.id = a.price_id"
+                " WHERE a.step = 'transcribe' ORDER BY a.started_at"
+            )
+        )
+        return [tuple(row) for row in rows]
+
+
+async def test_aws_prepares_a_clip(database_url: str, engine: AsyncEngine) -> None:
+    async with service(database_url) as running:
+        assert (await running.prepare()).status_code == 200
+    assert await heard_by(engine) == [("aws", "SUCCEEDED", None, True)]
+
+
+@pytest.mark.parametrize("path", ["clip-preparations", "transcript-drafts"])
+@pytest.mark.parametrize(
+    ("trouble", "row"),
+    [
+        (ProviderUnavailable("CONNECT"), ("aws", "FAILED", "CONNECT", False)),
+        (ProviderUnclear("HTTP_500"), ("aws", "UNKNOWN", "HTTP_500", True)),
+        (30.0, ("aws", "UNKNOWN", "TIMEOUT", True)),
+        ((Segment("\0", 0, 1, None, None, ()),), ("aws", "INVALID_OUTPUT", "NUL", True)),
+    ],
+    ids=["refused", "broken", "too slow", "unusable"],
+)
+async def test_groq_goes_on_when_aws_fails(
+    database_url: str,
+    engine: AsyncEngine,
+    monkeypatch: pytest.MonkeyPatch,
+    path: str,
+    trouble: Any,
+    row: tuple[Any, ...],
+) -> None:
+    assert dict(clips.LISTEN.targets) == {"aws:transcribe": 120, "groq:whisper-large-v3": 90}
+    monkeypatch.setitem(cast(dict[str, float], clips.LISTEN.targets), "aws:transcribe", 0.3)
+    async with service(database_url, aws={"stt": [trouble]}) as running:
+        body: dict[str, Any] = {"mediaUrl": running.origin + "/clip"}
+        if path == "clip-preparations":
+            body["sentences"] = SENTENCES
+        response = await running.post(path, body)
+    assert response.status_code == 200, response.text
+    assert await heard_by(engine) == [row, ("groq", "SUCCEEDED", None, False)]
+
+
+async def test_a_clip_nobody_hears_is_tried_again_later(
+    database_url: str, engine: AsyncEngine
+) -> None:
+    request = uuid4()
+    down = {"stt": [ProviderUnavailable("HTTP_429")]}
+    async with service(database_url, aws=down, groq=down) as running:
+        failed = await running.prepare(request)
+        async with engine.connect() as db:
+            status = await db.scalar(text("SELECT status FROM ai_cost.operation"))
+        again = await running.prepare(request)
+    assert (failed.status_code, failed.json()["error"]["code"]) == (503, "AI_UNAVAILABLE")
+    assert status == "RETRYABLE"
+    assert again.json()["data"]["result"]["timed"] is True
+    assert [row[:2] for row in await heard_by(engine)] == [
+        ("aws", "FAILED"),
+        ("groq", "FAILED"),
+        ("aws", "SUCCEEDED"),
+    ]
+
+
+async def test_a_whole_book_does_not_fill_the_memory(database_url: str) -> None:
+    held = most = 0
+
+    class Slow(FakeSpeech):
+        async def transcribe(
+            self, pcm: bytes, example: Callable[[], tuple[Segment, ...]] | None = None
+        ) -> tuple[Segment, ...]:
+            nonlocal held, most
+            held += 1
+            most = max(most, held)
+            await asyncio.sleep(0.05)
+            held -= 1
+            return await super().transcribe(pcm, example)
+
+    async with service(database_url) as running:
+        running.hears(Slow())
+        answers = await asyncio.gather(*(running.prepare() for _ in range(8)))
+    assert [answer.status_code for answer in answers] == [200] * 8
+    assert most == 3
 
 
 def test_lines() -> None:
@@ -332,13 +441,87 @@ async def test_a_short_wait_is_worth_it(database_url: str) -> None:
     assert [answer.status_code for answer in answers] == [200] * 3
 
 
-async def test_a_clip_being_prepared_keeps_the_turn(
-    database_url: str, engine: AsyncEngine, monkeypatch: pytest.MonkeyPatch
+async def scored_by(engine: AsyncEngine) -> list[tuple[str, str]]:
+    async with engine.connect() as db:
+        rows = await db.execute(
+            text(
+                "SELECT p.provider, a.status FROM ai_cost.attempt a"
+                " JOIN ai_cost.price p ON p.id = a.price_id ORDER BY a.started_at"
+            )
+        )
+        return [(provider, status) for provider, status in rows]
+
+
+BOTH = ["FREE", "PAID"]
+
+
+async def test_the_free_key_comes_first(database_url: str, engine: AsyncEngine) -> None:
+    async with service(database_url) as running:
+        assert (await running.assess(tone(1), accounts=BOTH)).status_code == 200
+    assert await scored_by(engine) == [("azure-speech", "SUCCEEDED")]
+
+
+async def test_nobody_waits_for_the_free_key_who_may_use_the_paid_one(
+    database_url: str, engine: AsyncEngine
 ) -> None:
-    monkeypatch.setattr("bandup_ai.assessment.PATIENCE", 0.1)
-    async with service(database_url, speech={"stt": [1.0]}) as running:
+    async with service(database_url, speech={"pronunciation": [1.0]}) as running:
+        first = asyncio.create_task(running.assess(tone(1), accounts=BOTH))
+        while not await attempts(engine):
+            await asyncio.sleep(0.01)
+        others = await asyncio.gather(*(running.assess(tone(1), accounts=BOTH) for _ in range(3)))
+        assert not first.done()
+        assert (await first).status_code == 200
+    assert [answer.status_code for answer in others] == [200] * 3
+    assert (await scored_by(engine))[1:] == [("azure-speech-s0", "SUCCEEDED")] * 3
+
+
+async def test_a_used_up_free_key_costs_one_try(database_url: str, engine: AsyncEngine) -> None:
+    spent = {"pronunciation": [ProviderUnavailable("HTTP_429")]}
+    async with service(database_url, speech=spent) as running:
+        response = await running.assess(tone(1), accounts=BOTH)
+    assert response.json()["data"]["provider"] == "azure-speech-s0"
+    assert await scored_by(engine) == [
+        ("azure-speech", "FAILED"),
+        ("azure-speech-s0", "SUCCEEDED"),
+    ]
+
+
+async def test_only_the_accounts_of_the_request_are_used(
+    database_url: str, engine: AsyncEngine
+) -> None:
+    down = {"pronunciation": [ProviderUnavailable("HTTP_429")]}
+    async with service(database_url, speech=down, paid=down) as running:
+        for accounts in (["FREE"], None, ["PAID"], []):
+            if accounts is None:
+                assert (await running.assess(tone(1))).status_code == 200
+                continue
+            response = await running.assess(tone(1), accounts=accounts)
+            assert response.status_code == 503
+    assert await scored_by(engine) == [
+        ("azure-speech", "FAILED"),
+        ("azure-speech", "SUCCEEDED"),
+        ("azure-speech-s0", "FAILED"),
+    ]
+
+
+async def test_the_accounts_do_not_make_another_request(
+    database_url: str, engine: AsyncEngine
+) -> None:
+    request = uuid4()
+    async with service(database_url) as running:
+        first = await running.assess(tone(1), request, ["FREE"])
+        again = await running.assess(tone(1), request, ["PAID"])
+    assert again.json() == first.json()
+    assert len(await scored_by(engine)) == 1
+
+
+async def test_a_clip_being_prepared_keeps_nobody_waiting(
+    database_url: str, engine: AsyncEngine
+) -> None:
+    async with service(database_url, aws={"stt": [1.0]}) as running:
         preparing = asyncio.create_task(running.prepare())
         while not await attempts(engine):
             await asyncio.sleep(0.01)
-        assert (await running.assess(tone(1))).status_code == 503
+        assert (await running.assess(tone(1))).status_code == 200
+        assert not preparing.done()
         assert (await preparing).status_code == 200

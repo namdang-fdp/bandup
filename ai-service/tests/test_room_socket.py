@@ -3,7 +3,7 @@
 import asyncio
 import json
 from collections.abc import AsyncIterator
-from contextlib import asynccontextmanager
+from contextlib import AsyncExitStack, asynccontextmanager
 from dataclasses import replace
 from typing import Any, cast
 from uuid import uuid4
@@ -23,9 +23,11 @@ from bandup_ai.config import Settings
 from bandup_ai.main import create_app
 from bandup_ai.media import MediaStore
 from bandup_ai.room import socket as room_socket
-from bandup_ai.room.lobby import Lobby
+from bandup_ai.room.lobby import ROOMS, Lobby
 from bandup_ai.room.protocol import SUBPROTOCOL
+from bandup_ai.room.script import Plan
 from bandup_ai.room.socket import speaking_socket
+from bandup_ai.routes import Account
 
 SITE = "https://bandup.example"
 KEY = "k" * 32
@@ -45,11 +47,17 @@ async def listening(app: FastAPI) -> AsyncIterator[str]:
 
 
 class House:
-    def __init__(self, rooms: int = 1) -> None:
+    def __init__(self, rooms: int = 5) -> None:
+        self.accounts: list[Account] = []
+
+        def speech(_: Plan, account: Account) -> Speech:
+            self.accounts.append(account)
+            return Speech()
+
         self.spring = Spring()
         self.lobby = Lobby(
             self.spring,
-            lambda _: Speech(),
+            speech,
             cast(MediaStore, Media()),
             rooms,
             replace(FAST, away=1),
@@ -182,16 +190,63 @@ async def test_a_second_tab_takes_the_room() -> None:
             assert (await talk(second))[0] == 1000
 
 
+BOTH = ["FREE", "PAID"]
+
+
+async def visit(socket: ClientConnection, ticket: str) -> str:
+    """Whether the door opened, or why it did not."""
+    await send(socket, "join", ticket=ticket)
+    message = json.loads(await socket.recv())
+    return str(message.get("reason", message["type"]))
+
+
 async def test_a_full_house_gives_the_use_back() -> None:
-    house = House(rooms=1)
+    house = House(ROOMS)
+    async with listening(house.app) as url, AsyncExitStack() as doors:
+        sockets = [await doors.enter_async_context(browser(url)) for _ in range(ROOMS + 1)]
+        for socket in sockets[:-1]:
+            assert await visit(socket, house.ticket(accounts=BOTH)) == "sync"
+        # Only one of them has the free key.
+        assert house.accounts == ["FREE", "PAID", "PAID", "PAID", "PAID"]
+        await send(sockets[-1], "join", ticket=house.ticket(accounts=BOTH))
+        code, told = await closes(sockets[-1])
+        assert (code, told) == (4009, [{"seq": 1, "type": "end", "reason": "BUSY"}])
+        assert [end.reason for end in house.spring.ends] == ["BUSY"]
+
+
+async def test_without_the_paid_key_there_is_one_room() -> None:
+    house = House()
     async with listening(house.app) as url:
-        async with browser(url) as first, browser(url) as second:
-            await send(first, "join", ticket=house.ticket())
-            await first.recv()
-            await send(second, "join", ticket=house.ticket())
-            code, told = await closes(second)
-    assert (code, told) == (4009, [{"seq": 1, "type": "end", "reason": "BUSY"}])
-    assert house.spring.ends[0].reason == "BUSY"
+        async with browser(url) as first, browser(url) as second, browser(url) as third:
+            assert await visit(first, house.ticket(accounts=["FREE"])) == "sync"
+            assert await visit(second, house.ticket(accounts=["FREE"])) == "BUSY"
+            assert await visit(third, house.ticket(accounts=["PAID"])) == "sync"
+    assert house.accounts == ["FREE", "PAID"]
+
+
+async def test_nobody_opens_a_room_when_speech_is_off() -> None:
+    house = House()
+    script = plan()
+    house.spring.tickets |= {"a" * 43: script, "b" * 43: script.model_copy(update={"accounts": []})}
+    async with listening(house.app) as url:
+        async with browser(url) as first, browser(url) as again, browser(url) as other:
+            assert await visit(first, "a" * 43) == "sync"
+            assert await visit(other, house.ticket(accounts=[])) == "BUSY"
+            # Who has a room already keeps it.
+            assert await visit(again, "b" * 43) == "sync"
+    assert house.accounts == ["FREE"]
+
+
+async def test_the_next_room_gets_the_free_key_back() -> None:
+    house = House()
+    async with listening(house.app) as url:
+        async with browser(url) as first, browser(url) as second, browser(url) as third:
+            assert await visit(first, house.ticket(accounts=BOTH)) == "sync"
+            assert await visit(second, house.ticket(accounts=BOTH)) == "sync"
+            await send(first, "leave")
+            await closes(first)
+            assert await visit(third, house.ticket(accounts=BOTH)) == "sync"
+    assert house.accounts == ["FREE", "PAID", "FREE"]
 
 
 async def test_a_session_of_a_process_that_is_gone_cannot_go_on() -> None:

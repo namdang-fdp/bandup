@@ -113,6 +113,9 @@ public abstract class CatalogApiTestBase {
         jdbc.update("DELETE FROM content.test");
         jdbc.update("DELETE FROM control.feature_person");
         jdbc.update("UPDATE control.feature SET level = 'EVERYONE'");
+        limit("SPEECH_HOURS", 2);
+        limit("SPEECH_PAID_USD", 10);
+        limit("SPEECH_PAID_SHADOWING_USD", 7);
         jdbc.update("DELETE FROM identity.user_role");
         jdbc.update("DELETE FROM identity.learner_profile");
         jdbc.update("DELETE FROM identity.app_user");
@@ -136,6 +139,17 @@ public abstract class CatalogApiTestBase {
     /** Who may use a feature; signIn opens everything again. */
     protected void level(String feature, String level) {
         jdbc.update("UPDATE control.feature SET level = ? WHERE code = ?", level, feature);
+    }
+
+    /** A setting of the control module; signIn sets those of speech back. */
+    protected void limit(String setting, int amount) {
+        jdbc.update("UPDATE control.setting SET amount = ? WHERE code = ?", amount, setting);
+    }
+
+    /** As if the month had used up both keys of Azure Speech. */
+    protected void noSpeechLeft() {
+        limit("SPEECH_HOURS", 0);
+        limit("SPEECH_PAID_USD", 0);
     }
 
     protected void choose(String feature, String user) {

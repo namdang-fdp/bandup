@@ -15,7 +15,7 @@ from bandup_ai.listening import Phoneme, SpeechAssessment, SpeechAssessmentInput
 from bandup_ai.operations import OperationRunner, Route, Steps, UseCase
 from bandup_ai.pronunciation import ipa_symbol, sounds
 from bandup_ai.providers import PCM_BYTES_PER_SECOND, AssessedWord, Assessment, Sound
-from bandup_ai.routes import UserRequest
+from bandup_ai.routes import ACCOUNTS, PRONUNCIATION, PRONUNCIATION_S0, UserRequest
 
 MAX_SECONDS = 20
 # Seconds to wait while the service listens to something else. The backend gives up after 12.
@@ -174,14 +174,16 @@ async def _assess(steps: Steps, payload: SpeechAssessmentInput) -> SpeechAssessm
         " ".join(words),
         lambda result: read_assessment(words, result),
         lambda: _example(words, len(pcm) * 1000 // PCM_BYTES_PER_SECOND),
-        PATIENCE,
+        # Whoever may use the paid key does not wait for the free one.
+        0 if "PAID" in payload.accounts else PATIENCE,
+        {ACCOUNTS[account] for account in payload.accounts},
     )
 
 
 SPEECH_ASSESSMENT = UseCase(
     feature="speech-assessment",
     deadline=10,
-    routes={"assess": Route({"azure-speech:pronunciation": 10})},
+    routes={"assess": Route({PRONUNCIATION: 10, PRONUNCIATION_S0: 10})},
     run=_assess,
 )
 

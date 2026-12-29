@@ -1,6 +1,7 @@
 package com.bandup.modules.control.service.impl;
 
 import com.bandup.infrastructure.ai.AiLimit;
+import com.bandup.infrastructure.ai.SpeechLimit;
 import com.bandup.modules.control.api.ControlApi;
 import com.bandup.modules.control.api.dto.Announcement;
 import com.bandup.modules.control.entity.FeatureSwitch;
@@ -34,7 +35,7 @@ import java.util.stream.Collectors;
 @Service
 @RequiredArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
-public class ControlApiServiceImpl implements ControlApi, AiLimit {
+public class ControlApiServiceImpl implements ControlApi, AiLimit, SpeechLimit {
     FeatureSwitchRepository switches;
     FeaturePersonRepository people;
     SettingValueRepository settings;
@@ -93,6 +94,24 @@ public class ControlApiServiceImpl implements ControlApi, AiLimit {
     @Transactional(readOnly = true)
     public Optional<BigDecimal> monthlyUsd() {
         return amount(AI_CAP_USD);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public BigDecimal freeHours() {
+        return amount(SPEECH_HOURS).orElse(BigDecimal.ZERO);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public BigDecimal paidUsd() {
+        return amount(SPEECH_PAID_USD).orElse(BigDecimal.ZERO);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public BigDecimal paidShadowingUsd() {
+        return amount(SPEECH_PAID_SHADOWING_USD).orElse(BigDecimal.ZERO);
     }
 
     @Override

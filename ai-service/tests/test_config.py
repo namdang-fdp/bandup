@@ -70,6 +70,11 @@ REAL = ENV | {
     "AZURE_FOUNDRY_API_KEY": "hidden-foundry",
     "AZURE_SPEECH_REGION": "southeastasia",
     "AZURE_SPEECH_KEY": "hidden-speech",
+    "AZURE_SPEECH_REGION_S0": "koreacentral",
+    "AZURE_SPEECH_KEY_S0": "hidden-paid-speech",
+    "AWS_TRANSCRIBE_REGION": "ap-south-1",
+    "AWS_ACCESS_KEY_ID": "hidden-aws-id",
+    "AWS_SECRET_ACCESS_KEY": "hidden-aws-secret",
     "GROQ_API_KEY": "hidden-groq",
     "CLOUDFLARE_ACCOUNT_ID": "a" * 32,
     "CLOUDFLARE_AI_API_TOKEN": "hidden-cloudflare",
@@ -83,6 +88,11 @@ def test_reads_real() -> None:
     assert real.foundry_key.get_secret_value() == "hidden-foundry"
     assert real.speech_region == "southeastasia"
     assert real.speech_key.get_secret_value() == "hidden-speech"
+    assert real.speech_region_s0 == "koreacentral"
+    assert real.speech_key_s0.get_secret_value() == "hidden-paid-speech"
+    assert real.transcribe_region == "ap-south-1"
+    assert real.aws_key_id.get_secret_value() == "hidden-aws-id"
+    assert real.aws_secret.get_secret_value() == "hidden-aws-secret"
     assert real.groq_key.get_secret_value() == "hidden-groq"
     assert real.cloudflare_account_id == "a" * 32
     assert real.cloudflare_token.get_secret_value() == "hidden-cloudflare"
@@ -103,6 +113,8 @@ def test_real_needs_every_variable(name: str) -> None:
         {"AZURE_FOUNDRY_ENDPOINT": "http://bandup.openai.azure.com"},
         {"AZURE_FOUNDRY_ENDPOINT": "https://bandup.openai.azure.com/openai/v1"},
         {"AZURE_SPEECH_REGION": "evil.com/"},
+        {"AZURE_SPEECH_REGION_S0": "evil.com/"},
+        {"AWS_TRANSCRIBE_REGION": "evil.com/"},
         {"CLOUDFLARE_ACCOUNT_ID": "a" * 31},
         {"CLOUDFLARE_ACCOUNT_ID": "../" + "a" * 29},
     ],

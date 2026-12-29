@@ -483,7 +483,7 @@ class Room:
         self._repeat.clear()
         self._explain.clear()
         self._held = False
-        # Nobody listens while the examiner speaks: the free tier of Azure does one thing at a time.
+        # Nobody listens while the examiner speaks: the free key does one thing at a time.
         self._listening = None
         listening.pieces.put_nowait(None)
         await asyncio.wait({listening.parts[-1][1]})

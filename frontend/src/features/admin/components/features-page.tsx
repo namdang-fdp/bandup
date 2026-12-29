@@ -82,6 +82,19 @@ export function FeaturesPage() {
                                 codes={['CALL_VIDEO_GB', 'CALL_AUDIO_GB']}
                             />
                         </Panel>
+                        <Panel
+                            title={t('speechLimits')}
+                            hint={t('speechLimitsHint')}
+                            span={3}
+                        >
+                            <Limits
+                                codes={[
+                                    'SPEECH_HOURS',
+                                    'SPEECH_PAID_USD',
+                                    'SPEECH_PAID_SHADOWING_USD',
+                                ]}
+                            />
+                        </Panel>
                         <Panel title={t('rate')} hint={t('rateHint')} span={3}>
                             <Limits codes={['USD_VND']} />
                         </Panel>
