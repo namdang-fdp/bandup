@@ -161,6 +161,8 @@ class PublishedItemTest extends McpTestBase {
     @Test
     void learnersSeeTheOldVersionUntilAPersonAgrees() {
         String old = version("PUBLISHED");
+        // What an administrator set on the published part, which no item carries.
+        jdbc.update("UPDATE content.section SET topic = 'WORK' WHERE test_id = ?::uuid", old);
         var before = rows(old);
         var read = read();
         assertThat(read.path("state").asString()).isEqualTo("PUBLISHED");
@@ -180,6 +182,12 @@ class PublishedItemTest extends McpTestBase {
         String next = version("IN_REVIEW");
         decide(next, "publish");
         assertThat(statuses()).containsExactly("ARCHIVED", "PUBLISHED");
+        assertThat(
+                        jdbc.queryForObject(
+                                "SELECT topic FROM content.section WHERE test_id = ?::uuid",
+                                String.class,
+                                next))
+                .isEqualTo("WORK");
         var after = read();
         assertThat(after.path("state").asString()).isEqualTo("PUBLISHED");
         assertThat(after.path("newVersion").isNull()).isTrue();

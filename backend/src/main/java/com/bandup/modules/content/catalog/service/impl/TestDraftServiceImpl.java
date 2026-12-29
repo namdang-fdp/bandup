@@ -383,6 +383,8 @@ public class TestDraftServiceImpl implements TestDraftService {
                                 if (next == null) next = original.next(actorId);
                                 next.setEditVersion(next.getEditVersion() + 1);
                                 replaced.addAll(rewrite(next, request, stored, media(original)));
+                                // A new version has no parts of its own to carry them from.
+                                keepTopics(original.getSections(), next.getSections());
                                 submit.accept(next.getId());
                                 return next.getId();
                             });
