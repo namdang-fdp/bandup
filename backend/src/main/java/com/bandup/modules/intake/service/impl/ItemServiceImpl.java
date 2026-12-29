@@ -85,7 +85,8 @@ public class ItemServiceImpl implements ItemService, IntakeItemApi {
             Own own,
             IntakeEditor<T> editor,
             UpdateItemRequest request) {
-        var content = editable(own, editor);
+        var content = content(own, editor);
+        if (!editor.revisable() || !ItemPolicy.published(content)) requireUnpublished(content);
         T before = editor.read(senderId, own.item().getId());
         if (!version(before).equals(request.version())
                 || !replace(
@@ -109,7 +110,8 @@ public class ItemServiceImpl implements ItemService, IntakeItemApi {
         @SuppressWarnings("unchecked") // Its data type was just compared.
         var known = (IntakeEditor<T>) editor;
         for (int i = 0; i < TRIES; i++) {
-            var content = editable(own, known);
+            var content = content(own, known);
+            requireUnpublished(content);
             T before = known.read(senderId, itemId);
             T after = change.apply(before);
             if (after.equals(before)
@@ -139,18 +141,24 @@ public class ItemServiceImpl implements ItemService, IntakeItemApi {
             JsonNode data,
             List<SendPackageRequest.Note> notes) {
         UUID itemId = own.item().getId();
+        boolean published = ItemPolicy.published(content);
         // Reviewers read what is found in a package for everybody, and drafts are none of their
         // business.
         var check =
                 new IntakeCheck(
-                        ItemPolicy.waiting(content),
+                        published || ItemPolicy.waiting(content),
                         own.sent().isSubmit() ? null : senderId,
                         List.of(itemId));
         var checked = types.check(editor, check, List.of(data)).getFirst();
         if (!checked.accepted())
             throw new ApiException(
                     IntakeError.ITEM_REFUSED, responses.toResponses(checked.findings()));
-        if (!editor.replace(senderId, !bulk, itemId, before, checked.data())) return false;
+        if (published && content.newVersion() == null && checked.data().equals(before)) return true;
+        boolean changed =
+                published
+                        ? editor.revise(senderId, !bulk, itemId, before, checked.data())
+                        : editor.replace(senderId, !bulk, itemId, before, checked.data());
+        if (!changed) return false;
         List<IntakeFinding> findings = new ArrayList<>(checked.findings());
         findings.addAll(
                 notes == null
@@ -159,17 +167,30 @@ public class ItemServiceImpl implements ItemService, IntakeItemApi {
                                 .toList()
                         : PackageServiceImpl.findings(notes));
         var now = editor.contents(List.of(itemId)).get(itemId);
-        items.changed(itemId, findings, now == null ? null : now.version(), Instant.now());
+        items.changed(
+                itemId,
+                findings,
+                now == null ? null : ItemPolicy.latestVersion(now),
+                Instant.now());
         return true;
     }
 
     @Override
-    public void delete(UUID senderId, Token token, UUID itemId) {
+    public String delete(UUID senderId, Token token, UUID itemId) {
         var own = own(senderId, itemId);
         var editor = editor(senderId, token.bulk(), own);
-        if (ItemPolicy.waiting(editable(own, editor)))
-            throw new ApiException(IntakeError.ITEM_NOT_EDITABLE, Map.of("state", "IN_REVIEW"));
+        var content = content(own, editor);
+        var next = content.newVersion();
+        if (next == null) requireUnpublished(content);
+        String state = next == null ? content.state() : next.state();
+        if (state.equals("IN_REVIEW")) throw notEditable(state);
         editor.delete(senderId, itemId);
+        if (next == null) return "DELETED";
+        var checked = own.item().getCheckedVersion();
+        // Those findings were about the version that is gone.
+        if (checked != null && checked > content.version())
+            items.changed(itemId, List.of(), content.version(), Instant.now());
+        return content.state();
     }
 
     private Own own(UUID senderId, UUID itemId) {
@@ -189,16 +210,22 @@ public class ItemServiceImpl implements ItemService, IntakeItemApi {
         return editor;
     }
 
-    /** What nobody else can see yet. */
-    private static IntakeContent editable(Own own, IntakeEditor<?> editor) {
+    private static IntakeContent content(Own own, IntakeEditor<?> editor) {
         UUID itemId = own.item().getId();
         if (own.item().getState() == ItemState.PENDING)
             throw new ApiException(IntakeError.PACKAGE_BUSY, null);
         var content = editor.contents(List.of(itemId)).get(itemId);
         if (content == null) throw new ApiException(CommonError.NOT_FOUND, null);
-        if (!ItemPolicy.unpublished(content))
-            throw new ApiException(IntakeError.ITEM_NOT_EDITABLE, Map.of("state", content.state()));
         return content;
+    }
+
+    /** Nobody but its sender and reviewers can see it yet. */
+    private static void requireUnpublished(IntakeContent content) {
+        if (!ItemPolicy.unpublished(content)) throw notEditable(content.state());
+    }
+
+    private static ApiException notEditable(String state) {
+        return new ApiException(IntakeError.ITEM_NOT_EDITABLE, Map.of("state", state));
     }
 
     private ItemDetailResponse response(UUID senderId, Own own) {
@@ -212,17 +239,22 @@ public class ItemServiceImpl implements ItemService, IntakeItemApi {
                 content != null
                         ? content.state()
                         : item.getState() == ItemState.CREATED ? "DELETED" : item.getState().name();
-        Object current =
-                content != null && handler instanceof IntakeEditor<?> editor
-                        ? editor.read(senderId, item.getId())
-                        : null;
+        var editor = content != null && handler instanceof IntakeEditor<?> known ? known : null;
+        Object current = editor == null ? null : editor.read(senderId, item.getId());
+        boolean editable =
+                current != null
+                        && (ItemPolicy.unpublished(content)
+                                || editor.revisable() && ItemPolicy.published(content));
         return new ItemDetailResponse(
                 item.getId(),
                 own.sent().getId(),
                 own.sent().getType(),
                 item.getRef(),
                 state,
-                current != null && ItemPolicy.unpublished(content) ? version(current) : null,
+                content == null || content.newVersion() == null
+                        ? null
+                        : content.newVersion().state(),
+                editable ? version(current) : null,
                 current != null,
                 current != null
                         ? mapper.valueToTree(current)

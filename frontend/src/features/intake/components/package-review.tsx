@@ -41,9 +41,10 @@ import {
     type SeenItem,
 } from '../api/packages';
 import { packagesKey, useReviewPackage } from '../hooks/use-packages';
-import { nextToRead, readingHref } from '../reading';
+import { newVersionHref, nextToRead, readingHref } from '../reading';
 import { Findings } from './findings';
 import { Key } from './key';
+import { NewVersion } from './new-version';
 import { StateBadge } from './state-badge';
 
 type Kind = PackageAction['kind'];
@@ -294,6 +295,14 @@ function Review({ sent }: { sent: ReviewPackage }) {
                                             key={item.id}
                                             item={item}
                                             href={readingHref(sent, item)}
+                                            newHref={
+                                                item.content
+                                                    ? newVersionHref(
+                                                          sent.type,
+                                                          item.content,
+                                                      )
+                                                    : undefined
+                                            }
                                             selected={selected.has(item.id)}
                                             onSelect={
                                                 item.revision && !own
@@ -324,11 +333,14 @@ function Review({ sent }: { sent: ReviewPackage }) {
 function Item({
     item,
     href,
+    newHref,
     selected,
     onSelect,
 }: {
     item: ReviewItem;
     href?: string;
+    /** The new version of what is published, once it waits for a review. */
+    newHref?: string;
     selected: boolean;
     /** Missing when nobody can decide about it, or not this reviewer. */
     onSelect?: (on: boolean) => void;
@@ -394,6 +406,13 @@ function Item({
                         />
                     )}
                 </div>
+                {content?.newVersion && newHref && (
+                    <NewVersion
+                        title={title}
+                        version={content.newVersion}
+                        href={newHref}
+                    />
+                )}
                 <Findings findings={item.findings} />
             </div>
         </li>

@@ -95,9 +95,15 @@ class AttemptHistoryTest extends PracticeApiTestBase {
         var statistics = factory.unwrap(SessionFactory.class).getStatistics();
         statistics.setStatisticsEnabled(true);
         try {
-            statistics.clear();
-            list("?size=100");
-            return statistics.getPrepareStatementCount();
+            // The study clock asks for due timers every second and is counted too. It only ever
+            // adds.
+            long fewest = Long.MAX_VALUE;
+            for (int i = 0; i < 3; i++) {
+                statistics.clear();
+                list("?size=100");
+                fewest = Math.min(fewest, statistics.getPrepareStatementCount());
+            }
+            return fewest;
         } finally {
             statistics.setStatisticsEnabled(false);
         }

@@ -18,6 +18,7 @@ import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.function.Consumer;
 import java.util.function.Supplier;
 
 /**
@@ -58,10 +59,17 @@ public interface TestDraftService {
     void createFromIntake(UUID actorId, boolean limited, UUID itemId, SaveTestRequest request);
 
     /**
-     * What each item of a package is now: the published version, or else the newest. Items whose
-     * test was deleted are left out.
+     * What each item of a package is now: the published version, or else the newest. A new version
+     * of a published test does not count before it is published itself. Items whose test was
+     * deleted are left out.
      */
     Map<UUID, ExamTest> findByIntakeItems(Collection<UUID> itemIds);
+
+    /**
+     * The unpublished new version each author has of their own published test, by the id of the
+     * published one. The newest, when they made several on the web.
+     */
+    Map<UUID, ExamTest> findNewVersions(Collection<ExamTest> published);
 
     /** The author's own test as {@link #toRequest}, and with the key. */
     SaveTestRequest getRequest(UUID actorId, UUID testId);
@@ -89,6 +97,22 @@ public interface TestDraftService {
     /** Replaces the whole draft, or throws TEST_CHANGED when {@code editVersion} is outdated. */
     TestDraftResponse replace(
             UUID actorId, boolean limited, UUID testId, int editVersion, SaveTestRequest request);
+
+    /**
+     * Gives the new version of the author's published test this content and sends it for review.
+     * Makes that version when there is none. All of it happens or nothing does, and the published
+     * version stays as it is. The request may name files of both versions.
+     *
+     * @param withdraw takes a version out of review; runs in the same transaction, as does
+     * @param submit which sends it for review
+     */
+    void revise(
+            UUID actorId,
+            boolean limited,
+            ExamTest published,
+            SaveTestRequest request,
+            Consumer<UUID> withdraw,
+            Consumer<UUID> submit);
 
     /** Deletes a draft for good, with the files no other version uses. */
     void delete(UUID actorId, UUID testId);
