@@ -23,7 +23,7 @@ from bandup_ai.config import Settings
 from bandup_ai.main import create_app
 from bandup_ai.media import MediaStore
 from bandup_ai.room import socket as room_socket
-from bandup_ai.room.lobby import ROOMS, Lobby
+from bandup_ai.room.lobby import Lobby
 from bandup_ai.room.protocol import SUBPROTOCOL
 from bandup_ai.room.script import Plan
 from bandup_ai.room.socket import speaking_socket
@@ -201,13 +201,13 @@ async def visit(socket: ClientConnection, ticket: str) -> str:
 
 
 async def test_a_full_house_gives_the_use_back() -> None:
-    house = House(ROOMS)
+    house = House(rooms=2)
     async with listening(house.app) as url, AsyncExitStack() as doors:
-        sockets = [await doors.enter_async_context(browser(url)) for _ in range(ROOMS + 1)]
+        sockets = [await doors.enter_async_context(browser(url)) for _ in range(3)]
         for socket in sockets[:-1]:
             assert await visit(socket, house.ticket(accounts=BOTH)) == "sync"
         # Only one of them has the free key.
-        assert house.accounts == ["FREE", "PAID", "PAID", "PAID", "PAID"]
+        assert house.accounts == ["FREE", "PAID"]
         await send(sockets[-1], "join", ticket=house.ticket(accounts=BOTH))
         code, told = await closes(sockets[-1])
         assert (code, told) == (4009, [{"seq": 1, "type": "end", "reason": "BUSY"}])

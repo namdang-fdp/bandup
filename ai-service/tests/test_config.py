@@ -127,3 +127,12 @@ def test_refuses_bad_real_values(bad: dict[str, str]) -> None:
 
 def test_real_secrets_are_not_shown() -> None:
     assert "hidden" not in repr(Settings.from_env(REAL))
+
+
+def test_there_are_five_speaking_rooms_unless_told_otherwise() -> None:
+    assert Settings.from_env(ENV).speaking_rooms == 5
+    # Compose passes a missing variable as an empty one.
+    assert Settings.from_env(ENV | {"SPEAKING_ROOMS": ""}).speaking_rooms == 5
+    assert Settings.from_env(ENV | {"SPEAKING_ROOMS": "1"}).speaking_rooms == 1
+    with pytest.raises(ValidationError):
+        Settings.from_env(ENV | {"SPEAKING_ROOMS": "0"})

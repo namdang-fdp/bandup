@@ -95,7 +95,10 @@ def create_app(settings: Settings, providers: Mapping[str, LlmProvider] | None =
     if settings.backend_url and settings.app_origin:
         spring = SpringBackend(settings.backend_url, settings.service_key.get_secret_value())
         lobby = Lobby(
-            spring, lambda plan, account: LedgerSpeech(app.state.runner, plan, account), media
+            spring,
+            lambda plan, account: LedgerSpeech(app.state.runner, plan, account),
+            media,
+            settings.speaking_rooms,
         )
         app.include_router(speaking_socket(lobby, settings.app_origin))
 
