@@ -16,13 +16,20 @@ export function ReviewQueue() {
         <Workspace
             title={t('review.title')}
             actions={
-                <Button variant="outline" asChild>
-                    <Link href="/admin/tests/flags">
-                        {flags
-                            ? t('flags.count', { count: flags })
-                            : t('flags.title')}
-                    </Link>
-                </Button>
+                <>
+                    <Button variant="outline" asChild>
+                        <Link href="/admin/tests/parts">
+                            {t('parts.title')}
+                        </Link>
+                    </Button>
+                    <Button variant="outline" asChild>
+                        <Link href="/admin/tests/flags">
+                            {flags
+                                ? t('flags.count', { count: flags })
+                                : t('flags.title')}
+                        </Link>
+                    </Button>
+                </>
             }
         >
             <TestList

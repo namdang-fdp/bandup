@@ -1093,6 +1093,10 @@
             "dismissed": {
                 "title": "Report dismissed",
                 "text": "The test stays as it is."
+            },
+            "partSaved": {
+                "title": "Saved",
+                "text": "Learners see it at once."
             }
         },
         "import": {
@@ -1763,6 +1767,19 @@
             "new": "New deck: {title}",
             "saved": "Saved {count, plural, one {# card} other {# cards}} to {deck}",
             "open": "Open the deck"
+        },
+        "parts": {
+            "title": "Part names",
+            "test": "Test",
+            "part": "Part",
+            "name": "Name",
+            "topic": "Topic",
+            "noTopic": "No topic",
+            "save": "Save",
+            "nameOf": "Name of {part}, {test}",
+            "topicOf": "Topic of {part}, {test}",
+            "saveOf": "Save {part}, {test}",
+            "empty": "No published {exam} tests yet."
         }
     },
     "practice": {
@@ -5878,7 +5895,8 @@
             "ACCOUNT_REVOKE_SESSIONS": "Signed out every device",
             "ACCOUNT_RESET_TWO_FACTOR": "Reset two-step sign-in",
             "JOB_RETRIED": "Ran a job again",
-            "JOB_DISMISSED": "Gave a job up"
+            "JOB_DISMISSED": "Gave a job up",
+            "PART_UPDATED": "Named a part of a test"
         },
         "failure": {
             "when": "When",

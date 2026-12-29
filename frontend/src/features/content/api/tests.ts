@@ -105,3 +105,14 @@ export const publishTest = (id: string, submissionId: string) =>
 
 export const archiveTest = (id: string, note: string) =>
     apiClient.post(`${at('admin', id)}/archive`, { note });
+
+/** Title and topic of one part of a published test. What is null is cleared. */
+export const updatePart = ({
+    testId,
+    sectionId,
+    ...body
+}: { testId: string; sectionId: string } & Schemas['UpdatePartRequest']) =>
+    apiClient.patch(
+        `${at('admin', testId)}/parts/${encodeURIComponent(sectionId)}`,
+        body,
+    );

@@ -1093,6 +1093,10 @@
             "dismissed": {
                 "title": "Đã bỏ qua báo lỗi",
                 "text": "Đề vẫn giữ nguyên."
+            },
+            "partSaved": {
+                "title": "Đã lưu",
+                "text": "Người học thấy ngay."
             }
         },
         "import": {
@@ -1763,6 +1767,19 @@
             "new": "Bộ mới: {title}",
             "saved": "Đã lưu {count} thẻ vào {deck}",
             "open": "Mở bộ thẻ"
+        },
+        "parts": {
+            "title": "Tên phần",
+            "test": "Đề",
+            "part": "Phần",
+            "name": "Tên",
+            "topic": "Chủ đề",
+            "noTopic": "Chưa có chủ đề",
+            "save": "Lưu",
+            "nameOf": "Tên của {part}, {test}",
+            "topicOf": "Chủ đề của {part}, {test}",
+            "saveOf": "Lưu {part}, {test}",
+            "empty": "Chưa có đề {exam} nào đang đăng."
         }
     },
     "practice": {
@@ -5878,7 +5895,8 @@
             "ACCOUNT_REVOKE_SESSIONS": "Đăng xuất mọi thiết bị",
             "ACCOUNT_RESET_TWO_FACTOR": "Đặt lại xác thực hai bước",
             "JOB_RETRIED": "Chạy lại việc nền",
-            "JOB_DISMISSED": "Bỏ việc nền"
+            "JOB_DISMISSED": "Bỏ việc nền",
+            "PART_UPDATED": "Sửa tên phần của đề"
         },
         "failure": {
             "when": "Lúc",
