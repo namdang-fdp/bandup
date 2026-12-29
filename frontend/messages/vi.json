@@ -3188,6 +3188,10 @@
                             "Giữ đúng người trong phòng nghe được nhau và giới hạn chi phí"
                         ],
                         [
+                            "Khi bạn vào hẻm chung: hẻm nào, vào và rời lúc nào, tin nhắn trong hẻm, và bạn có chọn “Chỉ hiện tên” không. Chỗ bạn đứng và cử chỉ của bạn được gửi tới người trong hẻm nhưng không lưu. Giọng nói không ghi âm",
+                            "Xếp bạn vào hẻm có bạn bè hoặc đang đông, và cho mọi người thấy, nghe, đọc được nhau"
+                        ],
+                        [
                             "Báo cáo bạn gửi về một phòng, một người hay một tin nhắn: lý do, ghi chú và nội dung tin bị báo cáo; những người bạn đã ẩn trong cuộc gọi",
                             "Cho quản trị viên xử lý và để bạn không phải gặp lại nội dung đó"
                         ],
@@ -3282,6 +3286,7 @@
                     "Khi bật trang công khai, bạn bè thấy XP tuần này của bạn. Nếu bạn tham gia giải đấu, tối đa 29 người học cùng nhóm thấy tên, ảnh, hạng và XP tuần này của bạn. Rời giải thì bạn biến khỏi bảng giải đấu.",
                     "Người học khác không thấy huy hiệu, kỷ lục, điểm, điểm thi cũ, mục tiêu và ngày thi của bạn. Người bạn từ chối hoặc chặn không được báo.",
                     "Trong phòng học: người trong phòng thấy tên hiển thị, ảnh đại diện, bạn có đang ở đó không, phút tập trung tuần này trong phòng và việc bạn đang làm (bạn ẩn được). Họ đọc được tin nhắn của bạn, và nghe, thấy bạn khi bạn bật mic, camera hay chia sẻ màn hình trong cuộc gọi. Điểm chỉ hiện khi bạn bấm chia sẻ. Ai cũng tìm được phòng công khai và thấy tên phòng, mô tả, tên chủ phòng.",
+                    "Trong hẻm chung: người cùng hẻm thấy tên hiển thị, nhân vật của bạn đang ở đâu, tin nhắn và cử chỉ. Khi trang cá nhân của bạn công khai, họ còn thấy chuỗi ngày học, hạng giải đấu, gói, và bạn có đang chờ phòng nói hay vừa thi xong không. Bật “Chỉ hiện tên” thì họ chỉ thấy tên. Người đứng gần nghe được bạn khi bạn bật mic.",
                     "Quản trị viên phòng học thấy danh sách phòng và xử lý báo cáo. Họ chỉ đọc được tin nhắn bị báo cáo, và thấy ai báo cáo. Người bị báo cáo không biết ai đã báo.",
                     "Quản trị viên xem được tên, email, vai trò, trạng thái, ngày tạo tài khoản, gói, đơn mua gói, thiết bị đang đăng nhập, loại trang bạn đã mở và bao lâu, số lượt và chi phí AI, lỗi bạn gặp. Họ không xem bài làm, bài viết hay bản ghi của bạn ở đó. Họ có thể khoá tài khoản, đăng xuất mọi thiết bị, đặt lại xác thực hai bước hoặc xoá tài khoản theo yêu cầu; mỗi lần đều ghi lý do và gửi email cho bạn.",
                     "Người vận hành máy chủ truy cập được cơ sở dữ liệu để chạy dịch vụ và sửa lỗi."
@@ -3294,7 +3299,7 @@
                     "rows": [
                         [
                             "Cloudflare",
-                            "Mọi lượt truy cập đi qua Cloudflare, nên họ xử lý được địa chỉ IP và nội dung trao đổi. Bản sao lưu đã mã hoá cũng lưu ở Cloudflare. Lời của đề và bài nghe đã đăng được gửi tới AI của Cloudflare để dịch. Khi bạn gọi nhóm, tiếng, hình và màn hình bạn chia sẻ đi qua Cloudflare Realtime tới người trong phòng. Chúng tôi không gửi tên, email hay mã tài khoản của bạn, và không nhờ họ ghi lại"
+                            "Mọi lượt truy cập đi qua Cloudflare, nên họ xử lý được địa chỉ IP và nội dung trao đổi. Bản sao lưu đã mã hoá cũng lưu ở Cloudflare. Lời của đề và bài nghe đã đăng được gửi tới AI của Cloudflare để dịch. Khi bạn gọi nhóm, tiếng, hình và màn hình bạn chia sẻ đi qua Cloudflare Realtime tới người trong phòng. Khi bạn bật mic trong hẻm chung, giọng bạn cũng đi qua đó tới người đứng gần. Chúng tôi không gửi tên, email hay mã tài khoản của bạn, và không nhờ họ ghi lại"
                         ],
                         [
                             "Resend",
@@ -3348,6 +3353,7 @@
                     "Loại trang bạn đã mở, thời gian dùng web mỗi ngày và lỗi bạn gặp: 90 ngày. Sau đó chỉ còn các con số tổng theo ngày, không gắn với ai. Nhật ký máy chủ: bị ghi đè khi đầy.",
                     "Thông báo trong web: 90 ngày.",
                     "Tin nhắn trong phòng học: 90 ngày. Tin bạn xoá biến khỏi phòng ngay.",
+                    "Trong hẻm chung: tin nhắn và lượt vào hẻm giữ 7 ngày. Vị trí và cử chỉ không lưu, giọng nói không ghi âm.",
                     "Lịch học một lần: 7 ngày sau buổi học. Điểm bạn chia sẻ: 30 ngày, hoặc tới khi bạn gỡ.",
                     "Thời điểm vào và rời cuộc gọi, số phút hình: 30 ngày. Không có bản ghi cuộc gọi nào.",
                     "Báo cáo về phòng học: 90 ngày sau khi được xử lý thì xoá người gửi, ghi chú và nội dung tin nhắn.",

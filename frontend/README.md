@@ -177,6 +177,9 @@ http://localhost:3000/alley.
 - Without a mouse or WebGL 2 there is `components/bench.tsx`: the same alley as a page, without
   `three`. The server finds its learner a place by the well (`AlleyWalkPolicy.WELL`), so walkers can
   come and talk to them. Move the well or its bench and that list has to move too.
+- `components/board.tsx` names who is called into the speaking room, over the well and on the bench.
+  It reads the same people as the signs. The queue itself, its bar and its chime belong to
+  `features/speaking/queue`.
 - `tests/town-crowd.js` fills the alley with people who walk about, without a server. Load it
   before the page like the probe, with the cookie `bandup.session_token=any`, and open
   `/alley?crowd=11`.
