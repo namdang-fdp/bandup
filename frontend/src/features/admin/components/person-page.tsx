@@ -29,10 +29,13 @@ import { PersonBadges } from './people-page';
 export function PersonPage({
     userId,
     actions,
+    notice,
 }: {
     userId: string;
     /** Roles, plan and safety belong to another feature, so the page brings them. */
     actions: ReactNode;
+    /** Shown first, also when the account itself is gone. */
+    notice?: ReactNode;
 }) {
     const t = useTranslations('admin.person');
     const people = useTranslations('admin.people');
@@ -42,6 +45,7 @@ export function PersonPage({
     if (!query.data)
         return (
             <Workspace wide title={t('title')} back={back}>
+                {notice}
                 <ListState query={query}>{() => null}</ListState>
             </Workspace>
         );
@@ -62,6 +66,7 @@ export function PersonPage({
             }
             actions={actions}
         >
+            {notice}
             <Bento>
                 <Time data={query.data} />
                 <Visits data={query.data} />

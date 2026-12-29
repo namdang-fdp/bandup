@@ -358,7 +358,10 @@
         "FEATURE_CLOSED": "Tính năng này hiện chưa mở cho bạn.",
         "LEVEL_NOT_POSSIBLE": "Mục này chỉ bật hoặc tắt cho mọi người.",
         "CAPS_CROSSED": "Mức tắt hình phải nhỏ hơn hoặc bằng mức tắt cả cuộc gọi.",
-        "AI_COSTS_UNAVAILABLE": "Chưa đọc được sổ chi phí AI. Vui lòng thử lại sau."
+        "AI_COSTS_UNAVAILABLE": "Chưa đọc được sổ chi phí AI. Vui lòng thử lại sau.",
+        "ERASURE_PENDING": "Tài khoản này đang chờ xoá. Huỷ lệnh xoá trước đã nhé.",
+        "ERASURE_STARTED": "Đã bắt đầu xoá nên không huỷ được nữa.",
+        "ERASURE_NOT_FAILED": "Lệnh xoá này không bị lỗi nên không cần chạy lại."
     },
     "status": {
         "notFoundTitle": "Ối, trang này lạc mất rồi",
@@ -783,6 +786,18 @@
             "tokenRevoked": {
                 "title": "Đã thu hồi token",
                 "text": "Script dùng token này không gửi được nữa."
+            },
+            "erasureOrdered": {
+                "title": "Đã khoá và hẹn xoá tài khoản",
+                "text": "Dữ liệu của {user} bị xoá sau 24 giờ. Trước lúc đó bạn huỷ được."
+            },
+            "erasureCancelled": {
+                "title": "Đã huỷ lệnh xoá",
+                "text": "Chưa có dữ liệu nào bị xoá."
+            },
+            "erasureRetried": {
+                "title": "Đang chạy lại",
+                "text": "Phần đã xoá xong không ảnh hưởng gì. Khoảng một phút nữa sẽ có tiến độ mới."
             }
         },
         "practice": "Luyện đề",
@@ -914,6 +929,64 @@
                 "test": "Đọc file đề này, chuyển đúng định dạng của BandUp, kiểm thử trước, rồi gửi vào BandUp thành đề nháp của tôi.",
                 "fixLabel": "Sửa mục bị báo lỗi",
                 "fix": "Xem lô vừa gửi vào BandUp, sửa những mục bị báo lỗi rồi gửi lại các mục đó."
+            }
+        },
+        "erasure": {
+            "order": "Xoá tài khoản",
+            "title": "Xoá tài khoản",
+            "text": "Tài khoản bị khoá ngay. Sau 24 giờ dữ liệu mới bị xoá, trước lúc đó bạn huỷ được. Đã bắt đầu xoá thì không lấy lại được.",
+            "reason": "Ví dụ: chủ tài khoản gửi thư yêu cầu",
+            "deletes": "Sẽ xoá: {items} và mọi dữ liệu khác của người này.",
+            "nothing": "Người này chưa tạo gì đáng kể. Tài khoản và dữ liệu đi kèm sẽ bị xoá.",
+            "orders": "{count} đơn mua gói được giữ lại để đối soát, chỉ còn mã tài khoản.",
+            "paidPlan": "Người này còn gói đang dùng. Hãy hoàn tiền trước nếu cần.",
+            "item": {
+                "rooms": "{count} phòng học",
+                "messages": "{count} tin nhắn",
+                "posts": "{count} bài viết",
+                "comments": "{count} bình luận",
+                "attempts": "{count} bài làm",
+                "talks": "{count} buổi nói",
+                "decks": "{count} bộ thẻ",
+                "words": "{count} từ",
+                "tests": "{count} đề",
+                "lessons": "{count} bài học",
+                "packages": "{count} lô nội dung"
+            },
+            "status": {
+                "WAITING": "Tài khoản này sắp bị xoá",
+                "RUNNING": "Đang xoá dữ liệu",
+                "FAILED": "Có phần chưa xoá được",
+                "DONE": "Tài khoản đã được xoá",
+                "CANCELLED": "Lệnh xoá đã được huỷ"
+            },
+            "state": {
+                "WAITING": "chưa xoá",
+                "DONE": "đã xoá",
+                "FAILED": "lỗi"
+            },
+            "orderedAt": "Yêu cầu lúc {time}",
+            "startsAt": "bắt đầu xoá lúc {time}",
+            "finishedAt": "xong lúc {time}",
+            "cancel": "Huỷ lệnh xoá",
+            "cancelText": "Tài khoản được mở lại, trừ khi nó đã bị khoá từ trước. Người này nhận một thư báo.",
+            "retry": "Chạy lại",
+            "part": {
+                "platform": "File trong kho lưu trữ",
+                "room": "Phòng học",
+                "community": "Blog và bình luận",
+                "engagement": "Thói quen, bạn bè, thông báo",
+                "analytics": "Phân tích học tập",
+                "practice": "Bài làm và buổi nói",
+                "vocabulary": "Bộ thẻ từ vựng",
+                "content": "Đề và bài học",
+                "intake": "Lô nội dung",
+                "monitor": "Lượt mở trang",
+                "control": "Tính năng mở riêng",
+                "billing": "Gói và đơn mua",
+                "ai": "Phần xử lý AI",
+                "auth": "Đăng nhập và thư báo",
+                "identity": "Hồ sơ"
             }
         }
     },
@@ -1933,7 +2006,8 @@
                 "wrong": "Sai",
                 "blank": "Bỏ trống"
             },
-            "report": "Báo lỗi đề"
+            "report": "Báo lỗi đề",
+            "testRemoved": "Đề này đã bị gỡ"
         },
         "review": {
             "title": "Xem lại bài",
@@ -2228,6 +2302,11 @@
             "noteHint": "Chỉ người duyệt đọc được, không kèm tên bạn. Tối đa 500 ký tự.",
             "send": "Gửi báo lỗi",
             "sending": "Đang gửi"
+        },
+        "removed": {
+            "title": "Đề này đã bị gỡ",
+            "noteTitle": "Đề không còn trên BandUp",
+            "noteText": "Điểm và câu trả lời của bạn vẫn còn. Phần đề, đáp án và giải thích thì không xem lại được nữa."
         }
     },
     "mockExam": {
@@ -2600,7 +2679,8 @@
             "grading": "Đang chấm",
             "failed": "Chưa chấm được",
             "silent": "Không có điểm",
-            "more": "Xem thêm"
+            "more": "Xem thêm",
+            "testRemoved": "Đề này đã bị gỡ"
         },
         "result": {
             "title": "Kết quả Nói",
@@ -2717,7 +2797,7 @@
     "privacy": {
         "title": "Chính sách riêng tư",
         "description": "BandUp lưu dữ liệu gì, để làm gì, gửi cho bên nào, giữ bao lâu và cách yêu cầu xoá.",
-        "updated": "Cập nhật lần cuối: 28/12/2026",
+        "updated": "Cập nhật lần cuối: 29/12/2026",
         "summaryLabel": "Tóm tắt:",
         "summary": "BandUp chỉ lưu những gì cần để bạn đăng nhập, học và để cá nhân hoá việc học. Không quảng cáo, không bán dữ liệu, không cookie theo dõi. Muốn xem hay xoá dữ liệu, bạn gửi email cho chúng tôi.",
         "sections": [
@@ -2960,7 +3040,7 @@
                     "Người học khác không thấy huy hiệu, kỷ lục, điểm, điểm thi cũ, mục tiêu và ngày thi của bạn. Người bạn từ chối hoặc chặn không được báo.",
                     "Trong phòng học: người trong phòng thấy tên hiển thị, ảnh đại diện, bạn có đang ở đó không, phút tập trung tuần này trong phòng và việc bạn đang làm (bạn ẩn được). Họ đọc được tin nhắn của bạn, và nghe, thấy bạn khi bạn bật mic, camera hay chia sẻ màn hình trong cuộc gọi. Điểm chỉ hiện khi bạn bấm chia sẻ. Ai cũng tìm được phòng công khai và thấy tên phòng, mô tả, tên chủ phòng.",
                     "Quản trị viên phòng học thấy danh sách phòng và xử lý báo cáo. Họ chỉ đọc được tin nhắn bị báo cáo, và thấy ai báo cáo. Người bị báo cáo không biết ai đã báo.",
-                    "Quản trị viên xem được tên, email, vai trò, trạng thái, ngày tạo tài khoản, gói, đơn mua gói, thiết bị đang đăng nhập, loại trang bạn đã mở và bao lâu, số lượt và chi phí AI, lỗi bạn gặp. Họ không xem bài làm, bài viết hay bản ghi của bạn ở đó. Họ có thể khoá tài khoản, đăng xuất mọi thiết bị hoặc đặt lại xác thực hai bước; mỗi lần đều ghi lý do và gửi email cho bạn.",
+                    "Quản trị viên xem được tên, email, vai trò, trạng thái, ngày tạo tài khoản, gói, đơn mua gói, thiết bị đang đăng nhập, loại trang bạn đã mở và bao lâu, số lượt và chi phí AI, lỗi bạn gặp. Họ không xem bài làm, bài viết hay bản ghi của bạn ở đó. Họ có thể khoá tài khoản, đăng xuất mọi thiết bị, đặt lại xác thực hai bước hoặc xoá tài khoản theo yêu cầu; mỗi lần đều ghi lý do và gửi email cho bạn.",
                     "Người vận hành máy chủ truy cập được cơ sở dữ liệu để chạy dịch vụ và sửa lỗi."
                 ]
             },
@@ -3030,7 +3110,7 @@
                     "Báo cáo về phòng học: 90 ngày sau khi được xử lý thì xoá người gửi, ghi chú và nội dung tin nhắn.",
                     "Báo lỗi đề bạn gửi: 90 ngày sau khi được xử lý thì xoá tài khoản đã gửi. Câu bị báo, lý do và ghi chú được giữ lại.",
                     "Bản chia sẻ của bộ thẻ và lịch sử duyệt: đến khi bạn xoá bộ thẻ. Bản người khác đã chép về là của họ. Báo lỗi bộ thẻ bạn gửi: 90 ngày sau khi được xử lý thì xoá tài khoản đã gửi.",
-                    "Hồ sơ mua gói: giữ để đối soát và giải quyết hoàn tiền.",
+                    "Hồ sơ mua gói: giữ để đối soát và giải quyết hoàn tiền, kể cả sau khi tài khoản bị xoá.",
                     "Điểm và nhận xét của AI: giữ cùng bài làm của bạn. Bản tạm ở phần xử lý AI của BandUp được xoá sau 7 ngày. Sau đó phần này chỉ còn ghi tài khoản nào dùng tính năng nào, lúc nào, tốn bao nhiêu, không có nội dung bài.",
                     "Bản ghi buổi nói: 30 ngày, hoặc đến khi bạn xoá. Chữ, điểm và nhận xét của buổi nói: giữ như bài làm của bạn.",
                     "File đề bạn nhờ BandUp đọc: 30 ngày, hoặc đến khi bạn xoá bản nháp. Chữ lấy ra: đến khi đề được đăng hoặc bị xoá. Lần đọc hỏng thì cả hai giữ 7 ngày, hoặc đến khi bạn chọn đề khác. Bản tạm ở phần xử lý AI cũng xoá sau 7 ngày.",
@@ -3050,14 +3130,16 @@
             {
                 "title": "Xoá tài khoản và dữ liệu",
                 "id": "delete-data",
-                "text": ["Hiện chưa có nút xoá tài khoản. Cách làm:"],
+                "text": ["Bạn gửi thư cho chúng tôi, chúng tôi xoá giúp bạn:"],
                 "steps": [
                     "Từ đúng email đã đăng ký, gửi thư tới {email}, tiêu đề “Xoá dữ liệu BandUp”.",
-                    "Chúng tôi trả lời trong 2 ngày làm việc.",
-                    "Dữ liệu được xoá trong 20 ngày. Bản sao lưu còn giữ lâu nhất khoảng 3 tháng rồi tự mất."
+                    "Chúng tôi trả lời trong 2 ngày làm việc. Nếu bạn còn gói đã mua, chúng tôi hỏi bạn về hoàn tiền trước.",
+                    "Khi nhận yêu cầu, chúng tôi khoá tài khoản ngay và gửi thư báo. Dữ liệu bắt đầu bị xoá sau 24 giờ. Trong 24 giờ đó, bạn đổi ý thì trả lời thư để chúng tôi mở lại.",
+                    "Mọi thứ được xoá trong 20 ngày kể từ khi bạn yêu cầu, và bạn nhận thư cuối cùng khi tài khoản được xoá. Bản sao lưu còn giữ lâu nhất khoảng 3 tháng rồi tự mất."
                 ],
                 "after": [
-                    "Đề bạn đã đăng công khai, bài viết và bình luận của bạn cũng được xoá cùng lúc."
+                    "Bị xoá: hồ sơ, cách đăng nhập, bài làm, bản ghi giọng, bộ thẻ, đề bạn đã đăng, bài viết, bình luận, tin nhắn, phòng học bạn làm chủ và mọi file của bạn. Người khác từng làm đề của bạn vẫn giữ điểm và câu trả lời của họ. Bộ thẻ người khác đã chép về là của họ.",
+                    "Được giữ lại, không kèm tên hay email: đơn mua gói (gói, số tiền, mã đơn, mã giao dịch, mã tài khoản cũ) để đối soát; mã băm của tài khoản Google đã nhận lượt AI miễn phí; con số tổng không gắn với ai; và mã tài khoản cùng ngày xoá trong 100 ngày, để nếu phải khôi phục từ bản sao lưu thì chúng tôi xoá lại dữ liệu của bạn."
                 ]
             },
             {
@@ -4049,7 +4131,8 @@
         "grant": "Cấp gói",
         "problem": {
             "PAID_IN_PART": "Trả thiếu",
-            "MISMATCH": "Số tiền không khớp"
+            "MISMATCH": "Số tiền không khớp",
+            "BUYER_ERASED": "Người mua đã xoá tài khoản"
         },
         "recheck": "Hỏi lại payOS",
         "recheckedTitle": "payOS đã trả lời",
@@ -5876,7 +5959,10 @@
             "ACCOUNT_REVOKE_SESSIONS": "Đăng xuất mọi thiết bị",
             "ACCOUNT_RESET_TWO_FACTOR": "Đặt lại xác thực hai bước",
             "JOB_RETRIED": "Chạy lại việc nền",
-            "JOB_DISMISSED": "Bỏ việc nền"
+            "JOB_DISMISSED": "Bỏ việc nền",
+            "ACCOUNT_ERASE": "Hẹn xoá tài khoản",
+            "ACCOUNT_ERASE_CANCEL": "Huỷ xoá tài khoản",
+            "ACCOUNT_ERASE_RETRY": "Chạy lại việc xoá tài khoản"
         },
         "failure": {
             "when": "Lúc",

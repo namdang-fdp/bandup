@@ -358,7 +358,10 @@
         "FEATURE_CLOSED": "This feature is not open to you at the moment.",
         "LEVEL_NOT_POSSIBLE": "This one is either on or off for everybody.",
         "CAPS_CROSSED": "The limit for video cannot be higher than the limit for calls.",
-        "AI_COSTS_UNAVAILABLE": "The AI cost ledger does not answer. Please try again later."
+        "AI_COSTS_UNAVAILABLE": "The AI cost ledger does not answer. Please try again later.",
+        "ERASURE_PENDING": "This account is waiting to be deleted. Cancel the deletion first.",
+        "ERASURE_STARTED": "Deleting has started, so it cannot be cancelled any more.",
+        "ERASURE_NOT_FAILED": "This deletion did not fail, so there is nothing to try again."
     },
     "status": {
         "notFoundTitle": "Oops, this page got lost",
@@ -783,6 +786,18 @@
             "tokenRevoked": {
                 "title": "Token revoked",
                 "text": "Scripts that use it can no longer send."
+            },
+            "erasureOrdered": {
+                "title": "Account locked, deletion planned",
+                "text": "The data of {user} is deleted in 24 hours. You can cancel until then."
+            },
+            "erasureCancelled": {
+                "title": "Deletion cancelled",
+                "text": "No data was deleted."
+            },
+            "erasureRetried": {
+                "title": "Trying again",
+                "text": "Parts that are done are not affected. New progress shows in about a minute."
             }
         },
         "practice": "Practice",
@@ -914,6 +929,64 @@
                 "test": "Read this test file, turn it into the format of BandUp, check it first, then send it to BandUp as a draft of mine.",
                 "fixLabel": "Mend refused items",
                 "fix": "Look at the package you just sent to BandUp, mend the items that were refused and send those again."
+            }
+        },
+        "erasure": {
+            "order": "Delete account",
+            "title": "Account deletion",
+            "text": "The account is locked at once. Its data is deleted 24 hours later, and until then you can cancel. Once deleting starts, nothing can be brought back.",
+            "reason": "For example: the owner asked by email",
+            "deletes": "This deletes {items} and all other data of this person.",
+            "nothing": "This person has not made much yet. The account and the data with it will be deleted.",
+            "orders": "{count, plural, one {# purchase is} other {# purchases are}} kept to check payments, with only the account number.",
+            "paidPlan": "This person still has a plan. Refund it first if you need to.",
+            "item": {
+                "rooms": "{count, plural, one {# study room} other {# study rooms}}",
+                "messages": "{count, plural, one {# message} other {# messages}}",
+                "posts": "{count, plural, one {# article} other {# articles}}",
+                "comments": "{count, plural, one {# comment} other {# comments}}",
+                "attempts": "{count, plural, one {# attempt} other {# attempts}}",
+                "talks": "{count, plural, one {# speaking session} other {# speaking sessions}}",
+                "decks": "{count, plural, one {# deck} other {# decks}}",
+                "words": "{count, plural, one {# word} other {# words}}",
+                "tests": "{count, plural, one {# test} other {# tests}}",
+                "lessons": "{count, plural, one {# lesson} other {# lessons}}",
+                "packages": "{count, plural, one {# package} other {# packages}}"
+            },
+            "status": {
+                "WAITING": "This account is about to be deleted",
+                "RUNNING": "Deleting the data",
+                "FAILED": "Some parts could not be deleted",
+                "DONE": "The account was deleted",
+                "CANCELLED": "The deletion was cancelled"
+            },
+            "state": {
+                "WAITING": "not deleted yet",
+                "DONE": "deleted",
+                "FAILED": "failed"
+            },
+            "orderedAt": "Ordered {time}",
+            "startsAt": "deleting starts {time}",
+            "finishedAt": "finished {time}",
+            "cancel": "Cancel deletion",
+            "cancelText": "The account opens again, unless it was locked before. This person gets an email about it.",
+            "retry": "Try again",
+            "part": {
+                "platform": "Files in the storage",
+                "room": "Study rooms",
+                "community": "Blog and comments",
+                "engagement": "Habits, friends, notifications",
+                "analytics": "Learning analysis",
+                "practice": "Attempts and speaking sessions",
+                "vocabulary": "Vocabulary decks",
+                "content": "Tests and lessons",
+                "intake": "Content packages",
+                "monitor": "Page visits",
+                "control": "Features opened for them",
+                "billing": "Plans and purchases",
+                "ai": "AI processing",
+                "auth": "Sign-in and the last email",
+                "identity": "Profile"
             }
         }
     },
@@ -1933,7 +2006,8 @@
                 "wrong": "Wrong",
                 "blank": "Left blank"
             },
-            "report": "Report a mistake"
+            "report": "Report a mistake",
+            "testRemoved": "This test was removed"
         },
         "review": {
             "title": "Review",
@@ -2228,6 +2302,11 @@
             "noteHint": "Only reviewers read it, without your name. Up to 500 characters.",
             "send": "Send report",
             "sending": "Sending"
+        },
+        "removed": {
+            "title": "This test was removed",
+            "noteTitle": "The test is no longer on BandUp",
+            "noteText": "Your scores and your answers are still here. The questions, the key and the explanations can no longer be shown."
         }
     },
     "mockExam": {
@@ -2600,7 +2679,8 @@
             "grading": "Scoring",
             "failed": "Not scored",
             "silent": "No score",
-            "more": "Show more"
+            "more": "Show more",
+            "testRemoved": "This test was removed"
         },
         "result": {
             "title": "Speaking result",
@@ -2717,7 +2797,7 @@
     "privacy": {
         "title": "Privacy policy",
         "description": "What data BandUp keeps, why, who receives it, for how long, and how to ask for deletion.",
-        "updated": "Last updated: 28 December 2026",
+        "updated": "Last updated: 29 December 2026",
         "summaryLabel": "In short:",
         "summary": "BandUp keeps only what you need to sign in and study, and to personalise your study. No ads, no selling of data, no tracking cookies. To see or delete your data, email us.",
         "sections": [
@@ -2960,7 +3040,7 @@
                     "Other learners do not see your badges, personal bests, scores, earlier exam scores, goal or exam date. People you decline or block are not told.",
                     "In a study room: people in the room see your display name, picture, whether you are there, your focus minutes in that room this week and what you are doing (you can hide it). They read your messages, and hear and see you while your microphone, camera or screen is on in a call. A score shows only after you share it. Everyone can find public rooms and see their name, description and host.",
                     "Administrators of study rooms see the list of rooms and handle reports. They read only messages somebody reported, and see who reported them. The person reported does not learn who did it.",
-                    "Administrators see the name, email, roles, status, creation date, plan, plan orders and signed-in devices of an account, the kinds of pages opened and for how long, the number and cost of AI uses, and the errors met. They do not see your answers, writing or recordings there. They can lock the account, sign out every device or reset two-factor sign-in; each time they record a reason and you get an email.",
+                    "Administrators see the name, email, roles, status, creation date, plan, plan orders and signed-in devices of an account, the kinds of pages opened and for how long, the number and cost of AI uses, and the errors met. They do not see your answers, writing or recordings there. They can lock the account, sign out every device, delete an account on request or reset two-factor sign-in; each time they record a reason and you get an email.",
                     "Whoever operates the server can access the database to run the service and fix problems."
                 ]
             },
@@ -3030,7 +3110,7 @@
                     "Reports about study rooms: 90 days after they are handled, the sender, the note and the text of the message are removed.",
                     "Mistakes you report in a test: the account that sent one is removed 90 days after it is closed. The question, the reason and your note stay.",
                     "The shared copy of a deck and the history of its review: until you delete the deck. Copies other people made are theirs. Reports about decks: the account that sent one is removed 90 days after it is closed.",
-                    "Purchase records: kept to check payments and settle refunds.",
+                    "Purchase records: kept to check payments and settle refunds, also after the account is deleted.",
                     "Scores and comments from AI: kept with your attempt. The temporary copy in the part of BandUp that handles AI is deleted after 7 days. After that, this part only records which account used which feature, when and at what cost, not what you wrote.",
                     "Recordings of speaking sessions: 30 days, or until you delete them. Their words, scores and comments: kept like your attempts.",
                     "Test files BandUp reads for you: 30 days, or until you delete the draft. The text taken from them: until the test is published or deleted. After a failed reading both are kept for 7 days, or until you choose another test. The temporary copy in the part that handles AI is deleted after 7 days too.",
@@ -3050,14 +3130,16 @@
             {
                 "title": "Deleting your account and data",
                 "id": "delete-data",
-                "text": ["There is no delete-account button yet. To delete:"],
+                "text": ["Write to us and we delete it for you:"],
                 "steps": [
                     "From the email you signed up with, write to {email} with the subject “Delete my BandUp data”.",
-                    "We reply within 2 working days.",
-                    "Your data is deleted within 20 days. Backups keep it for about 3 months at most, then it is gone."
+                    "We reply within 2 working days. If you still have a plan you paid for, we ask you about a refund first.",
+                    "When we take your request, we lock the account at once and email you. Deleting starts 24 hours later. If you change your mind within those 24 hours, answer that email and we open the account again.",
+                    "Everything is deleted within 20 days of your request, and you get a last email when the account is deleted. Backups keep the data for about 3 months at most, then it is gone."
                 ],
                 "after": [
-                    "Tests you have published, your articles and your comments are deleted at the same time."
+                    "Deleted: your profile, ways to sign in, attempts, voice recordings, decks, the tests you published, articles, comments, messages, the study rooms you own and all your files. Other people who took your tests keep their scores and their answers. Decks other people copied are theirs.",
+                    "Kept, without your name or email: purchases (plan, amount, order code, transaction code, old account number) to check payments; the hash of a Google account that got free AI uses; totals that belong to nobody; and the account number with the day of deletion for 100 days, so that we delete your data again if we ever have to restore a backup."
                 ]
             },
             {
@@ -4049,7 +4131,8 @@
         "grant": "Grant plan",
         "problem": {
             "PAID_IN_PART": "Paid in part",
-            "MISMATCH": "The amount does not match"
+            "MISMATCH": "The amount does not match",
+            "BUYER_ERASED": "The buyer deleted their account"
         },
         "recheck": "Ask payOS again",
         "recheckedTitle": "payOS answered",
@@ -5876,7 +5959,10 @@
             "ACCOUNT_REVOKE_SESSIONS": "Signed out every device",
             "ACCOUNT_RESET_TWO_FACTOR": "Reset two-step sign-in",
             "JOB_RETRIED": "Ran a job again",
-            "JOB_DISMISSED": "Gave a job up"
+            "JOB_DISMISSED": "Gave a job up",
+            "ACCOUNT_ERASE": "Ordered account deletion",
+            "ACCOUNT_ERASE_CANCEL": "Cancelled account deletion",
+            "ACCOUNT_ERASE_RETRY": "Tried account deletion again"
         },
         "failure": {
             "when": "When",

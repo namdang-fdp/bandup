@@ -77,6 +77,8 @@ beforeEach(async () => {
             });
         if (config.url === '/billing/plans')
             return response(200, { data: [{ code: 'PRO', name: 'Pro' }] });
+        if (config.url?.endsWith('/erasure'))
+            return response(200, { success: true });
         if (config.method === 'get')
             return response(200, {
                 data: users.filter(({ id }) => id === config.params?.ids),
@@ -189,6 +191,7 @@ it.each([
             actions.LOCK.title,
             actions.REVOKE_SESSIONS.title,
             actions.RESET_TWO_FACTOR.title,
+            text.erasure.order,
         ],
     ],
     [
@@ -198,6 +201,7 @@ it.each([
             actions.UNLOCK.title,
             actions.REVOKE_SESSIONS.title,
             actions.RESET_TWO_FACTOR.title,
+            text.erasure.order,
         ],
     ],
     ['boss', [text.editRoles]],
