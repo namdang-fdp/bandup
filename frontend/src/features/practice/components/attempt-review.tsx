@@ -364,7 +364,7 @@ function MarkBadge({
                 badges[mark],
             )}
         >
-            {mark === 'partly'
+            {mark === 'partly' && maxPoints !== null
                 ? t('review.partly', {
                       right: plain(points!),
                       total: plain(maxPoints),

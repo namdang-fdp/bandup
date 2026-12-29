@@ -189,7 +189,7 @@ export function AttemptRow({
             <IconTile {...look} />
             <div className="min-w-0 flex-1 basis-48">
                 <p className="text-lg leading-snug font-extrabold break-words">
-                    {attempt.testTitle}
+                    {attempt.testTitle ?? practice('removed.title')}
                 </p>
                 <p className="text-muted-foreground text-sm font-semibold">
                     {[

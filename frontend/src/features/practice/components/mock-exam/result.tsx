@@ -52,7 +52,12 @@ export function MockExamResult({
     return (
         <OpenPage query={query} back={{ href: '/attempts', text: t('title') }}>
             {(result) => (
-                <Submitted id={id}>
+                <Submitted
+                    id={id}
+                    removed={(papers) => (
+                        <Skills result={result} papers={papers} />
+                    )}
+                >
                     {(papers, paper, _renew, offline) => (
                         <Scored
                             result={result}
@@ -99,7 +104,7 @@ function Scored({
     const answers = `/attempts/${id}/review`;
     return (
         <Workspace
-            title={result.testTitle}
+            title={result.testTitle ?? review('testRemoved')}
             description={[
                 result.examCode,
                 t('title'),
@@ -107,20 +112,7 @@ function Scored({
             ].join(' · ')}
             back={{ href: '/attempts', text: identity('history') }}
         >
-            <Overall result={result} />
-            <Card className="gap-0 px-5 py-1 md:px-7">
-                <h2 className="sr-only">{t('result.skills')}</h2>
-                <div>
-                    {examSkills.map((skill) => (
-                        <SkillRow
-                            key={skill}
-                            skill={skill}
-                            result={result}
-                            papers={papers}
-                        />
-                    ))}
-                </div>
-            </Card>
+            <Skills result={result} papers={papers} />
             {result.speaking.state === 'READY' && (
                 <AccessNote access={result.speaking.access} />
             )}
@@ -159,6 +151,34 @@ function Scored({
                 {t('result.disclaimer')}
             </p>
         </Workspace>
+    );
+}
+
+function Skills({
+    result,
+    papers,
+}: {
+    result: ExamResult;
+    papers: AttemptResult;
+}) {
+    const t = useTranslations('mockExam');
+    return (
+        <>
+            <Overall result={result} />
+            <Card className="gap-0 px-5 py-1 md:px-7">
+                <h2 className="sr-only">{t('result.skills')}</h2>
+                <div>
+                    {examSkills.map((skill) => (
+                        <SkillRow
+                            key={skill}
+                            skill={skill}
+                            result={result}
+                            papers={papers}
+                        />
+                    ))}
+                </div>
+            </Card>
+        </>
     );
 }
 
