@@ -9,7 +9,7 @@ Web / Android → Cloudflare Tunnel → core_nginx
                                     ├─ /              → Next.js
                                     ├─ /api/auth/*    → Better Auth → auth
                                     ├─ /api/v1/*      → Spring      → 9 schema nghiệp vụ
-                                    ├─ /api/v1/socket → Spring (WebSocket, phòng học)
+                                    ├─ /api/v1/socket → Spring (WebSocket: phòng học và các phần cần báo ngay)
                                     ├─ /ws/speaking   → ai-service  → ai_cost
                                     └─ host media     → MinIO (URL ký)
 

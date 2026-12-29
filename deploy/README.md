@@ -180,7 +180,7 @@ It needs 2.2 GB of disk. It uses 40 MB while it waits, 510 MB for about six seco
 
 ## Study rooms
 
-Two switches on `bandup-backend`, both `"true"` since 26 December 2026: `ROOM_ENABLED` for the rooms and `ROOM_VIDEO_ENABLED` for calls inside them. While rooms are off, the menu entry is gone and the API and the socket refuse. Merging a change to a switch takes effect in about a minute.
+Two switches on `bandup-backend`, both `"true"` since 26 December 2026: `ROOM_ENABLED` for the rooms and `ROOM_VIDEO_ENABLED` for calls inside them. While rooms are off, the menu entry is gone and the API refuses. The socket stays open to anybody who is signed in, because other features use it, but it tells nothing about rooms. Merging a change to a switch takes effect in about a minute.
 
 **Let the socket through first.** The Nginx of dorriss-server already does: its BandUp server passes `Upgrade` on for every path. On another server, add the blocks below. Rooms keep one WebSocket open at `/api/v1/socket`, and the Nginx on the server is not part of this repository. In its `http` block:
 
