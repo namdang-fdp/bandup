@@ -8,6 +8,7 @@ import { useNear } from '../hooks/use-near';
 import { usePeople } from '../hooks/use-people';
 import { useStroll, type StrollView } from '../hooks/use-stroll';
 import type { AlleyVisit } from '../live/api';
+import type { Saying } from '../live/sayings';
 import type { Ears } from '../live/voice';
 import { Bubble } from './bubble';
 import { Messages, Write } from './chat';
@@ -100,6 +101,13 @@ function Inside({ stroll, visit }: InsideProps) {
     );
 }
 
+/** On the corner of a sign, so nothing moves when it comes and goes. */
+const Shown = ({ gesture }: Required<Pick<Saying, 'gesture'>>) => (
+    <span className="pointer-events-none absolute -top-3 -right-2 z-10">
+        <Bubble said={{ gesture }} />
+    </span>
+);
+
 type PeopleProps = InsideProps & { speaking: readonly string[] };
 
 /** Those you can talk to first, then the rest of the alley. */
@@ -124,17 +132,14 @@ function People({ stroll, visit, speaking }: PeopleProps) {
             .map((person) => {
                 const gesture = said.get(person.userId)?.gesture;
                 return (
-                    <li
-                        key={person.userId}
-                        className="flex max-w-full items-center gap-1.5"
-                    >
+                    <li key={person.userId} className="relative max-w-full">
                         <Tag
                             alleyId={visit.id}
                             person={person}
                             speaks={speaking.includes(person.userId)}
                             onAsk={(type) => ask({ type, person })}
                         />
-                        {gesture && <Bubble said={{ gesture }} />}
+                        {gesture && <Shown gesture={gesture} />}
                     </li>
                 );
             });
@@ -143,13 +148,13 @@ function People({ stroll, visit, speaking }: PeopleProps) {
         <section className="grid max-h-[40%] shrink-0 gap-2.5 overflow-y-auto p-0.5">
             <h2 className="text-[15px] font-bold">{t('near')}</h2>
             <ul className="flex flex-wrap items-center gap-2">
-                <li className="flex items-center gap-1.5">
+                <li className="relative">
                     <span
                         className={`${plate} bg-[#f2a3c0] px-2.5 pt-1.5 pb-1 text-[15px] leading-normal`}
                     >
                         {t('you')}
                     </span>
-                    {mine && <Bubble said={{ gesture: mine }} />}
+                    {mine && <Shown gesture={mine} />}
                 </li>
                 {list(true)}
             </ul>

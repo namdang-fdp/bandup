@@ -92,7 +92,7 @@ export function Tag({
             >
                 {speaks && <Wave label={t('speaks')} />}
                 <span className="truncate leading-normal">{name}</span>
-                <span className="flex shrink-0 gap-2 text-[13px] font-semibold group-data-far:hidden">
+                <span className="flex shrink-0 gap-2 text-[13px] font-semibold group-data-far:hidden empty:hidden">
                     {!!streak && (
                         <span title={t('streak', { count: streak })}>
                             🔥{streak}
