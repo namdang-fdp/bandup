@@ -99,15 +99,15 @@ public class AlleyWalkServiceImpl implements AlleyWalkService {
     }
 
     @Override
-    public double apart(UUID roomId, UUID userId, UUID otherId) {
+    public Double apart(UUID roomId, UUID userId, UUID otherId) {
         var alley = alleys.get(roomId);
-        if (alley == null) return Double.POSITIVE_INFINITY;
+        if (alley == null) return null;
         synchronized (alley) {
             var one = alley.spots.get(userId);
             var other = alley.spots.get(otherId);
             return one == null || other == null
-                    ? Double.POSITIVE_INFINITY
-                    : AlleyWalkPolicy.apart(one.at(), other.at());
+                    ? null
+                    : (Double) AlleyWalkPolicy.apart(one.at(), other.at());
         }
     }
 

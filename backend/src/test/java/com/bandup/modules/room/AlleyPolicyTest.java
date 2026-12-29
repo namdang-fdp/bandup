@@ -17,7 +17,14 @@ import java.util.stream.IntStream;
 class AlleyPolicyTest {
     private static final AlleyPolicy POLICY =
             new AlleyPolicy(
-                    12, Duration.ZERO, Duration.ZERO, Duration.ZERO, Duration.ZERO, Duration.ZERO);
+                    12,
+                    Duration.ZERO,
+                    Duration.ZERO,
+                    Duration.ZERO,
+                    Duration.ZERO,
+                    Duration.ZERO,
+                    15,
+                    Duration.ZERO);
 
     private static Alley alley(int id, int from, int people) {
         return new Alley(

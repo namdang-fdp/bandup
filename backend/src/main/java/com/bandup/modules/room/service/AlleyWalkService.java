@@ -21,8 +21,11 @@ public interface AlleyWalkService {
     /** A block: from now on neither sees the other. */
     void separate(UUID userId, UUID otherId);
 
-    /** Metres between two people, endless when nobody knows or a wall is between them. */
-    double apart(UUID roomId, UUID userId, UUID otherId);
+    /**
+     * Metres between two people for each other's voices, endless through the café's wall. Null
+     * until both have said where they are, as after a restart.
+     */
+    Double apart(UUID roomId, UUID userId, UUID otherId);
 
     /** Tells every alley who moved since the last time, in one frame. */
     void tick();

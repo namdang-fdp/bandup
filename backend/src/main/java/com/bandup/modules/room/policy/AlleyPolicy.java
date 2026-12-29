@@ -21,6 +21,9 @@ import java.util.UUID;
  * @param staysKept how long it is known who was in an alley
  * @param sweep how often those two are looked for
  * @param tick how often an alley hears who moved
+ * @param earshot metres from which on nobody gets a voice, whatever their browser asks for. The
+ *     screens ask within 10 and stop at 13
+ * @param listen how often voices of people who walked apart are looked for
  */
 @ConfigurationProperties("bandup.room.alley")
 public record AlleyPolicy(
@@ -29,7 +32,9 @@ public record AlleyPolicy(
         Duration lost,
         Duration staysKept,
         Duration sweep,
-        Duration tick) {
+        Duration tick,
+        double earshot,
+        Duration listen) {
     /** An open alley and who is in it. */
     public record Alley(UUID id, Set<UUID> people) {}
 

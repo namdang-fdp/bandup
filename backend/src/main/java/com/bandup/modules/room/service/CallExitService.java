@@ -42,6 +42,9 @@ public interface CallExitService {
     /** Seats of people who may no longer call: switched off, or taken off the list. */
     void leaveClosed();
 
+    /** Voices in an alley of people who walked away from each other. */
+    void leaveBehind();
+
     /** Seats of pages that vanished. */
     void leaveSilent(Instant now);
 }
