@@ -2574,10 +2574,17 @@
             "runningTitle": "You have a session that is not finished",
             "runningBack": "Go back to it",
             "claimTitle": "Get one speaking part for free",
-            "claimText": "An account linked to Google can try one 4-minute speaking part, with a score.",
+            "claimText": "An account linked to Google can try two speaking parts of 4 minutes each, with a score.",
             "usedTitle": "No speaking sessions left",
             "usedText": "New ones from {date}.",
             "lockedText": "Your plan has no speaking sessions.",
+            "left": "{count, plural, one {# session} other {# sessions}} left",
+            "soldOut": "Today's free speaking sessions are gone. More open at midnight, Vietnam time. You did not lose yours.",
+            "goal": {
+                "STREAK": "one more after {target, number} days in a row · {progress, number}/{target, number} done",
+                "TESTS": "one more after {target, number} tests · {progress, number}/{target, number} done",
+                "XP": "one more at {target, number} XP · {progress, number}/{target, number} done"
+            },
             "plan": "See my plan",
             "entering": "Opening the room",
             "privacy": "The session is recorded and sent to Microsoft Azure to understand and score your speech. BandUp keeps recordings for 30 days, and you can delete them at any time. <link>Read the privacy policy</link>",
@@ -3794,6 +3801,7 @@
             "target": "{target, number}",
             "earned": "earned on {date}",
             "open": "not earned yet",
+            "speaking": "+1 speaking session",
             "all": "You have every badge here.",
             "kind": {
                 "STREAK": "Study streak",
@@ -4221,6 +4229,7 @@
             "COMMENT_ANSWERED": "{count, plural, one {# new answer} other {# new answers}} to your comment below “{title}”",
             "ROOM_INVITATION": "{person} invites you to {room}",
             "STUDY_REMINDER": "{title} in {room} starts at {when}",
+            "SPEAKING_EARNED": "You earned one more free speaking session by studying",
             "PACKAGE_PUBLISHED": "{count, plural, one {# item} other {# items}} of “{title}” published",
             "PACKAGE_RETURNED": "{count, plural, one {# item} other {# items}} of “{title}” returned for changes",
             "PACKAGE_RETRACTED": "{count, plural, one {# item} other {# items}} of “{title}” taken down"
@@ -4292,8 +4301,8 @@
             },
             "AI_SPEAKING_TRIAL": {
                 "name": "4-minute speaking trial",
-                "count": "{count} speaking trial",
-                "claim": "{count} speaking part of 4 minutes"
+                "count": "{count, plural, one {# speaking trial} other {# speaking trials}}",
+                "claim": "{count, plural, one {# speaking part} other {# speaking parts}} of 4 minutes"
             },
             "AI_TEST_IMPORT": {
                 "name": "Test import by AI",
@@ -5782,6 +5791,7 @@
             "rate": "Exchange rate",
             "speechLimits": "Azure Speech",
             "speechLimitsHint": "Learners use the free key first, and the paid one when it is busy or used up. Enter 0 USD to switch the paid key off.",
+            "speechSpent": "The paid key has cost {usd} USD this month.",
             "rateHint": "Turns AI costs into đồng on the page for income and costs.",
             "people": "{count, plural, =0 {Choose people} one {# person} other {# people}}",
             "peopleHint": "People on the list can use it while it is set to \"Chosen\". Administrators always can.",
@@ -5872,6 +5882,7 @@
                 "SPEECH_HOURS": "Free key: most per month",
                 "SPEECH_PAID_USD": "Paid key: stop when the month reaches",
                 "SPEECH_PAID_SHADOWING_USD": "Paid key: no more shadowing from",
+                "SPEECH_PAID_FREE_USD": "Paid key: free plan stops at",
                 "ALERT_SPEECH_PERCENT": "Free Azure Speech hours used",
                 "ALERT_ERRORS": "Errors within 5 minutes",
                 "ALERT_SLOW_MS": "Route slower than",
@@ -5893,6 +5904,7 @@
                 "SPEECH_HOURS": "h",
                 "SPEECH_PAID_USD": "USD",
                 "SPEECH_PAID_SHADOWING_USD": "USD",
+                "SPEECH_PAID_FREE_USD": "USD",
                 "ALERT_SPEECH_PERCENT": "%",
                 "ALERT_ERRORS": "errors",
                 "ALERT_SLOW_MS": "ms",
