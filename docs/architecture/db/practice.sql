@@ -240,3 +240,24 @@ CREATE TABLE practice.placement_paper (
   chosen_by           uuid NOT NULL,
   chosen_at           timestamptz NOT NULL
 );
+
+-- Hàng đợi phòng nói. Dòng còn lại sau khi vào phòng, tới lúc ai-service cho thấy phòng chạy được.
+CREATE TABLE practice.speaking_queue (
+  session_id          uuid PRIMARY KEY REFERENCES practice.speaking_session(id) ON DELETE CASCADE,
+  user_id             uuid NOT NULL UNIQUE,
+  joined_at           timestamptz NOT NULL,
+  rank_at             timestamptz NOT NULL,   -- joined_at trừ head_start_seconds, nhỏ nhất vào trước
+  head_start_seconds  int NOT NULL,           -- của gói và vé nhanh, không bao giờ giảm
+  locked              boolean NOT NULL,       -- đứng đầu, không ai vượt được nữa
+  called_until        timestamptz,            -- đang được gọi, giữ chỗ tới lúc này
+  rests_until         timestamptz,            -- vừa bị BUSY, chưa gọi lại trước lúc này
+  entered_at          timestamptz,            -- đã LIVE, chờ xác nhận
+  missed              int NOT NULL,
+  busy                int NOT NULL,
+  absent_since        timestamptz,            -- không còn trang nào kết nối từ lúc này
+  pass_id             uuid                    -- request_id của vé nhanh bên billing
+);
+
+CREATE TABLE practice.speaking_queue_gate (
+  id  int PRIMARY KEY CHECK (id = 1)          -- một dòng, khoá trước khi đổi hàng
+);
