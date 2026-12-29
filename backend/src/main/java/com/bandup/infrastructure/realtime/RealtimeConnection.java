@@ -15,6 +15,7 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.LinkedBlockingQueue;
 import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.AtomicInteger;
 
 /**
  * One open socket. Sending never waits for the client: frames queue here and one virtual thread
@@ -24,6 +25,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
 @FieldDefaults(level = AccessLevel.PRIVATE)
 class RealtimeConnection {
     private static final int WAITING_FRAMES = 200;
+    private static final int MOVES_A_MINUTE = 360;
 
     final WebSocketSession session;
     final UUID userId;
@@ -35,6 +37,8 @@ class RealtimeConnection {
     final Set<String> topics = ConcurrentHashMap.newKeySet();
     final LinkedBlockingQueue<TextMessage> waiting = new LinkedBlockingQueue<>(WAITING_FRAMES);
     final AtomicBoolean writing = new AtomicBoolean();
+    final AtomicInteger moves = new AtomicInteger();
+    volatile long minute;
     volatile Instant heardAt = Instant.now();
     volatile Instant checkedAt = Instant.now();
 
@@ -64,6 +68,16 @@ class RealtimeConnection {
 
     void heard() {
         heardAt = Instant.now();
+    }
+
+    /** Counted here: at this rate Redis would have more to do than the sockets. */
+    boolean mayMove() {
+        long now = Instant.now().getEpochSecond() / 60;
+        if (now != minute) {
+            minute = now;
+            moves.set(0);
+        }
+        return moves.incrementAndGet() <= MOVES_A_MINUTE;
     }
 
     Instant checkedAt() {
