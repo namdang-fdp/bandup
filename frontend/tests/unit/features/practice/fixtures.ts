@@ -183,6 +183,7 @@ export const graded = (
     maxPoints: 1,
     explanationVi: null,
     explanationEn: null,
+    evidence: [],
     grading: null,
     gradingRefusal: null,
     ...changes,

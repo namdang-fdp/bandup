@@ -19,7 +19,7 @@
 - Bảng "trỏ tới đúng một trong nhiều cha" dùng các cột FK nullable + `CHECK (num_nonnulls(...) = 1)` (`content.media_asset`, `practice.ai_grading`).
 - `room` và `community` theo cùng quy ước. `room` đã phát triển ở BAND-28, `community` có bạn bè từ BAND-94 và blog từ BAND-29.
 
-## Tổng quan: 12 module, 145 bảng
+## Tổng quan: 12 module, 146 bảng
 
 | Module | Số bảng | Bảng |
 |---|---|---|
@@ -28,7 +28,7 @@
 | intake | 4 | package, item, item_view, package_action |
 | billing | 11 | plan, plan_feature, subscription, payment_order, payment_webhook_event, feature_usage, feature_hold, free_ai_claim, free_ai_day, plan_notice, bonus_use |
 | content | 22 | test, question_print, section, question_group, question, media_asset, test_snapshot, test_snapshot_file, test_review, question_flag, import_job, import_file, generation_job, generation_try, generation_audio, running_ai_work, topic, topic_prompt, topic_idea, topic_expression, sentence_frame, lesson |
-| practice | 15 | attempt, attempt_section, answer, mock_exam_run, score_result, ai_grading, speaking_session, speaking_answer, examiner, voice_sample, clip, clip_sentence, sentence_practice, sentence_try, placement_paper |
+| practice | 16 | attempt, attempt_section, section_marks, answer, mock_exam_run, score_result, ai_grading, speaking_session, speaking_answer, examiner, voice_sample, clip, clip_sentence, sentence_practice, sentence_try, placement_paper |
 | vocabulary | 12 | deck, deck_submission, deck_submission_card, deck_review, deck_flag, vocab_item, review_state, review_log, vocab_import, idea_question, idea_exercise, missing_term |
 | analytics | 7 | attempt_event, attempt_analysis, question_signal, user_baseline, skill_progress, question_stat, reported_score |
 | engagement | 14 | goal_setting, activity, daily_activity, xp_item, xp_total, badge, league_week, league_member, league_place, friend_pair, reminder, notification, notification_comment, push_device |
@@ -36,7 +36,7 @@
 | community | 16 | post, post_publication, post_slug, post_review, post_image, tag, post_tag, post_reaction, saved_post, post_view_key, post_view, post_day_view, comment, report, friendship, block |
 | monitor | 6 | visit, user_day, day_total, route_hour, failure, alert |
 
-Không tính trong 145 bảng:
+Không tính trong 146 bảng:
 
 - Schema `auth` của Better Auth (`user`, `session`, `account`, `verification` + bảng plugin), do service auth quản lý.
 - Schema `ai_cost` của ai-service (BAND-16): `price`, `operation`, `attempt`, cùng bảng `migration_history`.
@@ -119,6 +119,7 @@ Không tính trong 145 bảng:
 - V6 của practice và V3 của analytics (BAND-95) thêm điểm xuất phát. `attempt.mode` nhận thêm `PLACEMENT`, `score_result.scoring_policy` nhận thêm `VSTEP_PLACEMENT_V1`. Unique index một phần giữ mỗi người chỉ có một bài đầu vào chưa bỏ cho mỗi đề. `placement_paper` giữ đề đang dùng cho mỗi kỹ năng. `reported_score` giữ điểm thi cũ do người học nhập và chỉ thêm dòng: bộ có `reported_at` mới nhất của một kỳ thi được dùng.
 - V11 của practice (BAND-53) thêm thi thử. `mock_exam_run` giữ đồng hồ của một bài thi, mọi thứ khác nằm ở `attempt` có `mode = MOCK_EXAM`. Khoá dòng `attempt` cũng khoá luôn dòng này. `section_started_at` ở tương lai là đang nghỉ. V11 xoá cột `current_section_id`: chưa có code nào từng ghi bảng này. Index duy nhất một phần giữ mỗi người chỉ có một bài thi đang chạy. Dòng `score_result` có `skill` trống là điểm chung, chỉ có khi đủ bốn kỹ năng.
 - V12 của practice (BAND-109) thêm `clip.translation_tries`: số lượt dịch đã xong mà bài còn thiếu câu, đủ 5 thì thôi hỏi AI, lời bài đổi thì về 0. Bài đang mở mà `timing = NONE` được đưa về `WAITING` để tìm lại mốc giờ. Bản dịch chỉ được ghi vào câu đang trống, và tìm lại mốc giờ không đụng tới bản dịch.
+- V13 của practice (BAND-117) thêm `section_marks`: đoạn tô, ghi chú, giấy nháp, phương án đã gạch và từ chờ lưu của một phần đọc. Mỗi dòng `attempt_section` có nhiều nhất một dòng, `ON DELETE CASCADE` nên đánh dấu mất cùng bài làm. `content` là một khối JSON đọc và ghi trọn, `revision` tăng mỗi lần ghi để không đè bản của máy khác. Vị trí tô tính theo chữ của bài đọc do `PassagePolicy` và `passage-text.ts` cùng dựng ra, đổi cách dựng là lệch mọi chỗ tô cũ.
 - Seed dev ở `db/dev/<module>/`, ghi vào `flyway_seed_history` (có hàng baseline version 0), chỉ chạy khi profile `dev`. Bật `dev` cùng `prod` thì ứng dụng từ chối khởi động.
 - Ràng buộc thêm so với thiết kế: `CHECK` cho mọi cột có tập giá trị đóng (không gồm cột do adapter kiểm: `part_code`, `question_type`, `difficulty`, `target_level`), `UNIQUE` cho idempotency, một gói ACTIVE mỗi người, `community.comment` và `community.report` thuộc đúng một đối tượng, `friendship` một dòng cho mỗi cặp. Mọi FK trong module có index. Chi tiết trong [spec BAND-12](../superpowers/specs/2026-12-21-band-12-flyway-v1-design.md).
 - Chưa có index cho truy vấn nghiệp vụ (ví dụ theo `user_id`); thêm bằng migration mới khi module được port và có truy vấn đo được.

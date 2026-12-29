@@ -139,6 +139,7 @@ public interface TestMapper {
 
     TestKey toKey(ExamTest test);
 
+    @Mapping(target = "passage", source = "content.passage")
     @Mapping(target = "transcript", source = "content.transcript")
     TestKey.Section toKey(TestSection section);
 

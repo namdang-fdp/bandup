@@ -55,6 +55,7 @@ jobs:
               avatar-service/*) avatar=true ;;
               # The frontend generates types from the document and translates every error code.
               backend/openapi.json|backend/src/main/java/*Error.java) frontend=true; auth=true; backend=true ;;
+              backend/src/test/resources/passage-texts.json) frontend=true; auth=true; backend=true ;; # Both sides test it.
               backend/*) auth=true; backend=true ;;
               .github/workflows/ci.yml) workflow=true; auth=true; frontend=true; backend=true; ai=true; avatar=true ;;
             esac

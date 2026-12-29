@@ -361,7 +361,8 @@
         "AI_COSTS_UNAVAILABLE": "Chưa đọc được sổ chi phí AI. Vui lòng thử lại sau.",
         "ERASURE_PENDING": "Tài khoản này đang chờ xoá. Huỷ lệnh xoá trước đã nhé.",
         "ERASURE_STARTED": "Đã bắt đầu xoá nên không huỷ được nữa.",
-        "ERASURE_NOT_FAILED": "Lệnh xoá này không bị lỗi nên không cần chạy lại."
+        "ERASURE_NOT_FAILED": "Lệnh xoá này không bị lỗi nên không cần chạy lại.",
+        "MARKS_CHANGED": "Đánh dấu của bài này vừa đổi ở nơi khác."
     },
     "status": {
         "notFoundTitle": "Ối, trang này lạc mất rồi",
@@ -2007,7 +2008,10 @@
             "submitSaved": "Nộp phần đã lưu",
             "copy": "Sao chép bài viết",
             "copied": "Đã sao chép",
-            "later": "Để sau"
+            "later": "Để sau",
+            "strike": "Gạch phương án {option}",
+            "strikeTip": "Gạch bỏ",
+            "unstrikeTip": "Bỏ gạch"
         },
         "toast": {
             "timeUp": {
@@ -2017,6 +2021,22 @@
             "reported": {
                 "title": "Đã gửi báo lỗi",
                 "text": "Cảm ơn bạn đã chỉ ra giúp."
+            },
+            "noFind": {
+                "title": "Phòng thi không có tìm kiếm",
+                "text": "Bấm lần nữa để mở."
+            },
+            "noFindInExam": {
+                "title": "Thi thử không dùng tìm kiếm",
+                "text": "Phòng thi thật cũng vậy."
+            },
+            "fullMarks": {
+                "title": "Đã đủ 200 chỗ tô",
+                "text": "Xoá bớt một chỗ rồi tô tiếp nhé."
+            },
+            "fullWords": {
+                "title": "Đã đủ 100 từ",
+                "text": "Bỏ bớt một từ rồi lưu tiếp nhé."
             }
         },
         "result": {
@@ -2062,7 +2082,13 @@
             "partly": "Đúng {right} trên {total}",
             "explanation": "Lời giải",
             "language": "Ngôn ngữ lời giải",
-            "transcript": "Transcript"
+            "transcript": "Transcript",
+            "struckRight": "Bạn đã gạch đáp án này",
+            "look": "Xem trong bài",
+            "finding": {
+                "found": "Bạn đã tô đúng câu này. Chỗ vướng là cách diễn đạt.",
+                "missed": "Đáp án nằm ở câu này."
+            }
         },
         "grading": {
             "ask": "Chấm bài này",
@@ -2342,6 +2368,39 @@
             "title": "Đề này đã bị gỡ",
             "noteTitle": "Đề không còn trên BandUp",
             "noteText": "Điểm và câu trả lời của bạn vẫn còn. Phần đề, đáp án và giải thích thì không xem lại được nữa."
+        },
+        "reader": {
+            "tools": "Đánh dấu bài đọc",
+            "color": {
+                "YELLOW": "Tô vàng",
+                "GREEN": "Tô xanh lá",
+                "PINK": "Tô hồng"
+            },
+            "highlighted": "{color}",
+            "noted": "{color}, có ghi chú",
+            "savedWord": "Từ đã lưu",
+            "note": "Ghi chú",
+            "keepWord": "Lưu từ",
+            "forgetWord": "Bỏ lưu từ",
+            "remove": "Xoá đánh dấu",
+            "caret": "Con trỏ bàn phím",
+            "scratch": "Giấy nháp",
+            "close": "Đóng",
+            "words": "Từ đã lưu",
+            "meaning": "Nghĩa",
+            "meaningOf": "Nghĩa của {word}",
+            "saveWords": "Thêm {count} từ vào bộ thẻ",
+            "deckTitle": "Từ trong {title}",
+            "hint": {
+                "found": {
+                    "title": "Bạn hay tìm đúng câu rồi vướng ở cách diễn đạt lại.",
+                    "link": "Tìm bộ thẻ Paraphrase"
+                },
+                "missed": {
+                    "title": "Nhiều câu sai vì chưa tìm ra chỗ có đáp án.",
+                    "link": "Luyện thêm bài đọc"
+                }
+            }
         }
     },
     "mockExam": {
@@ -2890,6 +2949,10 @@
                         [
                             "Bài làm: câu trả lời, điểm, thời gian làm",
                             "Cho bạn xem kết quả và tiến bộ"
+                        ],
+                        [
+                            "Đánh dấu trong bài đọc: chỗ tô, ghi chú, giấy nháp, phương án đã gạch và từ đã lưu. Không gửi cho AI, quản trị viên không có màn hình nào để đọc",
+                            "Hiện lại bài như lúc bạn làm và gợi ý phần nên luyện. Xoá cùng bài làm"
                         ],
                         [
                             "Báo lỗi đề bạn gửi: đề, câu, lý do, ghi chú, tài khoản đã gửi và người duyệt xử lý ra sao",

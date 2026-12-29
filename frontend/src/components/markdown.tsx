@@ -1,6 +1,8 @@
-import { memo } from 'react';
+import { createContext, memo, use, type ReactNode } from 'react';
 import ReactMarkdown, { type Components } from 'react-markdown';
 import remarkGfm from 'remark-gfm';
+import { markText, openGap, type TextMark } from '@/lib/exam/marked-text';
+import { plainLines } from '@/lib/exam/passage-text';
 import { cn } from '@/lib/utils';
 
 const components: Components = {
@@ -26,6 +28,11 @@ const components: Components = {
     ),
 };
 
+const GapContext = createContext<ReactNode>(null);
+/** Always the same component, or a field in it would lose the focus with every letter. */
+const Gap = () => use(GapContext);
+const withGap = { ...components, 'x-gap': Gap } as Components;
+
 const safeUrl = (url: string) =>
     /^(https?:\/\/|mailto:)/i.test(url) ? url : undefined;
 
@@ -36,10 +43,32 @@ const safeUrl = (url: string) =>
 export const Markdown = memo(function Markdown({
     children,
     className,
+    marks,
+    gap,
 }: {
     children: string;
     className?: string;
+    /** Parts of the text to stand out. Also tells of all letters where they are. */
+    marks?: TextMark[];
+    /** Stands where the text has its one blank. */
+    gap?: ReactNode;
 }) {
+    const page = (
+        <ReactMarkdown
+            remarkPlugins={[remarkGfm]}
+            rehypePlugins={
+                marks
+                    ? [() => markText(marks)]
+                    : gap !== undefined
+                      ? [openGap]
+                      : undefined
+            }
+            urlTransform={safeUrl}
+            components={gap === undefined ? components : withGap}
+        >
+            {marks ? plainLines(children) : children}
+        </ReactMarkdown>
+    );
     return (
         <div
             className={cn(
@@ -47,13 +76,11 @@ export const Markdown = memo(function Markdown({
                 className,
             )}
         >
-            <ReactMarkdown
-                remarkPlugins={[remarkGfm]}
-                urlTransform={safeUrl}
-                components={components}
-            >
-                {children}
-            </ReactMarkdown>
+            {gap === undefined ? (
+                page
+            ) : (
+                <GapContext value={gap}>{page}</GapContext>
+            )}
         </div>
     );
 });

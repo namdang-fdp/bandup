@@ -26,6 +26,9 @@ import java.util.UUID;
 public interface AttemptRepository extends JpaRepository<Attempt, UUID> {
     Optional<Attempt> findByIdAndUserId(UUID id, UUID userId);
 
+    @Query("SELECT a.mode FROM Attempt a WHERE a.id = :id AND a.userId = :userId")
+    Optional<AttemptMode> findMode(UUID id, UUID userId);
+
     /** Newest first. A null testId or skill matches everything. */
     @Query(
             """

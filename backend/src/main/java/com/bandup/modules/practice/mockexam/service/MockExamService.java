@@ -1,6 +1,7 @@
 package com.bandup.modules.practice.mockexam.service;
 
 import com.bandup.modules.practice.attempt.dto.request.SaveAnswersRequest;
+import com.bandup.modules.practice.attempt.entity.AttemptSection;
 import com.bandup.modules.practice.mockexam.dto.request.FinishSkillRequest;
 import com.bandup.modules.practice.mockexam.dto.response.MockExamAudioResponse;
 import com.bandup.modules.practice.mockexam.dto.response.MockExamLobbyResponse;
@@ -32,6 +33,12 @@ public interface MockExamService {
     MockExamAudioResponse play(UUID actorId, UUID examId, UUID mediaId);
 
     MockExamResponse save(UUID actorId, UUID examId, SaveAnswersRequest request);
+
+    /**
+     * A part that takes answers right now, for whatever else is saved about it. EXAM_PART_CLOSED
+     * for any other part. The exam stays locked until the transaction ends.
+     */
+    AttemptSection openSection(UUID actorId, UUID examId, UUID sectionId);
 
     /** Closes a skill for good. Doing it again changes nothing. */
     MockExamResponse finish(UUID actorId, UUID examId, FinishSkillRequest request);

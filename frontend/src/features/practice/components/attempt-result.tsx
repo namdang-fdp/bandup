@@ -26,6 +26,7 @@ import { Grade, GradingNews, GradingUses } from './essay-grading';
 import { PartList } from './part-list';
 import { lookStyles } from './question-bar';
 import { ReportDialog, type About } from './report-dialog';
+import { ReadingHint } from './reading-hint';
 import { RetakeButton } from './retake-button';
 import { Submitted } from './submitted';
 
@@ -151,6 +152,7 @@ function Marked({
             </section>
 
             {children}
+            <ReadingHint result={result} paper={paper} />
 
             <PartList
                 result={result}

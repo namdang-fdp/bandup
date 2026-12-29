@@ -1,6 +1,6 @@
 import { ChevronDown } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { AudioPlayer } from '@/components/exam/audio-player';
 import { MediaPlayer } from '@/components/exam/media-player';
 import { Markdown } from '@/components/markdown';
@@ -11,6 +11,8 @@ import {
     CollapsibleTrigger,
 } from '@/components/ui/collapsible';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { hasGap } from '@/lib/exam/marked-text';
+import { shapeOf } from '@/lib/exam/exam-structure';
 import { cn } from '@/lib/utils';
 import type {
     PaperGroup,
@@ -18,6 +20,8 @@ import type {
     PaperQuestion,
 } from '../api/attempts';
 import { questionsOf, type Item } from '../utils/questions';
+import { MarkedPassage, type Reader } from './marked-passage';
+import { ReadingTools } from './reading-tools';
 
 const titleId = (id: string) => `title-${id}`;
 /** One column that scrolls by itself. */
@@ -39,6 +43,7 @@ export function PaperSection({
     afterGroup,
     empty,
     essay,
+    reader,
 }: {
     section: Section;
     /** Asks for new links to the files. */
@@ -58,6 +63,8 @@ export function PaperSection({
     empty?: ReactNode;
     /** Beside the feedback on it. Folds the task of a letter or an essay away. */
     essay?: ReactNode;
+    /** The tools for a passage and what was marked with them. */
+    reader?: Reader;
 }) {
     const t = useTranslations('practice.attempt');
     const [view, setView] = useState(target ? 'questions' : 'text');
@@ -66,6 +73,12 @@ export function PaperSection({
         setGone(target);
         if (target) setView('questions');
     }
+    const [seen, setSeen] = useState(reader?.show);
+    if (reader?.show !== seen) {
+        setSeen(reader?.show);
+        if (reader?.show) setView('text');
+    }
+    const [caret, setCaret] = useState(false);
     // A player leaves with its part, and starts here when the part comes back.
     const [places, setPlaces] = useState<Record<string, number>>({});
     const box = useRef<HTMLDivElement>(null);
@@ -227,17 +240,26 @@ export function PaperSection({
         <Tabs
             value={view}
             onValueChange={setView}
-            className="flex min-h-0 flex-1 flex-col gap-0"
+            className="relative flex min-h-0 flex-1 flex-col gap-0"
         >
-            <TabsList className="mx-4 mt-3 grid w-auto grid-cols-2 lg:hidden">
-                <TabsTrigger value="text" className="h-10">
-                    {t('passage')}
-                </TabsTrigger>
-                <TabsTrigger value="questions" className="h-10">
-                    {t('questions')}
-                    {progress && ` · ${progress}`}
-                </TabsTrigger>
-            </TabsList>
+            <div className="mx-4 mt-3 flex items-center gap-2 lg:absolute lg:right-1/2 lg:bottom-4 lg:z-10 lg:mx-0 lg:mt-0 lg:-translate-x-6">
+                <TabsList className="grid w-auto flex-1 grid-cols-2 lg:hidden">
+                    <TabsTrigger value="text" className="h-10">
+                        {t('passage')}
+                    </TabsTrigger>
+                    <TabsTrigger value="questions" className="h-10">
+                        {t('questions')}
+                        {progress && ` · ${progress}`}
+                    </TabsTrigger>
+                </TabsList>
+                {reader && section.passage && (
+                    <ReadingTools
+                        reader={reader}
+                        caret={caret}
+                        onCaret={setCaret}
+                    />
+                )}
+            </div>
             {/* Both stay in place on a phone, so neither forgets how far it was read. */}
             <div
                 ref={box}
@@ -254,15 +276,27 @@ export function PaperSection({
                     )}
                 >
                     <div
-                        className={cn('mx-auto grid max-w-[44rem] gap-5', room)}
+                        className={cn(
+                            'mx-auto grid max-w-[44rem] gap-5',
+                            room,
+                            // The tools float over the end of it.
+                            reader && 'lg:pb-20',
+                        )}
                     >
                         {top}
                         {files(section.media)}
-                        {section.passage && (
-                            <Markdown className="gap-4 text-[1.0625rem] leading-[1.75]">
-                                {section.passage}
-                            </Markdown>
-                        )}
+                        {section.passage &&
+                            (reader ? (
+                                <MarkedPassage
+                                    text={section.passage}
+                                    reader={reader}
+                                    caret={caret}
+                                />
+                            ) : (
+                                <Markdown className="gap-4 text-[1.0625rem] leading-[1.75]">
+                                    {section.passage}
+                                </Markdown>
+                            ))}
                         {after}
                     </div>
                 </section>
@@ -429,12 +463,22 @@ function Prompt({
     );
 }
 
+/** A blank inside a sentence is filled in where it is. */
+const isInline = ({ questionType, options }: PaperGroup, own: PaperQuestion) =>
+    ['COMPLETION', 'SENTENCE_COMPLETION'].includes(questionType) &&
+    shapeOf(questionType) === 'TEXT' &&
+    !options.length &&
+    !own.options.length &&
+    !!own.text &&
+    hasGap(own.text);
+
 /** One question with room for its answer, which can say what it is about with `labelledBy`. */
 export function QuestionBlock({
     item: { id, label, group, question },
     renew,
     action,
     title,
+    below,
     children,
 }: {
     item: Item;
@@ -442,11 +486,16 @@ export function QuestionBlock({
     action?: ReactNode;
     /** Above an essay, instead of whose it is. */
     title?: string;
-    children: (labelledBy: string) => ReactNode;
+    /** Under an answer that stands inside the question. */
+    below?: ReactNode;
+    /** `inline` when it stands in the blank of the question. */
+    children: (labelledBy: string, inline: boolean) => ReactNode;
 }) {
     const t = useTranslations('practice.attempt');
     // The task of a letter stands beside it.
     const written = group.questionType.startsWith('WRITING_');
+    const inline = useMemo(() => isInline(group, question), [group, question]);
+    const answer = children(titleId(id), inline);
     return (
         <section
             id={`q-${id}`}
@@ -465,13 +514,19 @@ export function QuestionBlock({
                 ) : (
                     <div
                         id={titleId(id)}
-                        className="flex min-w-0 gap-2 py-2 text-[1.0625rem] leading-snug font-bold"
+                        className={cn(
+                            'flex min-w-0 gap-2 py-2 text-[1.0625rem] leading-snug font-bold',
+                            inline && 'items-baseline',
+                        )}
                     >
                         <span className="shrink-0 font-extrabold tabular-nums">
                             {label}.
                         </span>
                         {question.text && (
-                            <Markdown className="leading-snug">
+                            <Markdown
+                                className="leading-snug"
+                                gap={inline ? answer : undefined}
+                            >
                                 {question.text}
                             </Markdown>
                         )}
@@ -483,7 +538,7 @@ export function QuestionBlock({
                 question.media.map(({ id, kind, url }) => (
                     <MediaPlayer key={id} kind={kind} url={url} renew={renew} />
                 ))}
-            {children(titleId(id))}
+            {inline ? below : answer}
         </section>
     );
 }

@@ -225,6 +225,18 @@ public class MockExamServiceImpl implements MockExamService {
 
     @Override
     @Transactional
+    public AttemptSection openSection(UUID actorId, UUID examId, UUID sectionId) {
+        var exam = enter(actorId, examId);
+        requireOpen(exam);
+        requireTime(exam);
+        return exam.sections()
+                .filter(section -> section.getSectionId().equals(sectionId))
+                .findAny()
+                .orElseThrow(() -> new ApiException(MockExamError.EXAM_PART_CLOSED, null));
+    }
+
+    @Override
+    @Transactional
     public MockExamResponse finish(UUID actorId, UUID examId, FinishSkillRequest request) {
         var exam = enter(actorId, examId);
         if (exam.attempt().getStatus() == AttemptStatus.ABANDONED)
