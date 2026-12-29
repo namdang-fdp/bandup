@@ -204,7 +204,7 @@ class IntakeTools {
     @McpTool(
             name = "get_item",
             description =
-                    "Gives back the content of one item that was sent, as it is now, with edits the person made on the web. Use it to compare with the source, and always before update_item. version null: this item cannot be changed here. current false: data is only what was sent.",
+                    "Gives back the content of one item that was sent, as it is now, with edits the person made on the web. Use it to compare with the source, and always before update_item. state is what everybody else sees. newVersion says whether this person has a new version of a published test: null means there is none and data is what is published; DRAFT or IN_REVIEW means data is that new version, not what learners see. Tell the person which one it is. version null: this item cannot be changed here. current false: data is only what was sent.",
             annotations = @McpTool.McpAnnotations(readOnlyHint = true, destructiveHint = false))
     CallToolResult getItem(@McpToolParam(description = ITEM_ID) String id) {
         return calls.answer((user, token) -> items.get(user, McpCalls.id(id)));
@@ -213,7 +213,7 @@ class IntakeTools {
     @McpTool(
             name = "update_item",
             description =
-                    "Replaces the whole content of one TEST or DECK that was sent and is not published. Start from the data of get_item, or what you leave out is lost: files keep their id, a new file needs a key from prepare_upload. An item that waits for a review is sent for review again. A draft stays a draft: the person sends it for review on the web. Refused with the findings when the new content is not accepted; nothing is changed then.",
+                    "Replaces the whole content of one TEST or DECK that was sent. A published TEST stays as it is for learners: the change makes a new version, or changes the one there is, and sends it to a reviewer, who publishes it on the web. A published DECK cannot be changed here. Start from the data of get_item, or what you leave out is lost: files keep their id, a new file needs a key from prepare_upload. An item that waits for a review is sent for review again. A draft that was never published stays a draft: the person sends it for review on the web. Refused with the findings when the new content is not accepted; nothing is changed then.",
             annotations = @McpTool.McpAnnotations(destructiveHint = true, openWorldHint = false))
     CallToolResult updateItem(
             @McpToolParam(description = ITEM_ID) String id,
@@ -240,13 +240,12 @@ class IntakeTools {
     @McpTool(
             name = "delete_draft",
             description =
-                    "Deletes one TEST or DECK that was sent and is still a draft, for good. Only when the person asked for it. What waits for a review or is published stays.",
+                    "Deletes one TEST or DECK that was sent and is still a draft, for good. Of a published TEST it deletes only a new version that is a draft, and state in the answer is PUBLISHED. Only when the person asked for it. What waits for a review or is published stays.",
             annotations = @McpTool.McpAnnotations(destructiveHint = true, openWorldHint = false))
     CallToolResult deleteDraft(@McpToolParam(description = ITEM_ID) String id) {
         return calls.answer((user, token) -> {
             var item = McpCalls.id(id);
-            items.delete(user, token, item);
-            return Map.of("id", item, "state", "DELETED");
+            return Map.of("id", item, "state", items.delete(user, token, item));
         });
     }
 

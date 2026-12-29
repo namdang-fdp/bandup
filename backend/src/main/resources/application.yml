@@ -39,8 +39,9 @@ spring:
           and tell the person. Say what you are not sure of in the notes of the item. For a recording
           or a picture call prepare_upload, then send the file yourself. list_packages shows what was
           sent before, get_item gives its content back, update_item and append_cards change it until
-          it is published, and delete_draft deletes a draft when the person asks for it. lookup_terms
-          says which words are in a deck already. Nothing can be published here.
+          it is published, and delete_draft deletes a draft when the person asks for it. update_item
+          also changes a published test: learners keep the old version until a reviewer publishes the
+          new one. lookup_terms says which words are in a deck already. Nothing can be published here.
   jackson:
     factory:
       constraints:
