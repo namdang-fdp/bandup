@@ -6,6 +6,7 @@ type Speaker = {
     source: MediaStreamAudioSourceNode;
     gain: GainNode;
     pan: StereoPannerNode;
+    meter: AnalyserNode;
 };
 
 /** Plays voices from where the people are. */
@@ -13,6 +14,7 @@ export function createSpeakers() {
     let context: AudioContext | undefined;
     let out: GainNode | undefined;
     let muted = false;
+    const samples = new Float32Array(512);
     const speakers = new Map<string, Speaker>();
 
     function open(media: MediaStreamTrack): Speaker {
@@ -29,13 +31,15 @@ export function createSpeakers() {
         const source = context.createMediaStreamSource(stream);
         const gain = new GainNode(context, { gain: 0 });
         const pan = new StereoPannerNode(context, { pan: 0 });
+        const meter = new AnalyserNode(context, { fftSize: samples.length });
         source.connect(gain).connect(pan).connect(out!);
-        return { media, player, source, gain, pan };
+        source.connect(meter);
+        return { media, player, source, gain, pan, meter };
     }
 
-    function close({ player, source, gain, pan }: Speaker) {
+    function close({ player, source, gain, pan, meter }: Speaker) {
         player.srcObject = null;
-        for (const node of [source, gain, pan]) node.disconnect();
+        for (const node of [source, gain, pan, meter]) node.disconnect();
     }
 
     return {
@@ -55,6 +59,16 @@ export function createSpeakers() {
             const now = context.currentTime;
             speaker.gain.gain.setTargetAtTime(volume, now, 0.1);
             speaker.pan.pan.setTargetAtTime(pan, now, 0.1);
+        },
+        /** How loud everybody talks, from 0 to 1, however far away they are. */
+        levels() {
+            const levels: Record<string, number> = {};
+            for (const [id, { meter }] of speakers) {
+                meter.getFloatTimeDomainData(samples);
+                const sum = samples.reduce((all, one) => all + one * one, 0);
+                levels[id] = Math.sqrt(sum / samples.length);
+            }
+            return levels;
         },
         /** Call on every gesture: browsers allow sound only after one. */
         resume: () => void context?.resume(),

@@ -48,7 +48,10 @@ export function createVoice(
     let near: ReadonlySet<string> = new Set();
     let clock: ReturnType<typeof setInterval> | undefined;
 
-    const session = new CallSession(call, connect, open, ({ people }) =>
+    // Not every provider says how loud a voice is, and these are played here anyway.
+    const measured: Connect = (...call) =>
+        Object.assign(connect(...call), { levels: speakers.levels });
+    const session = new CallSession(call, measured, open, ({ people }) =>
         people
             .filter(({ me, userId }) => !me && near.has(userId))
             .flatMap(({ tracks }) => tracks)

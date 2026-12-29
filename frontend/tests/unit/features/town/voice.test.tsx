@@ -67,6 +67,7 @@ const inCall = (...ids: string[]) =>
 let town: TownState;
 let crowd: ReturnType<typeof createCrowd>;
 let heard: Record<string, Heard>;
+let loud: Record<string, number>;
 let open: ReturnType<typeof vi.fn>;
 let problems: unknown[];
 let voice: VoiceControl;
@@ -99,11 +100,13 @@ beforeEach(() => {
     town = createTown({ alley, cafe }, true);
     crowd = createCrowd(() => Date.now());
     heard = {};
+    loud = {};
     problems = [];
     open = vi.fn(async () => microphone());
     const speakers = {
         play: vi.fn(),
         place: (id: string, at: Heard) => void (heard[id] = at),
+        levels: () => loud,
         resume: vi.fn(),
         mute: vi.fn(),
         stop: vi.fn(),
@@ -168,11 +171,11 @@ it('says who talks and turns the street down meanwhile', async () => {
     const duck = vi.spyOn(town.sound, 'duck');
     stand('near', 2, 0);
     await enter('near');
-    FakeConnection.last.loud = { 'near-track': 0.4 };
+    loud = { 'near-track': 0.4 };
     await later(600);
     expect(voice.voice.getState().speaking).toEqual(['near']);
     expect(duck).toHaveBeenLastCalledWith(true);
-    FakeConnection.last.loud = {};
+    loud = {};
     await later(2_000);
     expect(voice.voice.getState().speaking).toEqual([]);
     expect(duck).toHaveBeenLastCalledWith(false);
