@@ -17,6 +17,7 @@ import com.bandup.modules.engagement.repository.LearnerBadgeRepository;
 import com.bandup.modules.engagement.repository.XpItemRepository;
 import com.bandup.modules.engagement.repository.XpTotalRepository;
 import com.bandup.modules.engagement.service.AchievementService;
+import com.bandup.modules.engagement.service.RewardService;
 import com.bandup.modules.identity.api.IdentityApi;
 
 import lombok.AccessLevel;
@@ -43,6 +44,7 @@ public class AchievementServiceImpl implements AchievementService {
     XpItemRepository items;
     XpTotalRepository totals;
     LearnerBadgeRepository badges;
+    RewardService rewards;
     IdentityApi identity;
 
     @Override
@@ -84,11 +86,13 @@ public class AchievementServiceImpl implements AchievementService {
     @Transactional
     public void award(UUID userId, LocalDate today) {
         var earned = earned(userId);
-        int longest = StreakPolicy.of(days.days(userId, today), today).longest();
-        var reached = reached(userId, longest);
+        var streak = StreakPolicy.of(days.days(userId, today), today);
+        var reached = reached(userId, streak.longest());
         for (var badge : Badge.values())
             if (!earned.containsKey(badge) && reached.get(badge.getKind()) >= badge.getTarget())
                 badges.insertIfAbsent(userId, badge, today);
+        // Last: the bulk updates of billing may clear what is not flushed.
+        rewards.reward(userId, streak);
     }
 
     private List<BadgeProgress> badges(UUID userId, Map<BadgeKind, Integer> reached) {
