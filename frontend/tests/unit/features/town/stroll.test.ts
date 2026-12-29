@@ -32,6 +32,7 @@ const visit = (visitId: string, id = 'a1') => ({
     userId: 'me',
     limit: 12,
     calls: true,
+    locked: false,
 });
 const topic = 'alley:a1';
 let spot: Spot;
@@ -186,4 +187,39 @@ it('leaves with the page, even when the answer comes too late', async () => {
     answer(visit('late'));
     await vi.advanceTimersByTimeAsync(1);
     expect(api.leaveAlley).toHaveBeenCalledWith(visit('late'));
+});
+
+it('shows a gesture at most once a second, with the page that has you', async () => {
+    const control = await start();
+    control.show('WAVE');
+    hear({ type: 'joined', topic });
+    const shown = () => line.sent.filter(({ type }) => type === 'gesture');
+    expect(shown()).toEqual([]);
+    control.show('WAVE');
+    control.show('CLAP');
+    expect(shown()).toEqual([
+        { type: 'gesture', topic, visitId: 'v1', gesture: 'WAVE' },
+    ]);
+    await vi.advanceTimersByTimeAsync(1_200);
+    control.show('CLAP');
+    expect(shown()).toHaveLength(2);
+
+    hear({ type: 'gesture', topic, data: { id: 'an', gesture: 'HEART' } });
+    expect(control.sayings.gesture('an')?.kind).toBe('HEART');
+    hear({
+        type: 'gesture',
+        topic: 'alley:x',
+        data: { id: 'b', gesture: 'WAVE' },
+    });
+    expect(control.sayings.gesture('b')).toBeUndefined();
+});
+
+it('knows when reports took the chat away, and when it is back', async () => {
+    const control = await start();
+    hear({ type: 'joined', topic });
+    hear({ type: 'alley-locked', data: { locked: true } });
+    expect(control.now().visit?.locked).toBe(true);
+    hear({ type: 'alley-locked', data: { locked: false } });
+    expect(control.now().visit?.locked).toBe(false);
+    expect(control.now().state).toBe('inside');
 });

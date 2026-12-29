@@ -145,7 +145,8 @@
             "removed": "Bạn vừa được mời ra khỏi hẻm. Bạn vẫn đi một mình được.",
             "back": "Về trang này",
             "nameOnly": "Chỉ hiện tên",
-            "hiddenPage": "Trang cá nhân đang ẩn nên người khác chỉ thấy tên bạn"
+            "hiddenPage": "Trang cá nhân đang ẩn nên người khác chỉ thấy tên bạn",
+            "locked": "Mic và chat của bạn trong hẻm đang tắt, vì nhiều người đã báo cáo bạn trong 24 giờ qua. Quản trị viên sẽ xem lại. Bạn vẫn đi lượn và nghe được."
         },
         "sign": {
             "actions": "{name}: xem việc bạn làm được",
@@ -225,6 +226,32 @@
             "lots": "Nhiều sữa",
             "true": "Có đá",
             "false": "Không đá"
+        },
+        "gestures": {
+            "open": "Cử chỉ",
+            "title": "Chọn một cử chỉ",
+            "WAVE": "Vẫy tay",
+            "CLAP": "Vỗ tay",
+            "LAUGH": "Cười",
+            "HEART": "Thả tim"
+        },
+        "chat": {
+            "title": "Chat trong hẻm",
+            "open": "Nhắn tin",
+            "write": "Nhắn cho cả hẻm",
+            "send": "Gửi",
+            "close": "Đóng",
+            "empty": "Chưa ai nhắn gì từ lúc bạn vào.",
+            "kept": "Tin nhắn trong hẻm tự xoá sau 7 ngày.",
+            "nobody": "Người dùng đã xoá",
+            "actions": "Việc với tin của {name}",
+            "report": "Báo cáo",
+            "delete": "Xoá tin",
+            "failed": "Chưa gửi được.",
+            "again": "Gửi lại",
+            "drop": "Bỏ",
+            "locked": "Chat của bạn đang tắt.",
+            "older": "Xem tin cũ hơn"
         }
     },
     "errors": {
@@ -409,7 +436,8 @@
         "ERASURE_STARTED": "Đã bắt đầu xoá nên không huỷ được nữa.",
         "ERASURE_NOT_FAILED": "Lệnh xoá này không bị lỗi nên không cần chạy lại.",
         "MARKS_CHANGED": "Đánh dấu của bài này vừa đổi ở nơi khác.",
-        "NOT_YOUR_TURN": "Chưa tới lượt bạn vào phòng nói."
+        "NOT_YOUR_TURN": "Chưa tới lượt bạn vào phòng nói.",
+        "ALLEY_LOCKED": "Mic và chat của bạn trong hẻm đang tắt vì nhiều người đã báo cáo. Quản trị viên sẽ xem lại."
     },
     "status": {
         "notFoundTitle": "Ối, trang này lạc mất rồi",
@@ -5467,7 +5495,8 @@
                 "reports": "Báo cáo mới",
                 "handled": "Đã xử lý",
                 "rooms": "Phòng",
-                "locks": "Khoá gọi"
+                "locks": "Khoá gọi",
+                "alleys": "Hẻm"
             },
             "keep": "Thôi",
             "state": "Trạng thái phòng",
@@ -5519,7 +5548,9 @@
                 "present": "đang trong phòng",
                 "calling": "đang gọi",
                 "focus": "tập trung trong 30 ngày",
-                "waiting": "báo cáo đang chờ"
+                "waiting": "báo cáo đang chờ",
+                "strolling": "đang trong hẻm",
+                "openAlleys": "hẻm đang mở"
             },
             "calls": {
                 "title": "Băng thông gọi, tháng {month}",
@@ -5532,7 +5563,17 @@
                 "caps": "Tới {video} GB thì mọi phòng chỉ còn tiếng, tới {audio} GB thì tắt gọi.",
                 "onlyEstimated": "Số này do BandUp ước tính. Nhà cung cấp chưa cho số đo.",
                 "both": "BandUp ước tính {estimated} GB, nhà cung cấp đo {measured} GB. Số lớn hơn được dùng."
-            }
+            },
+            "theAlley": "Hẻm",
+            "silenced": "3 người đã báo cáo trong 24 giờ: mic và chat trong hẻm đang tự khoá, tới khi mọi báo cáo về người này được xử lý.",
+            "lockedByReports": "Tự khoá mic và chat trong hẻm ngày {date}, vì 3 người báo cáo",
+            "strollers": "{count, plural, =0 {Hẻm trống} other {# người trong hẻm}}",
+            "openSince": "Mở từ {time}",
+            "inSince": "Vào lúc {time}",
+            "noAlleys": "Không có hẻm nào đang mở.",
+            "showOut": "Mời ra",
+            "showOutTitle": "Mời {name} ra khỏi hẻm?",
+            "showOutText": "Người này ra ngay và không vào lại được hẻm này, nhưng vẫn vào được hẻm khác."
         }
     },
     "intake": {

@@ -145,7 +145,8 @@
             "removed": "You have been shown out of the alley. You can still walk alone.",
             "back": "Come back here",
             "nameOnly": "Show my name only",
-            "hiddenPage": "Your page is hidden, so others see only your name"
+            "hiddenPage": "Your page is hidden, so others see only your name",
+            "locked": "Your microphone and chat are off in the alley, because several people reported you in the last 24 hours. An administrator will take a look. You can still walk around and listen."
         },
         "sign": {
             "actions": "{name}: what you can do",
@@ -225,6 +226,32 @@
             "lots": "Lots of milk",
             "true": "With ice",
             "false": "No ice"
+        },
+        "gestures": {
+            "open": "Gestures",
+            "title": "Pick a gesture",
+            "WAVE": "Wave",
+            "CLAP": "Clap",
+            "LAUGH": "Laugh",
+            "HEART": "Send a heart"
+        },
+        "chat": {
+            "title": "Alley chat",
+            "open": "Chat",
+            "write": "Write to the alley",
+            "send": "Send",
+            "close": "Close",
+            "empty": "Nobody has written since you came in.",
+            "kept": "Messages in the alley are deleted after 7 days.",
+            "nobody": "Deleted user",
+            "actions": "Actions for the message from {name}",
+            "report": "Report",
+            "delete": "Delete message",
+            "failed": "Not sent.",
+            "again": "Send again",
+            "drop": "Discard",
+            "locked": "Your chat is off.",
+            "older": "Show older messages"
         }
     },
     "errors": {
@@ -409,7 +436,8 @@
         "ERASURE_STARTED": "Deleting has started, so it cannot be cancelled any more.",
         "ERASURE_NOT_FAILED": "This deletion did not fail, so there is nothing to try again.",
         "MARKS_CHANGED": "These marks were just changed somewhere else.",
-        "NOT_YOUR_TURN": "It is not your turn in the speaking room yet."
+        "NOT_YOUR_TURN": "It is not your turn in the speaking room yet.",
+        "ALLEY_LOCKED": "Your microphone and chat are off in the alley because several people reported you. An administrator will take a look."
     },
     "status": {
         "notFoundTitle": "Oops, this page got lost",
@@ -5467,7 +5495,8 @@
                 "reports": "New reports",
                 "handled": "Handled",
                 "rooms": "Rooms",
-                "locks": "Call locks"
+                "locks": "Call locks",
+                "alleys": "Alleys"
             },
             "keep": "Cancel",
             "state": "Room state",
@@ -5519,7 +5548,9 @@
                 "present": "in a room now",
                 "calling": "in a call",
                 "focus": "of focus in 30 days",
-                "waiting": "reports waiting"
+                "waiting": "reports waiting",
+                "strolling": "in the alleys",
+                "openAlleys": "open alleys"
             },
             "calls": {
                 "title": "Call traffic, {month}",
@@ -5532,7 +5563,17 @@
                 "caps": "At {video} GB every room becomes sound only, at {audio} GB calls stop.",
                 "onlyEstimated": "BandUp estimates this number. The provider has not given one.",
                 "both": "BandUp estimates {estimated} GB, the provider measured {measured} GB. The larger one counts."
-            }
+            },
+            "theAlley": "the alley",
+            "silenced": "3 people reported them within 24 hours: their microphone and chat in the alley are locked until every report about them is handled.",
+            "lockedByReports": "Microphone and chat in the alley locked on {date}, because 3 people reported them",
+            "strollers": "{count, plural, =0 {Empty alley} one {# person in the alley} other {# people in the alley}}",
+            "openSince": "Open since {time}",
+            "inSince": "Here since {time}",
+            "noAlleys": "No alley is open.",
+            "showOut": "Show out",
+            "showOutTitle": "Show {name} out of the alley?",
+            "showOutText": "They leave now and cannot come back to this alley, but may enter another one."
         }
     },
     "intake": {

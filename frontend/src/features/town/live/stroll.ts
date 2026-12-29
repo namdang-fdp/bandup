@@ -2,6 +2,9 @@ import { ApiError } from '@/lib/api/errors';
 import type { Frame } from '@/lib/live/live-socket';
 import { live } from '@/lib/live/live';
 import { enterAlley, leaveAlley, type AlleyVisit } from './api';
+import type { Message } from '@/features/room/api/chat';
+import type { Gesture } from '../engine/gestures';
+import { createSayings } from './sayings';
 import { createCrowd, sameSpot, TICK, type Spot, type Walker } from './crowd';
 
 export type StrollState =
@@ -21,6 +24,8 @@ export type Stroll = {
 
 const FIRST_WAIT = 2_000;
 const LONGEST_WAIT = 60_000;
+/** Milliseconds between two gestures. The server drops what comes sooner. */
+export const GESTURE_WAIT = 1_100;
 
 /**
  * Being in the alley with others, from entering to leaving. It enters again by itself after a
@@ -31,6 +36,8 @@ export function createStroll(
     spot: () => Spot,
 ) {
     const crowd = createCrowd();
+    const sayings = createSayings();
+    let shown = -GESTURE_WAIT;
     const listeners = new Set<() => void>();
     let now: Stroll = { state: 'entering' };
     let sent: Spot | undefined;
@@ -53,6 +60,7 @@ export function createStroll(
         leaveTopic = undefined;
         sent = undefined;
         crowd.clear();
+        sayings.clear();
     }
 
     function enterLater(delay: number) {
@@ -93,6 +101,10 @@ export function createStroll(
             forget();
             return set({ state: 'elsewhere' });
         }
+        if (frame.type === 'alley-locked') {
+            const { locked } = frame.data as { locked: boolean };
+            return set({ ...now, visit: { ...visit, locked } });
+        }
         if (frame.topic !== `alley:${visit.id}`) return;
         switch (frame.type) {
             case 'joined':
@@ -102,6 +114,15 @@ export function createStroll(
                 return set({ state: 'inside', visit });
             case 'people':
                 return crowd.hear(frame.data as Walker[], visit.userId);
+            case 'message':
+                return sayings.hear(frame.data as Message);
+            case 'gesture': {
+                const { id, gesture } = frame.data as {
+                    id: string;
+                    gesture: Gesture;
+                };
+                return sayings.see(id, gesture);
+            }
             case 'removed':
                 if (frame.reason === 'KICKED') {
                     forget();
@@ -132,6 +153,7 @@ export function createStroll(
 
     return {
         crowd,
+        sayings,
         /** React asks for this one again and again, so it only changes when something did. */
         now: () => now,
         subscribe(listener: () => void) {
@@ -140,6 +162,20 @@ export function createStroll(
         },
         /** Takes the character back from the other page, or comes back after being shown out. */
         enter: () => void enter(),
+        /** The others see it, and so do you, once the server has passed it on. */
+        show(gesture: Gesture) {
+            const time = performance.now();
+            if (now.state !== 'inside' || !now.visit) return;
+            if (time - shown < GESTURE_WAIT) return;
+            shown = time;
+            const { id, visitId } = now.visit;
+            live.send({
+                type: 'gesture',
+                topic: `alley:${id}`,
+                visitId,
+                gesture,
+            });
+        },
         /** Returns the way to leave. */
         start() {
             release = [live.listen(heard), live.hold()];

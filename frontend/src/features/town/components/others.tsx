@@ -5,16 +5,23 @@ import { buildBody, COMPANY, HIP, lookOf, SHOULDER } from '../engine/body';
 import { createFigure, limbs } from '../engine/figure';
 import { SHADE } from '../engine/player';
 import type { TownState } from '../engine/town';
+import { poseOf } from '../engine/gestures';
+import type { Sayings } from '../live/sayings';
 import { inView } from '../live/sight';
 import type { Crowd, Spot } from '../live/crowd';
 import { alley } from '../maps/alley';
 import { cafe } from '../maps/cafe';
 import { Disc } from './disc';
 
-type OthersProps = { town: TownState; crowd: Crowd; ids: readonly string[] };
+type OthersProps = {
+    town: TownState;
+    crowd: Crowd;
+    sayings: Sayings;
+    ids: readonly string[];
+};
 
 /** Everybody else. They walk through each other and through you, so nobody is in the way. */
-export function Others({ town, crowd, ids }: OthersProps) {
+export function Others({ town, crowd, sayings, ids }: OthersProps) {
     const [bodies] = useState(() => COMPANY.map(buildBody));
     useEffect(
         () => () =>
@@ -51,6 +58,7 @@ export function Others({ town, crowd, ids }: OthersProps) {
             town={town}
             body={bodies[lookOf(id)]}
             spot={() => crowd.spot(id)}
+            gesture={() => sayings.gesture(id)}
             drawn={() => nearest.current?.has(id) ?? true}
         />
     ));
@@ -60,10 +68,11 @@ type OtherProps = {
     town: TownState;
     body: ReturnType<typeof buildBody>;
     spot: () => Spot | undefined;
+    gesture: () => ReturnType<Sayings['gesture']>;
     drawn: () => boolean;
 };
 
-function Other({ town, body, spot, drawn }: OtherProps) {
+function Other({ town, body, spot, gesture, drawn }: OtherProps) {
     const [figure] = useState(createFigure);
     const root = useRef<Group>(null);
     const rig = useRef<Group>(null);
@@ -90,6 +99,13 @@ function Other({ town, body, spot, drawn }: OtherProps) {
         right.rotation.x = turns[1];
         leftArm.rotation.set(turns[2], 0, -0.16 - air);
         rightArm.rotation.set(turns[3], 0, 0.16 + air);
+        const shown = gesture();
+        if (shown) {
+            const pose = poseOf(shown.kind, shown.ms, town.calm);
+            leftArm.rotation.set(pose.left[0], 0, pose.left[1]);
+            rightArm.rotation.set(pose.right[0], 0, pose.right[1]);
+            rig.current.position.y += pose.hop;
+        }
         shadow.current.visible = !seat;
         shadow.current.scale.setScalar(1 - Math.min(0.5, air));
         // Never around the camera

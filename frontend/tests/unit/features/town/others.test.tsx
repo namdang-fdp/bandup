@@ -6,12 +6,14 @@ import { Others } from '@/features/town/components/others';
 import { COMPANY, lookOf } from '@/features/town/engine/body';
 import { createTown, type TownState } from '@/features/town/engine/town';
 import { createCrowd, type Walker } from '@/features/town/live/crowd';
+import { createSayings, type Sayings } from '@/features/town/live/sayings';
 import { alley } from '@/features/town/maps/alley';
 import { cafe } from '@/features/town/maps/cafe';
 import { stage } from './stage';
 
 let now: number;
 let town: TownState;
+let sayings: Sayings;
 let crowd: ReturnType<typeof createCrowd>;
 let close: (() => Promise<void>) | undefined;
 
@@ -29,7 +31,12 @@ const at = (id: string, x: number, z: number, more: Partial<Walker> = {}) => ({
 
 async function show() {
     const shown = await stage(
-        <Others town={town} crowd={crowd} ids={crowd.ids()} />,
+        <Others
+            town={town}
+            crowd={crowd}
+            sayings={sayings}
+            ids={crowd.ids()}
+        />,
     );
     close = shown.close;
     const figures = shown.scene.children as Group[];
@@ -42,6 +49,7 @@ beforeEach(() => {
     now = 0;
     town = createTown({ alley, cafe }, true);
     crowd = createCrowd(() => now);
+    sayings = createSayings(() => now);
 });
 afterEach(async () => {
     await act(async () => close?.());
@@ -118,4 +126,26 @@ it('gives everybody one of six looks, and all of them are used', () => {
     const ids = Array.from({ length: 60 }, () => crypto.randomUUID());
     expect(new Set(ids.map(lookOf)).size).toBe(COMPANY.length);
     expect(lookOf(ids[0])).toBe(lookOf(ids[0]));
+});
+
+it('waves with the arm that is up, and stops by itself', async () => {
+    vi.useFakeTimers();
+    try {
+        crowd.hear([at('an', 1, -2)]);
+        const { byId, frame } = await show();
+        const arm = () => {
+            const [rig] = byId('an').children as [Group];
+            return rig.children[5].rotation.z;
+        };
+        frame();
+        expect(arm()).toBeCloseTo(0.16);
+        sayings.see('an', 'WAVE');
+        frame();
+        expect(arm()).toBeGreaterThan(2);
+        vi.advanceTimersByTime(3_000);
+        frame();
+        expect(arm()).toBeCloseTo(0.16);
+    } finally {
+        vi.useRealTimers();
+    }
 });

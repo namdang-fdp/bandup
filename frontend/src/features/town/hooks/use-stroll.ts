@@ -11,13 +11,15 @@ export function useStroll(spot: () => Spot, open: boolean) {
         control.now,
         control.now,
     );
-    const { crowd } = control;
+    const { crowd, sayings } = control;
     const people = useSyncExternalStore(crowd.subscribe, crowd.ids, crowd.ids);
     return {
         state: open ? state : 'alone',
         visit,
         people,
         crowd,
+        sayings,
+        show: control.show,
         enter: control.enter,
     };
 }

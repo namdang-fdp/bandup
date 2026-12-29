@@ -12,6 +12,9 @@ export const UNSEEN = 25;
 const TOP = 1.36;
 const SITTING = 0.12;
 
+/** Key of what you say yourself; the others go by user id. */
+export const ME = 'me';
+
 /** The signs over people's heads, by user id. They are HTML, so they are moved and not drawn. */
 export type Pins = Map<string, HTMLElement>;
 
@@ -29,7 +32,7 @@ export function placePins(
     camera.updateMatrixWorld();
     const { x, z } = town.player;
     for (const [id, pin] of pins) {
-        const spot = crowd.spot(id);
+        const spot = id === ME ? town.spot() : crowd.spot(id);
         const far =
             spot && inView(spot, !!town.place.room)
                 ? Math.hypot(spot.x - x, spot.z - z)
