@@ -167,7 +167,12 @@
                 "text": "Hai bạn không còn thấy, nghe và đọc được nhau, và không còn là bạn bè. Bạn bỏ chặn được ở trang Bạn bè.",
                 "keep": "Thôi"
             },
-            "speaks": "đang nói"
+            "speaks": "đang nói",
+            "speaking": {
+                "WAITING": "Chờ phòng nói · thứ {place}",
+                "CALLED": "Tới lượt",
+                "DONE": "Vừa thi xong"
+            }
         },
         "voice": {
             "no": "Giữ V để nói, nhấn đúp để mở mic",
@@ -265,6 +270,14 @@
             "nobody": "Chưa có ai ở gần. Cứ nhắn tin, cả hẻm đọc được.",
             "you": "Bạn",
             "signIn": "Đăng nhập để ngồi chơi ở ghế đá"
+        },
+        "board": {
+            "title": "Phòng nói gọi tên",
+            "empty": "Chưa ai trong hẻm chờ phòng nói.",
+            "called": "Mời {name} vào phòng!",
+            "next": "{place}. {name}",
+            "you": "bạn",
+            "cheer": "👏 Cổ vũ"
         }
     },
     "errors": {
@@ -2891,7 +2904,8 @@
             },
             "again": "Xếp hàng lại",
             "back": "Quay lại",
-            "close": "Đóng"
+            "close": "Đóng",
+            "alley": "Ra hẻm chơi"
         },
         "history": {
             "title": "Các buổi trước",
@@ -2966,7 +2980,8 @@
             "position": "Vị trí trong bản ghi",
             "deckTitle": "Luyện nói: {topic}",
             "saveOne": "Lưu “{phrase}” vào bộ thẻ",
-            "saveAll": "Lưu {count} cụm vào bộ thẻ"
+            "saveAll": "Lưu {count} cụm vào bộ thẻ",
+            "alley": "Về hẻm"
         },
         "examiners": {
             "title": "Giám khảo",

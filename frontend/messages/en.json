@@ -167,7 +167,12 @@
                 "text": "You can no longer see, hear or read each other, and you stop being friends. You can unblock them on the Friends page.",
                 "keep": "Not now"
             },
-            "speaks": "talking"
+            "speaks": "talking",
+            "speaking": {
+                "WAITING": "Waiting to speak · number {place}",
+                "CALLED": "Being called",
+                "DONE": "Just finished speaking"
+            }
         },
         "voice": {
             "no": "Hold V to talk, press it twice to keep the mic on",
@@ -265,6 +270,14 @@
             "nobody": "Nobody is near. Write something, the whole alley reads it.",
             "you": "You",
             "signIn": "Sign in to sit on the bench"
+        },
+        "board": {
+            "title": "Speaking room calls",
+            "empty": "Nobody in the alley is waiting for the speaking room.",
+            "called": "{name}, please come in!",
+            "next": "{place}. {name}",
+            "you": "you",
+            "cheer": "👏 Cheer"
         }
     },
     "errors": {
@@ -2891,7 +2904,8 @@
             },
             "again": "Queue again",
             "back": "Go back",
-            "close": "Close"
+            "close": "Close",
+            "alley": "Wait in the alley"
         },
         "history": {
             "title": "Earlier sessions",
@@ -2966,7 +2980,8 @@
             "position": "Position in the recording",
             "deckTitle": "Speaking: {topic}",
             "saveOne": "Save “{phrase}” to a deck",
-            "saveAll": "Save {count, plural, one {# phrase} other {# phrases}} to a deck"
+            "saveAll": "Save {count, plural, one {# phrase} other {# phrases}} to a deck",
+            "alley": "Back to the alley"
         },
         "examiners": {
             "title": "Examiners",

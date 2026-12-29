@@ -27,6 +27,7 @@ export function QueueBar({ turn }: { turn: Turn | null }) {
     return (
         <aside
             aria-label={t('label')}
+            data-queue-bar
             className={cn(
                 'animate-in slide-in-from-bottom-4 fade-in fixed right-4 bottom-4 z-50 max-w-[calc(100vw-2rem)] rounded-3xl border shadow-lg motion-reduce:animate-none',
                 // Above the study room, which has the same corner.
