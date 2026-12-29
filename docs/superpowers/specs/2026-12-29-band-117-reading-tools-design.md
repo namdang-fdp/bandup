@@ -1,6 +1,6 @@
 # BAND-117: Bộ công cụ bài đọc
 
-**Owner đã duyệt hướng ngày 29/12/2026, chờ duyệt spec** · Kaneo BAND-117
+**Spec đã duyệt ngày 29/12/2026** · Kaneo BAND-117
 
 ## Vấn đề
 
