@@ -26,6 +26,7 @@ import {
 } from '../../utils/marks';
 import { GradingNews, GradingUses } from '../essay-grading';
 import { PartList } from '../part-list';
+import { ReadingHint } from '../reading-hint';
 import { Submitted } from '../submitted';
 import { AccessNote } from './access-note';
 import { examSkills } from './break';
@@ -130,6 +131,7 @@ function Scored({
                 </Note>
             )}
             {children}
+            <ReadingHint result={papers} paper={paper} />
             <section aria-labelledby="exam-answers" className="grid gap-3">
                 <h2 id="exam-answers" className="text-2xl">
                     {t('result.answers')}
