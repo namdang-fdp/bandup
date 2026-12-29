@@ -13,6 +13,8 @@ type Preferences = {
     micId: string | null;
     /** How close the examiner sits. */
     close: boolean;
+    /** The browser may tell when it is the learner's turn in the queue. */
+    alerts: boolean;
 };
 
 /** The last choices, on this computer. */
@@ -27,6 +29,7 @@ export const usePreferences = create<
             room: 'EXAM',
             micId: null,
             close: false,
+            alerts: false,
             prefer: (changes) => set(changes),
         }),
         { name: 'bandup.speaking' },

@@ -362,7 +362,8 @@
         "ERASURE_PENDING": "Tài khoản này đang chờ xoá. Huỷ lệnh xoá trước đã nhé.",
         "ERASURE_STARTED": "Đã bắt đầu xoá nên không huỷ được nữa.",
         "ERASURE_NOT_FAILED": "Lệnh xoá này không bị lỗi nên không cần chạy lại.",
-        "MARKS_CHANGED": "Đánh dấu của bài này vừa đổi ở nơi khác."
+        "MARKS_CHANGED": "Đánh dấu của bài này vừa đổi ở nơi khác.",
+        "NOT_YOUR_TURN": "Chưa tới lượt bạn vào phòng nói."
     },
     "status": {
         "notFoundTitle": "Ối, trang này lạc mất rồi",
@@ -2763,6 +2764,41 @@
                 }
             }
         },
+        "queue": {
+            "label": "Hàng đợi phòng nói",
+            "asking": "Đang tìm chỗ",
+            "retry": "Thử lại",
+            "place": "Bạn thứ {place}",
+            "wait": "khoảng {minutes} phút",
+            "placeAndWait": "Bạn thứ {place} trong hàng, chờ khoảng {minutes} phút",
+            "bar": "Phòng nói · thứ {place} · ~{minutes} phút",
+            "ahead": "{plan} · cộng {minutes} phút",
+            "aheadWithPass": "{plan} và vé nhanh · cộng {minutes} phút",
+            "plansFirst": "Gói Pro được vào sớm hơn",
+            "usePass": "Dùng vé nhanh · còn {count}",
+            "alert": "Báo cho tôi",
+            "alertsOn": "Tới lượt sẽ báo cho bạn",
+            "alertsRefused": "Trình duyệt đang chặn thông báo. Bạn vẫn nghe chuông khi tới lượt.",
+            "goOn": "Bạn cứ học ở trang khác, chỗ của bạn vẫn giữ. Đừng đóng BandUp.",
+            "missed": "Bạn vừa lỡ một lượt gọi. Lỡ lần nữa là ra khỏi hàng.",
+            "calledTitle": "Tới lượt bạn",
+            "calledAlert": "Vào phòng nói trong 60 giây nhé.",
+            "enter": "Vào phòng",
+            "firstCall": "Hết giờ thì người kế tiếp vào trước bạn.",
+            "lastCall": "Đây là lần gọi cuối. Hết giờ là ra khỏi hàng.",
+            "leave": "Rời hàng",
+            "outTitle": "Bạn đã ra khỏi hàng",
+            "out": {
+                "MISSED": "Bạn lỡ hai lượt gọi. Lượt nói vẫn còn nguyên.",
+                "ABSENT": "Bạn mất kết nối quá 3 phút. Lượt nói vẫn còn nguyên.",
+                "BUSY": "Phòng nói kín chỗ ngoài dự tính. Lượt nói vẫn còn nguyên.",
+                "CLOSED": "Phòng nói vừa đóng. Lượt nói vẫn còn nguyên.",
+                "LOST": "Chỗ trong hàng không còn. Lượt nói vẫn còn nguyên."
+            },
+            "again": "Xếp hàng lại",
+            "back": "Quay lại",
+            "close": "Đóng"
+        },
         "history": {
             "title": "Các buổi trước",
             "mode": {
@@ -2904,10 +2940,7 @@
             {
                 "title": "Chúng tôi lưu gì, để làm gì",
                 "table": {
-                    "head": [
-                        "Dữ liệu",
-                        "Để làm gì"
-                    ],
+                    "head": ["Dữ liệu", "Để làm gì"],
                     "rows": [
                         [
                             "Tên, email, mật khẩu (chỉ lưu dạng đã băm, không đọc ngược được)",
@@ -3102,15 +3135,9 @@
                     "Chỉ có cookie cần để trang chạy. Không có cookie quảng cáo hay theo dõi."
                 ],
                 "table": {
-                    "head": [
-                        "Việc",
-                        "Giữ bao lâu"
-                    ],
+                    "head": ["Việc", "Giữ bao lâu"],
                     "rows": [
-                        [
-                            "Giữ bạn đăng nhập",
-                            "30 ngày"
-                        ],
+                        ["Giữ bạn đăng nhập", "30 ngày"],
                         [
                             "Nhận ra trình duyệt bạn đã dùng, để báo khi có đăng nhập từ trình duyệt lạ",
                             "1 năm"
@@ -3123,14 +3150,8 @@
                             "Chống yêu cầu giả mạo từ trang khác",
                             "Đến khi đóng trình duyệt"
                         ],
-                        [
-                            "Nhớ ngôn ngữ",
-                            "1 năm"
-                        ],
-                        [
-                            "Nhớ thanh bên mở hay đóng",
-                            "7 ngày"
-                        ]
+                        ["Nhớ ngôn ngữ", "1 năm"],
+                        ["Nhớ thanh bên mở hay đóng", "7 ngày"]
                     ]
                 },
                 "after": [
@@ -3160,10 +3181,7 @@
             {
                 "title": "Gửi cho bên nào",
                 "table": {
-                    "head": [
-                        "Bên",
-                        "Nhận gì"
-                    ],
+                    "head": ["Bên", "Nhận gì"],
                     "rows": [
                         [
                             "Cloudflare",
@@ -3246,9 +3264,7 @@
             {
                 "title": "Xoá tài khoản và dữ liệu",
                 "id": "delete-data",
-                "text": [
-                    "Bạn gửi thư cho chúng tôi, chúng tôi xoá giúp bạn:"
-                ],
+                "text": ["Bạn gửi thư cho chúng tôi, chúng tôi xoá giúp bạn:"],
                 "steps": [
                     "Từ đúng email đã đăng ký, gửi thư tới {email}, tiêu đề “Xoá dữ liệu BandUp”.",
                     "Chúng tôi trả lời trong 2 ngày làm việc. Nếu bạn còn gói đã mua, chúng tôi hỏi bạn về hoàn tiền trước.",

@@ -12,6 +12,7 @@ export type ExaminerList = Schemas['ExaminerListResponse'];
 export type ExaminerInfo = Schemas['ExaminerResponse'];
 export type Voice = Schemas['SpeakingVoice'];
 export type TestSummary = Schemas['TestSummaryResponse'];
+export type Turn = Schemas['SpeakingQueueResponse'];
 type Page<T> = {
     data: T[];
     meta: { page: number; size: number; total: number };
@@ -35,6 +36,16 @@ export const listSessions = (page: number, size: number) =>
             params: { page, size },
         })
         .then(({ data }) => data);
+
+/** Asks for a place in the room. Again keeps the turn. */
+export const joinQueue = (id: string, usePass: boolean) =>
+    apiClient.post<{ data: Turn }>(`${at(id)}/queue`, { usePass }).then(unwrap);
+
+/** Null when the learner does not wait for a place. */
+export const getTurn = () =>
+    apiClient
+        .get<{ data?: Turn }>('/speaking/queue')
+        .then(({ data }) => data.data ?? null);
 
 /** Opens the room once, within 30 seconds. */
 export const getTicket = (id: string) =>

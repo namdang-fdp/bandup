@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { ApiError } from '@/lib/api/errors';
 import { getTicket } from '../api/speaking';
 import { connect, type Connection, type Trouble } from '../room/connection';
 import {
@@ -29,7 +30,15 @@ const nameOf = ({ turn, take }: Say) => `${turn}.${take}`;
  * One visit to the speaking room. ai-service decides what happens: this plays what it says and sends
  * what the learner answers.
  */
-export function useRoom(sessionId: string) {
+export function useRoom(
+    sessionId: string,
+    /** There was no place after all. True when the room itself said so. */
+    onTurnedAway: (busy: boolean) => void,
+) {
+    const turnAway = useRef(onTurnedAway);
+    useEffect(() => {
+        turnAway.current = onTurnedAway;
+    });
     const [state, setState] = useState<RoomState | null>(null);
     const [trouble, setTrouble] = useState<Trouble | null>(null);
     const [micProblem, setMicProblem] = useState<MicProblem | null>(null);
@@ -70,8 +79,18 @@ export function useRoom(sessionId: string) {
 
     useEffect(() => {
         const made = connect({
-            ticket: () => getTicket(sessionId),
+            ticket: () =>
+                getTicket(sessionId).catch((error) => {
+                    if (
+                        error instanceof ApiError &&
+                        error.code === 'NOT_YOUR_TURN'
+                    )
+                        turnAway.current(false);
+                    throw error;
+                }),
             onMessage(message) {
+                if (message.type === 'end' && message.reason === 'BUSY')
+                    return turnAway.current(true);
                 const next = reduce(now.current, message, performance.now());
                 now.current = next;
                 setState(next);
