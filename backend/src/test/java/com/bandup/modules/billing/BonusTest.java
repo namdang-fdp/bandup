@@ -137,4 +137,39 @@ class BonusTest extends BillingTestBase {
             assertThat(api.send(call[0], call[1], "learner", null).status()).isIn(400, 403);
         }
     }
+
+    // Earned
+
+    private boolean pass(String source) {
+        return billing.grant(learner, BillingApi.SPEAKING_FAST_PASS, 1, source);
+    }
+
+    @Test
+    void areEarnedOnceForEachMilestone() {
+        assertThat(pass("STREAK:2026-12-29:3")).isTrue();
+        assertThat(pass("STREAK:2026-12-29:3")).isFalse();
+        assertThat(billing.access(learner, BillingApi.SPEAKING_FAST_PASS).bonus()).isOne();
+        var other = signUp("binh");
+        assertThat(billing.grant(other, BillingApi.SPEAKING_FAST_PASS, 1, "STREAK:2026-12-29:3"))
+                .isTrue();
+    }
+
+    @Test
+    void aLearnerKeepsNoMoreThanThreeEarnedPasses() {
+        for (int day = 3; day <= 9; day += 3) assertThat(pass("STREAK:x:" + day)).isTrue();
+        assertThat(pass("STREAK:x:12")).isFalse();
+        var held = hold(BillingApi.SPEAKING_FAST_PASS);
+        assertThat(pass("STREAK:x:12")).as("one was used").isTrue();
+        billing.release(held);
+        assertThat(billing.access(learner, BillingApi.SPEAKING_FAST_PASS).bonus()).isEqualTo(4);
+    }
+
+    @Test
+    void passesOfThePlanAreNotCountedAsEarned() {
+        subscribe(learner, "PRO_MAX", "now() - interval '1 day'", "now() + interval '20 days'");
+        assertThat(billing.access(learner, BillingApi.SPEAKING_FAST_PASS).quota()).isEqualTo(4);
+        assertThat(pass("STREAK:x:3")).isTrue();
+        hold(BillingApi.SPEAKING_FAST_PASS);
+        assertThat(usedOfGifts()).as("the plan goes first").isZero();
+    }
 }

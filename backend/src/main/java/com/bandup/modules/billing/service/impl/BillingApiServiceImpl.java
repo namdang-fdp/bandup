@@ -11,6 +11,7 @@ import com.bandup.modules.billing.entity.Subscription;
 import com.bandup.modules.billing.enumType.HoldStatus;
 import com.bandup.modules.billing.enumType.SubscriptionStatus;
 import com.bandup.modules.billing.exception.BillingError;
+import com.bandup.modules.billing.policy.EarnedUsePolicy;
 import com.bandup.modules.billing.policy.FreeAiPolicy;
 import com.bandup.modules.billing.policy.PlanPolicy;
 import com.bandup.modules.billing.repository.BonusUseRepository;
@@ -159,6 +160,14 @@ public class BillingApiServiceImpl implements BillingApi {
         if (released && hold.getBonusId() != null) bonuses.giveBack(hold.getBonusId(), now);
         else if (released)
             usages.giveBack(hold.getUserId(), hold.getFeatureCode(), hold.getPeriodStart(), now);
+    }
+
+    @Override
+    @Transactional
+    public boolean grant(UUID userId, String feature, int uses, String source) {
+        long left = bonuses.countEarnedLeft(userId, feature);
+        return EarnedUsePolicy.mayKeep(feature, left, uses)
+                && bonuses.earn(userId, feature, uses, source, Instant.now()) == 1;
     }
 
     @Override

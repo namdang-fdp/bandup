@@ -24,6 +24,9 @@ public interface BillingApi {
     /** One test read from files by AI, whatever the number of pages. */
     String TEST_IMPORT = "AI_TEST_IMPORT";
 
+    /** Goes ahead in the queue of the speaking room, once. */
+    String SPEAKING_FAST_PASS = "SPEAKING_FAST_PASS";
+
     FeatureAccess access(UUID userId, String feature);
 
     /**
@@ -38,6 +41,14 @@ public interface BillingApi {
 
     /** Gives the use back. Does nothing after a commit. */
     void release(UUID requestId);
+
+    /**
+     * Gives uses that the user earned. Calls for one user must not run at the same time.
+     *
+     * @param source what they were earned with. The same one gives nothing a second time
+     * @return false when it was given before, or when the user has as many as anybody may keep
+     */
+    boolean grant(UUID userId, String feature, int uses, String source);
 
     /** The plan of each of them. Whoever has none is left out. */
     Map<UUID, String> plans(Collection<UUID> userIds);

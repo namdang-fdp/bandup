@@ -24,6 +24,25 @@ public interface BonusUseRepository extends JpaRepository<BonusUse, UUID> {
             """)
     List<BonusUse> findLeft(UUID userId, Instant now);
 
+    /** Returns 0 when this was earned before. */
+    @Modifying
+    @Query(
+            """
+            INSERT INTO BonusUse
+              (userId, featureCode, grantedCount, usedCount, source, createdAt, updatedAt)
+            VALUES (:userId, :featureCode, :uses, 0, :source, :now, :now)
+            ON CONFLICT DO NOTHING
+            """)
+    int earn(UUID userId, String featureCode, int uses, String source, Instant now);
+
+    /** Earned and not used yet. */
+    @Query(
+            """
+            SELECT coalesce(sum(b.grantedCount - b.usedCount), 0) FROM BonusUse b
+            WHERE b.userId = :userId AND b.featureCode = :featureCode AND b.source IS NOT NULL
+            """)
+    long countEarnedLeft(UUID userId, String featureCode);
+
     /** Returns 0 when somebody else took the last one. */
     @Modifying
     @Query(
