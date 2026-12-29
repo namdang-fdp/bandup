@@ -182,6 +182,10 @@
                 "PAUSED": "Giọng nói tạm nghỉ đến tháng sau. Bạn vẫn nhắn tin được.",
                 "FAILED": "Chưa nối được giọng nói.",
                 "FULL": "Hẻm đã đủ người nói chuyện."
+            },
+            "touch": {
+                "on": "Mic đang bật, chạm để tắt",
+                "off": "Chạm để bật mic"
             }
         },
         "leave": "Về trang chủ",
@@ -252,6 +256,15 @@
             "drop": "Bỏ",
             "locked": "Chat của bạn đang tắt.",
             "older": "Xem tin cũ hơn"
+        },
+        "bench": {
+            "title": "Ghế đá cạnh giếng",
+            "text": "Bạn đang ngồi cạnh giếng trong hẻm. Ai đi tới gần sẽ nghe được bạn nói.",
+            "near": "Ở gần, nghe được nhau",
+            "far": "Đang ở chỗ khác trong hẻm",
+            "nobody": "Chưa có ai ở gần. Cứ nhắn tin, cả hẻm đọc được.",
+            "you": "Bạn",
+            "signIn": "Đăng nhập để ngồi chơi ở ghế đá"
         }
     },
     "errors": {

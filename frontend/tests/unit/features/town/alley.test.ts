@@ -533,3 +533,31 @@ describe('the cat', () => {
         expect(seen([x, z], yaw)).toEqual(['morning']);
     });
 });
+
+/** The places the server gives who comes without the scene: AlleyWalkPolicy.WELL. */
+describe('the well', () => {
+    const seats: Spot[] = [
+        [-10.35, -51.1],
+        [-9.65, -51.1],
+    ];
+    const around = Array.from({ length: 10 }, (_, index): Spot => {
+        const turn = (2 * Math.PI * index) / 10;
+        return [-14.3 + 1.9 * Math.cos(turn), -46.2 + 1.9 * Math.sin(turn)];
+    });
+
+    it('has a bench where the server seats people', () => {
+        for (const [x, z] of seats)
+            expect(
+                alley.uses.some(
+                    (use) =>
+                        use.kind === 'seat' &&
+                        Math.hypot(use.x - x, use.z - z) < 0.01,
+                ),
+            ).toBe(true);
+    });
+
+    it('leaves room around it for the others', () => {
+        for (const [x, z] of around)
+            expect(collide(alley, x, z)).toEqual([x, z]);
+    });
+});

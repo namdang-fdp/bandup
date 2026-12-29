@@ -3,7 +3,7 @@ import type { Spot } from '../live/crowd';
 import { createStroll } from '../live/stroll';
 
 /** Walks the alley with others while the page is open. Without `open` nobody is asked. */
-export function useStroll(spot: () => Spot, open: boolean) {
+export function useStroll(spot: (() => Spot) | undefined, open: boolean) {
     const [control] = useState(() => createStroll(spot));
     useEffect(() => (open ? control.start() : undefined), [control, open]);
     const { state, visit } = useSyncExternalStore(
@@ -19,6 +19,7 @@ export function useStroll(spot: () => Spot, open: boolean) {
         people,
         crowd,
         sayings,
+        seat: control.seat,
         show: control.show,
         enter: control.enter,
     };

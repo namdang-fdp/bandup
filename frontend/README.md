@@ -174,6 +174,9 @@ http://localhost:3000/alley.
   five nearest within 10 m and lets go at 13 m. The server refuses from 15 m on, whatever is asked.
 - `live/sayings.ts` keeps what people just said or showed, for the bubbles over their heads. The
   chat itself is the one of a study room, read again on the topic of the alley.
+- Without a mouse or WebGL 2 there is `components/bench.tsx`: the same alley as a page, without
+  `three`. The server finds its learner a place by the well (`AlleyWalkPolicy.WELL`), so walkers can
+  come and talk to them. Move the well or its bench and that list has to move too.
 - `tests/town-crowd.js` fills the alley with people who walk about, without a server. Load it
   before the page like the probe, with the cookie `bandup.session_token=any`, and open
   `/alley?crowd=11`.

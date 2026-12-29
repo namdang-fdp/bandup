@@ -223,3 +223,24 @@ it('knows when reports took the chat away, and when it is back', async () => {
     expect(control.now().visit?.locked).toBe(false);
     expect(control.now().state).toBe('inside');
 });
+
+it('asks for a place by the well when there is no scene to walk in', async () => {
+    const control = createStroll();
+    stop = control.start();
+    await vi.advanceTimersByTimeAsync(1);
+    hear({ type: 'joined', topic });
+    expect(line.sent).toEqual([
+        { type: 'look', topic },
+        { type: 'bench', topic, visitId: 'v1' },
+    ]);
+    expect(control.seat()).toBeUndefined();
+    hear({
+        type: 'people',
+        topic,
+        data: [{ ...spot, id: 'me', place: 'ALLEY', x: -10, seat: true }],
+    });
+    expect(control.seat()).toMatchObject({ place: 'alley', x: -10 });
+    expect(control.crowd.ids()).toEqual([]);
+    await vi.advanceTimersByTimeAsync(1_000);
+    expect(moves()).toEqual([]);
+});

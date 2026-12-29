@@ -3,6 +3,7 @@ import type { Frame } from '@/lib/live/live-socket';
 import { live } from '@/lib/live/live';
 import { enterAlley, leaveAlley, type AlleyVisit } from './api';
 import type { Message } from '@/features/room/api/chat';
+import type { PlaceName } from '../engine/walk';
 import type { Gesture } from '../engine/gestures';
 import { createSayings } from './sayings';
 import { createCrowd, sameSpot, TICK, type Spot, type Walker } from './crowd';
@@ -22,6 +23,11 @@ export type Stroll = {
     visit?: AlleyVisit;
 };
 
+const toWalkerSpot = ({ place, ...rest }: Walker): Spot => ({
+    ...rest,
+    place: place.toLowerCase() as PlaceName,
+});
+
 const FIRST_WAIT = 2_000;
 const LONGEST_WAIT = 60_000;
 /** Milliseconds between two gestures. The server drops what comes sooner. */
@@ -32,11 +38,13 @@ export const GESTURE_WAIT = 1_100;
  * break that was too long, and gives way when another page enters.
  */
 export function createStroll(
-    /** Where you are now. */
-    spot: () => Spot,
+    /** Where you are now. Without it the server finds you a place by the well. */
+    spot?: () => Spot,
 ) {
     const crowd = createCrowd();
     const sayings = createSayings();
+    /** Where the server says you are. */
+    let seat: Spot | undefined;
     let shown = -GESTURE_WAIT;
     const listeners = new Set<() => void>();
     let now: Stroll = { state: 'entering' };
@@ -59,6 +67,7 @@ export function createStroll(
         leaveTopic?.();
         leaveTopic = undefined;
         sent = undefined;
+        seat = undefined;
         crowd.clear();
         sayings.clear();
     }
@@ -111,9 +120,19 @@ export function createStroll(
                 crowd.clear();
                 sent = undefined;
                 live.send({ type: 'look', topic: frame.topic });
+                if (!spot)
+                    live.send({
+                        type: 'bench',
+                        topic: frame.topic,
+                        visitId: visit.visitId,
+                    });
                 return set({ state: 'inside', visit });
-            case 'people':
-                return crowd.hear(frame.data as Walker[], visit.userId);
+            case 'people': {
+                const walkers = frame.data as Walker[];
+                const me = walkers.find(({ id }) => id === visit.userId);
+                if (me && !me.gone) seat = toWalkerSpot(me);
+                return crowd.hear(walkers, visit.userId);
+            }
             case 'message':
                 return sayings.hear(frame.data as Message);
             case 'gesture': {
@@ -137,7 +156,7 @@ export function createStroll(
     }
 
     function tell() {
-        if (now.state !== 'inside' || !now.visit) return;
+        if (!spot || now.state !== 'inside' || !now.visit) return;
         const next = spot();
         if (sent && sameSpot(sent, next)) return;
         sent = next;
@@ -154,6 +173,7 @@ export function createStroll(
     return {
         crowd,
         sayings,
+        seat: () => seat,
         /** React asks for this one again and again, so it only changes when something did. */
         now: () => now,
         subscribe(listener: () => void) {

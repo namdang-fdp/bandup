@@ -182,6 +182,10 @@
                 "PAUSED": "Voices are off until next month. You can still write messages.",
                 "FAILED": "Voices could not connect.",
                 "FULL": "The alley has no more room for voices."
+            },
+            "touch": {
+                "on": "Microphone is on, tap to turn it off",
+                "off": "Tap to turn the microphone on"
             }
         },
         "leave": "Back to home",
@@ -252,6 +256,15 @@
             "drop": "Discard",
             "locked": "Your chat is off.",
             "older": "Show older messages"
+        },
+        "bench": {
+            "title": "The bench by the well",
+            "text": "You are sitting by the well in the alley. Whoever comes near can hear you.",
+            "near": "Near you, within hearing",
+            "far": "Somewhere else in the alley",
+            "nobody": "Nobody is near. Write something, the whole alley reads it.",
+            "you": "You",
+            "signIn": "Sign in to sit on the bench"
         }
     },
     "errors": {
