@@ -1,6 +1,6 @@
 # BAND-79: Xoá tài khoản và dữ liệu người dùng
 
-**Chờ owner duyệt** · 29/12/2026 · Kaneo BAND-79
+**Đã duyệt · 29/12/2026** · Kaneo BAND-79
 
 ## Vấn đề
 
@@ -15,7 +15,7 @@ Trang quyền riêng tư hứa trả lời yêu cầu xoá trong 2 ngày làm vi
 
 **Không làm:** nút tự xoá cho người học, tải về dữ liệu của mình, tự đọc email yêu cầu.
 
-## Bốn điểm cần owner duyệt
+## Bốn điểm owner đã duyệt
 
 | | Câu hỏi | Đề xuất |
 |---|---|---|
