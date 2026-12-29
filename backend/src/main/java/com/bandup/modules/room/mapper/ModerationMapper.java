@@ -17,6 +17,7 @@ public interface ModerationMapper {
     @Mapping(target = "status", source = "report.status")
     @Mapping(target = "createdAt", source = "report.createdAt")
     @Mapping(target = "roomName", source = "room.name")
+    @Mapping(target = "alley", expression = "java(!room.isStudy())")
     @Mapping(target = "roomOpen", source = "room.open")
     AdminReportResponse toReport(
             RoomReport report,

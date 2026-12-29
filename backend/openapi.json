@@ -6288,6 +6288,133 @@
         "tags" : [ "Admin rooms" ]
       }
     },
+    "/api/v1/admin/rooms/alleys" : {
+      "get" : {
+        "description" : "Who is in them now, never where they stand or what they say.",
+        "operationId" : "alleys",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListAdminAlleyResponse"
+                }
+              }
+            },
+            "description" : "The open alleys"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListAdminAlleyResponse"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListAdminAlleyResponse"
+                }
+              }
+            },
+            "description" : "Missing permission, or a write with a wrong Origin or CSRF token"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListAdminAlleyResponse"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
+          }
+        },
+        "summary" : "List the open alleys",
+        "tags" : [ "Admin rooms" ]
+      }
+    },
+    "/api/v1/admin/rooms/alleys/{alleyId}/people/{userId}" : {
+      "delete" : {
+        "description" : "They cannot come back to this one, but may enter another.",
+        "operationId" : "showOut",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "alleyId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "userId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            },
+            "description" : "Out"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            },
+            "description" : "Missing permission, or a write with a wrong Origin or CSRF token"
+          },
+          "404" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            },
+            "description" : "They are not in this alley"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
+          }
+        },
+        "summary" : "Show somebody out of an alley",
+        "tags" : [ "Admin rooms" ]
+      }
+    },
     "/api/v1/admin/rooms/call-locks" : {
       "get" : {
         "description" : "The latest first.",
@@ -29366,6 +29493,26 @@
         },
         "required" : [ "action", "actorId", "createdAt", "detail", "id", "targetId" ]
       },
+      "AdminAlleyResponse" : {
+        "type" : "object",
+        "properties" : {
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "people" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/StrollerResponse"
+            }
+          }
+        },
+        "required" : [ "createdAt", "id", "people" ]
+      },
       "AdminOrderResponse" : {
         "type" : "object",
         "properties" : {
@@ -29421,6 +29568,10 @@
       "AdminReportResponse" : {
         "type" : "object",
         "properties" : {
+          "alley" : {
+            "type" : "boolean",
+            "description" : "It happened in the alley, which has no name"
+          },
           "createdAt" : {
             "type" : "string",
             "format" : "date-time"
@@ -29481,7 +29632,7 @@
             "enum" : [ "OPEN", "RESOLVED", "DISMISSED" ]
           }
         },
-        "required" : [ "createdAt", "handledAt", "handledByName", "id", "kind", "messageShown", "messageText", "note", "person", "reason", "reporterName", "roomId", "roomName", "roomOpen", "status" ]
+        "required" : [ "alley", "createdAt", "handledAt", "handledByName", "id", "kind", "messageShown", "messageText", "note", "person", "reason", "reporterName", "roomId", "roomName", "roomOpen", "status" ]
       },
       "AdminRoomResponse" : {
         "type" : "object",
@@ -29814,6 +29965,10 @@
             "format" : "int32",
             "description" : "How many people fit in"
           },
+          "locked" : {
+            "type" : "boolean",
+            "description" : "Several people reported the learner: no microphone and no chat here until an administrator has looked"
+          },
           "userId" : {
             "type" : "string",
             "format" : "uuid",
@@ -29825,7 +29980,7 @@
             "description" : "This page. A page that enters later takes the learner over"
           }
         },
-        "required" : [ "calls", "id", "limit", "userId", "visitId" ]
+        "required" : [ "calls", "id", "limit", "locked", "userId", "visitId" ]
       },
       "AnnounceRequest" : {
         "type" : "object",
@@ -30564,6 +30719,24 @@
             "type" : "array",
             "items" : {
               "$ref" : "#/components/schemas/AdminActionResponse"
+            }
+          },
+          "error" : {
+            "$ref" : "#/components/schemas/ApiError"
+          },
+          "meta" : { },
+          "success" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "ApiResponseListAdminAlleyResponse" : {
+        "type" : "object",
+        "properties" : {
+          "data" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/AdminAlleyResponse"
             }
           },
           "error" : {
@@ -33546,6 +33719,10 @@
       "CallLockResponse" : {
         "type" : "object",
         "properties" : {
+          "automatic" : {
+            "type" : "boolean",
+            "description" : "Set by reports: only the microphone and the chat of the alley are gone"
+          },
           "createdAt" : {
             "type" : "string",
             "format" : "date-time"
@@ -33561,7 +33738,7 @@
             "format" : "uuid"
           }
         },
-        "required" : [ "createdAt", "displayName", "lockedByName", "userId" ]
+        "required" : [ "automatic", "createdAt", "displayName", "lockedByName", "userId" ]
       },
       "CallPersonResponse" : {
         "type" : "object",
@@ -38854,6 +39031,10 @@
       "ReportedPersonResponse" : {
         "type" : "object",
         "properties" : {
+          "alleyLocked" : {
+            "type" : "boolean",
+            "description" : "No microphone and no chat in the alley until the open reports are handled"
+          },
           "callLocked" : {
             "type" : "boolean",
             "description" : "Kept out of all calls"
@@ -38866,7 +39047,7 @@
             "format" : "uuid"
           }
         },
-        "required" : [ "callLocked", "displayName", "userId" ]
+        "required" : [ "alleyLocked", "callLocked", "displayName", "userId" ]
       },
       "ReportedScoreRequest" : {
         "type" : "object",
@@ -39604,6 +39785,11 @@
             "format" : "int32",
             "description" : "People who are in at least one room"
           },
+          "openAlleys" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Open alleys, also empty ones for some minutes"
+          },
           "openReports" : {
             "type" : "integer",
             "format" : "int32"
@@ -39616,9 +39802,14 @@
             "type" : "integer",
             "format" : "int32",
             "description" : "People with a room open right now"
+          },
+          "strolling" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "People in the alleys right now"
           }
         },
-        "required" : [ "calling", "calls", "focusSeconds", "members", "openReports", "openRooms", "present" ]
+        "required" : [ "calling", "calls", "focusSeconds", "members", "openAlleys", "openReports", "openRooms", "present", "strolling" ]
       },
       "RouteUseResponse" : {
         "type" : "object",
@@ -41388,6 +41579,23 @@
           }
         },
         "required" : [ "error", "finishedAt", "part", "state" ]
+      },
+      "StrollerResponse" : {
+        "type" : "object",
+        "properties" : {
+          "displayName" : {
+            "type" : [ "string", "null" ]
+          },
+          "joinedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "userId" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        },
+        "required" : [ "displayName", "joinedAt", "userId" ]
       },
       "StudyDayResponse" : {
         "type" : "object",

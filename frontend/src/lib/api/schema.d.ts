@@ -1380,6 +1380,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/rooms/alleys": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List the open alleys
+         * @description Who is in them now, never where they stand or what they say.
+         */
+        get: operations["alleys"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/rooms/alleys/{alleyId}/people/{userId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Show somebody out of an alley
+         * @description They cannot come back to this one, but may enter another.
+         */
+        delete: operations["showOut"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/rooms/call-locks": {
         parameters: {
             query?: never;
@@ -6654,6 +6694,13 @@ export interface components {
             /** Format: uuid */
             targetId: string | null;
         };
+        AdminAlleyResponse: {
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: uuid */
+            id: string;
+            people: components["schemas"]["StrollerResponse"][];
+        };
         AdminOrderResponse: {
             /**
              * Format: int64
@@ -6687,6 +6734,8 @@ export interface components {
             userId: string;
         };
         AdminReportResponse: {
+            /** @description It happened in the alley, which has no name */
+            alley: boolean;
             /** Format: date-time */
             createdAt: string;
             /** Format: date-time */
@@ -6875,6 +6924,8 @@ export interface components {
              * @description How many people fit in
              */
             limit: number;
+            /** @description Several people reported the learner: no microphone and no chat here until an administrator has looked */
+            locked: boolean;
             /**
              * Format: uuid
              * @description The learner, whom frames about people name as well
@@ -7175,6 +7226,12 @@ export interface components {
         };
         ApiResponseListAdminActionResponse: {
             data?: components["schemas"]["AdminActionResponse"][];
+            error?: components["schemas"]["ApiError"];
+            meta?: unknown;
+            success?: boolean;
+        };
+        ApiResponseListAdminAlleyResponse: {
+            data?: components["schemas"]["AdminAlleyResponse"][];
             error?: components["schemas"]["ApiError"];
             meta?: unknown;
             success?: boolean;
@@ -8334,6 +8391,8 @@ export interface components {
             videoCap: number;
         };
         CallLockResponse: {
+            /** @description Set by reports: only the microphone and the chat of the alley are gone */
+            automatic: boolean;
             /** Format: date-time */
             createdAt: string;
             displayName: string | null;
@@ -10813,6 +10872,8 @@ export interface components {
             text: string | null;
         };
         ReportedPersonResponse: {
+            /** @description No microphone and no chat in the alley until the open reports are handled */
+            alleyLocked: boolean;
             /** @description Kept out of all calls */
             callLocked: boolean;
             displayName: string | null;
@@ -11198,6 +11259,11 @@ export interface components {
              * @description People who are in at least one room
              */
             members: number;
+            /**
+             * Format: int32
+             * @description Open alleys, also empty ones for some minutes
+             */
+            openAlleys: number;
             /** Format: int32 */
             openReports: number;
             /** Format: int32 */
@@ -11207,6 +11273,11 @@ export interface components {
              * @description People with a room open right now
              */
             present: number;
+            /**
+             * Format: int32
+             * @description People in the alleys right now
+             */
+            strolling: number;
         };
         RouteUseResponse: {
             /** Format: int64 */
@@ -11993,6 +12064,13 @@ export interface components {
             part: string;
             /** @enum {string} */
             state: "WAITING" | "DONE" | "FAILED";
+        };
+        StrollerResponse: {
+            displayName: string | null;
+            /** Format: date-time */
+            joinedAt: string;
+            /** Format: uuid */
+            userId: string;
         };
         StudyDayResponse: {
             /** Format: date */
@@ -17806,6 +17884,112 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["ApiResponseListAdminRoomResponse"];
+                };
+            };
+        };
+    };
+    alleys: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The open alleys */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListAdminAlleyResponse"];
+                };
+            };
+            /** @description Invalid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListAdminAlleyResponse"];
+                };
+            };
+            /** @description Missing permission, or a write with a wrong Origin or CSRF token */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListAdminAlleyResponse"];
+                };
+            };
+            /** @description RATE_LIMITED with details.retryAfterSeconds */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListAdminAlleyResponse"];
+                };
+            };
+        };
+    };
+    showOut: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                alleyId: string;
+                userId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Out */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseVoid"];
+                };
+            };
+            /** @description Invalid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseVoid"];
+                };
+            };
+            /** @description Missing permission, or a write with a wrong Origin or CSRF token */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseVoid"];
+                };
+            };
+            /** @description They are not in this alley */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseVoid"];
+                };
+            };
+            /** @description RATE_LIMITED with details.retryAfterSeconds */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseVoid"];
                 };
             };
         };

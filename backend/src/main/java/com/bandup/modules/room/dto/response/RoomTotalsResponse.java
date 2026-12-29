@@ -10,4 +10,6 @@ public record RoomTotalsResponse(
         @Schema(description = "Focus of everybody in the last 30 days, alone and in rooms")
                 long focusSeconds,
         int openReports,
+        @Schema(description = "Open alleys, also empty ones for some minutes") int openAlleys,
+        @Schema(description = "People in the alleys right now") int strolling,
         CallBudgetResponse calls) {}
