@@ -26,12 +26,16 @@ import com.bandup.modules.practice.attempt.enumType.FlagReason;
 import com.bandup.modules.practice.attempt.enumType.SectionStatus;
 import com.bandup.modules.practice.attempt.exception.AttemptError;
 import com.bandup.modules.practice.attempt.mapper.AttemptMapper;
+import com.bandup.modules.practice.attempt.policy.EvidencePolicy;
 import com.bandup.modules.practice.attempt.repository.AttemptRepository;
 import com.bandup.modules.practice.attempt.service.AttemptService;
 import com.bandup.modules.practice.enumType.ExamCode;
 import com.bandup.modules.practice.enumType.Skill;
 import com.bandup.modules.practice.event.AttemptSubmittedEvent;
 import com.bandup.modules.practice.exception.PracticeError;
+import com.bandup.modules.practice.policy.PassagePolicy;
+import com.bandup.modules.practice.policy.PassagePolicy.Passage;
+import com.bandup.modules.practice.policy.PassagePolicy.Span;
 import com.bandup.modules.practice.scoring.dto.response.GradingResponse;
 import com.bandup.modules.practice.scoring.dto.response.ScoreResponse;
 import com.bandup.modules.practice.scoring.entity.AnswerMark;
@@ -131,10 +135,16 @@ public class AttemptServiceImpl implements AttemptService {
     @Override
     @Transactional(readOnly = true)
     public AttemptResponse get(UUID actorId, UUID attemptId) {
+        return mapper.toResponse(readable(actorId, attemptId));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Attempt readable(UUID actorId, UUID attemptId) {
         var attempt = owned(actorId, attemptId);
         // Old choices and an old score together tell the right answers.
         if (!runningExam(attempt)) checkSeal(attempt);
-        return mapper.toResponse(attempt);
+        return attempt;
     }
 
     @Override
@@ -153,13 +163,19 @@ public class AttemptServiceImpl implements AttemptService {
     @Override
     @Transactional
     public AttemptResponse save(UUID actorId, UUID attemptId, SaveAnswersRequest request) {
-        var attempt = open(actorId, attemptId);
-        var now = now();
-        var deadline = attempt.getDeadlineAt();
-        if (deadline != null && now.isAfter(deadline.plus(GRACE)))
-            throw new ApiException(AttemptError.ATTEMPT_EXPIRED, null);
-        write(attempt.getSections().stream(), request.answers(), now);
+        var attempt = lockOpen(actorId, attemptId);
+        write(attempt.getSections().stream(), request.answers(), now());
         return mapper.toResponse(attempt);
+    }
+
+    @Override
+    @Transactional
+    public Attempt lockOpen(UUID actorId, UUID attemptId) {
+        var attempt = open(actorId, attemptId);
+        var deadline = attempt.getDeadlineAt();
+        if (deadline != null && now().isAfter(deadline.plus(GRACE)))
+            throw new ApiException(AttemptError.ATTEMPT_EXPIRED, null);
+        return attempt;
     }
 
     private static void write(
@@ -318,6 +334,8 @@ public class AttemptServiceImpl implements AttemptService {
         var answers =
                 section.getAnswers().stream()
                         .collect(Collectors.toMap(Answer::getQuestionId, Function.identity()));
+        // Where the answers are. Nothing before this point may show it.
+        var passage = key.passage() == null ? null : PassagePolicy.read(key.passage());
         var groups =
                 key.groups().stream()
                         .map(group ->
@@ -329,6 +347,7 @@ public class AttemptServiceImpl implements AttemptService {
                                                         mapper.toResult(
                                                                 question,
                                                                 answers.get(question.id()),
+                                                                evidence(passage, question),
                                                                 essays.get(question.id()),
                                                                 refusals.get(question.id())))
                                                 .toList()))
@@ -339,6 +358,12 @@ public class AttemptServiceImpl implements AttemptService {
                 section.getPartCode(),
                 key.transcript(),
                 groups);
+    }
+
+    private static List<Span> evidence(Passage passage, TestKey.Question question) {
+        return passage == null
+                ? List.of()
+                : EvidencePolicy.find(passage, question.explanationVi(), question.explanationEn());
     }
 
     @Override

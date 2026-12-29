@@ -4,9 +4,9 @@ import java.math.BigDecimal;
 import java.util.List;
 import java.util.UUID;
 
-/** Everything {@link TestPaper} hides from learners. */
+/** Everything {@link TestPaper} hides from learners, and the passage it is about. */
 public record TestKey(List<Section> sections) {
-    public record Section(UUID id, String transcript, List<Group> groups) {}
+    public record Section(UUID id, String passage, String transcript, List<Group> groups) {}
 
     public record Group(UUID id, String transcript, List<Question> questions) {}
 

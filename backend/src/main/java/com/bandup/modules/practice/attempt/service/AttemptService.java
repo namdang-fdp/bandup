@@ -56,6 +56,15 @@ public interface AttemptService {
 
     void abandon(UUID actorId, UUID attemptId);
 
+    /** The learner's own attempt, unless what they did before must not help them now. */
+    Attempt readable(UUID actorId, UUID attemptId);
+
+    /**
+     * The learner's own practice, while it still takes answers. Its row stays locked until the
+     * transaction ends.
+     */
+    Attempt lockOpen(UUID actorId, UUID attemptId);
+
     /** Whether the learner handed in any part of one of these tests by then. */
     boolean took(UUID actorId, Collection<UUID> testIds, Instant then);
 
