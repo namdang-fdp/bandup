@@ -598,7 +598,7 @@
     "/api/v1/admin/alerts" : {
       "get" : {
         "description" : "Those that go on first, then the latest. meta holds page, size, total.",
-        "operationId" : "list_29",
+        "operationId" : "list_28",
         "parameters" : [ {
           "in" : "query",
           "name" : "page",
@@ -1744,7 +1744,7 @@
     "/api/v1/admin/blog/posts" : {
       "get" : {
         "description" : "What waits longest comes first, then the last changed.",
-        "operationId" : "list_28",
+        "operationId" : "list_27",
         "parameters" : [ {
           "in" : "query",
           "name" : "status",
@@ -2380,7 +2380,7 @@
     "/api/v1/admin/blog/reports" : {
       "get" : {
         "description" : "Oldest first, with what they are about.",
-        "operationId" : "list_27",
+        "operationId" : "list_26",
         "parameters" : [ {
           "description" : "First page is 0; default 0",
           "in" : "query",
@@ -2946,7 +2946,7 @@
     "/api/v1/admin/deck-flags" : {
       "get" : {
         "description" : "COPYRIGHT and INAPPROPRIATE first, then the oldest. Says nowhere who sent them. meta holds page, size, total.",
-        "operationId" : "list_26",
+        "operationId" : "list_25",
         "parameters" : [ {
           "description" : "First page is 0; default 0",
           "in" : "query",
@@ -3187,7 +3187,7 @@
     "/api/v1/admin/decks" : {
       "get" : {
         "description" : "Oldest first. meta holds page, size, total.",
-        "operationId" : "list_25",
+        "operationId" : "list_24",
         "parameters" : [ {
           "description" : "First page is 0; default 0",
           "in" : "query",
@@ -3952,7 +3952,7 @@
     "/api/v1/admin/flags" : {
       "get" : {
         "description" : "COPYRIGHT and INAPPROPRIATE first, then the oldest. Says nowhere who sent them. meta holds page, size, total.",
-        "operationId" : "list_24",
+        "operationId" : "list_23",
         "parameters" : [ {
           "description" : "First page is 0; default 0",
           "in" : "query",
@@ -4499,7 +4499,7 @@
     "/api/v1/admin/intake/packages" : {
       "get" : {
         "description" : "Newest first, also those that are done. meta holds page, size, total.",
-        "operationId" : "list_23",
+        "operationId" : "list_22",
         "parameters" : [ {
           "in" : "query",
           "name" : "page",
@@ -5981,7 +5981,7 @@
     "/api/v1/admin/people" : {
       "get" : {
         "description" : "The newest first, with address, plan and last visit. meta holds page, size, total.",
-        "operationId" : "list_22",
+        "operationId" : "list_21",
         "parameters" : [ {
           "in" : "query",
           "name" : "q",
@@ -6870,7 +6870,7 @@
       },
       "put" : {
         "description" : "All together or none. What is left out stays as it is.",
-        "operationId" : "save_6",
+        "operationId" : "save_5",
         "requestBody" : {
           "content" : {
             "application/json" : {
@@ -7187,7 +7187,7 @@
     "/api/v1/admin/tests" : {
       "get" : {
         "description" : "Every test but drafts, newest first. meta holds page, size, total.",
-        "operationId" : "list_21",
+        "operationId" : "list_20",
         "parameters" : [ {
           "in" : "query",
           "name" : "status",
@@ -8554,7 +8554,7 @@
     "/api/v1/admin/users" : {
       "get" : {
         "description" : "Newest first. meta holds page, size, total.",
-        "operationId" : "list_20",
+        "operationId" : "list_19",
         "parameters" : [ {
           "description" : "Only these users; unknown ids are left out",
           "in" : "query",
@@ -9777,7 +9777,7 @@
     "/api/v1/attempts/{attemptId}/answers" : {
       "put" : {
         "description" : "Replaces the answers that are sent and keeps the others. Saves all of them or none. Needs Origin and X-XSRF-TOKEN.",
-        "operationId" : "save_5",
+        "operationId" : "save_4",
         "parameters" : [ {
           "in" : "path",
           "name" : "attemptId",
@@ -10072,7 +10072,7 @@
     "/api/v1/attempts/{attemptId}/marks" : {
       "get" : {
         "description" : "Highlights, notes, scratch pad, options that were ruled out and words, for every part. Also after submitting. Mock exams have the same id here.",
-        "operationId" : "list_19",
+        "operationId" : "readMarks",
         "parameters" : [ {
           "in" : "path",
           "name" : "attemptId",
@@ -10269,7 +10269,7 @@
     "/api/v1/attempts/{attemptId}/sections/{sectionId}/marks" : {
       "put" : {
         "description" : "Replaces all marks of one reading part while it takes answers. A mock exam takes no words. Needs Origin and X-XSRF-TOKEN.",
-        "operationId" : "save_4",
+        "operationId" : "saveMarks",
         "parameters" : [ {
           "in" : "path",
           "name" : "attemptId",
@@ -14635,7 +14635,7 @@
     "/api/v1/ideas/{ideaId}/terms/{termId}/card" : {
       "post" : {
         "description" : "Into the deck that got the last one, or a new deck. Safe to repeat. Needs Origin and X-XSRF-TOKEN.",
-        "operationId" : "save_7",
+        "operationId" : "save_6",
         "parameters" : [ {
           "in" : "path",
           "name" : "ideaId",

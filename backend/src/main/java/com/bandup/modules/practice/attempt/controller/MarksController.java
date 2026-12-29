@@ -60,7 +60,7 @@ public class MarksController {
                 responseCode = "409",
                 description = "TEST_UNDER_EXAM: a mock exam on this test is running")
     })
-    public ApiResponse<List<SectionMarksResponse>> list(
+    public ApiResponse<List<SectionMarksResponse>> readMarks(
             @Parameter(hidden = true) @AuthenticationPrincipal Principal actor,
             @PathVariable UUID attemptId) {
         return ApiResponse.ok(marks.list(actor.id(), attemptId));
@@ -92,7 +92,7 @@ public class MarksController {
                 description =
                         "MARKS_CHANGED with the newer marks in details, ATTEMPT_CLOSED, ATTEMPT_EXPIRED, EXAM_PART_CLOSED, EXAM_ON_BREAK, EXAM_TIME_UP or EXAM_CLOSED")
     })
-    public ApiResponse<SectionMarksResponse> save(
+    public ApiResponse<SectionMarksResponse> saveMarks(
             @Parameter(hidden = true) @AuthenticationPrincipal Principal actor,
             @PathVariable UUID attemptId,
             @PathVariable UUID sectionId,

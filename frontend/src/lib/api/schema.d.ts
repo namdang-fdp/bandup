@@ -139,7 +139,7 @@ export interface paths {
          * List alerts
          * @description Those that go on first, then the latest. meta holds page, size, total.
          */
-        get: operations["list_29"];
+        get: operations["list_28"];
         put?: never;
         post?: never;
         delete?: never;
@@ -395,7 +395,7 @@ export interface paths {
          * List submitted, public and removed articles
          * @description What waits longest comes first, then the last changed.
          */
-        get: operations["list_28"];
+        get: operations["list_27"];
         put?: never;
         post?: never;
         delete?: never;
@@ -535,7 +535,7 @@ export interface paths {
          * List open reports
          * @description Oldest first, with what they are about.
          */
-        get: operations["list_27"];
+        get: operations["list_26"];
         put?: never;
         post?: never;
         delete?: never;
@@ -659,7 +659,7 @@ export interface paths {
          * List open reports about decks
          * @description COPYRIGHT and INAPPROPRIATE first, then the oldest. Says nowhere who sent them. meta holds page, size, total.
          */
-        get: operations["list_26"];
+        get: operations["list_25"];
         put?: never;
         post?: never;
         delete?: never;
@@ -719,7 +719,7 @@ export interface paths {
          * List decks that wait for a review
          * @description Oldest first. meta holds page, size, total.
          */
-        get: operations["list_25"];
+        get: operations["list_24"];
         put?: never;
         post?: never;
         delete?: never;
@@ -903,7 +903,7 @@ export interface paths {
          * List open reports
          * @description COPYRIGHT and INAPPROPRIATE first, then the oldest. Says nowhere who sent them. meta holds page, size, total.
          */
-        get: operations["list_24"];
+        get: operations["list_23"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1043,7 +1043,7 @@ export interface paths {
          * List packages that ask for a review
          * @description Newest first, also those that are done. meta holds page, size, total.
          */
-        get: operations["list_23"];
+        get: operations["list_22"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1331,7 +1331,7 @@ export interface paths {
          * Search accounts
          * @description The newest first, with address, plan and last visit. meta holds page, size, total.
          */
-        get: operations["list_22"];
+        get: operations["list_21"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1540,7 +1540,7 @@ export interface paths {
          * Change limits
          * @description All together or none. What is left out stays as it is.
          */
-        put: operations["save_6"];
+        put: operations["save_5"];
         post?: never;
         delete?: never;
         options?: never;
@@ -1636,7 +1636,7 @@ export interface paths {
          * List submitted tests
          * @description Every test but drafts, newest first. meta holds page, size, total.
          */
-        get: operations["list_21"];
+        get: operations["list_20"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1973,7 +1973,7 @@ export interface paths {
          * List users
          * @description Newest first. meta holds page, size, total.
          */
-        get: operations["list_20"];
+        get: operations["list_19"];
         put?: never;
         post?: never;
         delete?: never;
@@ -2242,7 +2242,7 @@ export interface paths {
          * Save answers
          * @description Replaces the answers that are sent and keeps the others. Saves all of them or none. Needs Origin and X-XSRF-TOKEN.
          */
-        put: operations["save_5"];
+        put: operations["save_4"];
         post?: never;
         delete?: never;
         options?: never;
@@ -2301,7 +2301,7 @@ export interface paths {
          * Read my marks
          * @description Highlights, notes, scratch pad, options that were ruled out and words, for every part. Also after submitting. Mock exams have the same id here.
          */
-        get: operations["list_19"];
+        get: operations["readMarks"];
         put?: never;
         post?: never;
         delete?: never;
@@ -2362,7 +2362,7 @@ export interface paths {
          * Save my marks
          * @description Replaces all marks of one reading part while it takes answers. A mock exam takes no words. Needs Origin and X-XSRF-TOKEN.
          */
-        put: operations["save_4"];
+        put: operations["saveMarks"];
         post?: never;
         delete?: never;
         options?: never;
@@ -3379,7 +3379,7 @@ export interface paths {
          * Save a missing word as a card
          * @description Into the deck that got the last one, or a new deck. Safe to repeat. Needs Origin and X-XSRF-TOKEN.
          */
-        post: operations["save_7"];
+        post: operations["save_6"];
         delete?: never;
         options?: never;
         head?: never;
@@ -12770,7 +12770,7 @@ export interface operations {
             };
         };
     };
-    list_29: {
+    list_28: {
         parameters: {
             query?: {
                 page?: number;
@@ -13695,7 +13695,7 @@ export interface operations {
             };
         };
     };
-    list_28: {
+    list_27: {
         parameters: {
             query?: {
                 status?: "DRAFT" | "IN_REVIEW" | "PUBLISHED" | "REMOVED";
@@ -14190,7 +14190,7 @@ export interface operations {
             };
         };
     };
-    list_27: {
+    list_26: {
         parameters: {
             query?: {
                 /** @description First page is 0; default 0 */
@@ -14654,7 +14654,7 @@ export interface operations {
             };
         };
     };
-    list_26: {
+    list_25: {
         parameters: {
             query?: {
                 /** @description First page is 0; default 0 */
@@ -14849,7 +14849,7 @@ export interface operations {
             };
         };
     };
-    list_25: {
+    list_24: {
         parameters: {
             query?: {
                 /** @description First page is 0; default 0 */
@@ -15461,7 +15461,7 @@ export interface operations {
             };
         };
     };
-    list_24: {
+    list_23: {
         parameters: {
             query?: {
                 /** @description First page is 0; default 0 */
@@ -15899,7 +15899,7 @@ export interface operations {
             };
         };
     };
-    list_23: {
+    list_22: {
         parameters: {
             query?: {
                 page?: number;
@@ -17101,7 +17101,7 @@ export interface operations {
             };
         };
     };
-    list_22: {
+    list_21: {
         parameters: {
             query?: {
                 q?: string;
@@ -17773,7 +17773,7 @@ export interface operations {
             };
         };
     };
-    save_6: {
+    save_5: {
         parameters: {
             query?: never;
             header?: never;
@@ -18052,7 +18052,7 @@ export interface operations {
             };
         };
     };
-    list_21: {
+    list_20: {
         parameters: {
             query?: {
                 status?: "DRAFT" | "IN_REVIEW" | "PUBLISHED" | "ARCHIVED";
@@ -19139,7 +19139,7 @@ export interface operations {
             };
         };
     };
-    list_20: {
+    list_19: {
         parameters: {
             query?: {
                 /** @description Only these users; unknown ids are left out */
@@ -20104,7 +20104,7 @@ export interface operations {
             };
         };
     };
-    save_5: {
+    save_4: {
         parameters: {
             query?: never;
             header?: never;
@@ -20341,7 +20341,7 @@ export interface operations {
             };
         };
     };
-    list_19: {
+    readMarks: {
         parameters: {
             query?: never;
             header?: never;
@@ -20506,7 +20506,7 @@ export interface operations {
             };
         };
     };
-    save_4: {
+    saveMarks: {
         parameters: {
             query?: never;
             header?: never;
@@ -24113,7 +24113,7 @@ export interface operations {
             };
         };
     };
-    save_7: {
+    save_6: {
         parameters: {
             query?: never;
             header?: never;
