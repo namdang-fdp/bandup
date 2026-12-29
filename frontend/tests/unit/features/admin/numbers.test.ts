@@ -11,6 +11,11 @@ it('puts every step of the ledger with its feature', () => {
     expect(
         ['writing-grading', 'speaking-reply', 'test-import'].map(groupOf),
     ).toEqual(['writing', 'speaking', 'tests']);
+    expect(
+        ['speech-assessment', 'clip-preparation', 'clip-translation'].map(
+            groupOf,
+        ),
+    ).toEqual(['pronunciation', 'pronunciation', 'pronunciation']);
     expect(groupOf('something-new')).toBe('other');
 });
 

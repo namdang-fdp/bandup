@@ -18,7 +18,7 @@ import java.time.Duration;
 import java.util.List;
 import java.util.UUID;
 
-/** Gets the times, translations and sounds of one clip. No transaction is open meanwhile. */
+/** Gets the times and sounds of one clip. No transaction is open meanwhile. */
 @Component
 @RequiredArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)

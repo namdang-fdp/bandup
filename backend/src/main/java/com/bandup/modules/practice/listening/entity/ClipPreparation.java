@@ -4,7 +4,7 @@ import java.util.List;
 
 /** What ai-service found out about a clip: one entry per sentence, in order. */
 public record ClipPreparation(int durationMs, boolean timed, List<Sentence> sentences) {
-    public record Sentence(Integer startMs, Integer endMs, String translation, List<String> ipa) {
+    public record Sentence(Integer startMs, Integer endMs, List<String> ipa) {
         private boolean fits(int wordCount) {
             boolean times =
                     startMs == null

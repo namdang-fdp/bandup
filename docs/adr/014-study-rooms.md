@@ -6,7 +6,7 @@ Accepted · 2026-12-26 · BAND-28
 
 [ADR-001](001-modules.md) và BAND-11 chặn mọi phụ thuộc tới và từ `room`. Ngày 26/12/2026 owner mở phòng học với đủ tính năng: phòng, có mặt, Pomodoro chung, chat, gọi video thật, hẹn giờ, thống kê và an toàn. Bản cũ để client tự khai danh tính trên STOMP, và phần video chỉ là mô phỏng ([audit 3.9](../audit/frontend.md)).
 
-VPS chỉ đi ra ngoài qua Cloudflare Tunnel, không có cổng UDP công khai, nên không tự chạy được máy chủ chuyển tiếp video (SFU). Backend chỉ có một bản, giới hạn 768 MB RAM.
+VPS chỉ đi ra ngoài qua Cloudflare Tunnel, không có cổng UDP công khai, nên không tự chạy được máy chủ chuyển tiếp video (SFU). Backend chỉ có một bản, giới hạn 768 MB RAM (1,5 GB từ ngày 29/12/2026).
 
 ## Quyết định
 

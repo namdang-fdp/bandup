@@ -1,4 +1,4 @@
-"""The three routes of sentence practice, from the request to the ledger."""
+"""The four routes of sentence practice, from the request to the ledger."""
 
 import asyncio
 import json
@@ -142,7 +142,6 @@ async def test_the_fake_prepares_a_clip(database_url: str) -> None:
     assert (second["startMs"], second["endMs"]) == (6000, 9800)
     assert first["ipa"] == ["bɑːb", "kænt", "ɡoʊ", "tuː", "ðə", "koʊst"]
     assert len(second["ipa"]) == 4
-    assert first["translation"] == second["translation"] == "Bản dịch mẫu của AI giả."
 
 
 async def test_a_new_link_gives_the_stored_answer(
@@ -156,7 +155,7 @@ async def test_a_new_link_gives_the_stored_answer(
         assert running.downloads == 1
     assert first.status_code == 200
     assert first.json() == again.json()
-    assert len(await attempts(engine)) == 2
+    assert [step for step, _, _ in await attempts(engine)] == ["transcribe"]
     ours = [r.getMessage() for r in caplog.records if r.name.startswith("bandup")]
     assert ours
     assert not any(secret in "".join(ours) for secret in ("SECRET", "ANOTHER", "coast"))
@@ -175,57 +174,112 @@ async def test_too_few_words_means_no_times(database_url: str) -> None:
     assert result["timed"] is False
     assert {s["startMs"] for s in result["sentences"]} == {None}
     assert {s["endMs"] for s in result["sentences"]} == {None}
-    assert result["sentences"][0]["translation"]
+
+
+TEXTS = [str(sentence["text"]) for sentence in SENTENCES]
+CLOUDFLARE, FOUNDRY = "@cf/openai/gpt-oss-120b", "gpt-5.4-mini"
+
+
+def reply(translations: dict[str, str]) -> LlmReply:
+    return LlmReply(json.dumps(translations), 1, 1)
+
+
+async def test_translations_keep_the_order_of_the_sentences(
+    database_url: str, engine: AsyncEngine, caplog: pytest.LogCaptureFixture
+) -> None:
+    caplog.set_level("INFO")
+    request = uuid4()
+    models = {CLOUDFLARE: [reply({"2": "Hai", "1": "Một"})]}
+    async with service(database_url, llm=models) as running:
+        first = await running.post("clip-translations", {"sentences": TEXTS}, request)
+        again = await running.post("clip-translations", {"sentences": TEXTS}, request)
+        assert running.downloads == 0
+    assert first.status_code == 200, first.text
+    assert first.json()["data"]["result"] == {"translations": ["Một", "Hai"]}
+    # The same request is paid once.
+    assert again.json() == first.json()
+    assert await attempts(engine) == [("translate", "SUCCEEDED", 1)]
+    ours = "".join(r.getMessage() for r in caplog.records if r.name.startswith("bandup"))
+    assert ours
+    assert not any(secret in ours for secret in ("coast", "Oanh", "Một", "Hai"))
 
 
 @pytest.mark.parametrize(
-    "replies",
+    "bad",
     [
-        [LlmReply("nonsense", 1, 1)] * 2,
-        [LlmReply(json.dumps({"1": "Một"}), 1, 1)] * 2,
-        [LlmReply(json.dumps({"1": "Một", "2": " "}), 1, 1)] * 2,
-        [ProviderUnavailable("HTTP_429")] * 2,
-        [ProviderRejected("CONTENT_FILTER")],
+        LlmReply("nonsense", 1, 1),
+        reply({"1": "Một"}),
+        reply({"1": "Một", "2": " "}),
+        reply({"1": "Một", "2": "Hai", "3": "Ba"}),
+        ProviderUnavailable("HTTP_429"),
     ],
-    ids=["nonsense", "one missing", "one empty", "busy", "refused"],
+    ids=["nonsense", "one missing", "one empty", "one too many", "busy"],
 )
-async def test_without_a_translation_the_times_stay(database_url: str, replies: Any) -> None:
-    models = {"@cf/openai/gpt-oss-120b": replies[:1], "gpt-5.4-mini": replies[1:]}
+async def test_foundry_translates_when_cloudflare_cannot(database_url: str, bad: Any) -> None:
+    models = {CLOUDFLARE: [bad], FOUNDRY: [reply({"1": "Một", "2": "Hai"})]}
     async with service(database_url, llm=models) as running:
-        response = await running.prepare()
-    result = response.json()["data"]["result"]
-    assert result["timed"] is True
-    assert {s["translation"] for s in result["sentences"]} == {None}
+        response = await running.post("clip-translations", {"sentences": TEXTS})
+    data = response.json()["data"]
+    assert (data["provider"], data["result"]) == ("foundry", {"translations": ["Một", "Hai"]})
 
 
-async def test_no_time_left_to_translate(
-    database_url: str, engine: AsyncEngine, monkeypatch: pytest.MonkeyPatch
+async def test_busy_models_are_asked_again_later(database_url: str) -> None:
+    request = uuid4()
+    busy = [ProviderUnavailable("HTTP_429")]
+    async with service(database_url, llm={CLOUDFLARE: busy, FOUNDRY: busy}) as running:
+        failed = await running.post("clip-translations", {"sentences": TEXTS}, request)
+        again = await running.post("clip-translations", {"sentences": TEXTS}, request)
+    assert (failed.status_code, failed.json()["error"]["code"]) == (503, "AI_UNAVAILABLE")
+    assert again.json()["data"]["result"] == {"translations": ["Bản dịch mẫu của AI giả."] * 2}
+
+
+async def test_sentences_nobody_can_translate_are_refused_for_good(
+    database_url: str, engine: AsyncEngine
 ) -> None:
-    monkeypatch.setattr(clips, "DEADLINE", 60.0)
-    async with service(database_url) as running:
-        result = (await running.prepare()).json()["data"]["result"]
-    assert result["timed"] is True
-    assert result["sentences"][0]["translation"] is None
-    assert [step for step, _, _ in await attempts(engine)] == ["transcribe"]
-
-
-async def test_a_long_clip_is_translated_in_parts_within_the_limit_of_calls(
-    database_url: str, engine: AsyncEngine, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    # One sentence each. Every first model fails, so each part costs two calls.
-    monkeypatch.setattr(clips, "BATCH_CHARACTERS", 10)
-    monkeypatch.setitem(SENTENCES[0], "text", "x" * 20)
-    many = SENTENCES * 3
-    bad = {"@cf/openai/gpt-oss-120b": [LlmReply("nonsense", 1, 1)] * 6}
-    async with service(database_url, llm=bad) as running:
-        response = await running.post(
-            "clip-preparations", {"mediaUrl": running.origin + "/clip", "sentences": many}
-        )
-    result = response.json()["data"]["result"]
-    assert result["timed"] is True
-    translated = [s["translation"] is not None for s in result["sentences"]]
-    assert translated == [True, True, False, False, False, False]
+    request = uuid4()
+    nonsense = [LlmReply("nonsense", 1, 1)] * 10
+    async with service(database_url, llm={CLOUDFLARE: nonsense, FOUNDRY: nonsense}) as running:
+        answers = [
+            await running.post("clip-translations", {"sentences": TEXTS}, request) for _ in range(5)
+        ]
+    assert [answer.status_code for answer in answers] == [503, 503, 422, 422, 422]
     assert len(await attempts(engine)) == 6
+
+
+async def test_a_refused_text_is_not_sent_twice(database_url: str, engine: AsyncEngine) -> None:
+    request = uuid4()
+    async with service(
+        database_url, llm={CLOUDFLARE: [ProviderRejected("CONTENT_FILTER")]}
+    ) as running:
+        for _ in range(2):
+            answer = await running.post("clip-translations", {"sentences": TEXTS}, request)
+            assert answer.status_code == 422
+    assert len(await attempts(engine)) == 1
+
+
+@pytest.mark.parametrize(
+    ("sentences", "status"),
+    [
+        ([], 400),
+        ([""], 400),
+        (["a"] * 100, 200),
+        (["a"] * 101, 400),
+        (["a" * 1500] * 2, 200),
+        (["a" * 1500, "a" * 1501], 400),
+    ],
+    ids=["none", "empty", "most", "too many", "longest", "too long"],
+)
+async def test_the_size_of_a_translation(
+    database_url: str, sentences: list[str], status: int
+) -> None:
+    async with service(database_url) as running:
+        response = await running.post("clip-translations", {"sentences": sentences})
+    assert response.status_code == status
+    assert "aaa" not in response.text
+
+
+def test_the_backend_waits_long_enough_for_a_translation() -> None:
+    assert sum(clips.TRANSLATE.targets.values()) < clips.CLIP_TRANSLATION.deadline == 100
 
 
 @pytest.mark.parametrize("path", ["clip-preparations", "transcript-drafts"])

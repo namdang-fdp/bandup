@@ -1,8 +1,7 @@
-"""Prepares a listening clip for sentence practice, and drafts the transcript of a new one."""
+"""Prepares and translates a listening clip, and drafts the transcript of a new one."""
 
 import asyncio
 import json
-import logging
 import re
 from collections.abc import Callable, Sequence
 from functools import partial
@@ -14,36 +13,30 @@ from pydantic import Field, TypeAdapter
 from bandup_ai.alignment import sentence_times
 from bandup_ai.api import ApiError, internal_router, ok
 from bandup_ai.content import Untrusted
-from bandup_ai.ledger import AttemptsExhausted
 from bandup_ai.listening import (
     ClipPreparation,
     ClipPreparationInput,
+    ClipTranslation,
+    ClipTranslationInput,
     PreparedSentence,
     TranscriptDraft,
     TranscriptDraftInput,
 )
 from bandup_ai.media import MediaStore
-from bandup_ai.operations import NoAnswer, OperationRunner, Route, Steps, UseCase
+from bandup_ai.operations import OperationRunner, Route, Steps, UseCase
 from bandup_ai.pronunciation import ipa, sounds
 from bandup_ai.providers import (
     PCM_BYTES_PER_SECOND,
-    ProviderRejected,
     Segment,
     Word,
 )
 from bandup_ai.routes import AWS_STT, GROQ_STT, SMALL, UserRequest
-
-log = logging.getLogger(__name__)
 
 # The backend waits 560 seconds.
 DEADLINE = 540.0
 LISTEN = Route({AWS_STT: 120, GROQ_STT: 90})
 # The order for small jobs, with more time as a batch is longer than their usual answer.
 TRANSLATE = Route(dict(zip(SMALL, (40, 45), strict=True)), 6000, "low")
-# An operation may pay for 6 calls. Two are left for the transcription, or for a second try.
-MAX_BATCHES = 4
-# Four of these hold 10 minutes of fast speech.
-BATCH_CHARACTERS = 3000
 
 TRANSLATOR = """\
 You translate sentences of an English listening exercise into Vietnamese, for Vietnamese learners.
@@ -82,51 +75,6 @@ def _example(sentences: Sequence[Sequence[str]], duration: int) -> tuple[Segment
     return tuple(segments)
 
 
-def _batches(texts: Sequence[str]) -> list[dict[int, str]]:
-    batches: list[dict[int, str]] = []
-    size = 0
-    for number, text in enumerate(texts, 1):
-        if not batches or size + len(text) > BATCH_CHARACTERS:
-            batches.append({})
-            size = 0
-        batches[-1][number] = text
-        size += len(text)
-    return batches[:MAX_BATCHES]
-
-
-async def _translate(steps: Steps, texts: Sequence[str], until: float) -> dict[int, str]:
-    """As many as the time and the providers allow. The rest is simply missing."""
-    done: dict[int, str] = {}
-    for batch in _batches(texts):
-        if asyncio.get_running_loop().time() + sum(TRANSLATE.targets.values()) > until:
-            log.warning("%s translate: no time left", steps.request_id)
-            break
-        names = [str(number) for number in batch]
-
-        def read(reply: str, names: list[str] = names) -> dict[int, str]:
-            translations = _Translations.validate_json(reply)
-            if sorted(translations) != sorted(names):
-                raise ValueError("other sentences than asked")
-            return {int(name): text for name, text in translations.items()}
-
-        schema: dict[str, Any] = {
-            "type": "object",
-            "properties": dict.fromkeys(names, {"type": "string"}),
-            "required": names,
-            "additionalProperties": False,
-        }
-        example = json.dumps(dict.fromkeys(names, "Bản dịch mẫu của AI giả."))
-        try:
-            done |= await steps.llm(
-                "translate", TRANSLATOR, {"sentences": Untrusted(batch)}, read, schema, example
-            )
-        except NoAnswer, ProviderRejected:
-            continue
-        except AttemptsExhausted:
-            break
-    return done
-
-
 # A book is published all at once. More recordings in memory could stop the service, and AWS limits
 # how many it hears at a time.
 _hearing = asyncio.Semaphore(3)
@@ -144,14 +92,11 @@ async def _hear(
 
 
 async def _prepare(steps: Steps, payload: ClipPreparationInput) -> ClipPreparation:
-    # A little is left to store the result.
-    until = asyncio.get_running_loop().time() + DEADLINE - 15
     sentences = [sentence.words for sentence in payload.sentences]
     duration, segments = await _hear(steps, payload.media_url, partial(_example, sentences))
     heard = [word for segment in segments for word in segment.words]
     times = await asyncio.to_thread(sentence_times, sentences, heard, duration)
     spoken = iter(await asyncio.to_thread(sounds, [word for words in sentences for word in words]))
-    translations = await _translate(steps, [s.text for s in payload.sentences], until)
     prepared = []
     for number, words in enumerate(sentences, 1):
         start, end = (times and times[number - 1]) or (None, None)
@@ -159,7 +104,6 @@ async def _prepare(steps: Steps, payload: ClipPreparationInput) -> ClipPreparati
             PreparedSentence(
                 start_ms=start,
                 end_ms=end,
-                translation=translations.get(number),
                 ipa=[ipa(found) if (found := next(spoken)) else None for _ in words],
             )
         )
@@ -169,8 +113,36 @@ async def _prepare(steps: Steps, payload: ClipPreparationInput) -> ClipPreparati
 CLIP_PREPARATION = UseCase(
     feature="clip-preparation",
     deadline=DEADLINE,
-    routes={"transcribe": LISTEN, "translate": TRANSLATE},
+    routes={"transcribe": LISTEN},
     run=_prepare,
+)
+
+
+async def _translate(steps: Steps, payload: ClipTranslationInput) -> ClipTranslation:
+    texts = dict(enumerate(payload.sentences, 1))
+    names = [str(number) for number in texts]
+
+    def read(reply: str) -> ClipTranslation:
+        translations = _Translations.validate_json(reply)
+        if translations.keys() != set(names):
+            raise ValueError("other sentences than asked")
+        return ClipTranslation(translations=[translations[name] for name in names])
+
+    schema: dict[str, Any] = {
+        "type": "object",
+        "properties": dict.fromkeys(names, {"type": "string"}),
+        "required": names,
+        "additionalProperties": False,
+    }
+    example = json.dumps(dict.fromkeys(names, "Bản dịch mẫu của AI giả."))
+    return await steps.llm(
+        "translate", TRANSLATOR, {"sentences": Untrusted(texts)}, read, schema, example
+    )
+
+
+# The backend waits 120 seconds.
+CLIP_TRANSLATION = UseCase(
+    feature="clip-translation", deadline=100.0, routes={"translate": TRANSLATE}, run=_translate
 )
 
 
@@ -200,6 +172,10 @@ class ClipPreparationRequest(UserRequest):
     input: ClipPreparationInput
 
 
+class ClipTranslationRequest(UserRequest):
+    input: ClipTranslationInput
+
+
 class TranscriptDraftRequest(UserRequest):
     input: TranscriptDraftInput
 
@@ -222,6 +198,12 @@ def clips_router() -> APIRouter:
         check_link(request, body.input.media_url)
         runner: OperationRunner = request.app.state.runner
         answer = await runner.run(CLIP_PREPARATION, body.request_id, body.user_id, body.input)
+        return ok({"requestId": str(body.request_id), **answer})
+
+    @router.post("/clip-translations")
+    async def translate(request: Request, body: ClipTranslationRequest) -> dict[str, Any]:
+        runner: OperationRunner = request.app.state.runner
+        answer = await runner.run(CLIP_TRANSLATION, body.request_id, body.user_id, body.input)
         return ok({"requestId": str(body.request_id), **answer})
 
     @router.post("/transcript-drafts")
