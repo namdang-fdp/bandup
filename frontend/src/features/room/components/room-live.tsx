@@ -3,7 +3,9 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { useLocale } from 'next-intl';
 import { usePathname, useRouter } from 'next/navigation';
-import { useEffect, useRef, type ReactNode } from 'react';
+import { useEffect, type ReactNode } from 'react';
+import { live, useLive, useLiveConnection } from '@/lib/live/live';
+import type { Frame } from '@/lib/live/live-socket';
 import { notificationsKey } from '@/lib/notifications/use-unread';
 import { featuresKey, useRoomFeatures } from '@/lib/rooms/use-room-features';
 import type { CallSource } from '../api/call';
@@ -13,10 +15,9 @@ import { callSession } from '../call/session';
 import { roomKeys, studyKeys } from '../hooks/keys';
 import { useAmbience } from '../hooks/use-ambience';
 import { useToast } from '../hooks/use-toast';
-import { LiveSocket, type Frame } from '@/lib/live/live-socket';
 import { useCallPreferences } from '../stores/call';
 import { useRoomPreferences } from '../stores/room-preferences';
-import { useLive, useRoomSession } from '../stores/room-session';
+import { useRoomSession, useTyping } from '../stores/room-session';
 import { guessActivity, isTest } from '../utils/activity';
 import { withMessage, type MessagePages } from '../utils/messages';
 import { CallEngine } from './call-engine';
@@ -74,60 +75,9 @@ function Connected({
 }
 
 function Connection({ roomId }: { roomId: string | null }) {
-    const socket = useRef<LiveSocket>(null);
-    const touched = useRef(true);
-    const handle = useRef<(frame: Frame) => void>(null);
-    const onFrame = useFrames(roomId);
     const state = useLive((live) => live.state);
-    useEffect(() => {
-        handle.current = onFrame;
-    });
-
-    useEffect(() => {
-        const touch = () => (touched.current = true);
-        const signs = ['pointerdown', 'pointermove', 'keydown', 'wheel'];
-        signs.forEach((sign) =>
-            window.addEventListener(sign, touch, { passive: true }),
-        );
-        const offsets: number[] = [];
-        const live = new LiveSocket({
-            url: `${location.origin.replace(/^http/, 'ws')}/api/v1/socket`,
-            wasTouched: () => {
-                const was = touched.current;
-                touched.current = false;
-                return was;
-            },
-            onState: (state) => useLive.setState({ state }),
-            onFrame: (frame) => {
-                if (frame.type === 'beat' && frame.now) {
-                    // The quickest of the last answers is the most exact one.
-                    offsets.push(Date.parse(frame.now) - Date.now());
-                    if (offsets.length > 5) offsets.shift();
-                    useLive.setState({ offset: Math.max(...offsets) });
-                }
-                handle.current?.(frame);
-            },
-        });
-        socket.current = live;
-        live.start();
-        useLive.setState({
-            send: (frame) => live.send(frame),
-            reconnect: () => live.start(),
-        });
-        return () => {
-            signs.forEach((sign) => window.removeEventListener(sign, touch));
-            live.stop();
-            useLive.setState({ typing: {}, send: () => {} });
-        };
-    }, []);
-
-    useEffect(() => {
-        if (!roomId) return;
-        const topic = topicOf(roomId);
-        socket.current?.join(topic);
-        return () => socket.current?.leave(topic);
-    }, [roomId]);
-
+    useLiveConnection(roomId && topicOf(roomId), useFrames(roomId));
+    useEffect(() => () => useTyping.setState({}, true), []);
     useTellActivity(roomId, state === 'open');
     return null;
 }
@@ -189,18 +139,13 @@ function useFrames(roomId: string | null) {
                     (pages) => withMessage(pages, message),
                 );
                 refresh(roomKeys.lists);
-                useLive.setState(({ typing }) => ({
-                    typing: { ...typing, [message.userId]: 0 },
-                }));
+                useTyping.setState({ [message.userId]: 0 });
                 break;
             }
             case 'typing':
-                useLive.setState(({ typing }) => ({
-                    typing: {
-                        ...typing,
-                        [(data as { userId: string }).userId]: Date.now(),
-                    },
-                }));
+                useTyping.setState({
+                    [(data as { userId: string }).userId]: Date.now(),
+                });
                 break;
             case 'refused':
             case 'removed': {
@@ -237,7 +182,7 @@ function useTellActivity(roomId: string | null, open: boolean) {
                 chosen === 'AUTO' ? guessActivity(path, resting) : chosen;
             if (activity === last) return;
             last = activity;
-            useLive.getState().send({
+            live.send({
                 type: 'activity',
                 topic: topicOf(roomId),
                 activity: activity === 'HIDDEN' ? '' : activity,
