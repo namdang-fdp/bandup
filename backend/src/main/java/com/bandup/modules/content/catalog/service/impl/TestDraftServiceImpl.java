@@ -383,6 +383,8 @@ public class TestDraftServiceImpl implements TestDraftService {
                                 if (next == null) next = original.next(actorId);
                                 next.setEditVersion(next.getEditVersion() + 1);
                                 replaced.addAll(rewrite(next, request, stored, media(original)));
+                                // A new version has no parts of its own to carry them from.
+                                keepTopics(original.getSections(), next.getSections());
                                 submit.accept(next.getId());
                                 return next.getId();
                             });
@@ -510,6 +512,7 @@ public class TestDraftServiceImpl implements TestDraftService {
                 Stream.concat(current.stream(), lent)
                         .collect(Collectors.toMap(MediaAsset::getId, Function.identity()));
         var sections = request.sections().stream().map(s -> section(s, known, stored)).toList();
+        keepTopics(test.getSections(), sections);
         boolean generated = test.isAiGenerated();
         // Nobody else may say that AI wrote a test, and nobody can hide it.
         if (!generated && request.sourceType() == SourceType.AI_GENERATED) throw invalid();
@@ -526,6 +529,15 @@ public class TestDraftServiceImpl implements TestDraftService {
                 current.stream().map(MediaAsset::getObjectKey).collect(Collectors.toSet());
         media(test).map(MediaAsset::getObjectKey).forEach(dropped::remove);
         return dropped;
+    }
+
+    /** A request does not carry topics, and saving rebuilds the parts. */
+    private static void keepTopics(List<TestSection> before, List<TestSection> after) {
+        for (var section : after)
+            before.stream()
+                    .filter(old -> old.getPartCode().equals(section.getPartCode()))
+                    .findFirst()
+                    .ifPresent(old -> section.setTopic(old.getTopic()));
     }
 
     private TestSection section(

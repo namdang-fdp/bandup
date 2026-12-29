@@ -1094,6 +1094,10 @@
             "dismissed": {
                 "title": "Report dismissed",
                 "text": "The test stays as it is."
+            },
+            "partSaved": {
+                "title": "Saved",
+                "text": "Learners see it at once."
             }
         },
         "import": {
@@ -1764,6 +1768,19 @@
             "new": "New deck: {title}",
             "saved": "Saved {count, plural, one {# card} other {# cards}} to {deck}",
             "open": "Open the deck"
+        },
+        "parts": {
+            "title": "Part names",
+            "test": "Test",
+            "part": "Part",
+            "name": "Name",
+            "topic": "Topic",
+            "noTopic": "No topic",
+            "save": "Save",
+            "nameOf": "Name of {part}, {test}",
+            "topicOf": "Topic of {part}, {test}",
+            "saveOf": "Save {part}, {test}",
+            "empty": "No published {exam} tests yet."
         }
     },
     "practice": {
@@ -1783,12 +1800,30 @@
         },
         "list": {
             "skill": "Skill",
-            "emptyTitle": "No tests yet",
-            "emptyText": "Every test shows up here as soon as it is approved.",
             "noExam": "No {exam} tests yet.",
-            "allExams": "Show every exam",
-            "anyTopic": "Any topic",
-            "anyDifficulty": "Any difficulty"
+            "noneOfSkill": "No {exam} {skill} tests yet.",
+            "seeExam": "See {exam} tests",
+            "parts": "Part {numbers}",
+            "tasks": "Task {numbers}",
+            "chooseParts": "Parts to practise",
+            "whole": "Whole test",
+            "types": "Question type",
+            "anyType": "Any question type",
+            "search": "Search by name",
+            "count": "{count, plural, one {# set} other {# sets}}",
+            "done": "Done",
+            "doneScore": "Done {score}",
+            "youWill": "You will take",
+            "startParts": "Start {parts}",
+            "chooseOne": "Choose at least one part",
+            "today": "Practise this today",
+            "another": "Another one",
+            "reasonWeak": "You got {right}/{total} right in Part {part}",
+            "reasonNever": "You have not practised {skill} yet",
+            "reasonLongAgo": "You last practised {skill} on {date}",
+            "seeAll": "See all",
+            "back": "{skill}: back",
+            "forward": "{skill}: more"
         },
         "marks": "{marks} correct",
         "estimate": "estimate",
@@ -5941,7 +5976,8 @@
             "ACCOUNT_REVOKE_SESSIONS": "Signed out every device",
             "ACCOUNT_RESET_TWO_FACTOR": "Reset two-step sign-in",
             "JOB_RETRIED": "Ran a job again",
-            "JOB_DISMISSED": "Gave a job up"
+            "JOB_DISMISSED": "Gave a job up",
+            "PART_UPDATED": "Named a part of a test"
         },
         "failure": {
             "when": "When",

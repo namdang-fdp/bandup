@@ -1,0 +1,15 @@
+meta {
+  name: List taken parts
+  type: http
+  seq: 62
+}
+
+get {
+  url: http://localhost:3000/api/v1/attempts/parts
+  body: none
+  auth: none
+}
+
+docs {
+  Needs a session. The last time you handed in each part of each open test.
+}

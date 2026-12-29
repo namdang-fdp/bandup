@@ -6,6 +6,7 @@ import com.bandup.modules.practice.attempt.dto.request.SaveAnswersRequest;
 import com.bandup.modules.practice.attempt.dto.request.StartAttemptRequest;
 import com.bandup.modules.practice.attempt.dto.response.AttemptFlagResponse;
 import com.bandup.modules.practice.attempt.dto.response.AttemptPaperResponse;
+import com.bandup.modules.practice.attempt.dto.response.AttemptPartResponse;
 import com.bandup.modules.practice.attempt.dto.response.AttemptResponse;
 import com.bandup.modules.practice.attempt.dto.response.AttemptResultResponse;
 import com.bandup.modules.practice.attempt.dto.response.AttemptSummaryResponse;
@@ -53,6 +54,12 @@ public interface AttemptService {
 
     /** Newest first. */
     Page<AttemptSummaryResponse> list(UUID actorId, ListAttemptsRequest request);
+
+    /**
+     * The last submission of each part of each open test, work on older versions included. A test
+     * the learner is taking as a mock exam is left out.
+     */
+    List<AttemptPartResponse> takenParts(UUID actorId);
 
     void abandon(UUID actorId, UUID attemptId);
 

@@ -15,6 +15,7 @@ import java.text.Normalizer;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
@@ -50,6 +51,31 @@ public final class QuestionPrintPolicy {
                                     : texts(shared.options(), SaveTestRequest.Option::text));
             }
         return prints;
+    }
+
+    /**
+     * The tests learners need not see: all their questions are in another one. Of two with the same
+     * questions the one published first stays.
+     *
+     * @param oldestFirst the ids in the order they were published
+     * @param prints by test id; a test without prints is never repeated
+     */
+    public static Set<UUID> repeated(List<UUID> oldestFirst, Map<UUID, Set<UUID>> prints) {
+        Set<UUID> repeated = new HashSet<>();
+        for (int i = 0; i < oldestFirst.size(); i++) {
+            var own = prints.getOrDefault(oldestFirst.get(i), Set.of());
+            if (own.isEmpty()) continue;
+            for (int j = 0; j < oldestFirst.size(); j++) {
+                var other = prints.getOrDefault(oldestFirst.get(j), Set.of());
+                if (i != j
+                        && (other.size() > own.size() || (other.size() == own.size() && j < i))
+                        && other.containsAll(own)) {
+                    repeated.add(oldestFirst.get(i));
+                    break;
+                }
+            }
+        }
+        return repeated;
     }
 
     public static Set<UUID> prints(ExamTest test) {

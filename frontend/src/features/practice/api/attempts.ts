@@ -16,6 +16,9 @@ export type Grading = Schemas['GradingResponse'];
 export type Score = Schemas['ScoreResponse'];
 export type TestSummary = Schemas['TestSummaryResponse'];
 export type TestOverview = Schemas['TestOverviewResponse'];
+export type TestParts = Schemas['TestPartsResponse'];
+export type TestPart = Schemas['TestPartResponse'];
+export type TakenPart = Schemas['AttemptPartResponse'];
 export type Placement = Schemas['PlacementResponse'];
 export type PlacementPart = Schemas['PlacementPart'];
 export type FlagReason = Schemas['FlagTestRequest']['reason'];
@@ -55,6 +58,16 @@ export const listTests = (params: TestFilter) =>
     apiClient
         .get<Page<TestSummary>>('/tests', { params })
         .then(({ data }) => data);
+
+/** Every published test of the exam as its parts, newest first. */
+export const listParts = (examCode: 'IELTS' | 'VSTEP') =>
+    apiClient
+        .get<{ data: TestParts[] }>('/tests/parts', { params: { examCode } })
+        .then(unwrap);
+
+/** The last time the learner handed in each part. */
+export const listTakenParts = () =>
+    apiClient.get<{ data: TakenPart[] }>('/attempts/parts').then(unwrap);
 
 export const getTest = (id: string) =>
     apiClient

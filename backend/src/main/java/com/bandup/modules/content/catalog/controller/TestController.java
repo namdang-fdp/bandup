@@ -3,8 +3,10 @@ package com.bandup.modules.content.catalog.controller;
 import com.bandup.common.config.ApiConfiguration;
 import com.bandup.common.response.ApiResponse;
 import com.bandup.common.response.PageResponse;
+import com.bandup.modules.content.catalog.dto.request.ListPartsRequest;
 import com.bandup.modules.content.catalog.dto.request.ListTestsRequest;
 import com.bandup.modules.content.catalog.dto.response.TestOverviewResponse;
+import com.bandup.modules.content.catalog.dto.response.TestPartsResponse;
 import com.bandup.modules.content.catalog.dto.response.TestSummaryResponse;
 import com.bandup.modules.content.catalog.service.TestCatalogService;
 
@@ -59,6 +61,27 @@ public class TestController {
         return ApiResponse.ok(
                 found.getContent(),
                 new PageResponse(request.page(), request.size(), found.getTotalElements()));
+    }
+
+    @GetMapping("/parts")
+    @Operation(
+            summary = "List the parts of every published test",
+            description =
+                    "Newest first, never the questions. Speaking is left out, and so is a test whose questions are all in another one.")
+    @ApiResponses({
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                responseCode = "200",
+                description = "Tests with their parts, at most 300"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                responseCode = "400",
+                description = "Missing or unknown exam"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                responseCode = "401",
+                description = "Invalid session")
+    })
+    public ApiResponse<List<TestPartsResponse>> parts(
+            @Valid @ModelAttribute @ParameterObject ListPartsRequest request) {
+        return ApiResponse.ok(catalog.parts(request.examCode()));
     }
 
     @GetMapping("/{testId}")

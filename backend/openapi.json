@@ -7472,6 +7472,61 @@
         "tags" : [ "Test review" ]
       }
     },
+    "/api/v1/admin/tests/{testId}/parts/{sectionId}" : {
+      "patch" : {
+        "description" : "Sets its title and topic, clearing what is left out. Questions and answers stay. Needs Origin and X-XSRF-TOKEN.",
+        "operationId" : "updatePart",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "testId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "sectionId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/UpdatePartRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "Saved"
+          },
+          "400" : {
+            "description" : "Invalid title or topic"
+          },
+          "401" : {
+            "description" : "Invalid session"
+          },
+          "403" : {
+            "description" : "Missing permission, wrong Origin or CSRF token"
+          },
+          "404" : {
+            "description" : "No such part in a published test"
+          },
+          "429" : {
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
+          }
+        },
+        "summary" : "Name a part of a published test",
+        "tags" : [ "Admin tests" ]
+      }
+    },
     "/api/v1/admin/tests/{testId}/previous" : {
       "get" : {
         "description" : "The submission before this one, and for a new version the test it replaces. Answers and signed links included.",
@@ -9633,6 +9688,46 @@
           }
         },
         "summary" : "Start an attempt",
+        "tags" : [ "Attempts" ]
+      }
+    },
+    "/api/v1/attempts/parts" : {
+      "get" : {
+        "description" : "The last time for each part of each open test. A test taken as a mock exam right now is left out.",
+        "operationId" : "parts_1",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListAttemptPartResponse"
+                }
+              }
+            },
+            "description" : "Parts, newest first"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListAttemptPartResponse"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListAttemptPartResponse"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
+          }
+        },
+        "summary" : "List the parts I have handed in",
         "tags" : [ "Attempts" ]
       }
     },
@@ -27975,6 +28070,65 @@
         "tags" : [ "Tests" ]
       }
     },
+    "/api/v1/tests/parts" : {
+      "get" : {
+        "description" : "Newest first, never the questions. Speaking is left out, and so is a test whose questions are all in another one.",
+        "operationId" : "parts",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "examCode",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "enum" : [ "IELTS", "VSTEP" ]
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListTestPartsResponse"
+                }
+              }
+            },
+            "description" : "Tests with their parts, at most 300"
+          },
+          "400" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListTestPartsResponse"
+                }
+              }
+            },
+            "description" : "Missing or unknown exam"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListTestPartsResponse"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListTestPartsResponse"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
+          }
+        },
+        "summary" : "List the parts of every published test",
+        "tags" : [ "Tests" ]
+      }
+    },
     "/api/v1/tests/{testId}" : {
       "get" : {
         "description" : "Parts, times and question counts, never the questions. Replaced versions stay readable.",
@@ -29586,6 +29740,24 @@
           }
         }
       },
+      "ApiResponseListAttemptPartResponse" : {
+        "type" : "object",
+        "properties" : {
+          "data" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/AttemptPartResponse"
+            }
+          },
+          "error" : {
+            "$ref" : "#/components/schemas/ApiError"
+          },
+          "meta" : { },
+          "success" : {
+            "type" : "boolean"
+          }
+        }
+      },
       "ApiResponseListAttemptSummaryResponse" : {
         "type" : "object",
         "properties" : {
@@ -30493,6 +30665,24 @@
             "type" : "array",
             "items" : {
               "$ref" : "#/components/schemas/TaskResponse"
+            }
+          },
+          "error" : {
+            "$ref" : "#/components/schemas/ApiError"
+          },
+          "meta" : { },
+          "success" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "ApiResponseListTestPartsResponse" : {
+        "type" : "object",
+        "properties" : {
+          "data" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/TestPartsResponse"
             }
           },
           "error" : {
@@ -31969,6 +32159,31 @@
           }
         },
         "required" : [ "attemptId", "paper" ]
+      },
+      "AttemptPartResponse" : {
+        "type" : "object",
+        "properties" : {
+          "maxScore" : {
+            "type" : [ "number", "null" ]
+          },
+          "partCode" : {
+            "type" : "string"
+          },
+          "rawScore" : {
+            "type" : [ "number", "null" ],
+            "description" : "Null for writing and speaking"
+          },
+          "submittedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "testId" : {
+            "type" : "string",
+            "format" : "uuid",
+            "description" : "The version open now, whichever version was taken"
+          }
+        },
+        "required" : [ "maxScore", "partCode", "rawScore", "submittedAt", "testId" ]
       },
       "AttemptResponse" : {
         "type" : "object",
@@ -41041,6 +41256,63 @@
         },
         "required" : [ "durationSeconds", "groups", "id", "instructions", "media", "partCode", "passage", "skill", "title" ]
       },
+      "TestPartResponse" : {
+        "type" : "object",
+        "properties" : {
+          "durationSeconds" : {
+            "type" : [ "integer", "null" ],
+            "format" : "int32"
+          },
+          "partCode" : {
+            "type" : "string"
+          },
+          "questionTypes" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "enum" : [ "MCQ_SINGLE", "MULTI_RESPONSE", "TRUE_FALSE_NOT_GIVEN", "YES_NO_NOT_GIVEN", "MATCHING_HEADINGS", "MATCHING_INFORMATION", "MATCHING_FEATURES", "MATCHING_SENTENCE_ENDINGS", "SENTENCE_COMPLETION", "COMPLETION", "SHORT_ANSWER", "DIAGRAM_LABELING", "WRITING_TASK1_ACADEMIC", "WRITING_TASK1_GENERAL", "WRITING_TASK2", "SPEAKING_PART1", "SPEAKING_PART2", "SPEAKING_PART3", "WRITING_LETTER", "WRITING_ESSAY", "SPEAKING_INTERACTION", "SPEAKING_SOLUTION", "SPEAKING_TOPIC" ]
+            }
+          },
+          "sectionId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "skill" : {
+            "type" : "string",
+            "enum" : [ "LISTENING", "READING", "WRITING", "SPEAKING" ]
+          },
+          "title" : {
+            "type" : [ "string", "null" ]
+          },
+          "topic" : {
+            "type" : [ "string", "null" ],
+            "enum" : [ "EDUCATION", "ENVIRONMENT", "TECHNOLOGY", "HEALTH", "TRAVEL", "FAMILY", "WORK", "SOCIETY", "CULTURE", "SCIENCE", "HISTORY", "NATURE", "OTHER" ]
+          }
+        },
+        "required" : [ "durationSeconds", "partCode", "questionTypes", "sectionId", "skill", "title", "topic" ]
+      },
+      "TestPartsResponse" : {
+        "type" : "object",
+        "properties" : {
+          "coverUrl" : {
+            "type" : [ "string", "null" ]
+          },
+          "parts" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/TestPartResponse"
+            }
+          },
+          "testId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "title" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "coverUrl", "parts", "testId", "title" ]
+      },
       "TestPromptRequest" : {
         "type" : "object",
         "properties" : {
@@ -41662,6 +41934,21 @@
           }
         },
         "required" : [ "burnedInCaptions", "level", "sourceName", "sourceUrl", "title", "topic", "transcript" ]
+      },
+      "UpdatePartRequest" : {
+        "type" : "object",
+        "properties" : {
+          "title" : {
+            "type" : [ "string", "null" ],
+            "maxLength" : 200,
+            "minLength" : 0,
+            "pattern" : "[^\\p{Cntrl}\\p{Cs}]*"
+          },
+          "topic" : {
+            "type" : [ "string", "null" ],
+            "enum" : [ "EDUCATION", "ENVIRONMENT", "TECHNOLOGY", "HEALTH", "TRAVEL", "FAMILY", "WORK", "SOCIETY", "CULTURE", "SCIENCE", "HISTORY", "NATURE", "OTHER" ]
+          }
+        }
       },
       "UpdateProfileRequest" : {
         "type" : "object",

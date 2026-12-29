@@ -1685,6 +1685,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/tests/{testId}/parts/{sectionId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Name a part of a published test
+         * @description Sets its title and topic, clearing what is left out. Questions and answers stay. Needs Origin and X-XSRF-TOKEN.
+         */
+        patch: operations["updatePart"];
+        trace?: never;
+    };
     "/api/v1/admin/tests/{testId}/previous": {
         parameters: {
             query?: never;
@@ -2184,6 +2204,26 @@ export interface paths {
          * @description Takes the chosen parts of a published test. Needs Origin and X-XSRF-TOKEN.
          */
         post: operations["start_5"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/attempts/parts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List the parts I have handed in
+         * @description The last time for each part of each open test. A test taken as a mock exam right now is left out.
+         */
+        get: operations["parts_1"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -6281,6 +6321,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/tests/parts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List the parts of every published test
+         * @description Newest first, never the questions. Speaking is left out, and so is a test whose questions are all in another one.
+         */
+        get: operations["parts"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/tests/{testId}": {
         parameters: {
             query?: never;
@@ -6882,6 +6942,12 @@ export interface components {
             meta?: unknown;
             success?: boolean;
         };
+        ApiResponseListAttemptPartResponse: {
+            data?: components["schemas"]["AttemptPartResponse"][];
+            error?: components["schemas"]["ApiError"];
+            meta?: unknown;
+            success?: boolean;
+        };
         ApiResponseListAttemptSummaryResponse: {
             data?: components["schemas"]["AttemptSummaryResponse"][];
             error?: components["schemas"]["ApiError"];
@@ -7184,6 +7250,12 @@ export interface components {
         };
         ApiResponseListTaskResponse: {
             data?: components["schemas"]["TaskResponse"][];
+            error?: components["schemas"]["ApiError"];
+            meta?: unknown;
+            success?: boolean;
+        };
+        ApiResponseListTestPartsResponse: {
+            data?: components["schemas"]["TestPartsResponse"][];
             error?: components["schemas"]["ApiError"];
             meta?: unknown;
             success?: boolean;
@@ -7782,6 +7854,19 @@ export interface components {
             /** Format: uuid */
             attemptId: string;
             paper: components["schemas"]["TestPaper"];
+        };
+        AttemptPartResponse: {
+            maxScore: number | null;
+            partCode: string;
+            /** @description Null for writing and speaking */
+            rawScore: number | null;
+            /** Format: date-time */
+            submittedAt: string;
+            /**
+             * Format: uuid
+             * @description The version open now, whichever version was taken
+             */
+            testId: string;
         };
         AttemptResponse: {
             /**
@@ -11911,6 +11996,26 @@ export interface components {
             skill: "LISTENING" | "READING" | "WRITING" | "SPEAKING";
             title: string | null;
         };
+        TestPartResponse: {
+            /** Format: int32 */
+            durationSeconds: number | null;
+            partCode: string;
+            questionTypes: ("MCQ_SINGLE" | "MULTI_RESPONSE" | "TRUE_FALSE_NOT_GIVEN" | "YES_NO_NOT_GIVEN" | "MATCHING_HEADINGS" | "MATCHING_INFORMATION" | "MATCHING_FEATURES" | "MATCHING_SENTENCE_ENDINGS" | "SENTENCE_COMPLETION" | "COMPLETION" | "SHORT_ANSWER" | "DIAGRAM_LABELING" | "WRITING_TASK1_ACADEMIC" | "WRITING_TASK1_GENERAL" | "WRITING_TASK2" | "SPEAKING_PART1" | "SPEAKING_PART2" | "SPEAKING_PART3" | "WRITING_LETTER" | "WRITING_ESSAY" | "SPEAKING_INTERACTION" | "SPEAKING_SOLUTION" | "SPEAKING_TOPIC")[];
+            /** Format: uuid */
+            sectionId: string;
+            /** @enum {string} */
+            skill: "LISTENING" | "READING" | "WRITING" | "SPEAKING";
+            title: string | null;
+            /** @enum {string|null} */
+            topic: "EDUCATION" | "ENVIRONMENT" | "TECHNOLOGY" | "HEALTH" | "TRAVEL" | "FAMILY" | "WORK" | "SOCIETY" | "CULTURE" | "SCIENCE" | "HISTORY" | "NATURE" | "OTHER" | null;
+        };
+        TestPartsResponse: {
+            coverUrl: string | null;
+            parts: components["schemas"]["TestPartResponse"][];
+            /** Format: uuid */
+            testId: string;
+            title: string;
+        };
         TestPromptRequest: {
             options?: components["schemas"]["TestOptionRequest"][];
             text?: string;
@@ -12164,6 +12269,11 @@ export interface components {
             topic: "IDIOM" | "DAILY_LIFE" | "FILM" | "SCIENCE" | "GRAMMAR";
             /** @description May be empty until publishing */
             transcript: string;
+        };
+        UpdatePartRequest: {
+            title?: string | null;
+            /** @enum {string|null} */
+            topic?: "EDUCATION" | "ENVIRONMENT" | "TECHNOLOGY" | "HEALTH" | "TRAVEL" | "FAMILY" | "WORK" | "SOCIETY" | "CULTURE" | "SCIENCE" | "HISTORY" | "NATURE" | "OTHER" | null;
         };
         UpdateProfileRequest: {
             displayName: string;
@@ -18272,6 +18382,66 @@ export interface operations {
             };
         };
     };
+    updatePart: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                testId: string;
+                sectionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdatePartRequest"];
+            };
+        };
+        responses: {
+            /** @description Saved */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Invalid title or topic */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Invalid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Missing permission, wrong Origin or CSRF token */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No such part in a published test */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description RATE_LIMITED with details.retryAfterSeconds */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     previous: {
         parameters: {
             query?: never;
@@ -19992,6 +20162,44 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["ApiResponseAttemptResponse"];
+                };
+            };
+        };
+    };
+    parts_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Parts, newest first */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListAttemptPartResponse"];
+                };
+            };
+            /** @description Invalid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListAttemptPartResponse"];
+                };
+            };
+            /** @description RATE_LIMITED with details.retryAfterSeconds */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListAttemptPartResponse"];
                 };
             };
         };
@@ -35144,6 +35352,55 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["ApiResponseListTestSummaryResponse"];
+                };
+            };
+        };
+    };
+    parts: {
+        parameters: {
+            query: {
+                examCode: "IELTS" | "VSTEP";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Tests with their parts, at most 300 */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListTestPartsResponse"];
+                };
+            };
+            /** @description Missing or unknown exam */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListTestPartsResponse"];
+                };
+            };
+            /** @description Invalid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListTestPartsResponse"];
+                };
+            };
+            /** @description RATE_LIMITED with details.retryAfterSeconds */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListTestPartsResponse"];
                 };
             };
         };
