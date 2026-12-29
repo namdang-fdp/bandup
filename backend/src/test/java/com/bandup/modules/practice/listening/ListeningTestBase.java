@@ -87,6 +87,17 @@ abstract class ListeningTestBase extends PracticeApiTestBase {
                 "SELECT preparation_id FROM practice.clip WHERE id = ?::uuid", UUID.class, clip);
     }
 
+    /** As if the author had replaced it: content then has a new version. */
+    void rewrite(String test, String transcript) {
+        jdbc.update(
+                "UPDATE content.section SET content = jsonb_set(content, '{transcript}', to_jsonb(?::text)) WHERE test_id = ?::uuid",
+                transcript,
+                test);
+        jdbc.update(
+                "UPDATE content.test SET published_at = clock_timestamp() WHERE id = ?::uuid",
+                test);
+    }
+
     void status(String test, String status) {
         jdbc.update("UPDATE content.test SET status = ? WHERE id = ?::uuid", status, test);
     }

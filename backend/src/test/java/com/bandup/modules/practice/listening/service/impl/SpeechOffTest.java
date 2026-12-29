@@ -87,9 +87,11 @@ class SpeechOffTest {
     }
 
     @Test
-    void preparesNothing() {
-        new ClipServiceImpl(null, gate, clips, sentences, null, content, jobs, null, null)
-                .enqueueWaiting();
+    void preparesAndTranslatesNothing() {
+        var service =
+                new ClipServiceImpl(null, gate, clips, sentences, null, content, jobs, null, null);
+        service.enqueueWaiting();
+        service.enqueueUntranslated();
         verifyNoInteractions(clips, jobs);
     }
 }
