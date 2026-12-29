@@ -10,7 +10,12 @@ import {
     Vector3,
 } from 'three';
 import { describe, expect, it, vi } from 'vitest';
-import { buildBody, MAGGIE } from '@/features/town/engine/body';
+import {
+    buildBody,
+    COMPANY,
+    MAGGIE,
+    type Look,
+} from '@/features/town/engine/body';
 import { buildCat } from '@/features/town/engine/cat';
 import { createPlayer, stepPlayer } from '@/features/town/engine/player';
 import {
@@ -361,6 +366,25 @@ it('stays light enough with everyone in it', () => {
     const cat = size(buildCat());
     expect(cat).toBeLessThan(1_100);
     expect(trianglesOf(alleyMap) + people + cat).toBeLessThan(150_000);
+});
+
+it('stays light enough with eleven others in it', () => {
+    const size = (parts: object) =>
+        (Object.values(parts) as BufferGeometry[]).reduce(
+            (sum, { attributes }) =>
+                sum + (attributes.position?.count ?? 0) / 3,
+            0,
+        );
+    const whole = (look: Look) => {
+        const body = buildBody(look);
+        return size(body) + size({ a: body.leg, b: body.arm });
+    };
+    const heaviest = Math.max(...COMPANY.map(whole));
+    // Twenty in the shadow under them
+    expect(heaviest + 20).toBeLessThanOrEqual(1_800);
+    const neighbours = whole(MAGGIE) + size(buildCat());
+    const all = trianglesOf(alleyMap) + neighbours + 11 * (heaviest + 20);
+    expect(all).toBeLessThan(172_000);
 });
 
 it('keeps the flowers over the yard out of your picture, on every seat there', () => {

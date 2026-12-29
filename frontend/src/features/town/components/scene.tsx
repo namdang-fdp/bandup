@@ -14,6 +14,7 @@ import { cafe } from '../maps/cafe';
 import { Company } from './company';
 import { Hud } from './hud';
 import { Cat, Maggie } from './neighbours';
+import { Others } from './others';
 import { Alley, Cafe } from './places';
 import { Player } from './player';
 import { Sky } from './sky';
@@ -99,6 +100,7 @@ export function Scene({ signedIn = false }: SceneProps) {
                 <Tom town={town} />
                 <Maggie town={town} />
                 <Cat town={town} mood={mood} />
+                <Others town={town} crowd={stroll.crowd} ids={stroll.people} />
                 <Ink town={town} share={share} onShare={setShare} />
             </Canvas>
             {/* A little faster than the door, so it is dark by then. */}

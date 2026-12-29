@@ -4,6 +4,13 @@ export const SHARES = [1, 0.8, 0.6] as const;
 /** Seconds a frame may take: 50 a second is slow, 55 is smooth. In between nothing changes. */
 const SLOW = 1 / 50;
 const SMOOTH = 1 / 55;
+/**
+ * Below 30 a second for so many seconds, longer than it takes to try every size, only the nearest
+ * others are drawn.
+ */
+const CROWDED = 1 / 29;
+const PATIENT = 10;
+export const FEW = 6;
 /** Seconds: how long to watch before judging, and to look away after opening the page or a tab. */
 const WINDOW = 2;
 const SETTLE = 3;
@@ -25,6 +32,10 @@ export function createQuality() {
     let rest = 60;
     /** Seconds it has drawn fewer pixels without being smooth. */
     let stuck = 0;
+    let people = Infinity;
+    /** The usual frame of the last second or so, and how long it has been too slow. */
+    let usual = 0;
+    let crawl = 0;
 
     function judge(mean: number) {
         stuck = level > 0 && mean >= SMOOTH ? stuck + WINDOW : 0;
@@ -57,8 +68,16 @@ export function createQuality() {
     }
 
     return {
+        /** How many of the others to draw, the nearest ones. */
+        people: () => people,
         /** Call every frame, with the seconds since the last one. */
         next(dt: number): number {
+            if (dt <= 1) {
+                usual += (dt - usual) * Math.min(1, dt);
+                crawl = usual > CROWDED ? crawl + dt : 0;
+                // For the rest of the visit: people who come and go would be worse.
+                if (crawl > PATIENT) people = FEW;
+            }
             if (dt > 1) [skip, time, frames] = [Math.max(skip, SETTLE), 0, 0];
             else if (skip > 0) skip -= dt;
             else {
