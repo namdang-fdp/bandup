@@ -31,6 +31,7 @@ CREATE TABLE content.section (
   instructions      text,
   duration_seconds  int,
   content           jsonb,                      -- passage, transcript, đề bài
+  topic             text,                       -- chủ đề của phần (BAND-118), được phép trống; danh sách trong CHECK của V17
   created_at        timestamptz NOT NULL,
   updated_at        timestamptz NOT NULL
 );
