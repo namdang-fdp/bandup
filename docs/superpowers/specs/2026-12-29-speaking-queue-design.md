@@ -1,6 +1,6 @@
 # Hàng đợi phòng nói và vé nhanh
 
-**Chờ owner duyệt** · 29/12/2026 · chưa có số Kaneo, thêm vào khi có
+**Owner duyệt các quyết định ngày 29/12/2026** · chưa có số Kaneo, thêm vào khi có
 
 ## Mục đích
 
@@ -16,8 +16,7 @@ Phòng nói có 5 chỗ. Người thứ 6 hiện bị báo đầy rồi phải t
 - Hết ngân sách tháng thì báo thẳng, không cho xếp hàng.
 - Xếp theo thời gian chờ **cộng sẵn phút theo gói**. Vé nhanh làm luôn trong bản này.
 - Thi thử xếp hàng như mọi người, vì phần nói mở 24 giờ.
-
-**Còn chờ duyệt:** số vé và cách kiếm vé ở mục "Vé nhanh".
+- Số vé và cách kiếm vé ở mục "Vé nhanh".
 
 ## Phương án đã cân nhắc
 
@@ -65,7 +64,7 @@ Bấm vào phòng → tạo phiên (giữ lượt như hiện nay) → xin chỗ
 
 ## Dữ liệu
 
-`practice.speaking_queue`, migration kế tiếp còn trống của `practice` (BAND-117 dùng V13):
+`practice.speaking_queue`, migration kế tiếp còn trống của `practice` (V13 đã dùng cho BAND-117):
 
 | Cột | Ý nghĩa |
 |---|---|
@@ -171,6 +170,6 @@ Dùng lại cách giữ lượt của `billing`, không làm hệ thống mới:
 
 ## Giao việc
 
-Làm theo thứ tự, mỗi phần commit riêng: chuyển kết nối ra chỗ dùng chung → hàng đợi ở backend → ai-service và `BUSY` → màn hình → vé nhanh. Cập nhật `docs/architecture/database.md`, `deploy/README.md` (đoạn "What it costs" đang nói người thứ sáu bị báo quay lại sau), `openapi.json` và `schema.d.ts`.
+Làm theo thứ tự, mỗi phần commit riêng: chuyển kết nối ra chỗ dùng chung (**PR riêng, mở trước**, vì task hẻm nhiều người chờ nó) → hàng đợi ở backend → ai-service và `BUSY` → màn hình → vé nhanh. Cập nhật `docs/architecture/database.md`, `deploy/README.md` (đoạn "What it costs" đang nói người thứ sáu bị báo quay lại sau), `openapi.json` và `schema.d.ts`.
 
 Không cần khoá thật. Sau khi merge, owner thử bằng hai tài khoản với `SPEAKING_ROOMS` tạm hạ còn 1.
