@@ -39,6 +39,16 @@ public interface RoomRepository extends JpaRepository<Room, UUID> {
 
     @Query(
             """
+            SELECT r.id FROM Room r
+            WHERE r.status = OPEN
+              AND (r.hostId = :userId OR EXISTS (
+                SELECT 1 FROM RoomMember m
+                WHERE m.roomId = r.id AND m.userId = :userId AND m.leftAt IS NULL))
+            """)
+    List<UUID> findOpenOf(UUID userId);
+
+    @Query(
+            """
             SELECT r FROM Room r, RoomInvite i
             WHERE i.roomId = r.id AND i.userId = :userId AND i.expiresAt > :now
               AND r.status = OPEN AND r.hostId NOT IN :hidden
