@@ -19,7 +19,10 @@ public enum IdentityError implements ErrorCode {
     OWN_ACCOUNT(HttpStatus.CONFLICT, "Administrators cannot do this to themselves"),
     TARGET_IS_ADMIN(HttpStatus.CONFLICT, "Revoke the ADMIN role first"),
     EMAIL_MISMATCH(HttpStatus.CONFLICT, "The email is not this user's"),
-    NO_TWO_FACTOR(HttpStatus.CONFLICT, "This user has no two-factor to reset");
+    NO_TWO_FACTOR(HttpStatus.CONFLICT, "This user has no two-factor to reset"),
+    ERASURE_PENDING(HttpStatus.CONFLICT, "This account is about to be deleted"),
+    ERASURE_STARTED(HttpStatus.CONFLICT, "The deletion has started"),
+    ERASURE_NOT_FAILED(HttpStatus.CONFLICT, "Only a deletion that stopped can be run again");
 
     private final HttpStatus status;
     private final String message;
