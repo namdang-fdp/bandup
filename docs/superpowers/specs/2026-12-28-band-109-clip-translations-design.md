@@ -1,6 +1,6 @@
 # BAND-109: Bài nghe không còn thiếu bản dịch
 
-**Chờ owner duyệt** · 28/12/2026 · Kaneo BAND-109 · **Code sau khi BAND-108 đã merge**, vì cùng sửa `clips.py`
+**Owner đã duyệt ngày 28/12/2026** (phương án A) · Kaneo BAND-109 · Code sau khi BAND-108 đã merge, vì cùng sửa `clips.py`
 
 ## Vấn đề
 
@@ -32,7 +32,7 @@ Riêng bài VOA "Up for Grabs" đủ bản dịch nhưng không có mốc giờ 
 | B | Giữ như cũ, thêm một job dịch bù | Hai đường cùng làm một việc |
 | C | Chỉ tăng hạn 540 giây | Bên dịch lỗi thì vẫn thiếu, bài cũ không được sửa |
 
-Owner chưa chọn, đây là đề xuất.
+Owner đã duyệt phương án A ngày 28/12/2026.
 
 ## Thiết kế
 
