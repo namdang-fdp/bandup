@@ -153,6 +153,7 @@ bandup:
       lost: PT1M
       stays-kept: P7D
       sweep: PT10S
+      tick: PT0.2S
   video:
     cloudflare: # Without the app's two values rooms work without calls.
       base-url: https://rtc.live.cloudflare.com/v1

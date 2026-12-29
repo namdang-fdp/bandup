@@ -1,10 +1,12 @@
 package com.bandup.modules.room.service.impl;
 
 import com.bandup.infrastructure.realtime.RealtimeChannel;
+import com.bandup.modules.room.dto.request.WalkRequest;
 import com.bandup.modules.room.enumType.RoomKind;
 import com.bandup.modules.room.policy.RoomSwitchPolicy;
 import com.bandup.modules.room.repository.RoomMemberRepository;
 import com.bandup.modules.room.service.AlleyService;
+import com.bandup.modules.room.service.AlleyWalkService;
 
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
@@ -12,7 +14,9 @@ import lombok.experimental.FieldDefaults;
 
 import org.springframework.stereotype.Service;
 
+import tools.jackson.core.JacksonException;
 import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 
 import java.util.Set;
 import java.util.UUID;
@@ -25,6 +29,8 @@ public class AlleyChannelServiceImpl implements RealtimeChannel {
     RoomSwitchPolicy switches;
     RoomMemberRepository members;
     AlleyService alleys;
+    AlleyWalkService walks;
+    ObjectMapper mapper;
 
     @Override
     public String name() {
@@ -42,7 +48,33 @@ public class AlleyChannelServiceImpl implements RealtimeChannel {
     }
 
     @Override
-    public void received(UUID userId, UUID id, String type, JsonNode frame) {}
+    public void received(UUID userId, UUID id, String type, JsonNode frame) {
+        switch (type) {
+            case "look" -> walks.look(userId, id);
+            case "move" -> {
+                if (!alleys.holds(userId, visit(frame))) return;
+                var to = walk(frame);
+                if (to != null) walks.move(userId, id, to);
+            }
+            default -> {}
+        }
+    }
+
+    private static UUID visit(JsonNode frame) {
+        try {
+            return UUID.fromString(frame.path("visitId").asString(""));
+        } catch (IllegalArgumentException e) {
+            return null;
+        }
+    }
+
+    private WalkRequest walk(JsonNode frame) {
+        try {
+            return mapper.treeToValue(frame, WalkRequest.class);
+        } catch (JacksonException e) {
+            return null;
+        }
+    }
 
     @Override
     public void alive(UUID userId, Set<UUID> ids, boolean active) {}

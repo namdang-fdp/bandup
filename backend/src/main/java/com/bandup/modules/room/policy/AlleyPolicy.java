@@ -20,10 +20,16 @@ import java.util.UUID;
  *     the page never connected
  * @param staysKept how long it is known who was in an alley
  * @param sweep how often those two are looked for
+ * @param tick how often an alley hears who moved
  */
 @ConfigurationProperties("bandup.room.alley")
 public record AlleyPolicy(
-        int people, Duration empty, Duration lost, Duration staysKept, Duration sweep) {
+        int people,
+        Duration empty,
+        Duration lost,
+        Duration staysKept,
+        Duration sweep,
+        Duration tick) {
     /** An open alley and who is in it. */
     public record Alley(UUID id, Set<UUID> people) {}
 

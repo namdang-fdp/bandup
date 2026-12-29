@@ -21,6 +21,7 @@ import com.bandup.modules.room.repository.RoomBanRepository;
 import com.bandup.modules.room.repository.RoomMemberRepository;
 import com.bandup.modules.room.repository.RoomRepository;
 import com.bandup.modules.room.service.AlleyService;
+import com.bandup.modules.room.service.AlleyWalkService;
 import com.bandup.modules.room.service.CallExitService;
 import com.bandup.modules.room.service.RoomLiveService;
 
@@ -55,6 +56,7 @@ public class AlleyServiceImpl implements AlleyService {
     RoomBanRepository bans;
     CallExitService calls;
     RoomLiveService live;
+    AlleyWalkService walks;
     CommunityApi community;
     RoomSwitchPolicy switches;
     AlleyPolicy policy;
@@ -185,6 +187,7 @@ public class AlleyServiceImpl implements AlleyService {
         members.saveAndFlush(stay);
         rooms.touch(List.of(stay.getRoomId()), now);
         visits.remove(stay.getUserId());
+        walks.leave(stay.getUserId(), stay.getRoomId());
         calls.leave(stay.getRoomId(), stay.getUserId(), CallEnd.REMOVED);
         live.remove(stay.getRoomId(), stay.getUserId(), reason);
         live.changed(stay.getRoomId(), RoomPart.PEOPLE);

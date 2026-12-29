@@ -3,6 +3,7 @@ package com.bandup.modules.room.job;
 import com.bandup.infrastructure.realtime.RealtimeScheduler;
 import com.bandup.modules.room.policy.AlleyPolicy;
 import com.bandup.modules.room.service.AlleyService;
+import com.bandup.modules.room.service.AlleyWalkService;
 
 import jakarta.annotation.PostConstruct;
 
@@ -21,10 +22,12 @@ import java.time.Instant;
 public class AlleyClockJob {
     RealtimeScheduler scheduler;
     AlleyService alleys;
+    AlleyWalkService walks;
     AlleyPolicy policy;
 
     @PostConstruct
     void start() {
         scheduler.every(policy.sweep(), () -> alleys.sweep(Instant.now()));
+        scheduler.every(policy.tick(), walks::tick);
     }
 }
