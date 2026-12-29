@@ -10680,7 +10680,7 @@
     "/api/v1/billing/me" : {
       "get" : {
         "description" : "The plan, when it ends, and what is left of every AI feature in it.",
-        "operationId" : "mine_1",
+        "operationId" : "mine_2",
         "responses" : {
           "200" : {
             "content" : {
@@ -19902,7 +19902,7 @@
     "/api/v1/my/tests/{testId}/source" : {
       "get" : {
         "description" : "Both lists are empty for a test AI did not import. The text goes once the test is published. Needs content:write.",
-        "operationId" : "mine",
+        "operationId" : "mine_1",
         "parameters" : [ {
           "in" : "path",
           "name" : "testId",
@@ -26770,6 +26770,46 @@
         "tags" : [ "Speaking examiners" ]
       }
     },
+    "/api/v1/speaking/queue" : {
+      "get" : {
+        "description" : "No data when I do not wait for a place. Changes also come over the WebSocket /socket.",
+        "operationId" : "mine",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseSpeakingQueueResponse"
+                }
+              }
+            },
+            "description" : "My turn, or no data"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseSpeakingQueueResponse"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseSpeakingQueueResponse"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
+          }
+        },
+        "summary" : "Read my turn",
+        "tags" : [ "Speaking room" ]
+      }
+    },
     "/api/v1/speaking/sessions" : {
       "get" : {
         "description" : "Newest first, without those of mock exams. meta holds page, size, total.",
@@ -27002,7 +27042,7 @@
     },
     "/api/v1/speaking/sessions/{sessionId}/cancel" : {
       "post" : {
-        "description" : "Gives the use back. Changes nothing once the room was entered. Needs Origin and X-XSRF-TOKEN.",
+        "description" : "Leaves the queue, and gives the use and the fast pass back. Changes nothing once the room was entered. Needs Origin and X-XSRF-TOKEN.",
         "operationId" : "cancel",
         "parameters" : [ {
           "in" : "path",
@@ -27110,6 +27150,95 @@
         "tags" : [ "Speaking room" ]
       }
     },
+    "/api/v1/speaking/sessions/{sessionId}/queue" : {
+      "post" : {
+        "description" : "CALLED at once when a place is free and nobody waits. Otherwise WAITING, and the learner is told over the WebSocket /socket. Again keeps the turn, and usePass adds a fast pass. The pass comes back unless the learner gets into the room. Needs Origin and X-XSRF-TOKEN.",
+        "operationId" : "queue",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "sessionId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/JoinQueueRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseSpeakingQueueResponse"
+                }
+              }
+            },
+            "description" : "My turn"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseSpeakingQueueResponse"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "404" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseSpeakingQueueResponse"
+                }
+              }
+            },
+            "description" : "Unknown, or not mine"
+          },
+          "409" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseSpeakingQueueResponse"
+                }
+              }
+            },
+            "description" : "SESSION_OVER, SPEAKING_RUNNING or QUOTA_EXCEEDED"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseSpeakingQueueResponse"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED"
+          },
+          "503" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseSpeakingQueueResponse"
+                }
+              }
+            },
+            "description" : "SPEAKING_UNAVAILABLE"
+          }
+        },
+        "summary" : "Ask for a place in the room",
+        "tags" : [ "Speaking room" ]
+      }
+    },
     "/api/v1/speaking/sessions/{sessionId}/recordings" : {
       "delete" : {
         "description" : "The words and the scores stay. Recordings are deleted after 30 days in any case. Needs Origin and X-XSRF-TOKEN.",
@@ -27149,7 +27278,7 @@
     },
     "/api/v1/speaking/sessions/{sessionId}/ticket" : {
       "post" : {
-        "description" : "Works once, for 30 seconds. Coming back after a lost connection needs a new one. Needs Origin and X-XSRF-TOKEN.",
+        "description" : "Works once, for 30 seconds. Only for a learner the queue has called. Coming back after a lost connection needs a new one. Needs Origin and X-XSRF-TOKEN.",
         "operationId" : "ticket",
         "parameters" : [ {
           "in" : "path",
@@ -27199,7 +27328,7 @@
                 }
               }
             },
-            "description" : "SESSION_OVER"
+            "description" : "SESSION_OVER or NOT_YOUR_TURN"
           },
           "429" : {
             "content" : {
@@ -31579,6 +31708,21 @@
           }
         }
       },
+      "ApiResponseSpeakingQueueResponse" : {
+        "type" : "object",
+        "properties" : {
+          "data" : {
+            "$ref" : "#/components/schemas/SpeakingQueueResponse"
+          },
+          "error" : {
+            "$ref" : "#/components/schemas/ApiError"
+          },
+          "meta" : { },
+          "success" : {
+            "type" : "boolean"
+          }
+        }
+      },
       "ApiResponseSpeakingSessionResponse" : {
         "type" : "object",
         "properties" : {
@@ -34821,6 +34965,15 @@
           }
         },
         "required" : [ "failed", "running", "succeeded", "waiting" ]
+      },
+      "JoinQueueRequest" : {
+        "type" : "object",
+        "properties" : {
+          "usePass" : {
+            "type" : "boolean",
+            "description" : "Uses a fast pass, if the learner really has to wait. Again while waiting adds one, and at most one counts."
+          }
+        }
       },
       "JoinRoomRequest" : {
         "type" : "object",
@@ -39738,6 +39891,60 @@
           }
         },
         "required" : [ "fillers", "longPauses", "weakWords", "words", "wordsPerMinute" ]
+      },
+      "SpeakingQueueResponse" : {
+        "type" : "object",
+        "description" : "My turn in the queue of the speaking room",
+        "properties" : {
+          "calledUntil" : {
+            "type" : [ "string", "null" ],
+            "format" : "date-time",
+            "description" : "When the place goes to somebody else"
+          },
+          "examId" : {
+            "type" : [ "string", "null" ],
+            "format" : "uuid",
+            "description" : "The mock exam that this session belongs to"
+          },
+          "headStartMinutes" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "What the plan and the pass are worth"
+          },
+          "minutes" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Rough wait: 1, or a multiple of 5. 0 when called"
+          },
+          "missed" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "How often a call went unanswered. The second time ends the session"
+          },
+          "passUsed" : {
+            "type" : "boolean"
+          },
+          "passesLeft" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Fast passes the learner can still use"
+          },
+          "place" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "1 is next. 0 when called"
+          },
+          "sessionId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "state" : {
+            "type" : "string",
+            "description" : "CALLED: a place is kept, ask for a ticket",
+            "enum" : [ "WAITING", "CALLED" ]
+          }
+        },
+        "required" : [ "calledUntil", "examId", "headStartMinutes", "minutes", "missed", "passUsed", "passesLeft", "place", "sessionId", "state" ]
       },
       "SpeakingSessionResponse" : {
         "type" : "object",

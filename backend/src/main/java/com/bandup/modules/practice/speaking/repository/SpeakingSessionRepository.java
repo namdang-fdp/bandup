@@ -38,11 +38,22 @@ public interface SpeakingSessionRepository extends JpaRepository<SpeakingSession
     Page<SpeakingSession> findByUserIdAndAttemptSectionIdIsNullOrderByIdDesc(
             UUID userId, Pageable page);
 
-    /** Created but never entered, or live for longer than any session may be. */
+    boolean existsByIdAndUserId(UUID id, UUID userId);
+
+    long countByStatus(SpeakingStatus status);
+
+    List<SpeakingSession> findByStatus(SpeakingStatus status);
+
+    /**
+     * Created but never entered and not waiting for a place, or live for longer than any session
+     * may be.
+     */
     @Query(
             """
             SELECT s.id FROM SpeakingSession s
             WHERE s.status = CREATED AND s.createdAt < :created
+                AND NOT EXISTS (
+                  SELECT 1 FROM SpeakingQueueEntry q WHERE q.sessionId = s.id)
                OR s.status = LIVE AND s.startedAt < :started
             """)
     List<UUID> findForgotten(Instant created, Instant started);

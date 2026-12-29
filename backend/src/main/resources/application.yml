@@ -109,6 +109,22 @@ bandup:
     silence: PT70S
     grace: PT30S
     recheck: PT60S
+  speaking:
+    queue:
+      rooms: ${SPEAKING_ROOMS:5} # ai-service opens as many and has to be given the same number.
+      tick: PT1S
+      called: PT60S
+      absent: PT3M
+      rest: PT10S
+      exam-soon: PT30M
+      session: PT8M
+      trial: PT4M
+      pass: PT8M
+      head-start: # By plan. Free has none.
+        PRO_LITE: PT4M
+        PRO: PT8M
+        PRO_MAX: PT12M
+        PRO_LIFETIME: PT12M
   room:
     keep-interval: PT5M
     hosted: 5
