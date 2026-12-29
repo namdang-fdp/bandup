@@ -6839,6 +6839,8 @@ export interface components {
             nameOnly: boolean;
         };
         AlleyPersonResponse: {
+            /** @description The reader may show more than the name. False for everybody else, and while their own page is hidden */
+            canChoose: boolean;
             displayName: string;
             /** @description BRONZE, SILVER or GOLD; null outside the league */
             division: string | null;

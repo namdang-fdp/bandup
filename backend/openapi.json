@@ -29752,6 +29752,10 @@
       "AlleyPersonResponse" : {
         "type" : "object",
         "properties" : {
+          "canChoose" : {
+            "type" : "boolean",
+            "description" : "The reader may show more than the name. False for everybody else, and while their own page is hidden"
+          },
           "displayName" : {
             "type" : "string"
           },
@@ -29791,7 +29795,7 @@
             "format" : "uuid"
           }
         },
-        "required" : [ "displayName", "division", "friend", "handle", "me", "muted", "nameOnly", "planCode", "streak", "userId" ]
+        "required" : [ "canChoose", "displayName", "division", "friend", "handle", "me", "muted", "nameOnly", "planCode", "streak", "userId" ]
       },
       "AlleyVisitResponse" : {
         "type" : "object",

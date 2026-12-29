@@ -71,6 +71,9 @@ class AlleyPeopleTest extends AlleyTestBase {
         assertThat(sign.path("friend").asBoolean()).isTrue();
         assertThat(sign.path("nameOnly").asBoolean()).isFalse();
         assertThat(sign("binh", alley, "binh").path("me").asBoolean()).isTrue();
+        assertThat(sign("binh", alley, "binh").path("canChoose").asBoolean()).isTrue();
+        assertThat(sign.path("canChoose").asBoolean()).as("not for others").isFalse();
+        assertThat(sign("an", alley, "an").path("canChoose").asBoolean()).as("hidden").isFalse();
     }
 
     @Test

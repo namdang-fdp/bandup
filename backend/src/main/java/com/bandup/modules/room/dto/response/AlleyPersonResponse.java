@@ -30,4 +30,8 @@ public record AlleyPersonResponse(
                         types = {"string", "null"})
                 String planCode,
         boolean friend,
-        @Schema(description = "The reader does not want to hear them") boolean muted) {}
+        @Schema(description = "The reader does not want to hear them") boolean muted,
+        @Schema(
+                        description =
+                                "The reader may show more than the name. False for everybody else, and while their own page is hidden")
+                boolean canChoose) {}

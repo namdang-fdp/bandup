@@ -175,7 +175,8 @@ public class AlleyServiceImpl implements AlleyService {
                             less ? null : standing.division(),
                             plans.get(id),
                             friends.contains(id),
-                            muted.contains(id));
+                            muted.contains(id),
+                            id.equals(actorId) && cards.get(id).visible());
                 })
                 .toList();
     }
