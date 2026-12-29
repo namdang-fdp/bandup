@@ -3139,7 +3139,7 @@
                 ],
                 "after": [
                     "Deleted: your profile, ways to sign in, attempts, voice recordings, decks, the tests you published, articles, comments, messages, the study rooms you own and all your files. Other people who took your tests keep their scores and their answers. Decks other people copied are theirs.",
-                    "Kept, without your name or email: purchases (plan, amount, order code, transaction code, old account number) to check payments; the hash of a Google account that got free AI uses; totals that belong to nobody; and the account number with the day of deletion for 100 days, so that we delete your data again if we ever have to restore a backup."
+                    "Kept, without your name or email: purchases (plan, amount, order code, transaction code, old account number) to check payments; the hash of a Google account that got free AI uses; the administrators’ log, with only the old account number; the security log, AI costs, review steps and closed reports, which no longer say it was you; totals that belong to nobody; and the account number with the day of deletion for 100 days, so that we delete your data again if we ever have to restore a backup."
                 ]
             },
             {
