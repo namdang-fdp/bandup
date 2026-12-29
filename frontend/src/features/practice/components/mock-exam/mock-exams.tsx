@@ -14,7 +14,7 @@ import { Card } from '@/components/ui/card';
 import { Workspace } from '@/components/workspace';
 import { useAccount } from '@/lib/auth/use-account';
 import { useTests } from '../../hooks/use-attempts';
-import { TestCard } from '../practice';
+import { TestCard } from '../test-card';
 import { RunningExam } from './running-exam';
 
 /** Fills rows of two and of three. */
