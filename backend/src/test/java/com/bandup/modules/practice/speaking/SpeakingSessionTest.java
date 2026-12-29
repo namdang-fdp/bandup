@@ -322,7 +322,7 @@ class SpeakingSessionTest extends SpeakingTestBase {
     }
 
     @Test
-    void aFreeLearnerTriesOnePartOnce() {
+    void aFreeLearnerTriesOnePartTwice() {
         String testId = published(vstepSpeaking());
         var parts = parts(testId, "SPEAKING");
         assertThat(begin("guest", testId, "EXAM", null).error()).isEqualTo("TRIAL_ONE_PART");
@@ -341,6 +341,10 @@ class SpeakingSessionTest extends SpeakingTestBase {
         entered(exchangeable("guest", id));
         said(id, 2, "yes");
         end(id, "COMPLETED");
+        String second = id(begin("guest", testId, "EXAM", parts.subList(0, 1)).data());
+        entered(exchangeable("guest", second));
+        said(second, 2, "yes");
+        end(second, "COMPLETED");
         assertThat(begin("guest", testId, "EXAM", parts.subList(0, 1)).error())
                 .isEqualTo("QUOTA_EXCEEDED");
     }

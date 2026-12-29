@@ -18,7 +18,7 @@ public interface BillingApi {
     /** One session of up to 15 minutes. The caller ends it in time. */
     String SPEAKING_LIVE = "AI_SPEAKING_LIVE";
 
-    /** One part of up to 4 minutes, once per account. */
+    /** One part of up to 4 minutes, for the free plan. It never renews. */
     String SPEAKING_TRIAL = "AI_SPEAKING_TRIAL";
 
     /** One test read from files by AI, whatever the number of pages. */
@@ -31,7 +31,7 @@ public interface BillingApi {
 
     /**
      * Throws FEATURE_LOCKED, FREE_AI_NOT_CLAIMED, QUOTA_EXCEEDED or FREE_AI_SOLD_OUT when the user
-     * may not. Uses of the plan go first, then those an administrator gave. A use that is never
+     * may not. Uses of the plan go first, then those that were given or earned. A use that is never
      * committed or released comes back after 48 hours.
      */
     void hold(UUID requestId, UUID userId, String feature);
@@ -43,12 +43,16 @@ public interface BillingApi {
     void release(UUID requestId);
 
     /**
-     * Gives uses that the user earned. Calls for one user must not run at the same time.
+     * Gives uses that the user earned. Calls for one user must not run at the same time. Speaking
+     * trials only go to users of the free plan who have claimed its AI uses.
      *
      * @param source what they were earned with. The same one gives nothing a second time
      * @return false when it was given before, or when the user has as many as anybody may keep
      */
     boolean grant(UUID userId, String feature, int uses, String source);
+
+    /** Whether one more use for this would be given now. */
+    boolean mayEarn(UUID userId, String feature, String source);
 
     /** The plan of each of them. Whoever has none is left out. */
     Map<UUID, String> plans(Collection<UUID> userIds);

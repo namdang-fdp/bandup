@@ -4,6 +4,7 @@ import com.bandup.common.exception.ApiException;
 import com.bandup.common.exception.CommonError;
 import com.bandup.infrastructure.auth.BetterAuthAdapter;
 import com.bandup.modules.billing.dto.response.MyPlanResponse;
+import com.bandup.modules.billing.event.FreeAiClaimedEvent;
 import com.bandup.modules.billing.exception.BillingError;
 import com.bandup.modules.billing.repository.FreeAiClaimRepository;
 import com.bandup.modules.billing.service.FreeAiService;
@@ -14,6 +15,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import lombok.extern.slf4j.Slf4j;
 
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.support.TransactionTemplate;
 
@@ -29,6 +31,7 @@ public class FreeAiServiceImpl implements FreeAiService {
     FreeAiClaimRepository claims;
     SubscriptionService subscriptions;
     TransactionTemplate transaction;
+    ApplicationEventPublisher events;
 
     // Not @Transactional: the HTTP call must not hold a DB connection.
     @Override
@@ -37,8 +40,11 @@ public class FreeAiServiceImpl implements FreeAiService {
             String google = googleAccount(session);
             if (google == null) throw new ApiException(BillingError.GOOGLE_REQUIRED, null);
             Integer added =
-                    transaction.execute(
-                            status -> claims.insertIfAbsent(userId, google, Instant.now()));
+                    transaction.execute(status -> {
+                        int rows = claims.insertIfAbsent(userId, google, Instant.now());
+                        if (rows > 0) events.publishEvent(new FreeAiClaimedEvent(userId));
+                        return rows;
+                    });
             // Nothing added is fine when a parallel click of the same user won.
             if (added == 0 && !claims.existsById(userId))
                 throw new ApiException(BillingError.FREE_AI_TAKEN, null);
