@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
+import { QueueLive } from '@/features/speaking/queue/queue-live';
 import { Town } from '@/features/town/components/town';
 import { hasSessionCookie } from '@/lib/auth/session';
 
@@ -10,5 +11,11 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function Page() {
-    return <Town signedIn={await hasSessionCookie()} />;
+    const signedIn = await hasSessionCookie();
+    return (
+        <>
+            <Town signedIn={signedIn} />
+            {signedIn && <QueueLive />}
+        </>
+    );
 }

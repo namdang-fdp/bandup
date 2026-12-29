@@ -3,7 +3,7 @@ import { useSyncExternalStore, type ReactNode } from 'react';
 import type { TownState } from '../engine/town';
 import { usePeople } from '../hooks/use-people';
 import type { Crowd } from '../live/crowd';
-import { ME, placePins, type Pins } from '../live/pins';
+import { BOARD, ME, placePins, type Pins } from '../live/pins';
 import type { Saying, Sayings } from '../live/sayings';
 import { Bubble } from './bubble';
 import { Tag, usePersonDialogs } from './person';
@@ -25,6 +25,8 @@ type TagsProps = {
     sayings: Sayings;
     /** Who talks right now. */
     speaking?: readonly string[];
+    /** What hangs over the well. */
+    board?: ReactNode;
 };
 
 /** A sign over everybody's head. Pressing it says what you can do about them. */
@@ -35,6 +37,7 @@ export function Tags({
     pins,
     sayings,
     speaking = [],
+    board,
 }: TagsProps) {
     const said = useSyncExternalStore(
         sayings.subscribe,
@@ -63,6 +66,11 @@ export function Tags({
                         />
                     </Pin>
                 ))}
+            {board && (
+                <Pin id={BOARD} pins={pins}>
+                    {board}
+                </Pin>
+            )}
             {mine && <Pin id={ME} pins={pins} said={mine} />}
             {dialogs}
         </div>

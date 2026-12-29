@@ -83,26 +83,36 @@ export function Tag({
     const t = useTranslations('town.sign');
     const { displayName: name, streak, division, planCode } = person;
     const plan = planCode && planNames[planCode];
+    const { speaking, place } = person;
     return (
         <DropdownMenu>
             <DropdownMenuTrigger
                 id={menuId(person.userId)}
                 aria-label={t('actions', { name })}
-                className={`${plate} pointer-events-auto flex max-w-60 cursor-pointer items-baseline gap-2 bg-[#fff4e6] px-2.5 pt-1.5 pb-1 text-[15px] outline-offset-2 outline-[#ba4374] focus-visible:outline-3 ${plan ? `border-3 ${borders[planCode]}` : ''}`}
+                className={`${plate} pointer-events-auto grid max-w-60 cursor-pointer gap-0.5 bg-[#fff4e6] px-2.5 pt-1.5 pb-1 text-[15px] outline-offset-2 outline-[#ba4374] focus-visible:outline-3 ${plan ? `border-3 ${borders[planCode]}` : ''}`}
             >
-                {speaks && <Wave label={t('speaks')} />}
-                <span className="truncate leading-normal">{name}</span>
-                <span className="flex shrink-0 gap-2 text-[13px] font-semibold group-data-far:hidden empty:hidden">
-                    {!!streak && (
-                        <span title={t('streak', { count: streak })}>
-                            🔥{streak}
-                        </span>
-                    )}
-                    {division && (
-                        <span>{t(`division.${division as 'BRONZE'}`)}</span>
-                    )}
-                    {plan && <span>{plan}</span>}
+                <span className="flex items-baseline gap-2">
+                    {speaks && <Wave label={t('speaks')} />}
+                    <span className="truncate leading-normal">{name}</span>
+                    <span className="flex shrink-0 gap-2 text-[13px] font-semibold group-data-far:hidden empty:hidden">
+                        {!!streak && (
+                            <span title={t('streak', { count: streak })}>
+                                🔥{streak}
+                            </span>
+                        )}
+                        {division && (
+                            <span>{t(`division.${division as 'BRONZE'}`)}</span>
+                        )}
+                        {plan && <span>{plan}</span>}
+                    </span>
                 </span>
+                {speaking && (
+                    <span
+                        className={`text-left text-[13px] leading-normal font-semibold group-data-far:hidden ${speaking === 'CALLED' ? 'text-[#a3305e]' : ''}`}
+                    >
+                        {t(`speaking.${speaking}`, { place: place ?? 0 })}
+                    </span>
+                )}
             </DropdownMenuTrigger>
             <PersonMenu alleyId={alleyId} person={person} onAsk={onAsk} />
         </DropdownMenu>

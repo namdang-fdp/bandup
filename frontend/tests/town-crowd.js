@@ -47,6 +47,8 @@
                 streak: i % 4 === 3 ? null : i * 4,
                 division: [null, 'GOLD', 'SILVER', null][i % 4],
                 planCode: [null, 'PRO', 'PRO_MAX', null][i % 4],
+                speaking: ['CALLED', 'WAITING', 'DONE', 'WAITING'][i] ?? null,
+                place: i === 1 || i === 3 ? i + 1 : null,
                 friend: false,
                 muted: false,
                 canChoose: false,

@@ -63,6 +63,8 @@ const person = (userId: string, displayName: string) => ({
     friend: false,
     muted: false,
     canChoose: true,
+    speaking: null,
+    place: null,
 });
 const at = (id: string, x: number, z: number) => ({
     id,
@@ -162,6 +164,20 @@ it('offers the same about people as a sign does', async () => {
             ({ textContent }) => textContent,
         ),
     ).toEqual(['Kết bạn', 'Tắt tiếng người này', 'Chặn', 'Báo cáo']);
+});
+
+it('shows the board only while somebody waits', async () => {
+    await sit();
+    expect(text()).not.toContain('Phòng nói gọi tên');
+    api.getPeople.mockResolvedValue([
+        person('me', 'Tôi'),
+        { ...person('lan', 'Lan'), speaking: 'CALLED' },
+    ]);
+    await hear({ type: 'changed', topic, part: 'PEOPLE' });
+    await later(20);
+    expect(text()).toContain('Mời Lan vào phòng!');
+    await click('👏 Cổ vũ');
+    expect(line.sent.at(-1)).toMatchObject({ gesture: 'CLAP' });
 });
 
 it('tells who was reported why they cannot write', async () => {

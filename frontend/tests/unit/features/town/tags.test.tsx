@@ -50,6 +50,8 @@ const lan: AlleyPerson = {
     streak: 12,
     division: 'GOLD',
     planCode: 'PRO',
+    speaking: null,
+    place: null,
     friend: false,
     muted: false,
     canChoose: false,
@@ -225,4 +227,14 @@ it('shows words over the head of who said them, yours too', async () => {
     ).toBe('Thả tim');
     await act(async () => sayings.clear());
     expect(pins.has('me')).toBe(false);
+});
+
+it('says who waits for the speaking room, is called, or came out', async () => {
+    api.getPeople.mockResolvedValue([
+        { ...lan, speaking: 'WAITING', place: 2 },
+        { ...shy, nameOnly: false, speaking: 'CALLED' },
+    ]);
+    await signs();
+    expect(pins.get('lan')!.textContent).toContain('Chờ phòng nói · thứ 2');
+    expect(pins.get('shy')!.textContent).toContain('Tới lượt');
 });

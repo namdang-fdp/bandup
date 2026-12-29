@@ -10,6 +10,7 @@ import { useStroll, type StrollView } from '../hooks/use-stroll';
 import type { AlleyVisit } from '../live/api';
 import type { Saying } from '../live/sayings';
 import type { Ears } from '../live/voice';
+import { Board } from './board';
 import { Bubble } from './bubble';
 import { Messages, Write } from './chat';
 import { Company } from './company';
@@ -46,7 +47,7 @@ export function Bench({ fallback }: { fallback: ReactNode }) {
     // The alley is closed to them, so there is only the scene they cannot see.
     if (state === 'alone') return fallback;
     return (
-        <div className="mx-auto flex h-full max-w-2xl flex-col gap-3 p-4">
+        <div className="mx-auto flex h-full max-w-2xl flex-col gap-3 overflow-y-auto p-4 [body:has([data-queue-bar])_&]:pb-20">
             <header className="flex flex-wrap items-center gap-x-4 gap-y-2.5">
                 <Link href="/" className={`${button} bg-[#fff4e6]`}>
                     {t('leave')}
@@ -73,6 +74,11 @@ function Inside({ stroll, visit }: InsideProps) {
             <p className="text-[15px] leading-normal font-medium">
                 {t('text')}
             </p>
+            <Board
+                flat
+                alleyId={visit.id}
+                onCheer={() => stroll.show('CLAP')}
+            />
             <People stroll={stroll} visit={visit} speaking={speaking} />
             <Messages
                 alleyId={visit.id}

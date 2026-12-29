@@ -7,11 +7,13 @@ import type { Offer } from '../engine/player';
 import { createTown, type TownState } from '../engine/town';
 import type { Talk } from '../engine/visit';
 import { useDoor } from '../hooks/use-door';
+import { useFreeMouse } from '../hooks/use-free-mouse';
 import { useMood } from '../hooks/use-mood';
 import { useStroll } from '../hooks/use-stroll';
 import type { Pins } from '../live/pins';
 import { alley } from '../maps/alley';
 import { cafe } from '../maps/cafe';
+import { Board } from './board';
 import { Chat } from './chat';
 import { Company } from './company';
 import { Gestures } from './gestures';
@@ -42,6 +44,12 @@ function Ink({ town, share, onShare }: InkProps) {
         const next = town.quality.next(dt);
         if (next !== share) onShare(next);
     }, 1);
+    return null;
+}
+
+/** Only asks for the turn of who is signed in. */
+function Called() {
+    useFreeMouse();
     return null;
 }
 
@@ -132,10 +140,17 @@ export function Scene({ signedIn = false }: SceneProps) {
                     pins={pins}
                     sayings={stroll.sayings}
                     speaking={speaking}
+                    board={
+                        <Board
+                            alleyId={stroll.visit.id}
+                            onCheer={() => stroll.show('CLAP')}
+                        />
+                    }
                 />
             )}
             {stroll.state === 'inside' && stroll.visit && (
                 <>
+                    <Called />
                     <Chat
                         alleyId={stroll.visit.id}
                         me={stroll.visit.userId}
