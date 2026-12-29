@@ -5,7 +5,7 @@ import { useTranslations } from 'next-intl';
 import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useRef } from 'react';
 import { planKey } from '@/lib/billing/use-my-plan';
-import { isAdmin, useAccount } from '@/lib/auth/use-account';
+import { isAdmin, useOpenAccount } from '@/lib/auth/use-account';
 import { useLiveConnection } from '@/lib/live/live';
 import type { Frame } from '@/lib/live/live-socket';
 import { getSession, type Turn } from '../api/speaking';
@@ -29,8 +29,9 @@ const isTest = (path: string) => /^\/(attempts|mock-exams)\/[^/]+$/.test(path);
  * calls them when it is their turn.
  */
 export function QueueLive() {
-    const { session } = useAccount();
-    return isAdmin(session) ? null : <Queue />;
+    // The alley has nothing around it that knows who is there.
+    const account = useOpenAccount();
+    return isAdmin(account?.session) ? null : <Queue />;
 }
 
 function Queue() {
