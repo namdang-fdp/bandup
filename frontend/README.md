@@ -164,6 +164,15 @@ http://localhost:3000/alley.
   `townProbe.frames()`, `townProbe.left()`, `townProbe.go(seconds, ...codes)` or
   `townProbe.turn(degrees)`. `townProbe.slow(8)` draws everything eight times, to pretend the
   graphics card is weak. Measure the production build, on an idle computer.
+- `live/` walks the alley with others: `stroll.ts` enters, leaves and tells where you are,
+  `crowd.ts` keeps where the others are and is read every frame, 250 ms late. Neither renders
+  the page. Only who is there does.
+- Everybody else is drawn by `components/others.tsx` with at most 1,800 triangles; the test counts
+  the whole alley with eleven of them, which stays under 172,000. Below 30 fps only the nearest
+  six are drawn.
+- `tests/town-crowd.js` fills the alley with people who walk about, without a server. Load it
+  before the page like the probe, with the cookie `bandup.session_token=any`, and open
+  `/alley?crowd=11`.
 
 ## The privacy policy
 
