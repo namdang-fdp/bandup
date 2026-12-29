@@ -226,6 +226,13 @@ public class OrderServiceImpl implements OrderService {
         order.setStatus(OrderStatus.PAID);
         order.setPaidAt(Instant.now());
         order.setProblem(null);
+        if (order.isBuyerErased()) {
+            // The money arrived, but there is nobody left to give a plan to.
+            log.error("Order {} was paid after its account was deleted; pay it back", orderId);
+            order.setProblem(PaymentProblem.BUYER_ERASED);
+            events.publishEvent(new PaymentProblemEvent(orderId, order.getOrderCode()));
+            return;
+        }
         subscriptions.pay(order);
         log.info("Order {} was paid", orderId);
     }
