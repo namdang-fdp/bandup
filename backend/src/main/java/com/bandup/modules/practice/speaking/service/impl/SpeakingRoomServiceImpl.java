@@ -163,7 +163,9 @@ public class SpeakingRoomServiceImpl implements SpeakingRoomService {
     @Transactional
     public void moveQueue(Instant now) {
         for (UUID id : queue.advance(now))
-            close(sessions.findLockedById(id).orElseThrow(), EndReason.EXPIRED, null);
+            sessions.findLockedById(id)
+                    .filter(session -> session.getStatus().open())
+                    .ifPresent(session -> close(session, EndReason.EXPIRED, null));
     }
 
     private void close(SpeakingSession session, EndReason reason, Integer seconds) {
