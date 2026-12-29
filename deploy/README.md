@@ -35,6 +35,12 @@ This needs an age private key that matches `.sops.yaml`. Commit the file and ope
 
 **Before its first start on a new server,** create its role and schema once as the database administrator, see [the role of the AI service](#the-role-of-the-ai-service).
 
+**Keys it needs for speech.** It does not start without them, and `check.sh` says which are missing.
+
+1. In AWS, make an IAM user without console access, with one inline policy that allows only `transcribe:TranscribeAudio` on `*`. Its access key is `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY`. The region stands in `compose.prod.yaml`.
+2. In Azure, make a second Speech resource of tier S0 with a budget alert of 10 USD. It is `AZURE_SPEECH_KEY_S0` and `AZURE_SPEECH_REGION_S0`. `AZURE_SPEECH_KEY` stays the free one: the ledger counts what it does as free.
+3. Try both services that hear clips with `ai-service/tests/live_transcribers.py`.
+
 **Switch it off.** Set `scale: 0` on `bandup-ai`. Hiding it behind a Compose profile leaves the container running.
 
 **After a release with an AI migration,** read the log of `bandup-ai-migrate`. A failure there stops nothing, on purpose.
@@ -42,10 +48,10 @@ This needs an age private key that matches `.sops.yaml`. Commit the file and ope
 **Learners use it** through `AI_SERVICE_URL` and `AI_SERVICE_KEY` of `bandup-backend`. The two turn on everything at once: grading, feedback on ideas, shadowing, sentence practice, transcript drafts and the speaking room. Merging a change to them takes effect in about a minute, so before turning it on:
 
 1. The AI text on `/privacy` is live.
-2. Add up the length of the published recordings. Each one is prepared once, with as many seconds of Azure Speech as it is long. The free tier has 5 hours a month and takes one call at a time, so scoring a spoken sentence answers "busy" meanwhile.
+2. Add up the length of the published recordings. Each one is prepared once on Amazon Transcribe, for about 0.42 USD per hour of sound. It takes nothing from the hours of Azure Speech that learners use.
 3. The feedback on ideas was measured with the real model. It was on 25 December 2026: five of five answers were usable, in 4 to 10 seconds and for about 0.006 USD each. Run `ai-service/tests/live_ideas.py` again after a change of its prompt or model.
 
-No feature sends anything to Groq yet. Before one does, add Groq to `/privacy` and check that Zero Data Retention is on there.
+Groq hears a clip when Amazon Transcribe fails. Check that Zero Data Retention is on in the Groq console, under Data Controls. `/privacy` names both.
 
 **Turn it off for learners.** Remove `AI_SERVICE_URL` from `bandup-backend`. The site keeps working: grading and the scoring of spoken sentences disappear, and the ideas page says that there is no feedback now.
 
@@ -168,7 +174,7 @@ Then put the new role and password into `AI_DATABASE_URL` with `sops edit` and m
 
 It needs 2.2 GB of disk. It uses 40 MB while it waits, 510 MB for about six seconds to convert a face and 725 MB for about 15 seconds to take its picture, one at a time. Avaturn's terms for a paid service are not confirmed yet: ask them before you advertise this feature.
 
-**What it costs.** The free tier of Azure Speech gives 5 hours of listening a month and takes one person at a time, so one room is open and the next learner is told to come back later. With the paid tier S0, raise `ROOMS` in `ai-service/src/bandup_ai/room/lobby.py`, and `mem_limit` of `bandup-ai` by about 15 MB for each room (measured: 114 MB at rest, 131 with one room, 179 with six). Every session is in the ledger like all other AI calls.
+**What it costs.** Five rooms can be open at once, and the sixth learner is told to come back later. The first uses the free key of Azure Speech (F0), the others the paid one (S0). The admin pages hold the limits: `SPEECH_HOURS` for the free key, `SPEECH_PAID_USD` for the paid one, and `SPEECH_PAID_SHADOWING_USD`, where shadowing stops so that the rooms can go on. To open more rooms, raise `ROOMS` in `ai-service/src/bandup_ai/room/lobby.py`, and `mem_limit` of `bandup-ai` by about 15 MB for each (measured: 114 MB at rest, 131 with one room, 179 with six). Every session is in the ledger like all other AI calls.
 
 **Recordings** are deleted after 30 days by a job of the backend. They are not in any backup.
 

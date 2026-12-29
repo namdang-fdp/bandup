@@ -64,7 +64,8 @@ import { Room } from '@/features/speaking/components/room';
 
 ## Giới hạn phải biết
 
-- **Mỗi lúc chỉ một người nói được** khi dùng gói miễn phí của Azure Speech. Người vào sau nhận `BUSY` và không mất lượt. Thi thử nhiều người cùng lúc thì phải nâng gói S0 và đổi `ROOMS` trong `ai-service/src/bandup_ai/room/lobby.py`.
+- **Tối đa 5 người nói cùng lúc** (`ROOMS` trong `ai-service/src/bandup_ai/room/lobby.py`). Người đầu dùng key miễn phí của Azure Speech, những người sau dùng key trả tiền. Người thứ sáu nhận `BUSY` và không mất lượt.
+- **Hết phần Azure của tháng** thì `open` báo như khi phòng nói đang tắt. Buổi đang nói vẫn đi tiếp.
 - Một buổi dài tối đa 15 phút (`MAX_SECONDS`), đủ cho cả VSTEP (12 phút) và IELTS (14 phút).
 - `AI_SERVICE_URL` trống thì `open` báo `SPEAKING_UNAVAILABLE`.
 

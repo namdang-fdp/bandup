@@ -1,5 +1,6 @@
 package com.bandup.modules.practice.speaking.dto.response;
 
+import com.bandup.infrastructure.ai.SpeechAccount;
 import com.bandup.modules.practice.speaking.enumType.SpeakingMode;
 
 import java.util.List;
@@ -8,6 +9,8 @@ import java.util.UUID;
 /**
  * What ai-service does in one session. It knows no exam: everything it says and waits for is here.
  * Contract: ai-service/tests/contract/speaking-room.json.
+ *
+ * @param accounts the keys of Azure Speech that a new room may use
  */
 public record RoomPlanResponse(
         UUID sessionId,
@@ -17,7 +20,8 @@ public record RoomPlanResponse(
         int seconds,
         List<Part> parts,
         String closing,
-        boolean resumed) {
+        boolean resumed,
+        List<SpeechAccount> accounts) {
 
     /** Without seconds only the whole session has a limit. */
     public record Part(int number, String code, Integer seconds, Card card, List<Turn> turns) {}

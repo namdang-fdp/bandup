@@ -116,7 +116,8 @@ class RoomScriptPolicyTest {
 
     @Test
     void aWholeVstepExam() {
-        var plan = policy.plan(session(ExamCode.VSTEP, SpeakingMode.EXAM), vstep(), false);
+        var plan =
+                policy.plan(session(ExamCode.VSTEP, SpeakingMode.EXAM), vstep(), false, List.of());
         assertThat(plan.parts())
                 .extracting(RoomPlanResponse.Part::seconds)
                 .containsExactly(180, 240, 300);
@@ -180,7 +181,8 @@ class RoomScriptPolicyTest {
                                                 QuestionType.SPEAKING_PART3,
                                                 question("Do cities grow?"),
                                                 question(" ")))),
-                        false);
+                        false,
+                        List.of());
         assertThat(plan.parts()).extracting(RoomPlanResponse.Part::number).containsExactly(1, 2);
         assertThat(plan.parts().getFirst().card().text())
                 .isEqualTo("Describe a place. You should say:");
@@ -193,7 +195,9 @@ class RoomScriptPolicyTest {
 
     @Test
     void practiceHasNoWindowsAndAFriendlierVoice() {
-        var plan = policy.plan(session(ExamCode.VSTEP, SpeakingMode.PRACTICE), vstep(), true);
+        var plan =
+                policy.plan(
+                        session(ExamCode.VSTEP, SpeakingMode.PRACTICE), vstep(), true, List.of());
         assertThat(plan.parts()).extracting(RoomPlanResponse.Part::seconds).containsOnlyNulls();
         assertThat(says(plan).getFirst()).startsWith("Hello, nice to meet you.");
         assertThat(plan.resumed()).isTrue();
@@ -216,7 +220,8 @@ class RoomScriptPolicyTest {
                                         group(
                                                 QuestionType.SPEAKING_SOLUTION,
                                                 question(text, text, "b")))),
-                        false);
+                        false,
+                        List.of());
         assertThat(says(plan)).allMatch(line -> line.length() <= 2000);
         // Nobody reads two thousand words aloud.
         assertThat(plan.parts().get(1).turns().getFirst().say())

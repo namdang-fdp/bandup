@@ -335,7 +335,7 @@ function Plans({ days }: { days: Days }) {
 
 function FreeParts() {
     const t = useTranslations('admin.money');
-    const { bytes, number } = useFormats();
+    const { bytes, number, usd } = useFormats();
     const free = useFreeTier();
     const hours = (seconds: number) => number(seconds / 3600);
     return (
@@ -347,6 +347,8 @@ function FreeParts() {
                     callAudioCap,
                     speechSeconds,
                     speechSecondsFree,
+                    speechPaidUsd,
+                    speechPaidCapUsd,
                 }) => (
                     <div className="grid gap-5">
                         {speechSeconds === null ? (
@@ -360,7 +362,30 @@ function FreeParts() {
                                     used: hours(speechSeconds),
                                     free: hours(speechSecondsFree),
                                 })}
-                                share={speechSeconds / speechSecondsFree}
+                                share={
+                                    speechSecondsFree
+                                        ? speechSeconds / speechSecondsFree
+                                        : 1
+                                }
+                            />
+                        )}
+                        {speechPaidUsd === null ? (
+                            <p className="font-semibold">
+                                {t('speechPaid')}: {t('unknown')}
+                            </p>
+                        ) : (
+                            <Meter
+                                name={t('speechPaid')}
+                                words={
+                                    speechPaidCapUsd
+                                        ? `${usd(speechPaidUsd)} / ${usd(speechPaidCapUsd)}`
+                                        : t('speechPaidOff')
+                                }
+                                share={
+                                    speechPaidCapUsd
+                                        ? speechPaidUsd / speechPaidCapUsd
+                                        : 0
+                                }
                             />
                         )}
                         <Meter

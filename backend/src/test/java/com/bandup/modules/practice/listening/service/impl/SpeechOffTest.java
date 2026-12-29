@@ -9,9 +9,12 @@ import static org.mockito.Mockito.when;
 
 import com.bandup.common.exception.ApiException;
 import com.bandup.infrastructure.ai.AiGate;
+import com.bandup.infrastructure.ai.SpeechAccount;
+import com.bandup.infrastructure.ai.SpeechGate;
 import com.bandup.infrastructure.ratelimit.RateLimiter;
 import com.bandup.modules.content.api.ContentApi;
 import com.bandup.modules.content.api.dto.ClipMedia;
+import com.bandup.modules.control.api.ControlApi;
 import com.bandup.modules.practice.exception.PracticeError;
 import com.bandup.modules.practice.listening.Recordings;
 import com.bandup.modules.practice.listening.entity.Clip;
@@ -23,6 +26,8 @@ import com.bandup.modules.practice.listening.repository.SentencePracticeReposito
 
 import org.jobrunr.scheduling.JobScheduler;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.mapstruct.factory.Mappers;
 
 import java.io.ByteArrayInputStream;
@@ -42,8 +47,16 @@ class SpeechOffTest {
     /** A mock says that it takes nothing. */
     private final AiGate gate = mock();
 
-    @Test
-    void saysSoAndTakesNoTurn() {
+    private final SpeechGate speech = mock();
+    private final ControlApi control = mock();
+
+    @ParameterizedTest
+    @ValueSource(booleans = {true, false})
+    void saysSoAndTakesNoTurn(boolean used) {
+        // Either all AI has stopped, or only the hours and the money for speech are gone.
+        when(gate.accepting()).thenReturn(used);
+        when(control.open(any(), any())).thenReturn(true);
+        when(speech.shadowing()).thenReturn(used ? List.of() : List.of(SpeechAccount.FREE));
         var sentence = new ClipSentence();
         sentence.setText("Hello.");
         when(clips.findByIdAndOpenTrue(id)).thenReturn(Optional.of(new Clip(id)));
@@ -51,8 +64,9 @@ class SpeechOffTest {
         when(content.clipMedia(any(), any())).thenReturn(new ClipMedia(List.of(), null));
         var service =
                 new ListeningServiceImpl(
-                        null,
+                        control,
                         gate,
+                        speech,
                         clips,
                         sentences,
                         mock(SentencePracticeRepository.class),

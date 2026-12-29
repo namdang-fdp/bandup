@@ -12,7 +12,8 @@
         "coast."
       ]
     },
-    "audio": "UklGRiQAAABXQVZFZm10IA=="
+    "audio": "UklGRiQAAABXQVZFZm10IA==",
+    "accounts": ["FREE", "PAID"]
   },
   "result": {
     "heard": true,

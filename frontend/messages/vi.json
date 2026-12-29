@@ -2321,7 +2321,7 @@
             "enter": "Vào phòng nói",
             "later": "Xem kết quả trước",
             "againTitle": "Lần trước chưa nói được",
-            "busy": "Phòng đang có người khác. Bạn không mất lượt, thử lại sau vài phút.",
+            "busy": "Phòng nói đang kín chỗ. Bạn không mất lượt, thử lại sau vài phút.",
             "failed": "Phòng gặp sự cố từ phía BandUp. Bạn không mất lượt, thử lại sau vài phút.",
             "unspoken": "Buổi trước đóng khi bạn chưa nói gì nên không mất lượt. Bạn vào lại được.",
             "skip": {
@@ -2542,8 +2542,8 @@
                     "text": "Phiên đăng nhập hoặc gói của bạn vừa thay đổi. Phần đã nói vẫn được giữ."
                 },
                 "BUSY": {
-                    "title": "Phòng đang có người",
-                    "text": "Mỗi lúc chỉ một người nói được. Thử lại sau vài phút nhé. Bạn không mất lượt."
+                    "title": "Phòng nói đang kín chỗ",
+                    "text": "Bạn không mất lượt, thử lại sau vài phút."
                 },
                 "FAILED": {
                     "title": "Phòng gặp sự cố",
@@ -2717,7 +2717,7 @@
     "privacy": {
         "title": "Chính sách riêng tư",
         "description": "BandUp lưu dữ liệu gì, để làm gì, gửi cho bên nào, giữ bao lâu và cách yêu cầu xoá.",
-        "updated": "Cập nhật lần cuối: 27/12/2026",
+        "updated": "Cập nhật lần cuối: 28/12/2026",
         "summaryLabel": "Tóm tắt:",
         "summary": "BandUp chỉ lưu những gì cần để bạn đăng nhập, học và để cá nhân hoá việc học. Không quảng cáo, không bán dữ liệu, không cookie theo dõi. Muốn xem hay xoá dữ liệu, bạn gửi email cho chúng tôi.",
         "sections": [
@@ -2983,7 +2983,15 @@
                         ],
                         [
                             "Microsoft Azure",
-                            "Khi bạn nhờ AI chấm hay góp ý: đề bài và phần bạn viết. Khi bạn luyện nói theo: câu mẫu và bản ghi giọng bạn. Khi người soạn nhờ chép lời hoặc đăng bài nghe: file âm thanh và lời của bài. Khi người duyệt sinh đề bằng AI: chủ đề họ gõ và chữ của đề mẫu đã đăng. Khi người duyệt cho AI giải lại đề đang chờ duyệt trong một lô: chữ của đề, không kèm đáp án. Khi bạn nhờ BandUp đọc đề: chữ của đề và đáp án, cùng ảnh của những trang chỉ có hình. Khi bạn vào phòng nói: giọng bạn trong lượt trả lời, câu hỏi và lời bạn đã nói. Chúng tôi không gửi kèm tên, email hay mã tài khoản"
+                            "Khi bạn nhờ AI chấm hay góp ý: đề bài và phần bạn viết. Khi bạn luyện nói theo: câu mẫu và bản ghi giọng bạn. Khi người duyệt sinh đề bằng AI: chủ đề họ gõ và chữ của đề mẫu đã đăng. Khi người duyệt cho AI giải lại đề đang chờ duyệt trong một lô: chữ của đề, không kèm đáp án. Khi bạn nhờ BandUp đọc đề: chữ của đề và đáp án, cùng ảnh của những trang chỉ có hình. Khi bạn vào phòng nói: giọng bạn trong lượt trả lời, câu hỏi và lời bạn đã nói. Chúng tôi không gửi kèm tên, email hay mã tài khoản"
+                        ],
+                        [
+                            "Amazon Web Services (Mumbai, Ấn Độ)",
+                            "Khi người soạn nhờ chép lời hoặc đăng bài nghe: file âm thanh của bài. Bản ghi khi bạn luyện nói không gửi tới đây"
+                        ],
+                        [
+                            "Groq",
+                            "Khi Amazon Web Services không nghe được file âm thanh của bài nghe: chính file đó. Bản ghi khi bạn luyện nói không gửi tới đây"
                         ],
                         [
                             "Avaturn (avaturn.me)",
@@ -3004,7 +3012,7 @@
                     ]
                 },
                 "after": [
-                    "Máy chủ của BandUp đặt tại Việt Nam. Cloudflare, Microsoft, Resend, Google, Facebook, GitHub và Avaturn có máy chủ ngoài Việt Nam. Chúng tôi không bán và không chia sẻ dữ liệu cho quảng cáo.",
+                    "Máy chủ của BandUp đặt tại Việt Nam. Cloudflare, Microsoft, Amazon Web Services, Groq, Resend, Google, Facebook, GitHub và Avaturn có máy chủ ngoài Việt Nam. Chúng tôi không bán và không chia sẻ dữ liệu cho quảng cáo.",
                     "Đừng ghi thông tin riêng, như số điện thoại hay địa chỉ thật, vào bài bạn nhờ AI chấm hay đề bạn nhờ BandUp đọc."
                 ]
             },
@@ -5548,6 +5556,8 @@
             "callLimits": "Cuộc gọi trong phòng học",
             "callLimitsHint": "Cloudflare cho 1.000 GB miễn phí mỗi tháng. Tới mức đầu thì tắt hình, tới mức sau thì ngắt cuộc gọi.",
             "rate": "Tỷ giá",
+            "speechLimits": "Azure Speech",
+            "speechLimitsHint": "Người học dùng key miễn phí trước, key đó bận hoặc hết giờ thì sang key trả tiền. Điền 0 USD để tắt key trả tiền.",
             "rateHint": "Dùng để đổi tiền AI ra đồng ở trang Thu chi.",
             "people": "{count, plural, =0 {Chọn người} other {# người}}",
             "peopleHint": "Người trong danh sách dùng được khi mức là \"Chọn người\". Quản trị viên luôn dùng được.",
@@ -5591,7 +5601,7 @@
                 "SPEAKING_ROOM": "Buổi thi nói thử. Tắt thì buổi đang chạy vẫn nói hết.",
                 "WRITING_GRADING": "Chấm và nhận xét bài viết.",
                 "IDEA_FEEDBACK": "Nhận xét câu trả lời ở trang Ý tưởng.",
-                "SHADOWING": "Chấm phát âm từng câu. Dùng giờ miễn phí của Azure Speech.",
+                "SHADOWING": "Chấm phát âm từng câu. Dùng key Azure Speech miễn phí trước, rồi tới key trả tiền.",
                 "TEST_IMPORT": "Người dùng gửi file, BandUp chép thành đề nháp.",
                 "TEST_GENERATION": "Dành cho người duyệt nội dung.",
                 "TRANSCRIPT_DRAFT": "Chép lời audio khi soạn bài nghe.",
@@ -5635,8 +5645,10 @@
                 "CALL_AUDIO_GB": "Ngắt cuộc gọi khi tới",
                 "USD_VND": "1 USD",
                 "ALERT_CALL_PERCENT": "Cuộc gọi dùng hết",
-                "SPEECH_HOURS": "Giờ Azure Speech miễn phí mỗi tháng",
-                "ALERT_SPEECH_PERCENT": "Azure Speech dùng hết",
+                "SPEECH_HOURS": "Key miễn phí: dùng tối đa mỗi tháng",
+                "SPEECH_PAID_USD": "Key trả tiền: dừng khi tháng tới",
+                "SPEECH_PAID_SHADOWING_USD": "Key trả tiền: thôi chấm nói theo khi tới",
+                "ALERT_SPEECH_PERCENT": "Giờ Azure Speech miễn phí dùng hết",
                 "ALERT_ERRORS": "Lỗi trong 5 phút",
                 "ALERT_SLOW_MS": "Route chậm hơn",
                 "ALERT_SIGN_INS": "Đăng nhập sai trong 5 phút",
@@ -5655,6 +5667,8 @@
                 "USD_VND": "đồng",
                 "ALERT_CALL_PERCENT": "%",
                 "SPEECH_HOURS": "giờ",
+                "SPEECH_PAID_USD": "USD",
+                "SPEECH_PAID_SHADOWING_USD": "USD",
                 "ALERT_SPEECH_PERCENT": "%",
                 "ALERT_ERRORS": "lỗi",
                 "ALERT_SLOW_MS": "ms",
@@ -5690,9 +5704,11 @@
             "plansHint": "Ai đang có gói lúc này, gồm cả gói bạn tặng.",
             "gifts": "trong đó {count} người được tặng",
             "noPlans": "Chưa ai có gói.",
-            "free": "Phần miễn phí của tháng",
-            "freeHint": "Dùng quá là bắt đầu tính tiền.",
-            "speech": "Azure Speech",
+            "free": "Azure Speech và cuộc gọi tháng này",
+            "freeHint": "Tới mức là dừng, để không tốn thêm.",
+            "speech": "Azure Speech, key miễn phí",
+            "speechPaid": "Azure Speech, key trả tiền",
+            "speechPaidOff": "Đang tắt",
             "hoursOf": "{used} / {free} giờ",
             "callVideo": "Cuộc gọi, tới mức tắt hình",
             "callAudio": "Cuộc gọi, tới mức ngắt"
@@ -5892,6 +5908,7 @@
                 "AI_MONEY": "Tiền AI tới mốc của ngân sách",
                 "CALL_GB": "Cuộc gọi sắp hết phần miễn phí",
                 "SPEECH_HOURS": "Azure Speech sắp hết giờ miễn phí",
+                "SPEECH_MONEY": "Tiền Azure Speech chạm mức dừng",
                 "ERRORS": "Web lỗi nhiều bất thường",
                 "SLOW_ROUTE": "Route chậm",
                 "JOBS": "Có việc nền bị hỏng",

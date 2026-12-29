@@ -13,11 +13,13 @@ from bandup_ai.room.machine import CLOSES, Line, Pace, Reason, Room
 from bandup_ai.room.protocol import Close
 from bandup_ai.room.script import Plan
 from bandup_ai.room.speech import RoomSpeech
+from bandup_ai.routes import Account
 
 log = logging.getLogger(__name__)
 
-# shortcut: the free tier of Azure Speech listens to one person at a time. Raise it with S0.
-ROOMS = 1
+# About 15 MB of memory each. The free tier of Azure Speech listens to one person at a time, so at
+# most one of them uses it.
+ROOMS = 5
 CLOSING_SECONDS = 20
 
 
@@ -34,7 +36,7 @@ class Lobby:
     def __init__(
         self,
         backend: Backend,
-        speech: Callable[[Plan], RoomSpeech],
+        speech: Callable[[Plan, Account], RoomSpeech],
         media: MediaStore,
         rooms: int = ROOMS,
         pace: Pace | None = None,
@@ -45,6 +47,8 @@ class Lobby:
         self._capacity = rooms
         self._pace = pace
         self._rooms: dict[UUID, Room] = {}
+        # The session that has the free key until it ends.
+        self._free: UUID | None = None
         # Over for the learner, but Spring does not know it yet.
         self._settling: dict[UUID, Reason] = {}
         self._hosts: set[asyncio.Task[None]] = set()
@@ -64,23 +68,33 @@ class Lobby:
             if plan.resumed:
                 # It was in the memory of a process that is gone.
                 raise self._turn_away(plan, Reason.FAILED)
-            if len(self._rooms) >= self._capacity:
+            account = self._account(plan)
+            if account is None or len(self._rooms) >= self._capacity:
                 raise self._turn_away(plan, Reason.BUSY)
-            room = self._open(plan)
+            room = self._open(plan, account)
         room.attach(line)
         return room
 
-    def _open(self, plan: Plan) -> Room:
-        room = Room(plan, self._backend, self._speech(plan), self._media, self._pace)
+    def _account(self, plan: Plan) -> Account | None:
+        if "FREE" in plan.accounts and self._free is None:
+            return "FREE"
+        return "PAID" if "PAID" in plan.accounts else None
+
+    def _open(self, plan: Plan, account: Account) -> Room:
+        room = Room(plan, self._backend, self._speech(plan, account), self._media, self._pace)
         self._rooms[plan.session_id] = room
+        if account == "FREE":
+            self._free = plan.session_id
         self._host(self._keep(room))
-        log.info("%s opened, %s", plan.session_id, plan.mode)
+        log.info("%s opened, %s, %s", plan.session_id, plan.mode, account)
         return room
 
     async def _keep(self, room: Room) -> None:
         session = room.plan.session_id
         reason = await room.run()
         del self._rooms[session]
+        if self._free == session:
+            self._free = None
         self._settling[session] = reason
         log.info("%s over: %s", session, reason)
         try:

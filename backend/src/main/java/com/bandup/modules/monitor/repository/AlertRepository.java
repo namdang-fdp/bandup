@@ -1,6 +1,7 @@
 package com.bandup.modules.monitor.repository;
 
 import com.bandup.modules.monitor.entity.Alert;
+import com.bandup.modules.monitor.enumType.AlertKind;
 
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -15,6 +16,8 @@ public interface AlertRepository extends JpaRepository<Alert, UUID> {
     List<Alert> findByClosedAtIsNullOrderByOpenedAtDesc();
 
     List<Alert> findByToldAtIsNullAndOpenedAtAfterOrderByOpenedAt(Instant after);
+
+    boolean existsByKindAndSubject(AlertKind kind, String subject);
 
     /** Those still open first, then the latest. */
     @Query(

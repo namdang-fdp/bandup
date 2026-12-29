@@ -4,7 +4,8 @@ import asyncio
 import json
 import logging
 import re
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
+from functools import partial
 from typing import Annotated, Any
 
 from fastapi import APIRouter, Request
@@ -30,16 +31,16 @@ from bandup_ai.providers import (
     Segment,
     Word,
 )
-from bandup_ai.routes import SMALL, STT, UserRequest
+from bandup_ai.routes import AWS_STT, GROQ_STT, SMALL, UserRequest
 
 log = logging.getLogger(__name__)
 
 # The backend waits 560 seconds.
 DEADLINE = 540.0
-LISTEN = Route({STT: 450})
+LISTEN = Route({AWS_STT: 120, GROQ_STT: 90})
 # The order for small jobs, with more time as a batch is longer than their usual answer.
 TRANSLATE = Route(dict(zip(SMALL, (40, 45), strict=True)), 6000, "low")
-# An operation may pay for 6 calls. One is the transcription, and one is left for a second try.
+# An operation may pay for 6 calls. Two are left for the transcription, or for a second try.
 MAX_BATCHES = 4
 # Four of these hold 10 minutes of fast speech.
 BATCH_CHARACTERS = 3000
@@ -126,13 +127,27 @@ async def _translate(steps: Steps, texts: Sequence[str], until: float) -> dict[i
     return done
 
 
+# A book is published all at once. More recordings in memory could stop the service, and AWS limits
+# how many it hears at a time.
+_hearing = asyncio.Semaphore(3)
+
+
+async def _hear(
+    steps: Steps, url: str, example: Callable[[int], tuple[Segment, ...]] | None = None
+) -> tuple[int, tuple[Segment, ...]]:
+    """How long the file is, and what is said in it."""
+    async with _hearing:
+        pcm = await steps.audio(url)
+        duration = duration_ms(pcm)
+        play = None if example is None else partial(example, duration)
+        return duration, await steps.transcribe("transcribe", pcm, play)
+
+
 async def _prepare(steps: Steps, payload: ClipPreparationInput) -> ClipPreparation:
     # A little is left to store the result.
     until = asyncio.get_running_loop().time() + DEADLINE - 15
-    pcm = await steps.audio(payload.media_url)
-    duration = duration_ms(pcm)
     sentences = [sentence.words for sentence in payload.sentences]
-    segments = await steps.transcribe("transcribe", pcm, lambda: _example(sentences, duration))
+    duration, segments = await _hear(steps, payload.media_url, partial(_example, sentences))
     heard = [word for segment in segments for word in segment.words]
     times = await asyncio.to_thread(sentence_times, sentences, heard, duration)
     spoken = iter(await asyncio.to_thread(sounds, [word for words in sentences for word in words]))
@@ -171,10 +186,9 @@ def lines(text: str) -> list[str]:
 
 
 async def _draft(steps: Steps, payload: TranscriptDraftInput) -> TranscriptDraft:
-    pcm = await steps.audio(payload.media_url)
-    segments = await steps.transcribe("transcribe", pcm)
+    duration, segments = await _hear(steps, payload.media_url)
     text = "\n".join(line for segment in segments for line in lines(segment.text))
-    return TranscriptDraft(duration_ms=duration_ms(pcm), text=text[:20_000])
+    return TranscriptDraft(duration_ms=duration, text=text[:20_000])
 
 
 TRANSCRIPT_DRAFT = UseCase(

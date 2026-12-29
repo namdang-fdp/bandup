@@ -25,8 +25,12 @@ public enum Setting {
     CALL_AUDIO_GB(0, 100_000, true, false),
     USD_VND(1_000, 1_000_000, true, false),
     ALERT_CALL_PERCENT(1, 100, true, false),
-    /** The free part of Azure Speech in a month. */
+    /** What a month may take of the free Azure Speech key. Other projects use it too. */
     SPEECH_HOURS(1, 1_000, false, false),
+    /** What a month may cost on the paid key. Zero: it is never used. */
+    SPEECH_PAID_USD(0, 10_000, false, false),
+    /** From here on only the speaking room may use the paid key. */
+    SPEECH_PAID_SHADOWING_USD(0, 10_000, false, false),
     ALERT_SPEECH_PERCENT(1, 100, true, false),
     ALERT_ERRORS(1, 100_000, true, false),
     ALERT_SLOW_MS(100, 60_000, true, false),

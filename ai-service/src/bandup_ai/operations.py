@@ -7,8 +7,8 @@ import logging
 import math
 import time
 from base64 import b64decode
-from collections.abc import AsyncIterator, Awaitable, Callable, Mapping
-from contextlib import asynccontextmanager
+from collections.abc import AsyncIterator, Awaitable, Callable, Collection, Mapping
+from contextlib import AbstractAsyncContextManager, asynccontextmanager, nullcontext
 from dataclasses import dataclass
 from datetime import timedelta
 from decimal import ROUND_UP, Decimal
@@ -46,6 +46,7 @@ from bandup_ai.providers import (
     Segment,
     SpeechProvider,
     SpeechText,
+    Transcriber,
     Voiced,
     audio_seconds,
     billable_characters,
@@ -68,6 +69,8 @@ FRAMING_TOKENS = 500
 TILE = 32
 MAX_TILES = 2500
 TOKENS_PER_TILE = Decimal("1.2")
+# The free tier of Azure Speech, which takes one request at a time.
+FREE_SPEECH = "azure-speech"
 
 
 @dataclass(frozen=True)
@@ -95,10 +98,9 @@ class NoAnswer(Exception):
 
 
 class SpeechTurn:
-    """One speech call at a time, and a learner who waits goes before any background work.
+    """One call to FREE_SPEECH at a time, and a learner who waits goes before background work.
 
-    shortcut: the free tier of Azure Speech takes one request at a time, and there is one
-    process. Allow more after moving to S0.
+    Nobody else takes a turn. shortcut: this counts in memory, as there is one process.
     """
 
     def __init__(self, pace: float = 0) -> None:
@@ -220,6 +222,7 @@ class Steps:
         ledger: Ledger,
         providers: Mapping[str, LlmProvider],
         speech: Mapping[str, SpeechProvider],
+        transcribers: Mapping[str, Transcriber],
         claim: Claim,
         routes: Mapping[str, Route],
         turn: SpeechTurn,
@@ -228,6 +231,7 @@ class Steps:
         self._ledger = ledger
         self._providers = providers
         self._speech = speech
+        self._transcribers: Mapping[str, Transcriber] = {**speech, **transcribers}
         self.prices: Mapping[str, Price] = {}
         self._claim = claim
         self.request_id = claim.request_id
@@ -237,6 +241,8 @@ class Steps:
         self._open: tuple[str, int] | None = None
         self._started = 0.0
         self.last_target = ""
+        # A provider was taken, used up or gone. Another account may do better.
+        self.refused = False
 
     async def llm[T](
         self,
@@ -314,14 +320,14 @@ class Steps:
                 raise Unusable("NUL")
             return segments
 
-        async with self._turn.background():
-            return await self._attempt(
-                step,
-                lambda price: _cost(price, seconds, 0),
-                lambda price: self._speech[price.provider].transcribe(pcm, example),
-                lambda price, _: Bill(_cost(price, seconds, 0), seconds),
-                accept,
-            )
+        return await self._attempt(
+            step,
+            lambda price: _cost(price, seconds, 0),
+            lambda price: self._transcribers[price.provider].transcribe(pcm, example),
+            lambda price, _: Bill(_cost(price, seconds, 0), seconds),
+            accept,
+            turn=self._turn.background,
+        )
 
     async def assess[T](
         self,
@@ -331,18 +337,20 @@ class Steps:
         parse: Callable[[Assessment | None], T],
         example: Callable[[], Assessment],
         patience: float,
+        providers: Collection[str],
     ) -> T:
-        """Waits at most patience seconds for its turn, as somebody is waiting for the answer."""
+        """Asks only these providers, and waits at most patience seconds for the turn of one."""
         check_audio(pcm)
         seconds = audio_seconds(pcm)
-        async with self._turn.learner(patience):
-            return await self._attempt(
-                step,
-                lambda price: _cost(price, seconds, 0),
-                lambda price: self._speech[price.provider].assess(pcm, text, example),
-                lambda price, _: Bill(_cost(price, seconds, 0), seconds),
-                parse,
-            )
+        return await self._attempt(
+            step,
+            lambda price: _cost(price, seconds, 0),
+            lambda price: self._speech[price.provider].assess(pcm, text, example),
+            lambda price, _: Bill(_cost(price, seconds, 0), seconds),
+            parse,
+            turn=lambda: self._turn.learner(patience),
+            only=providers,
+        )
 
     async def listen(
         self,
@@ -374,36 +382,40 @@ class Steps:
             started = -(-sent // PCM_BYTES_PER_SECOND)
             return Bill(_cost(price, started, 0), started)
 
-        async with self._turn.learner(patience):
-            return await self._attempt(
-                step, lambda price: _cost(price, seconds, 0), follow, bill, lambda said: said
-            )
+        return await self._attempt(
+            step,
+            lambda price: _cost(price, seconds, 0),
+            follow,
+            bill,
+            lambda said: said,
+            turn=lambda: self._turn.learner(patience),
+        )
 
     async def voice(self, step: str, speech: SpeechText, *, patience: float) -> Voiced:
         """Like synthesize, for a learner who waits to hear it."""
         check_speech(speech)
         characters = billable_characters(speech.text)
-        async with self._turn.learner(patience):
-            return await self._attempt(
-                step,
-                lambda price: _cost(price, characters, 0),
-                lambda price: self._speech[price.provider].voice(speech),
-                lambda price, _: Bill(_cost(price, characters, 0), characters),
-                lambda voiced: voiced,
-            )
+        return await self._attempt(
+            step,
+            lambda price: _cost(price, characters, 0),
+            lambda price: self._speech[price.provider].voice(speech),
+            lambda price, _: Bill(_cost(price, characters, 0), characters),
+            lambda voiced: voiced,
+            turn=lambda: self._turn.learner(patience),
+        )
 
     async def synthesize(self, step: str, speech: SpeechText) -> bytes:
         """The audio cannot be part of a stored result: keep it elsewhere to replay it."""
         check_speech(speech)
         characters = billable_characters(speech.text)
-        async with self._turn.reading():
-            return await self._attempt(
-                step,
-                lambda price: _cost(price, characters, 0),
-                lambda price: self._speech[price.provider].synthesize(speech),
-                lambda price, _: Bill(_cost(price, characters, 0), characters),
-                lambda audio: audio,
-            )
+        return await self._attempt(
+            step,
+            lambda price: _cost(price, characters, 0),
+            lambda price: self._speech[price.provider].synthesize(speech),
+            lambda price, _: Bill(_cost(price, characters, 0), characters),
+            lambda audio: audio,
+            turn=self._turn.reading,
+        )
 
     async def _attempt[R, T](
         self,
@@ -412,44 +424,77 @@ class Steps:
         call: Callable[[Price], Awaitable[R]],
         bill: Callable[[Price, R], Bill],
         accept: Callable[[R], T],
+        *,
+        turn: Callable[[], AbstractAsyncContextManager[None]] = nullcontext,
+        only: Collection[str] | None = None,
     ) -> T:
-        """Record, call and price each target in turn until one gives an acceptable reply."""
+        """Record, call and price each target in turn until one gives an acceptable reply.
+
+        turn is waited for before the call is recorded, and only by who has to share.
+        """
         for target, seconds in self._routes[step].targets.items():
             price = self.prices[target]
-            number = await self._ledger.start_attempt(self._claim, step, price, ceiling(price))
-            self._open = (step, number)
-            self._started = time.monotonic()
+            if only is not None and price.provider not in only:
+                continue
+            shared = price.provider == FREE_SPEECH
             try:
-                async with asyncio.timeout(seconds):
-                    reply = await call(price)
-            except ProviderRejected as error:
-                # Azure charges for a prompt its content filter refuses, without saying how much.
-                await self._close("UNKNOWN", target, error_code=error.code)
-                raise
-            except ProviderUnavailable as error:
-                await self._close("FAILED", target, FREE, error_code=error.code)
+                async with turn() if shared else nullcontext():
+                    done = await self._try(
+                        step, target, price, seconds, ceiling, call, bill, accept
+                    )
+            except NoAnswer:  # The turn did not come.
+                self.refused = True
                 continue
-            except TimeoutError:
-                await self._close("UNKNOWN", target, error_code="TIMEOUT")
-                continue
-            except ProviderUnclear as error:
-                await self._close("UNKNOWN", target, error_code=error.code)
-                continue
-            except Exception as error:
-                await self._close("UNKNOWN", target, error_code=type(error).__name__)
-                continue
-
-            charged = bill(price, reply)
-            try:
-                output = accept(reply)
-            except Exception as error:  # Whatever accept trips over, this output is unusable.
-                code = error.code if isinstance(error, Unusable) else None
-                await self._close("INVALID_OUTPUT", target, charged, error_code=code)
-                continue
-            await self._close("SUCCEEDED", target, charged)
-            self.last_target = target
-            return output
+            if done is not None:
+                return done[0]
         raise NoAnswer
+
+    async def _try[R, T](
+        self,
+        step: str,
+        target: str,
+        price: Price,
+        seconds: float,
+        ceiling: Callable[[Price], Decimal],
+        call: Callable[[Price], Awaitable[R]],
+        bill: Callable[[Price, R], Bill],
+        accept: Callable[[R], T],
+    ) -> tuple[T] | None:
+        """One target. None means that the next one should try."""
+        number = await self._ledger.start_attempt(self._claim, step, price, ceiling(price))
+        self._open = (step, number)
+        self._started = time.monotonic()
+        try:
+            async with asyncio.timeout(seconds):
+                reply = await call(price)
+        except ProviderRejected as error:
+            # Azure charges for a prompt its content filter refuses, without saying how much.
+            await self._close("UNKNOWN", target, error_code=error.code)
+            raise
+        except ProviderUnavailable as error:
+            await self._close("FAILED", target, FREE, error_code=error.code)
+            self.refused = True
+            return None
+        except TimeoutError:
+            await self._close("UNKNOWN", target, error_code="TIMEOUT")
+            return None
+        except ProviderUnclear as error:
+            await self._close("UNKNOWN", target, error_code=error.code)
+            return None
+        except Exception as error:
+            await self._close("UNKNOWN", target, error_code=type(error).__name__)
+            return None
+
+        charged = bill(price, reply)
+        try:
+            output = accept(reply)
+        except Exception as error:  # Whatever accept trips over, this output is unusable.
+            code = error.code if isinstance(error, Unusable) else None
+            await self._close("INVALID_OUTPUT", target, charged, error_code=code)
+            return None
+        await self._close("SUCCEEDED", target, charged)
+        self.last_target = target
+        return (output,)
 
     async def abandon(self) -> None:
         """Write off a call that the deadline interrupted."""
@@ -500,10 +545,12 @@ class OperationRunner:
         speech: Mapping[str, SpeechProvider] | None = None,
         media: MediaStore | None = None,
         speech_pace: float = 0,
+        transcribers: Mapping[str, Transcriber] | None = None,
     ) -> None:
         self._ledger = ledger
         self._providers = providers
         self._speech = speech or {}
+        self._transcribers = transcribers or {}
         self._media = media or MediaStore(None)
         self._turn = SpeechTurn(speech_pace)
 
@@ -541,6 +588,7 @@ class OperationRunner:
             self._ledger,
             self._providers,
             self._speech,
+            self._transcribers,
             claim,
             use_case.routes,
             self._turn,
