@@ -143,7 +143,29 @@
             "lost": "Connection lost, trying again…",
             "elsewhere": "You are walking the alley on another page.",
             "removed": "You have been shown out of the alley. You can still walk alone.",
-            "back": "Come back here"
+            "back": "Come back here",
+            "nameOnly": "Show my name only",
+            "hiddenPage": "Your page is hidden, so others see only your name"
+        },
+        "sign": {
+            "actions": "{name}: what you can do",
+            "streak": "{count, plural, one {# day} other {# days}} in a row",
+            "division": {
+                "BRONZE": "Bronze",
+                "SILVER": "Silver",
+                "GOLD": "Gold"
+            },
+            "page": "Open their page",
+            "befriend": "Add friend",
+            "mute": "Mute this person",
+            "unmute": "Unmute this person",
+            "report": "Report",
+            "block": {
+                "action": "Block",
+                "title": "Block {name}?",
+                "text": "You can no longer see, hear or read each other, and you stop being friends. You can unblock them on the Friends page.",
+                "keep": "Not now"
+            }
         },
         "leave": "Back to home",
         "enter": "Click to wander",

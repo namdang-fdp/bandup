@@ -9,6 +9,7 @@ import type { Talk } from '../engine/visit';
 import { useDoor } from '../hooks/use-door';
 import { useMood } from '../hooks/use-mood';
 import { useStroll } from '../hooks/use-stroll';
+import type { Pins } from '../live/pins';
 import { alley } from '../maps/alley';
 import { cafe } from '../maps/cafe';
 import { Company } from './company';
@@ -17,6 +18,7 @@ import { Cat, Maggie } from './neighbours';
 import { Others } from './others';
 import { Alley, Cafe } from './places';
 import { Player } from './player';
+import { TagPins, Tags } from './tags';
 import { Sky } from './sky';
 import { Tom } from './tom';
 
@@ -59,6 +61,7 @@ export function Scene({ signedIn = false }: SceneProps) {
     const [talk, setTalk] = useState<Talk>();
     const { leaving, go } = useDoor(town);
     const stroll = useStroll(town.spot, signedIn);
+    const [pins] = useState<Pins>(() => new Map());
 
     useEffect(() => {
         const { start } = town.sound;
@@ -101,12 +104,20 @@ export function Scene({ signedIn = false }: SceneProps) {
                 <Maggie town={town} />
                 <Cat town={town} mood={mood} />
                 <Others town={town} crowd={stroll.crowd} ids={stroll.people} />
+                <TagPins town={town} crowd={stroll.crowd} pins={pins} />
                 <Ink town={town} share={share} onShare={setShare} />
             </Canvas>
             {/* A little faster than the door, so it is dark by then. */}
             <div
                 className={`pointer-events-none absolute inset-0 bg-[#351d2d] transition-opacity duration-200 motion-reduce:duration-0 ${leaving ? '' : 'opacity-0'}`}
             />
+            {stroll.visit && (
+                <Tags
+                    alleyId={stroll.visit.id}
+                    ids={stroll.people}
+                    pins={pins}
+                />
+            )}
             <Company stroll={stroll} />
             <Hud
                 mood={mood}

@@ -143,7 +143,29 @@
             "lost": "Mất kết nối, đang nối lại…",
             "elsewhere": "Bạn đang đi hẻm ở một trang khác.",
             "removed": "Bạn vừa được mời ra khỏi hẻm. Bạn vẫn đi một mình được.",
-            "back": "Về trang này"
+            "back": "Về trang này",
+            "nameOnly": "Chỉ hiện tên",
+            "hiddenPage": "Trang cá nhân đang ẩn nên người khác chỉ thấy tên bạn"
+        },
+        "sign": {
+            "actions": "{name}: xem việc bạn làm được",
+            "streak": "Chuỗi {count} ngày",
+            "division": {
+                "BRONZE": "Đồng",
+                "SILVER": "Bạc",
+                "GOLD": "Vàng"
+            },
+            "page": "Xem trang cá nhân",
+            "befriend": "Kết bạn",
+            "mute": "Tắt tiếng người này",
+            "unmute": "Nghe lại người này",
+            "report": "Báo cáo",
+            "block": {
+                "action": "Chặn",
+                "title": "Chặn {name}?",
+                "text": "Hai bạn không còn thấy, nghe và đọc được nhau, và không còn là bạn bè. Bạn bỏ chặn được ở trang Bạn bè.",
+                "keep": "Thôi"
+            }
         },
         "leave": "Về trang chủ",
         "enter": "Bấm để đi lượn",

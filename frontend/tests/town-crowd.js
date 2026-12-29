@@ -7,6 +7,8 @@
     );
     const id = 'a0000000-0000-7000-8000-000000000000';
     const topic = `alley:${id}`;
+    const person = (i) =>
+        `b0000000-0000-7000-8000-${String(i).padStart(12, '0')}`;
     const answers = {
         'post /api/v1/alleys/enter': {
             id,
@@ -15,6 +17,22 @@
             limit: 12,
             calls: false,
         },
+        [`get /api/v1/alleys/${id}/people`]: Array.from(
+            { length: count },
+            (_, i) => ({
+                userId: person(i),
+                displayName: ['Lan', 'Minh Anh', 'Tuấn', 'Ngọc Hân'][i % 4],
+                me: false,
+                nameOnly: i % 4 === 3,
+                handle: null,
+                streak: i % 4 === 3 ? null : i * 4,
+                division: [null, 'GOLD', 'SILVER', null][i % 4],
+                planCode: [null, 'PRO', 'PRO_MAX', null][i % 4],
+                friend: false,
+                muted: false,
+                canChoose: false,
+            }),
+        ),
     };
 
     const NativeRequest = window.XMLHttpRequest;
@@ -44,7 +62,7 @@
         const way = (seconds * speed + i * 1.7) % (2 * length);
         const back = way > length;
         return {
-            id: `b0000000-0000-7000-8000-${String(i).padStart(12, '0')}`,
+            id: person(i),
             place: 'ALLEY',
             x: -1.1 + (i % 6) * 0.42,
             z: -2.5 - (back ? 2 * length - way : way),

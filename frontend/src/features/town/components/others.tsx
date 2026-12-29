@@ -5,18 +5,13 @@ import { buildBody, COMPANY, HIP, lookOf, SHOULDER } from '../engine/body';
 import { createFigure, limbs } from '../engine/figure';
 import { SHADE } from '../engine/player';
 import type { TownState } from '../engine/town';
+import { inView } from '../live/sight';
 import type { Crowd, Spot } from '../live/crowd';
-import { alley, CAFE } from '../maps/alley';
+import { alley } from '../maps/alley';
 import { cafe } from '../maps/cafe';
 import { Disc } from './disc';
 
 type OthersProps = { town: TownState; crowd: Crowd; ids: readonly string[] };
-
-/** Whether you could see somebody there: from the café the yard is behind the window. */
-export const inView = (spot: Spot, indoors: boolean) =>
-    indoors
-        ? spot.place === 'cafe' || spot.z > CAFE.front
-        : spot.place === 'alley';
 
 /** Everybody else. They walk through each other and through you, so nobody is in the way. */
 export function Others({ town, crowd, ids }: OthersProps) {

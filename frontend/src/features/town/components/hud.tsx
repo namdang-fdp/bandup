@@ -4,6 +4,7 @@ import { useEffect, useSyncExternalStore, type ReactNode } from 'react';
 import { C } from '../engine/palette';
 import type { Offer } from '../engine/player';
 import { MOODS, moodNames, type Mood } from '../engine/sky';
+import { isTyping } from '../engine/typing';
 import type { Talk as Shown } from '../engine/visit';
 import { button, plate } from './plate';
 import { Talk } from './talk';
@@ -41,6 +42,7 @@ export function Hud(props: HudProps) {
     useEffect(() => {
         const press = (event: KeyboardEvent) => {
             if (event.ctrlKey || event.altKey || event.metaKey) return;
+            if (isTyping(event)) return;
             // A key held down is one press, or it would choose twice.
             if (event.repeat) return;
             const index = Number(event.code.replace('Digit', '')) - 1;
