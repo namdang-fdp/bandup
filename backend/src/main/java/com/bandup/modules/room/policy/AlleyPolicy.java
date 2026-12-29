@@ -1,0 +1,46 @@
+package com.bandup.modules.room.policy;
+
+import org.springframework.boot.context.properties.ConfigurationProperties;
+
+import java.time.Duration;
+import java.util.Collection;
+import java.util.Collections;
+import java.util.Comparator;
+import java.util.Optional;
+import java.util.Set;
+import java.util.UUID;
+
+/**
+ * The numbers of docs/superpowers/specs/2026-12-29-shared-alley-design.md, and which alley somebody
+ * gets.
+ *
+ * @param people how many fit in one alley
+ * @param empty after how long without anybody an alley closes
+ * @param lost how long somebody may be in an alley without a connection, after a restart or when
+ *     the page never connected
+ * @param staysKept how long it is known who was in an alley
+ * @param sweep how often those two are looked for
+ */
+@ConfigurationProperties("bandup.room.alley")
+public record AlleyPolicy(
+        int people, Duration empty, Duration lost, Duration staysKept, Duration sweep) {
+    /** An open alley and who is in it. */
+    public record Alley(UUID id, Set<UUID> people) {}
+
+    /**
+     * One with friends goes first, then the fullest. Never a full one, and never one with somebody
+     * from {@code blocked}.
+     */
+    public Optional<UUID> choose(
+            Collection<Alley> open, Collection<UUID> friends, Collection<UUID> blocked) {
+        return open.stream()
+                .filter(alley -> alley.people().size() < people)
+                .filter(alley -> Collections.disjoint(alley.people(), blocked))
+                .min(
+                        Comparator.comparing((Alley alley) ->
+                                        Collections.disjoint(alley.people(), friends))
+                                .thenComparing(alley -> -alley.people().size())
+                                .thenComparing(Alley::id))
+                .map(Alley::id);
+    }
+}

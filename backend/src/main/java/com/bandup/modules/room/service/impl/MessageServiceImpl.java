@@ -71,7 +71,7 @@ public class MessageServiceImpl implements MessageService {
     @Override
     @Transactional(readOnly = true)
     public List<MessageResponse> page(UUID actorId, UUID roomId, UUID before) {
-        access.joined(actorId, roomId);
+        access.inside(actorId, roomId);
         var hidden = hidden(actorId);
         var found =
                 messages.findPage(
@@ -86,7 +86,7 @@ public class MessageServiceImpl implements MessageService {
     @Override
     @Transactional
     public MessageResponse send(UUID actorId, UUID roomId, SendMessageRequest request) {
-        access.joined(actorId, roomId);
+        access.inside(actorId, roomId);
         var earlier = messages.findByUserIdAndClientId(actorId, request.clientId());
         if (earlier.isPresent()) return response(earlier.get(), hidden(actorId));
         limiter.check(SEND_LIMIT, actorId);
@@ -109,7 +109,7 @@ public class MessageServiceImpl implements MessageService {
     @Override
     @Transactional
     public MessageResponse edit(UUID actorId, UUID roomId, UUID messageId, String content) {
-        access.joined(actorId, roomId);
+        access.inside(actorId, roomId);
         var message =
                 messages.findByIdAndRoomId(messageId, roomId)
                         .filter(found -> found.getUserId().equals(actorId) && !found.isDeleted())
@@ -126,11 +126,11 @@ public class MessageServiceImpl implements MessageService {
     @Override
     @Transactional
     public void delete(UUID actorId, UUID roomId, UUID messageId) {
-        var room = access.joined(actorId, roomId);
+        var room = access.inside(actorId, roomId);
         var message =
                 messages.findByIdAndRoomId(messageId, roomId)
                         .orElseThrow(MessageServiceImpl::notFound);
-        if (!message.getUserId().equals(actorId) && !room.getHostId().equals(actorId))
+        if (!message.getUserId().equals(actorId) && !actorId.equals(room.getHostId()))
             throw new ApiException(RoomError.NOT_HOST, null);
         erase(message);
     }
@@ -152,7 +152,7 @@ public class MessageServiceImpl implements MessageService {
     @Override
     @Transactional
     public MessageResponse react(UUID actorId, UUID roomId, UUID messageId, ReactionKind kind) {
-        access.joined(actorId, roomId);
+        access.inside(actorId, roomId);
         var message = readable(actorId, roomId, messageId);
         limiter.check(CHANGE_LIMIT, actorId);
         reactions
@@ -168,7 +168,7 @@ public class MessageServiceImpl implements MessageService {
     @Override
     @Transactional
     public void read(UUID actorId, UUID roomId, UUID messageId) {
-        access.joined(actorId, roomId);
+        access.inside(actorId, roomId);
         messages.findByIdAndRoomId(messageId, roomId).orElseThrow(MessageServiceImpl::notFound);
         members.markRead(roomId, actorId, messageId);
     }

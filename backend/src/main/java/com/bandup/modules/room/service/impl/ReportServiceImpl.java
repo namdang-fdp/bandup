@@ -44,7 +44,7 @@ public class ReportServiceImpl implements ReportService {
         boolean aboutRoom = request.userId() == null && request.messageId() == null;
         if (aboutRoom) access.known(actorId, roomId);
         // One after another, so a double click is one report.
-        else access.joinedLocked(actorId, roomId);
+        else access.insideLocked(actorId, roomId);
         var message =
                 request.messageId() == null
                         ? null

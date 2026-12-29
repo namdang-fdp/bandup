@@ -2,6 +2,7 @@ package com.bandup.modules.room.repository;
 
 import com.bandup.modules.room.entity.RoomMember;
 import com.bandup.modules.room.entity.RoomSeats;
+import com.bandup.modules.room.enumType.RoomKind;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
@@ -23,18 +24,42 @@ public interface RoomMemberRepository extends JpaRepository<RoomMember, UUID> {
             "SELECT m FROM RoomMember m WHERE m.roomId = :roomId AND m.leftAt IS NULL ORDER BY m.joinedAt, m.id")
     List<RoomMember> findActive(UUID roomId);
 
+    /** Everybody in an open alley. */
+    @Query(
+            """
+            SELECT m FROM RoomMember m, Room r
+            WHERE r.id = m.roomId AND r.kind = ALLEY AND r.status = OPEN AND m.leftAt IS NULL
+            """)
+    List<RoomMember> findStrolling();
+
+    /** Who was in an alley is forgotten after a while. */
+    @Modifying
+    @Query(
+            """
+            DELETE FROM RoomMember m
+            WHERE m.leftAt < :before
+              AND m.roomId IN (SELECT r.id FROM Room r WHERE r.kind = ALLEY)
+            """)
+    void forgetStrolls(Instant before);
+
     /**
-     * Whether a socket may listen: a member of an open room. Asked for every socket once a minute.
+     * Whether a socket may listen: a member of an open room of this kind. Asked for every socket
+     * once a minute.
      */
     @Query(
             """
             SELECT count(m) > 0 FROM RoomMember m, Room r
-            WHERE r.id = m.roomId AND r.status = OPEN
+            WHERE r.id = m.roomId AND r.status = OPEN AND r.kind = :kind
               AND m.roomId = :roomId AND m.userId = :userId AND m.leftAt IS NULL
             """)
-    boolean isActive(UUID roomId, UUID userId);
+    boolean isActive(UUID roomId, UUID userId, RoomKind kind);
 
-    @Query("SELECT count(m) FROM RoomMember m WHERE m.userId = :userId AND m.leftAt IS NULL")
+    /** Study rooms only. */
+    @Query(
+            """
+            SELECT count(m) FROM RoomMember m, Room r
+            WHERE r.id = m.roomId AND r.kind = STUDY AND m.userId = :userId AND m.leftAt IS NULL
+            """)
     int countActiveOf(UUID userId);
 
     @Query(
@@ -76,6 +101,10 @@ public interface RoomMemberRepository extends JpaRepository<RoomMember, UUID> {
     @Query("UPDATE RoomMember m SET m.leftAt = :now WHERE m.roomId = :roomId AND m.leftAt IS NULL")
     void endAll(UUID roomId, Instant now);
 
-    @Query("SELECT count(DISTINCT m.userId) FROM RoomMember m WHERE m.leftAt IS NULL")
+    @Query(
+            """
+            SELECT count(DISTINCT m.userId) FROM RoomMember m, Room r
+            WHERE r.id = m.roomId AND r.kind = STUDY AND m.leftAt IS NULL
+            """)
     int countPeople();
 }

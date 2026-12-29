@@ -13,6 +13,7 @@ public interface ModerationMapper {
     AdminRoomResponse toRoom(Room room, String hostName, int members, int present, int openReports);
 
     @Mapping(target = "id", source = "report.id")
+    @Mapping(target = "kind", source = "report.kind")
     @Mapping(target = "status", source = "report.status")
     @Mapping(target = "createdAt", source = "report.createdAt")
     @Mapping(target = "roomName", source = "room.name")

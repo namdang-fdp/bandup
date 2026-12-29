@@ -15,6 +15,7 @@ import com.bandup.modules.room.entity.RoomReport;
 import com.bandup.modules.room.entity.RoomSeats;
 import com.bandup.modules.room.enumType.CallEnd;
 import com.bandup.modules.room.enumType.ReportStatus;
+import com.bandup.modules.room.enumType.RoomKind;
 import com.bandup.modules.room.enumType.RoomStatus;
 import com.bandup.modules.room.mapper.ModerationMapper;
 import com.bandup.modules.room.policy.RoomSearchPolicy;
@@ -82,7 +83,7 @@ public class ModerationServiceImpl implements ModerationService {
     public RoomTotalsResponse totals() {
         var now = Instant.now();
         return new RoomTotalsResponse(
-                rooms.countByStatus(RoomStatus.OPEN),
+                rooms.countByKindAndStatus(RoomKind.STUDY, RoomStatus.OPEN),
                 members.countPeople(),
                 (int) live.present().values().stream().flatMap(Set::stream).distinct().count(),
                 seats.countTaken(),

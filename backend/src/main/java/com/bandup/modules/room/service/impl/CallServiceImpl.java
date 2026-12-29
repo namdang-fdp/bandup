@@ -104,7 +104,7 @@ public class CallServiceImpl implements CallService {
     @Override
     @Transactional(readOnly = true)
     public CallResponse get(UUID actorId, UUID roomId) {
-        access.joined(actorId, roomId);
+        access.inside(actorId, roomId);
         var now = Instant.now();
         var blocked = community.blocked(actorId);
         var out = hidden.findHidden(actorId);
@@ -174,7 +174,7 @@ public class CallServiceImpl implements CallService {
     }
 
     private UUID takeSeat(UUID actorId, UUID roomId, String cookie) {
-        access.joinedLocked(actorId, roomId);
+        access.insideLocked(actorId, roomId);
         if (locks.existsById(actorId)) throw new ApiException(RoomError.CALL_LOCKED, null);
         var now = Instant.now();
         requireOn(now);
@@ -523,7 +523,7 @@ public class CallServiceImpl implements CallService {
     @Override
     @Transactional
     public void hide(UUID actorId, UUID roomId, UUID userId) {
-        access.joinedLocked(actorId, roomId);
+        access.insideLocked(actorId, roomId);
         if (actorId.equals(userId) || members.firstJoined(roomId, userId) == null) throw notFound();
         if (!hidden.existsById(new CallHidden.Key(actorId, userId)))
             hidden.save(new CallHidden(actorId, userId, Instant.now()));
@@ -533,14 +533,14 @@ public class CallServiceImpl implements CallService {
     @Override
     @Transactional
     public void show(UUID actorId, UUID roomId, UUID userId) {
-        access.joined(actorId, roomId);
+        access.inside(actorId, roomId);
         hidden.findById(new CallHidden.Key(actorId, userId)).ifPresent(hidden::delete);
     }
 
     /** Whoever left, was removed or opened another page has none. */
     private CallSeat seat(SeatRequest at, boolean locked) {
-        if (locked) access.joinedLocked(at.userId(), at.roomId());
-        else access.joined(at.userId(), at.roomId());
+        if (locked) access.insideLocked(at.userId(), at.roomId());
+        else access.inside(at.userId(), at.roomId());
         return seats.findById(at.seatId())
                 .filter(CallSeat::isTaken)
                 .filter(seat -> seat.getRoomId().equals(at.roomId()))

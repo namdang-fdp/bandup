@@ -291,7 +291,7 @@ Xoá đề, bài viết, phòng của một người thì những gì người k
 | `room.message_reaction.user_id` | xoá | cả dòng |
 | `room.plan_reminder.user_id` | xoá | cả dòng |
 | `room.plan_score.user_id` | xoá | cả dòng |
-| `room.room.host_id` | xoá | phòng còn người thì giao cho người khác theo luật rời phòng, không còn ai thì xoá phòng |
+| `room.room.host_id` | xoá | phòng còn người thì giao cho người khác theo luật rời phòng, không còn ai thì xoá phòng. Hẻm không có chủ |
 | `room.room_ban.user_id` | xoá | cả dòng |
 | `room.room_invite.invited_by` | xoá | cả dòng |
 | `room.room_invite.user_id` | xoá | cả dòng |
@@ -312,6 +312,7 @@ Xoá đề, bài viết, phòng của một người thì những gì người k
 | `room.call_view.mid` | không phải người | số của luồng |
 | `room.plan_score.attempt_id` | không phải người | mã bài làm |
 | `room.room_member.last_read_id` | không phải người | mã tin nhắn |
+| `room.alley_gate` | không phải người | một dòng để khoá |
 | `room.room_message.client_id` | không phải người | mã kỹ thuật |
 | `room.room_report.message_id` | không phải người | mã tin nhắn |
 | `room.study_plan.test_id` | không phải người | mã đề |
