@@ -30,7 +30,7 @@ function Notice({ text }: { text: 'loading' | 'needMouse' | 'needWebgl' }) {
     );
 }
 
-export function Town() {
+export function Town({ signedIn = false }: { signedIn?: boolean }) {
     const support = useSyncExternalStore<Support>(
         subscribeSupport,
         readSupport,
@@ -40,7 +40,7 @@ export function Town() {
         <main
             className={`${headingFont} fixed inset-0 overflow-hidden bg-[#f9d3de] text-[#351d2d]`}
         >
-            {support === 'ok' && <Scene />}
+            {support === 'ok' && <Scene signedIn={signedIn} />}
             {support === 'checking' && <Notice text="loading" />}
             {support === 'no-mouse' && <Notice text="needMouse" />}
             {support === 'no-webgl' && <Notice text="needWebgl" />}

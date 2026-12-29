@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
 import { Town } from '@/features/town/components/town';
+import { hasSessionCookie } from '@/lib/auth/session';
 
 export async function generateMetadata(): Promise<Metadata> {
     const t = await getTranslations('town');
@@ -8,6 +9,6 @@ export async function generateMetadata(): Promise<Metadata> {
     return { title: t('title'), robots: { index: false, follow: false } };
 }
 
-export default function Page() {
-    return <Town />;
+export default async function Page() {
+    return <Town signedIn={await hasSessionCookie()} />;
 }

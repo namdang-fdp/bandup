@@ -8,8 +8,10 @@ import { createTown, type TownState } from '../engine/town';
 import type { Talk } from '../engine/visit';
 import { useDoor } from '../hooks/use-door';
 import { useMood } from '../hooks/use-mood';
+import { useStroll } from '../hooks/use-stroll';
 import { alley } from '../maps/alley';
 import { cafe } from '../maps/cafe';
+import { Company } from './company';
 import { Hud } from './hud';
 import { Cat, Maggie } from './neighbours';
 import { Alley, Cafe } from './places';
@@ -37,7 +39,12 @@ function Ink({ town, share, onShare }: InkProps) {
     return null;
 }
 
-export function Scene() {
+type SceneProps = {
+    /** Visitors walk alone. */
+    signedIn?: boolean;
+};
+
+export function Scene({ signedIn = false }: SceneProps) {
     const [town] = useState(() =>
         createTown(
             { alley, cafe },
@@ -50,6 +57,7 @@ export function Scene() {
     const [offer, setOffer] = useState<Offer>();
     const [talk, setTalk] = useState<Talk>();
     const { leaving, go } = useDoor(town);
+    const stroll = useStroll(town.spot, signedIn);
 
     useEffect(() => {
         const { start } = town.sound;
@@ -97,6 +105,7 @@ export function Scene() {
             <div
                 className={`pointer-events-none absolute inset-0 bg-[#351d2d] transition-opacity duration-200 motion-reduce:duration-0 ${leaving ? '' : 'opacity-0'}`}
             />
+            <Company stroll={stroll} />
             <Hud
                 mood={mood}
                 onMood={setMood}

@@ -137,6 +137,14 @@
         "loading": "Đang dựng con hẻm…",
         "needMouse": "Con hẻm cần máy tính có chuột và bàn phím.",
         "needWebgl": "Trình duyệt này chưa vẽ được cảnh 3D. Hãy cập nhật trình duyệt hoặc bật tăng tốc phần cứng rồi tải lại trang.",
+        "company": {
+            "count": "{count, plural, =0 {Chưa có ai khác trong hẻm} other {# người khác trong hẻm}}",
+            "entering": "Đang tìm hẻm có người…",
+            "lost": "Mất kết nối, đang nối lại…",
+            "elsewhere": "Bạn đang đi hẻm ở một trang khác.",
+            "removed": "Bạn vừa được mời ra khỏi hẻm. Bạn vẫn đi một mình được.",
+            "back": "Về trang này"
+        },
         "leave": "Về trang chủ",
         "enter": "Bấm để đi lượn",
         "sky": "Bầu trời",

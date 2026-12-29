@@ -6810,6 +6810,11 @@ export interface components {
             limit: number;
             /**
              * Format: uuid
+             * @description The learner, whom frames about people name as well
+             */
+            userId: string;
+            /**
+             * Format: uuid
              * @description This page. A page that enters later takes the learner over
              */
             visitId: string;

@@ -137,6 +137,14 @@
         "loading": "Building the alley…",
         "needMouse": "The alley needs a computer with a mouse and keyboard.",
         "needWebgl": "This browser cannot draw the 3D scene. Update it or turn on hardware acceleration, then reload the page.",
+        "company": {
+            "count": "{count, plural, =0 {Nobody else in the alley yet} one {# other person in the alley} other {# other people in the alley}}",
+            "entering": "Looking for company…",
+            "lost": "Connection lost, trying again…",
+            "elsewhere": "You are walking the alley on another page.",
+            "removed": "You have been shown out of the alley. You can still walk alone.",
+            "back": "Come back here"
+        },
         "leave": "Back to home",
         "enter": "Click to wander",
         "sky": "Sky",
