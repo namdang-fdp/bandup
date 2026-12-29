@@ -13,6 +13,11 @@ public interface AlleyWalkService {
     /** An impossible step is dropped without a word. */
     void move(UUID userId, UUID roomId, WalkRequest to);
 
+    /**
+     * For a page without the 3D scene: finds a place by the well. They hear where with the others.
+     */
+    void sit(UUID userId, UUID roomId);
+
     /** Sends a page everybody it may see. Before it asks, it hears nothing. */
     void look(UUID userId, UUID roomId);
 

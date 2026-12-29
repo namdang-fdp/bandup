@@ -120,4 +120,28 @@ class AlleyWalkTest extends AlleyTestBase {
                                 String.class))
                 .isEmpty();
     }
+
+    @Test
+    void whoComesWithoutTheSceneGetsAPlaceByTheWell() {
+        var walker = page("an").look().walk(0, -2);
+        var phone = page("binh").look();
+        phone.sees(userId("an"), 0);
+        // Only the page that has the learner may sit down.
+        phone.socket()
+                .send(
+                        "{\"type\":\"bench\",\"topic\":\"alley:%s\",\"visitId\":\"%s\"}"
+                                .formatted(phone.alley(), walker.visit()));
+        phone.socket()
+                .send(
+                        "{\"type\":\"bench\",\"topic\":\"alley:%s\",\"visitId\":\"%s\"}"
+                                .formatted(phone.alley(), phone.visit()));
+        var seen = walker.sees(userId("binh"), -10.35);
+        assertThat(seen.path("seat").asBoolean()).isTrue();
+        // They hear where they are themselves too.
+        phone.sees(userId("binh"), -10.35);
+        // From there a step is a step like any other.
+        phone.walk(0, 0);
+        phone.walk(-10, -50);
+        walker.sees(userId("binh"), -10);
+    }
 }

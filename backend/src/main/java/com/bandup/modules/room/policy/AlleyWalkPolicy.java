@@ -1,9 +1,14 @@
 package com.bandup.modules.room.policy;
 
 import com.bandup.modules.room.dto.request.WalkRequest;
+import com.bandup.modules.room.enumType.AlleyPlace;
 
 import java.time.Duration;
 import java.time.Instant;
+import java.util.Collection;
+import java.util.List;
+import java.util.stream.IntStream;
+import java.util.stream.Stream;
 
 /**
  * Which steps are believed. Nothing here needs to know the walls: walking into a house hurts
@@ -21,7 +26,45 @@ public final class AlleyWalkPolicy {
 
     private static final double HIGHEST = 1;
 
+    /**
+     * For who comes without the 3D scene: the bench by the well, then the ground around the well,
+     * looking at it. Enough for a full alley, and all of it within hearing. The map is in the
+     * frontend, whose alley.test.ts checks that these places are free.
+     */
+    static final List<WalkRequest> WELL =
+            Stream.concat(
+                            Stream.of(seat(-10.35, -51.1), seat(-9.65, -51.1)),
+                            IntStream.range(0, 10).mapToObj(AlleyWalkPolicy::aroundWell))
+                    .toList();
+
+    /** Closer than this to somebody, a place counts as taken. */
+    private static final double TAKEN = 0.4;
+
     private AlleyWalkPolicy() {}
+
+    private static WalkRequest seat(double x, double z) {
+        return new WalkRequest(AlleyPlace.ALLEY, x, z, 0, 0, 0, true);
+    }
+
+    private static WalkRequest aroundWell(int index) {
+        double turn = 2 * Math.PI * index / 10;
+        double x = -14.3 + 1.9 * Math.cos(turn);
+        double z = -46.2 + 1.9 * Math.sin(turn);
+        double face = Math.atan2(-Math.cos(turn), -Math.sin(turn));
+        return new WalkRequest(AlleyPlace.ALLEY, x, z, face, 0, 0, false);
+    }
+
+    /** The first free place by the well. Whoever has one already keeps it. */
+    public static Spot sit(Spot mine, Collection<Spot> others, Instant now) {
+        if (mine != null && WELL.contains(mine.at())) return mine;
+        var place =
+                WELL.stream()
+                        .filter(at ->
+                                others.stream().noneMatch(other -> apart(at, other.at()) < TAKEN))
+                        .findFirst()
+                        .orElse(WELL.getLast());
+        return new Spot(place, SLACK, now);
+    }
 
     /**
      * @param credit metres they may still go without waiting

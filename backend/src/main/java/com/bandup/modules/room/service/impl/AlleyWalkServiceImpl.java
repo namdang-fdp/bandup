@@ -63,6 +63,17 @@ public class AlleyWalkServiceImpl implements AlleyWalkService {
     }
 
     @Override
+    public void sit(UUID userId, UUID roomId) {
+        var alley = alleys.computeIfAbsent(roomId, id -> new Alley());
+        synchronized (alley) {
+            var others = new HashMap<>(alley.spots);
+            var mine = others.remove(userId);
+            alley.spots.put(userId, AlleyWalkPolicy.sit(mine, others.values(), Instant.now()));
+            alley.moved.add(userId);
+        }
+    }
+
+    @Override
     public void look(UUID userId, UUID roomId) {
         var blocked = Set.copyOf(community.blocked(userId));
         var alley = alleys.computeIfAbsent(roomId, id -> new Alley());

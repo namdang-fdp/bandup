@@ -57,6 +57,9 @@ public class AlleyChannelServiceImpl implements RealtimeChannel {
                 var to = walk(frame);
                 if (to != null) walks.move(userId, id, to);
             }
+            case "bench" -> {
+                if (alleys.holds(userId, visit(frame))) walks.sit(userId, id);
+            }
             case "gesture" -> {
                 var gesture = gesture(frame);
                 if (gesture != null && alleys.holds(userId, visit(frame)))

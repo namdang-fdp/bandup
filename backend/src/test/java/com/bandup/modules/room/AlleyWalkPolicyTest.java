@@ -12,6 +12,8 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 
 import java.time.Instant;
+import java.util.ArrayList;
+import java.util.List;
 
 class AlleyWalkPolicyTest {
     private static final Instant NOW = Instant.parse("2026-12-29T10:00:00Z");
@@ -71,5 +73,22 @@ class AlleyWalkPolicyTest {
         assertThat(AlleyWalkPolicy.apart(at(0, 0), at(3, 4))).isEqualTo(5);
         assertThat(AlleyWalkPolicy.step(null, new WalkRequest(null, 0, 0, 0, 0, 0, false), NOW))
                 .isNull();
+    }
+
+    @Test
+    void aFullAlleyFindsPlaceByTheWellWithinHearing() {
+        var spots = new ArrayList<Spot>();
+        for (int i = 0; i < 12; i++) spots.add(AlleyWalkPolicy.sit(null, spots, NOW));
+        assertThat(spots).extracting(Spot::at).doesNotHaveDuplicates();
+        assertThat(spots.getFirst().at().seat()).isTrue();
+        for (var one : spots)
+            for (var other : spots)
+                assertThat(AlleyWalkPolicy.apart(one.at(), other.at())).isLessThan(10);
+        // Whoever asks again stays, and a place somebody walked onto is not free.
+        assertThat(AlleyWalkPolicy.sit(spots.get(5), spots.subList(0, 5), NOW))
+                .isSameAs(spots.get(5));
+        var walker = new Spot(at(-10.2, -51), 0, NOW);
+        assertThat(AlleyWalkPolicy.sit(null, List.of(walker), NOW)).isEqualTo(spots.get(1));
+        assertThat(AlleyWalkPolicy.sit(null, spots, NOW)).isNotNull();
     }
 }
