@@ -9,19 +9,38 @@
     const topic = `alley:${id}`;
     const person = (i) =>
         `b0000000-0000-7000-8000-${String(i).padStart(12, '0')}`;
+    const me = 'a0000000-0000-7000-8000-000000000002';
+    const said = (i, content) => ({
+        id: `c0000000-0000-7000-8000-${String(i).padStart(12, '0')}`,
+        clientId: `client-${i}`,
+        userId: person(i % count),
+        displayName: names[i % 4],
+        content,
+        replyTo: null,
+        reactions: [],
+        deleted: false,
+        createdAt: new Date().toISOString(),
+        editedAt: null,
+    });
+    const names = ['Lan', 'Minh Anh', 'Tuấn', 'Ngọc Hân'];
+    const lines = ['Chào mọi người', 'Ai thi nói chưa?', 'Tớ thi xong rồi!'];
     const answers = {
         'post /api/v1/alleys/enter': {
             id,
             visitId: 'a0000000-0000-7000-8000-000000000001',
-            userId: 'a0000000-0000-7000-8000-000000000002',
+            userId: me,
             limit: 12,
             calls: false,
+            locked: false,
         },
+        [`get /api/v1/rooms/${id}/messages`]: count
+            ? [said(1, lines[0]), said(0, lines[1])]
+            : [],
         [`get /api/v1/alleys/${id}/people`]: Array.from(
             { length: count },
             (_, i) => ({
                 userId: person(i),
-                displayName: ['Lan', 'Minh Anh', 'Tuấn', 'Ngọc Hân'][i % 4],
+                displayName: names[i % 4],
                 me: false,
                 nameOnly: i % 4 === 3,
                 handle: null,
@@ -96,6 +115,16 @@
             const { type } = JSON.parse(text);
             if (type === 'join')
                 setTimeout(() => this.say({ type: 'joined', topic }));
+            if (type === 'bench')
+                setTimeout(() =>
+                    this.say({
+                        type: 'people',
+                        topic,
+                        data: [
+                            { ...walker(0, 0), id: me, x: -1, z: -3, pace: 0 },
+                        ],
+                    }),
+                );
             if (type !== 'look' || this.clock) return;
             this.clock = setInterval(() => {
                 const seconds = performance.now() / 1000;
@@ -107,9 +136,27 @@
                     ),
                 });
             }, 200);
+            // Somebody says or shows something every two seconds.
+            let turn = 2;
+            this.talk = setInterval(() => {
+                if (!count) return;
+                const i = turn++;
+                const data =
+                    i % 2
+                        ? said(i, lines[i % 3])
+                        : {
+                              id: person(i % count),
+                              gesture: ['WAVE', 'CLAP', 'LAUGH', 'HEART'][
+                                  (i / 2) % 4
+                              ],
+                          };
+                const type = i % 2 ? 'message' : 'gesture';
+                this.say({ type, topic, data });
+            }, 2000);
         }
         close() {
             clearInterval(this.clock);
+            clearInterval(this.talk);
             this.readyState = 3;
         }
     };
