@@ -7,15 +7,12 @@ import com.bandup.modules.content.catalog.dto.request.SaveTestRequest;
 import com.bandup.modules.content.catalog.enumType.Skill;
 import com.bandup.modules.content.catalog.enumType.TestKind;
 import com.bandup.modules.intake.api.IntakeEditor;
-import com.bandup.modules.intake.api.IntakeHandler;
-import com.bandup.modules.intake.api.dto.IntakeActor;
 import com.bandup.modules.vocabulary.dto.request.CreateDeckRequest;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 
-import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.node.ArrayNode;
 import tools.jackson.databind.node.ObjectNode;
 
@@ -38,36 +35,6 @@ class ItemToolsTest extends McpTestBase {
         var items = deck.putArray("items");
         for (var term : terms) items.addObject().put("term", term).put("meaningVi", "nghĩa");
         return deck;
-    }
-
-    private static ObjectNode reading() {
-        return json(TestFixtures.toRequest(TestFixtures.vstep(TestKind.PART, Skill.READING)));
-    }
-
-    private static ObjectNode id(String id) {
-        return JSON.createObjectNode().put("id", id);
-    }
-
-    private String sentOne(String token, ObjectNode request) {
-        var item = item(sent(token, request), "one");
-        assertThat(item.path("state").asString()).as(item.toString()).isEqualTo("CREATED");
-        return item.path("id").asString();
-    }
-
-    private static ObjectNode update(JsonNode read) {
-        return id(read.path("id").asString())
-                .put("version", read.path("version").asString())
-                .set("data", read.path("data").deepCopy());
-    }
-
-    private static UUID revision(IntakeHandler<?> handler, String id) {
-        var item = UUID.fromString(id);
-        return handler.contents(List.of(item)).get(item).revision();
-    }
-
-    private void publish(IntakeHandler<?> handler, String id) {
-        var reviewer = new IntakeActor(UUID.fromString(userId("reviewer2")), false);
-        handler.publish(reviewer, UUID.randomUUID(), UUID.fromString(id), revision(handler, id));
     }
 
     @Test
@@ -246,7 +213,7 @@ class ItemToolsTest extends McpTestBase {
                 .isEqualTo("IN_REVIEW");
         assertThat(revision(tests, id)).isNotEqualTo(seen);
         publish(tests, id);
-        assertThat(used(token, "get_item", id(id)).path("version").isNull()).isTrue();
+        assertThat(used(token, "get_item", id(id)).path("state").asString()).isEqualTo("PUBLISHED");
     }
 
     @Test
