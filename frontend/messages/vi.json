@@ -5807,6 +5807,7 @@
             "name": {
                 "ROOMS": "Phòng học",
                 "CALLS": "Gọi trong phòng",
+                "ALLEY": "Hẻm nhiều người",
                 "AI": "Toàn bộ AI",
                 "SPEAKING_ROOM": "Phòng nói với giám khảo AI",
                 "WRITING_GRADING": "Chấm bài viết",
@@ -5821,6 +5822,7 @@
             "text": {
                 "ROOMS": "Phòng tự học chung, đồng hồ, trò chuyện và bảng.",
                 "CALLS": "Micro và camera trong phòng học. Tắt thì cuộc gọi dừng ngay.",
+                "ALLEY": "Gặp người khác trong hẻm cà phê. Tắt thì ai cũng đi hẻm một mình như trước.",
                 "AI": "Tắt khi chi phí tăng bất thường. Việc đang chạy vẫn làm cho xong.",
                 "SPEAKING_ROOM": "Buổi thi nói thử. Tắt thì buổi đang chạy vẫn nói hết.",
                 "WRITING_GRADING": "Chấm và nhận xét bài viết.",

@@ -21,6 +21,8 @@ public record ControlDefaultsPolicy(
                 switch (feature) {
                     case ROOMS -> rooms;
                     case CALLS -> calls;
+                    // Opened by an administrator, for a few people first.
+                    case ALLEY -> false;
                     default -> true;
                 };
         return open ? FeatureLevel.EVERYONE : FeatureLevel.OFF;

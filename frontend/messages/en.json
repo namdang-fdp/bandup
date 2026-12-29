@@ -5807,6 +5807,7 @@
             "name": {
                 "ROOMS": "Study rooms",
                 "CALLS": "Calls in rooms",
+                "ALLEY": "Alley with others",
                 "AI": "All of AI",
                 "SPEAKING_ROOM": "Speaking room with an AI examiner",
                 "WRITING_GRADING": "Writing grading",
@@ -5821,6 +5822,7 @@
             "text": {
                 "ROOMS": "Rooms to study together, with a clock, chat and a board.",
                 "CALLS": "Microphone and camera in rooms. Turning it off ends calls at once.",
+                "ALLEY": "Meeting other people in the café alley. Turned off, everybody walks it alone as before.",
                 "AI": "For when costs go wrong. Work under way still finishes.",
                 "SPEAKING_ROOM": "Mock speaking tests. A session under way can still finish.",
                 "WRITING_GRADING": "Scores and comments on essays.",
