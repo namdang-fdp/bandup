@@ -16,7 +16,7 @@ export const groupOf = (feature: string): AiGroup => {
     if (feature.startsWith('writing')) return 'writing';
     if (feature.startsWith('speaking')) return 'speaking';
     if (feature.startsWith('test-')) return 'tests';
-    if (['speech-assessment', 'clip-preparation'].includes(feature))
+    if (feature === 'speech-assessment' || feature.startsWith('clip-'))
         return 'pronunciation';
     return feature.startsWith('idea') ? 'ideas' : 'other';
 };

@@ -181,6 +181,7 @@ CREATE TABLE practice.clip (
   duration_ms         int,
   timing              text NOT NULL,            -- WAITING | READY | NONE
   preparation_id      uuid NOT NULL,            -- khoá yêu cầu gửi ai-service
+  translation_tries   int NOT NULL DEFAULT 0,   -- số lượt dịch xong mà còn thiếu câu, đủ 5 thì dừng
   open                boolean NOT NULL,
   published_at        timestamptz NOT NULL,
   created_at          timestamptz NOT NULL,

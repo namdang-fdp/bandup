@@ -47,17 +47,6 @@ class ClipPreparationTest extends ListeningTestBase {
                 clip);
     }
 
-    /** As if the author had replaced it: content then has a new version. */
-    private void rewrite(String test, String transcript) {
-        jdbc.update(
-                "UPDATE content.section SET content = jsonb_set(content, '{transcript}', to_jsonb(?::text)) WHERE test_id = ?::uuid",
-                transcript,
-                test);
-        jdbc.update(
-                "UPDATE content.test SET published_at = clock_timestamp() WHERE id = ?::uuid",
-                test);
-    }
-
     @Test
     void cutsAClipOnceAndClosesItWithItsTest() throws IOException {
         String test = published(listening(TRANSCRIPT));
@@ -171,8 +160,6 @@ class ClipPreparationTest extends ListeningTestBase {
                 .isEqualTo(
                         "[{\"text\":\"Well\",\"ipa\":\"wel\"},{\"text\":\"known,\",\"ipa\":\"noʊn\"},{\"text\":\"Ms\",\"ipa\":\"mɪz\"},{\"text\":\"Oanh!\",\"ipa\":null}]");
         assertThat(opened.path("translation").isNull()).isTrue();
-        assertThat(open("learner", clip, 0).data().path("translation").asString())
-                .isEqualTo("Bob không thể ra bờ biển.");
     }
 
     private static JsonNode result() {

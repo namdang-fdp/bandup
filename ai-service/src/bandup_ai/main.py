@@ -15,7 +15,7 @@ from bandup_ai.assessment import SPEECH_ASSESSMENT, assessment_router
 from bandup_ai.aws_speech import AwsSpeech
 from bandup_ai.azure_speech import AzureSpeech
 from bandup_ai.chat import cloudflare, foundry, groq
-from bandup_ai.clips import CLIP_PREPARATION, TRANSCRIPT_DRAFT, clips_router
+from bandup_ai.clips import CLIP_PREPARATION, CLIP_TRANSLATION, TRANSCRIPT_DRAFT, clips_router
 from bandup_ai.config import Settings
 from bandup_ai.generating import GENERATED_PART, PART_CHECK, PART_SOLUTION, generating_router
 from bandup_ai.groq_speech import GroqSpeech
@@ -74,6 +74,7 @@ def create_app(settings: Settings, providers: Mapping[str, LlmProvider] | None =
         WRITING_GRADING,
         IDEA_FEEDBACK,
         CLIP_PREPARATION,
+        CLIP_TRANSLATION,
         TRANSCRIPT_DRAFT,
         SPEECH_ASSESSMENT,
         TEST_PAGE,

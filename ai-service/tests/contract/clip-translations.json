@@ -1,0 +1,15 @@
+{
+  "path": "/internal/v1/clip-translations",
+  "input": {
+    "sentences": [
+      "Bob can't go to the coast.",
+      "Well-known, Ms Oanh!"
+    ]
+  },
+  "result": {
+    "translations": [
+      "Bob không thể ra bờ biển.",
+      "Nổi tiếng đấy, cô Oanh!"
+    ]
+  }
+}

@@ -26,6 +26,7 @@ from bandup_ai.importing import OutlineInput, PageInput, PartInput
 from bandup_ai.ledger import Ledger
 from bandup_ai.listening import (
     ClipPreparationInput,
+    ClipTranslationInput,
     SpeechAssessmentInput,
     TranscriptDraftInput,
 )
@@ -61,6 +62,7 @@ SAMPLES: dict[str, BaseModel] = {
     "clip-preparation": ClipPreparationInput.model_validate(
         {"mediaUrl": "http://x/y", "sentences": [{"text": f"Say {MARK}.", "words": ["Say", MARK]}]}
     ),
+    "clip-translation": ClipTranslationInput(sentences=[f"Say {MARK}.", f"No, {MARK}!"]),
     "transcript-draft": TranscriptDraftInput.model_validate({"mediaUrl": "http://x/y"}),
     "speech-assessment": SpeechAssessmentInput.model_validate(
         {
@@ -138,6 +140,7 @@ SAMPLES: dict[str, BaseModel] = {
 SAMPLES["test-intake-solution"] = SAMPLES["test-generation-solution"]
 # These send text to a speech service only, never to a language model.
 WITHOUT_MODEL = {
+    "clip-preparation",
     "transcript-draft",
     "speech-assessment",
     "test-generation-speech",

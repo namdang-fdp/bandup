@@ -10,10 +10,13 @@ import com.bandup.modules.practice.listening.entity.Clip;
 import com.bandup.modules.practice.listening.entity.ClipPreparation;
 import com.bandup.modules.practice.listening.entity.ClipSentence;
 import com.bandup.modules.practice.listening.entity.ClipState;
+import com.bandup.modules.practice.listening.entity.ClipTranslation;
 import com.bandup.modules.practice.listening.entity.PreparationWork;
 import com.bandup.modules.practice.listening.entity.SpokenText;
+import com.bandup.modules.practice.listening.entity.TranslationWork;
 import com.bandup.modules.practice.listening.enumType.ClipTiming;
 import com.bandup.modules.practice.listening.job.ClipPreparationJob;
+import com.bandup.modules.practice.listening.job.ClipTranslationJob;
 import com.bandup.modules.practice.listening.mapper.ListeningMapper;
 import com.bandup.modules.practice.listening.repository.ClipRepository;
 import com.bandup.modules.practice.listening.repository.ClipSentenceRepository;
@@ -21,10 +24,12 @@ import com.bandup.modules.practice.listening.repository.SentencePracticeReposito
 import com.bandup.modules.practice.listening.service.ClipService;
 import com.bandup.modules.practice.policy.SentencePolicy;
 import com.bandup.modules.practice.policy.TextPolicy;
+import com.bandup.modules.practice.policy.TranslationPolicy;
 
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
+import lombok.extern.slf4j.Slf4j;
 
 import org.jobrunr.scheduling.JobScheduler;
 import org.springframework.stereotype.Service;
@@ -46,6 +51,7 @@ import java.util.UUID;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
+@Slf4j
 @Service
 @RequiredArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
@@ -124,6 +130,7 @@ public class ClipServiceImpl implements ClipService {
             clip.setDurationMs(null);
             clip.setTiming(ClipTiming.WAITING);
             clip.setPreparationId(UUID.randomUUID());
+            clip.setTranslationTries(0);
         }
         clips.save(clip);
         if (!changed) return;
@@ -215,6 +222,77 @@ public class ClipServiceImpl implements ClipService {
         clips.findLockedById(clipId)
                 .filter(clip -> waiting(clip, preparationId))
                 .ifPresent(clip -> clip.setTiming(ClipTiming.NONE));
+    }
+
+    @Override
+    public void enqueueUntranslated() {
+        if (!gate.accepting() || !control.running(ControlApi.AI)) return;
+        // As above: one job per round and day, and the next day another chance after an outage.
+        String day = LocalDate.now(ZoneOffset.UTC).toString();
+        for (var clip : clips.findUntranslated(TranslationPolicy.MAX_TRIES)) {
+            UUID clipId = clip.getId();
+            UUID preparationId = clip.getPreparationId();
+            int tries = clip.getTranslationTries();
+            jobs.<ClipTranslationJob>enqueue(
+                    JobIds.stable(ClipTranslationJob.KIND + ":" + day + ":" + tries, preparationId),
+                    job -> job.run(clipId, preparationId, tries));
+        }
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<TranslationWork> untranslated(UUID clipId, UUID preparationId, int tries) {
+        var clip = clips.findByIdAndOpenTrue(clipId).orElse(null);
+        if (clip == null || !inRound(clip, preparationId, tries)) return List.of();
+        var missing =
+                sentences.findByClipIdAndTranslationIsNullOrderBySentenceIndex(clipId).stream()
+                        .map(one ->
+                                new TranslationPolicy.Line(one.getSentenceIndex(), one.getText()))
+                        .toList();
+        return TranslationPolicy.groups(missing, tries).stream()
+                .map(group -> work(group, tries))
+                .toList();
+    }
+
+    private static TranslationWork work(List<TranslationPolicy.Line> group, int tries) {
+        var texts = group.stream().map(TranslationPolicy.Line::text).toList();
+        String name = ClipTranslationJob.KIND + ":" + tries + ":" + hash(texts);
+        return new TranslationWork(
+                UUID.nameUUIDFromBytes(name.getBytes(StandardCharsets.UTF_8)),
+                group.getFirst().index(),
+                texts);
+    }
+
+    @Override
+    @Transactional
+    public boolean translated(
+            UUID clipId, UUID preparationId, TranslationWork work, ClipTranslation answer) {
+        var clip = clips.findLockedById(clipId).orElse(null);
+        if (clip == null || !clip.getPreparationId().equals(preparationId)) return false;
+        for (var one : sentences.findByClipIdAndTranslationIsNullOrderBySentenceIndex(clipId)) {
+            int place = one.getSentenceIndex() - work.first();
+            if (place >= 0 && place < work.texts().size())
+                one.setTranslation(answer.translations().get(place));
+        }
+        return clip.isOpen();
+    }
+
+    @Override
+    @Transactional
+    public void endRound(UUID clipId, UUID preparationId, int tries) {
+        var clip = clips.findLockedById(clipId).orElse(null);
+        if (clip == null || !inRound(clip, preparationId, tries)) return;
+        int missing = sentences.countByClipIdAndTranslationIsNull(clipId);
+        if (missing == 0) return;
+        clip.setTranslationTries(tries + 1);
+        if (tries + 1 == TranslationPolicy.MAX_TRIES)
+            log.warn("Clip {} stays without {} translations", clipId, missing);
+    }
+
+    private static boolean inRound(Clip clip, UUID preparationId, int tries) {
+        return clip.getPreparationId().equals(preparationId)
+                && clip.getTranslationTries() == tries
+                && tries < TranslationPolicy.MAX_TRIES;
     }
 
     private static boolean waiting(Clip clip, UUID preparationId) {

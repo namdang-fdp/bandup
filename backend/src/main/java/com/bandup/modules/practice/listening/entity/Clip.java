@@ -60,6 +60,9 @@ public class Clip {
     /** Changes together with the sentences, so it also tells whether they are still the same. */
     private UUID preparationId;
 
+    /** Rounds of translation that ended with sentences still missing. */
+    private int translationTries;
+
     private boolean open;
     private Instant publishedAt;
 
