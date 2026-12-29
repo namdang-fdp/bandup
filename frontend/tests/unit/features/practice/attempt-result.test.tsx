@@ -167,3 +167,54 @@ it('says when AI wrote the test', async () => {
     await screen.render(<AttemptResult key="2" id="a-1" />);
     expect(text()).toContain(label);
 });
+
+it('keeps the scores and the answers when the test is gone', async () => {
+    vi.mocked(api.getPaper).mockRejectedValue(new ApiError(404, 'NOT_FOUND'));
+    vi.mocked(api.getResult).mockResolvedValue({
+        ...result({ scores: [score({ scaledScore: 7, scale: 'VSTEP_10' })] }),
+        testRemoved: true,
+        sections: [
+            {
+                sectionId: 's-1',
+                skill: 'READING',
+                partCode: 'READING_PART_1',
+                transcript: null,
+                groups: [
+                    {
+                        groupId: 's-1',
+                        transcript: null,
+                        questions: [
+                            {
+                                ...ungraded,
+                                questionId: 'q-1',
+                                choices: ['B'],
+                                text: null,
+                                correct: true,
+                                points: 1,
+                                maxPoints: null,
+                            },
+                            {
+                                ...ungraded,
+                                questionId: 'q-2',
+                                choices: [],
+                                text: 'platform',
+                                correct: false,
+                                points: 0,
+                                maxPoints: null,
+                            },
+                        ],
+                    },
+                ],
+            },
+        ],
+    } as never);
+    await open();
+    expect(document.querySelector('h1')!.textContent).toBe(
+        messages.practice.removed.title,
+    );
+    expect(main()).toContain('7.0/10');
+    expect(text()).toContain('B');
+    expect(text()).toContain('platform');
+    expect(button(t.again)).toBeUndefined();
+    expect(button(t.report)).toBeUndefined();
+});

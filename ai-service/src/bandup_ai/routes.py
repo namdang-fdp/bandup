@@ -169,6 +169,18 @@ def usage_router() -> APIRouter:
     return router
 
 
+def users_router() -> APIRouter:
+    router = internal_router()
+
+    @router.delete("/users/{user_id}", status_code=204)
+    async def forget(request: Request, user_id: UUID) -> None:
+        """The account is being deleted. Safe to repeat, also for somebody unknown."""
+        ledger: Ledger = request.app.state.ledger
+        await ledger.forget(user_id)
+
+    return router
+
+
 def _check_window(start: datetime, end: datetime) -> None:
     if start >= end:
         raise ApiError(

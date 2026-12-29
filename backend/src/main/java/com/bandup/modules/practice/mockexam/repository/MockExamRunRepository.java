@@ -4,9 +4,11 @@ import com.bandup.modules.practice.mockexam.entity.MockExamRun;
 
 import org.springframework.data.domain.Limit;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 
 import java.time.Instant;
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
@@ -47,6 +49,16 @@ public interface MockExamRunRepository extends JpaRepository<MockExamRun, UUID> 
     /** The exam a part belongs to. */
     @Query("SELECT s.attempt.id FROM AttemptSection s WHERE s.id = :attemptSectionId")
     Optional<UUID> findExamOf(UUID attemptSectionId);
+
+    @Modifying
+    @Query(
+            """
+            UPDATE MockExamRun r
+            SET r.currentSkill = NULL, r.sectionStartedAt = NULL, r.sectionDeadlineAt = NULL
+            WHERE r.currentSkill IS NOT NULL
+              AND r.attemptId IN (SELECT a.id FROM Attempt a WHERE a.testId IN :testIds)
+            """)
+    void stopOn(Collection<UUID> testIds);
 
     /** Exams with a part that ended before {@code time}, the longest wait first. */
     @Query(

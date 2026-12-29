@@ -62,7 +62,7 @@ export function AbandonButton({
                 <AlertDialogHeader>
                     <AlertDialogTitle>{t('title')}</AlertDialogTitle>
                     <AlertDialogDescription className="break-words">
-                        {t('text', { title: testTitle })}
+                        {t('text', { title: testTitle ?? '' })}
                     </AlertDialogDescription>
                 </AlertDialogHeader>
                 <FormError>{abandon.error && message(abandon.error)}</FormError>

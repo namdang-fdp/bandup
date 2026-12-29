@@ -23,5 +23,9 @@ public interface ApiTokenRepository extends JpaRepository<ApiToken, UUID> {
     @Query("UPDATE ApiToken t SET t.lastUsedAt = :now WHERE t.id = :id")
     void used(UUID id, Instant now);
 
+    @Modifying
+    @Query("DELETE FROM ApiToken t WHERE t.userId = :userId")
+    void deleteByUserId(UUID userId);
+
     Optional<ApiToken> findByIdAndUserIdAndRevokedAtIsNull(UUID id, UUID userId);
 }

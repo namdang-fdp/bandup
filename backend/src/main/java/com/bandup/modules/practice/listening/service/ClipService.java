@@ -5,6 +5,7 @@ import com.bandup.modules.practice.listening.entity.ClipTranslation;
 import com.bandup.modules.practice.listening.entity.PreparationWork;
 import com.bandup.modules.practice.listening.entity.TranslationWork;
 
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -13,6 +14,12 @@ import java.util.UUID;
 public interface ClipService {
     /** Reads what is new or changed in content and closes what is gone. Repeating it is free. */
     void compareWithContent();
+
+    /**
+     * These tests and lessons no longer exist. Their clips keep only the id, for the results of
+     * everybody who practised with them.
+     */
+    void empty(Collection<UUID> sourceIds);
 
     /** Has the waiting clips prepared, when AI is there. Repeating it makes no second job. */
     void enqueueWaiting();

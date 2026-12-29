@@ -75,4 +75,16 @@ public class Clip {
     public Clip(UUID id) {
         this.id = id;
     }
+
+    /** Nothing of the source is left in it, and nobody can open it. */
+    public void empty() {
+        open = false;
+        title = null;
+        testTitle = null;
+        topic = null;
+        sourceName = null;
+        sourceUrl = null;
+        transcriptHash = "";
+        timing = ClipTiming.NONE;
+    }
 }

@@ -47,6 +47,9 @@ public class PaymentOrder extends BaseEntity {
     private Instant paidAt;
     private Instant refundedAt;
 
+    /** The account is deleted; the order stays. */
+    private boolean buyerErased;
+
     /** Null unless somebody has to look at it by hand. */
     @Enumerated(EnumType.STRING)
     private PaymentProblem problem;

@@ -8,8 +8,10 @@ import com.bandup.modules.identity.entity.AppUser;
 import com.bandup.modules.identity.entity.Role;
 import com.bandup.modules.identity.entity.UserRole;
 import com.bandup.modules.identity.entity.UserRoleId;
+import com.bandup.modules.identity.enumType.ErasureStatus;
 import com.bandup.modules.identity.exception.IdentityError;
 import com.bandup.modules.identity.mapper.AppUserMapper;
+import com.bandup.modules.identity.repository.AccountErasureRepository;
 import com.bandup.modules.identity.repository.AppUserRepository;
 import com.bandup.modules.identity.repository.RoleRepository;
 import com.bandup.modules.identity.repository.UserRoleRepository;
@@ -42,6 +44,7 @@ public class RoleServiceImpl implements RoleService {
     AppUserMapper mapper;
     RoleRepository roles;
     UserRoleRepository userRoles;
+    AccountErasureRepository erasures;
     ControlApi control;
 
     @Override
@@ -83,6 +86,10 @@ public class RoleServiceImpl implements RoleService {
     @Transactional
     public UserResponse grant(UUID actorId, UUID userId, String role) {
         var change = authorize(actorId, userId, role);
+        // The deletion of an administrator is refused, so nobody becomes one on the way there.
+        if (role.equals(Role.ADMIN)
+                && erasures.existsByUserIdAndStatusIn(userId, ErasureStatus.OPEN))
+            throw new ApiException(IdentityError.ERASURE_PENDING, null);
         if (!userRoles.existsById(change.id())) {
             var granted = new UserRole(change.id());
             granted.setGrantedBy(actorId);

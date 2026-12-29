@@ -213,6 +213,7 @@ export const result = (
     examCode: 'VSTEP',
     status: 'GRADED',
     submittedAt: '2026-12-24T01:40:00Z',
+    testRemoved: false,
     scores: [
         score({ skill: 'LISTENING', rawScore: 1, maxScore: 2 }),
         score({ rawScore: 1, maxScore: 2 }),

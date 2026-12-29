@@ -19,12 +19,13 @@ export function actor(id: string) {
   const entry = audit.getStore();
   if (entry) entry.user = id;
 }
+export const emailHash = (secret: string, email: string) =>
+  createHmac("sha256", secret)
+    .update("email:" + email.toLowerCase())
+    .digest("hex");
 export function identify(secret: string, email: string) {
   const entry = audit.getStore();
-  if (entry)
-    entry.emailHash = createHmac("sha256", secret)
-      .update("email:" + email.toLowerCase())
-      .digest("hex");
+  if (entry) entry.emailHash = emailHash(secret, email);
 }
 export async function record(
   pool: Pool,

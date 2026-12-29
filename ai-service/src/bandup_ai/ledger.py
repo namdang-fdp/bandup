@@ -20,6 +20,8 @@ from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 MAX_PAID_ATTEMPTS = 6
 # Above the connect and statement timeouts, which a frozen server does not enforce.
 LEDGER_TIMEOUT = 10.0
+# Whose account is deleted. The backend writes the same id in its own schemas.
+NOBODY = UUID(int=0)
 
 
 class Base(DeclarativeBase):
@@ -387,19 +389,33 @@ class Ledger:
 
     @_bounded
     async def top_users(self, start: datetime, end: datetime, limit: int) -> list[UserRow]:
-        """Who cost the most, for whatever feature."""
+        """Who cost the most, for whatever feature. Without those whose account is deleted."""
         cost = func.sum(func.coalesce(Attempt.cost, Attempt.max_cost))
         async with self._session() as db:
             rows = await db.execute(
                 select(Operation.user_id, func.count(), cost)
                 .select_from(Attempt)
                 .join(Operation, Attempt.request_id == Operation.request_id)
-                .where(Attempt.started_at >= start, Attempt.started_at < end)
+                .where(
+                    Attempt.started_at >= start,
+                    Attempt.started_at < end,
+                    Operation.user_id != NOBODY,
+                )
                 .group_by(Operation.user_id)
                 .order_by(cost.desc(), Operation.user_id)
                 .limit(limit)
             )
             return [UserRow(*row) for row in rows]
+
+    @_bounded
+    async def forget(self, user_id: UUID) -> None:
+        """Takes one person out of every row and drops the answers. The costs stay."""
+        async with self._session.begin() as db:
+            await db.execute(
+                update(Operation)
+                .where(Operation.user_id == user_id)
+                .values(user_id=NOBODY, fingerprint="", result=None)
+            )
 
     @_bounded
     async def purge_results(self, before: datetime) -> int:

@@ -1,5 +1,5 @@
-import { it, expect, beforeAll, afterAll } from "vitest";
-import { createHash, randomUUID } from "node:crypto";
+import { it, expect, beforeAll, afterAll, vi } from "vitest";
+import { createHash, createHmac, randomUUID } from "node:crypto";
 import { createOTP } from "@better-auth/utils/otp";
 import { symmetricEncrypt } from "better-auth/crypto";
 import { database, migrate } from "../../src/db";
@@ -1181,4 +1181,168 @@ it("does not return the pending cookie on a missing provider email", async () =>
   } finally {
     mock.mockRestore();
   }
+});
+
+const erase = (body: object, key: string | null = config.serviceKey) =>
+  app(
+    new Request("http://auth:3001/internal/erase", {
+      method: "POST",
+      headers: key ? { "x-auth-service": key } : {},
+      body: JSON.stringify(body),
+    }),
+  );
+it("locks an account that will be deleted and can take that back", async () => {
+  const admin = await withFactor();
+  const { email, password, cookie } = await signup();
+  const { id: subject } = await person(email);
+  const run = (action: string, code: number, more = {}) =>
+    command({
+      action,
+      actor: admin.id,
+      subject,
+      reason: "Asked by mail",
+      code: admin.codes[code],
+      ...more,
+    });
+  mail.length = 0;
+  expect((await run("erase", 0)).status).toBe(400);
+  const wrong = await run("erase", 0, { email: "other@example.test" });
+  expect(await wrong.json()).toEqual({ error: "EMAIL_MISMATCH" });
+  expect((await person(email)).locked).toBe(false);
+  expect(await live(cookie)).toBe(true);
+
+  // The mistakes did not use up the code.
+  expect((await run("erase", 0, { email })).status).toBe(200);
+  expect((await person(email)).locked).toBe(true);
+  expect(await live(cookie)).toBe(false);
+  expect((await request("sign-in/email", { email, password })).ok).toBe(false);
+
+  expect((await run("keep", 1)).status).toBe(200);
+  expect((await person(email)).locked).toBe(true);
+  expect((await run("spare", 2)).status).toBe(200);
+  expect((await person(email)).locked).toBe(false);
+  expect((await request("sign-in/email", { email, password })).ok).toBe(true);
+  expect(sentTo(email).filter((event) => event !== "device")).toEqual([
+    "erase",
+    "keep",
+    "spare",
+  ]);
+});
+it("deletes every trace of one account and nothing of another", async () => {
+  const admin = await withFactor();
+  const { email, password } = await signup();
+  const other = await signup();
+  const { id: subject } = await person(email);
+  const { id: neighbour } = await person(other.email);
+  await request("sign-in/email", { email, password: "wrong-" + password });
+  await request("forget-password", { email });
+  for (const id of [subject, neighbour]) {
+    await db.query(
+      "insert into challenge values($1,'email',$2,'{}',now()+interval '1 hour')",
+      [randomUUID(), id],
+    );
+    await db.query(
+      "insert into verification(id,identifier,value,\"expiresAt\") values($1,$1,$2,now()+interval '1 hour')",
+      [randomUUID(), id],
+    );
+    await command({
+      action: "revoke",
+      actor: admin.id,
+      subject: id,
+      reason: "Their name",
+      code: admin.codes[id === subject ? 0 : 1],
+    });
+  }
+  // Somebody the deleted person once acted on, as an administrator.
+  await db.query(
+    "insert into audit_log(user_id,actor_id,event_type,outcome,reason) values($1,$2,'lock','success','kept words')",
+    [neighbour, subject],
+  );
+  const tables = async () => {
+    const rows: Record<string, string[]> = {};
+    for (const table of [
+      '"user"',
+      "session",
+      "account",
+      "verification",
+      "challenge",
+      "audit_log",
+    ])
+      rows[table] = (
+        await db.query(
+          `select to_jsonb(t)::text as row from ${table} t order by 1`,
+        )
+      ).rows.map((r) => r.row);
+    return rows;
+  };
+  const before = await tables();
+  const hash = createHmac("sha256", secret)
+    .update("email:" + email)
+    .digest("hex");
+  const traces = (rows: Record<string, string[]>) =>
+    Object.values(rows)
+      .flat()
+      .filter((row) => [subject, email, hash].some((v) => row.includes(v)));
+  expect(traces(before).length).toBeGreaterThan(5);
+  mail.length = 0;
+
+  const order = { id: randomUUID(), subject, locale: "en", silent: false };
+  expect((await erase(order, null)).status).toBe(403);
+  expect((await erase({ subject })).status).toBe(400);
+  expect((await request("internal/erase", order)).status).toBe(404);
+  expect(await (await erase(order)).json()).toEqual({ erased: true });
+  expect(mail).toMatchObject([
+    { email, event: "erased", locale: "en", key: "account-erased/" + order.id },
+  ]);
+  const after = await tables();
+  expect(traces(after)).toEqual([]);
+  for (const [table, rows] of Object.entries(before))
+    for (const row of rows)
+      if (![subject, email, hash].some((v) => row.includes(v)))
+        expect(after[table]).toContain(row);
+  // What happened is still counted, without anybody in it.
+  expect(after.audit_log).toHaveLength(before.audit_log!.length);
+  expect(after.audit_log!.join()).toContain("kept words");
+
+  // Again, and for somebody nobody knows.
+  expect(await (await erase(order)).json()).toEqual({ erased: true });
+  expect(mail).toHaveLength(1);
+  expect(await tables()).toEqual(after);
+
+  // The address is free for a new, empty account.
+  await db.query(
+    'insert into "user"(id,email,name,"emailVerified") values($1,$2,$1,true)',
+    [randomUUID(), email],
+  );
+  expect((await person(email)).id).not.toBe(subject);
+});
+it("deletes in silence after a restore, and also when mail is down", async () => {
+  const quiet = await signup();
+  const { id } = await person(quiet.email);
+  mail.length = 0;
+  const silent = { id: randomUUID(), subject: id, locale: "vi", silent: true };
+  expect((await erase(silent)).status).toBe(200);
+  expect(mail).toHaveLength(0);
+  expect(await person(quiet.email)).toBeUndefined();
+
+  const { email } = await signup();
+  const { id: subject } = await person(email);
+  let tries = 0;
+  const log = vi.spyOn(console, "error").mockImplementation(() => {});
+  const down = createService(config, db, async () => {
+    tries++;
+    throw Error(email);
+  });
+  const res = await down(
+    new Request("http://auth:3001/internal/erase", {
+      method: "POST",
+      headers: { "x-auth-service": config.serviceKey },
+      body: JSON.stringify({ id: randomUUID(), subject, locale: "vi" }),
+    }),
+  );
+  expect(res.status).toBe(200);
+  expect(tries).toBe(3);
+  expect(await person(email)).toBeUndefined();
+  expect(JSON.stringify(log.mock.calls)).not.toContain(email);
+  log.mockRestore();
 });

@@ -170,10 +170,25 @@ async def test_every_internal_route_needs_the_key(database_url: str) -> None:
         "/internal/v1/transcript-drafts",
         "/internal/v1/usage",
         "/internal/v1/usage/users",
+        "/internal/v1/users/{user_id}",
         "/internal/v1/voice-samples",
         "/internal/v1/voices",
         "/internal/v1/writing-gradings",
     ]
+
+
+async def test_forgets_a_user(database_url: str) -> None:
+    app, _ = build(database_url)
+    request = body(uuid4())
+    async with serving(app) as client:
+        await client.post(SMOKE, json=request)
+        path = f"/internal/v1/users/{request['userId']}"
+        for _ in range(2):
+            gone = await client.delete(path)
+            assert (gone.status_code, gone.content) == (204, b"")
+        assert (await client.delete("/internal/v1/users/someone")).status_code == 400
+        refused = await client.delete(path, headers={"Authorization": "Bearer wrong"})
+        assert refused.status_code == 401
 
 
 async def test_costs(database_url: str) -> None:

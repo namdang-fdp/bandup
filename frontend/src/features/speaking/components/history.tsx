@@ -75,7 +75,9 @@ function Row({ session }: { session: SessionSummary }) {
                 />
                 <span className="min-w-0 flex-1">
                     <span className="block text-lg leading-snug font-extrabold break-words">
-                        {topicOf(testTitle)}
+                        {testTitle === null
+                            ? t('testRemoved')
+                            : topicOf(testTitle)}
                     </span>
                     <span className="text-muted-foreground block text-sm font-semibold">
                         {examCode} · {t(`mode.${mode}`)} ·{' '}

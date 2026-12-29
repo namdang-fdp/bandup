@@ -208,6 +208,8 @@ public class AttemptServiceImpl implements AttemptService {
         checkSeal(attempt);
         if (attempt.getStatus() == AttemptStatus.ABANDONED)
             throw new ApiException(AttemptError.ATTEMPT_CLOSED, null);
+        if (attempt.getSubmittedAt() != null && !content.exists(attempt.getTestId()))
+            return removed(attempt);
         var key = content.key(attempt.getTestId());
         if (attempt.getStatus() == AttemptStatus.IN_PROGRESS) {
             var now = now();
@@ -254,7 +256,9 @@ public class AttemptServiceImpl implements AttemptService {
         if (attempt.getSubmittedAt() == null)
             throw new ApiException(AttemptError.ATTEMPT_NOT_SUBMITTED, null);
         checkSeal(attempt);
-        return toResult(attempt, content.key(attempt.getTestId()));
+        return content.exists(attempt.getTestId())
+                ? toResult(attempt, content.key(attempt.getTestId()))
+                : removed(attempt);
     }
 
     @Override
@@ -297,6 +301,47 @@ public class AttemptServiceImpl implements AttemptService {
         if (!gradings.succeed(attempt, gradingId, model, grade)) return;
         attempt.setStatus(AttemptStatus.GRADED);
         attempt.setGradedAt(now());
+    }
+
+    /** The test went with the account of whoever made it. What the learner did is still theirs. */
+    private AttemptResultResponse removed(Attempt attempt) {
+        return new AttemptResultResponse(
+                attempt.getId(),
+                attempt.getTestId(),
+                attempt.getExamCode(),
+                attempt.getStatus(),
+                attempt.getSubmittedAt(),
+                true,
+                scoring.scores(attempt.getId()),
+                List.of(),
+                papers(attempt).stream().map(this::removed).toList());
+    }
+
+    private AttemptResultResponse.Section removed(AttemptSection section) {
+        var questions = section.getAnswers().stream().map(AttemptServiceImpl::removed).toList();
+        return new AttemptResultResponse.Section(
+                section.getSectionId(),
+                section.getSkill(),
+                section.getPartCode(),
+                null,
+                List.of(new AttemptResultResponse.Group(section.getSectionId(), null, questions)));
+    }
+
+    private static AttemptResultResponse.Question removed(Answer answer) {
+        var given = answer.getResponse();
+        return new AttemptResultResponse.Question(
+                answer.getQuestionId(),
+                given == null ? List.of() : given.choices(),
+                given == null ? null : given.text(),
+                answer.getCorrect(),
+                answer.getPointsAwarded(),
+                null,
+                List.of(),
+                null,
+                null,
+                List.of(),
+                null,
+                null);
     }
 
     private AttemptResultResponse toResult(Attempt attempt, TestKey key) {
@@ -432,6 +477,13 @@ public class AttemptServiceImpl implements AttemptService {
     @Transactional
     public void abandon(UUID actorId, UUID attemptId) {
         open(actorId, attemptId).setStatus(AttemptStatus.ABANDONED);
+    }
+
+    @Override
+    @Transactional
+    public void abandonOn(Collection<UUID> testIds) {
+        attempts.findLockedByTestIdInAndStatus(testIds, AttemptStatus.IN_PROGRESS)
+                .forEach(attempt -> attempt.setStatus(AttemptStatus.ABANDONED));
     }
 
     @Override

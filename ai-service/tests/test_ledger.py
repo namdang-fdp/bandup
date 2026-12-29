@@ -279,3 +279,34 @@ async def test_usage_by_vietnamese_day(ledger: Ledger, engine: AsyncEngine) -> N
     [only] = await ledger.usage(*window, other.user_id)
     assert only == first
     assert await ledger.usage(*window, uuid4()) == []
+
+
+async def test_forgets_a_person_and_keeps_the_costs(ledger: Ledger, engine: AsyncEngine) -> None:
+    async def rows() -> dict[UUID, Any]:
+        async with engine.connect() as db:
+            found = await db.execute(
+                text("SELECT request_id, to_jsonb(o)::text FROM ai_cost.operation o")
+            )
+            return {row[0]: row[1] for row in found}
+
+    other, mine, theirs = uuid4(), uuid4(), uuid4()
+    for request, user in ((mine, USER), (theirs, other)):
+        got = await ledger.claim(request, user, "smoke", "hash", MINUTE)
+        assert isinstance(got, Claim)
+        number = await ledger.start_attempt(got, "answer", await primary(ledger), Decimal(1))
+        await ledger.finish_attempt(got, "answer", number, "SUCCEEDED", cost=Decimal(1))
+        await ledger.finish(got, "SUCCEEDED", result={"said": "words"})
+    now = datetime.now(UTC)
+    window = (now - timedelta(days=1), now + timedelta(days=1))
+    before, costs = await rows(), await ledger.totals(*window)
+
+    await ledger.forget(USER)
+
+    after = await rows()
+    assert after[theirs] == before[theirs]
+    assert not any(word in after[mine] for word in (str(USER), "words", "hash"))
+    assert await ledger.totals(*window) == costs
+    # Nobody is no person, so they are not among those who used the most.
+    assert [row.user_id for row in await ledger.top_users(*window, 10)] == [other]
+    await ledger.forget(USER)
+    assert await rows() == after

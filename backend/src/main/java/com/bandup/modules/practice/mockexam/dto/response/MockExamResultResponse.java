@@ -14,7 +14,10 @@ import io.swagger.v3.oas.annotations.media.Schema;
 public record MockExamResultResponse(
         UUID id,
         UUID testId,
-        String testTitle,
+        @Schema(
+                        types = {"string", "null"},
+                        description = "Null when the test no longer exists")
+                String testTitle,
         ExamCode examCode,
         Instant startedAt,
         Instant submittedAt,

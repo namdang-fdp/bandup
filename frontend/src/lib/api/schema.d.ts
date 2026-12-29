@@ -739,7 +739,7 @@ export interface paths {
          * Read a submitted deck
          * @description The copy that waits, else the one learners see or saw.
          */
-        get: operations["get_8"];
+        get: operations["get_9"];
         put?: never;
         post?: never;
         delete?: never;
@@ -983,7 +983,7 @@ export interface paths {
          * Read a question
          * @description Whatever its status is.
          */
-        get: operations["get_7"];
+        get: operations["get_8"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1063,7 +1063,7 @@ export interface paths {
          * Read a package as a reviewer
          * @description Every item with what the machine noticed, your samples and the last action. While processing is true or action.status is RUNNING, ask again in a few seconds.
          */
-        get: operations["get_6"];
+        get: operations["get_7"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1351,7 +1351,7 @@ export interface paths {
          * Read one account
          * @description With its devices, active days and last pages. Never what they wrote.
          */
-        get: operations["get_5"];
+        get: operations["get_6"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1559,7 +1559,7 @@ export interface paths {
          * How the site is doing
          * @description Services are asked every minute.
          */
-        get: operations["get_4"];
+        get: operations["get_5"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1618,7 +1618,7 @@ export interface paths {
          * Try failed work again
          * @description Needs Origin and X-XSRF-TOKEN.
          */
-        post: operations["retry_2"];
+        post: operations["retry_3"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1996,6 +1996,90 @@ export interface paths {
         get: operations["list_19"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/users/{userId}/erasure": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * How far the deletion of an account is
+         * @description The latest order. Also answers after the account is gone, for 100 days. data is null when nobody ever ordered one.
+         */
+        get: operations["get_1"];
+        put?: never;
+        /**
+         * Delete an account and everything that belongs to it
+         * @description Locks the account, ends its sessions and emails the user at once. The deletion starts 24 hours later and cannot be undone after that. Needs the user's address and a fresh code from the administrator. Needs Origin and X-XSRF-TOKEN.
+         */
+        post: operations["order"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/users/{userId}/erasure/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Take a deletion back before it starts
+         * @description The account is as open as it was, but signed out everywhere and without its access tokens. Needs a fresh code from the administrator, Origin and X-XSRF-TOKEN.
+         */
+        post: operations["cancel_1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/users/{userId}/erasure/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * What deleting an account would delete
+         * @description Changes nothing.
+         */
+        get: operations["preview_2"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/users/{userId}/erasure/retry": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Go on with a deletion that stopped
+         * @description Starts within a minute at the part that went wrong. Needs Origin and X-XSRF-TOKEN.
+         */
+        post: operations["retry_2"];
         delete?: never;
         options?: never;
         head?: never;
@@ -3481,7 +3565,7 @@ export interface paths {
          * Read an own package
          * @description What became of every item, as it is now.
          */
-        get: operations["get_3"];
+        get: operations["get_4"];
         put?: never;
         post?: never;
         delete?: never;
@@ -5186,7 +5270,7 @@ export interface paths {
          * Read the call
          * @description Who is in it and what they send. Load it again after a CALL change.
          */
-        get: operations["get_2"];
+        get: operations["get_3"];
         put?: never;
         post?: never;
         delete?: never;
@@ -6200,7 +6284,7 @@ export interface paths {
          * Read how the learner is doing
          * @description The own clock, the session that runs in a room or alone, and the focus of their day.
          */
-        get: operations["get_1"];
+        get: operations["get_2"];
         put?: never;
         post?: never;
         delete?: never;
@@ -6474,7 +6558,7 @@ export interface components {
              * @description Money arrived that does not fit the order
              * @enum {string|null}
              */
-            problem: "PAID_IN_PART" | "MISMATCH" | null;
+            problem: "PAID_IN_PART" | "MISMATCH" | "BUYER_ERASED" | null;
             /** Format: date-time */
             refundedAt: string | null;
             /** @enum {string} */
@@ -6788,6 +6872,18 @@ export interface components {
         };
         ApiResponseDeckReviewResponse: {
             data?: components["schemas"]["DeckReviewResponse"];
+            error?: components["schemas"]["ApiError"];
+            meta?: unknown;
+            success?: boolean;
+        };
+        ApiResponseErasurePreviewResponse: {
+            data?: components["schemas"]["ErasurePreviewResponse"];
+            error?: components["schemas"]["ApiError"];
+            meta?: unknown;
+            success?: boolean;
+        };
+        ApiResponseErasureResponse: {
+            data?: components["schemas"]["ErasureResponse"];
             error?: components["schemas"]["ApiError"];
             meta?: unknown;
             success?: boolean;
@@ -7913,7 +8009,8 @@ export interface components {
              * @enum {string|null}
              */
             gradingRefusal: "GRADING_UNAVAILABLE" | "GRADING_NOT_SUPPORTED" | "WRITING_EMPTY" | null;
-            maxPoints: number;
+            /** @description Null when the test no longer exists */
+            maxPoints: number | null;
             points: number | null;
             /** Format: uuid */
             questionId: string;
@@ -7932,6 +8029,8 @@ export interface components {
             submittedAt: string;
             /** Format: uuid */
             testId: string;
+            /** @description The test no longer exists. Sections hold only what the learner answered, and the paper is NOT_FOUND */
+            testRemoved: boolean;
             /** @description Skills nobody graded yet */
             ungradedSkills: ("LISTENING" | "READING" | "WRITING" | "SPEAKING")[];
         };
@@ -7972,7 +8071,8 @@ export interface components {
             submittedAt: string | null;
             /** Format: uuid */
             testId: string;
-            testTitle: string;
+            /** @description Null when the test no longer exists */
+            testTitle: string | null;
         };
         BadgeProgress: {
             /** @enum {string} */
@@ -8113,6 +8213,10 @@ export interface components {
             quality: "HIGH" | "LOW";
             /** Format: uuid */
             trackId: string;
+        };
+        CancelErasureRequest: {
+            /** @description The administrator's own TOTP code or one backup code. Works once. */
+            code: string;
         };
         ChoosePaperRequest: {
             /**
@@ -8526,6 +8630,41 @@ export interface components {
         };
         EditMessageRequest: {
             content: string;
+        };
+        EraseAccountRequest: {
+            /** @description The administrator's own TOTP code or one backup code. Works once. */
+            code: string;
+            /** @description The user's address, typed again */
+            email: string;
+            /** @description Kept in the audit log until the account is gone. No personal data. */
+            reason: string;
+        };
+        ErasurePreviewResponse: {
+            /** @description Only what there is, in the order it goes */
+            items: components["schemas"]["Item"][];
+            /**
+             * Format: int64
+             * @description Orders that stay, by id alone
+             */
+            orders: number;
+            /** @description A paid plan is still running; talk about the money first */
+            paidPlan: boolean;
+        };
+        ErasureResponse: {
+            /** Format: date-time */
+            finishedAt: string | null;
+            /** Format: uuid */
+            id: string;
+            /** Format: date-time */
+            orderedAt: string;
+            /**
+             * Format: date-time
+             * @description Nothing is deleted before it, nothing can be taken back after it
+             */
+            startsAt: string;
+            /** @enum {string} */
+            status: "WAITING" | "RUNNING" | "FAILED" | "DONE" | "CANCELLED";
+            steps: components["schemas"]["Step"][];
         };
         ExaminerListResponse: {
             /** @description Shared ones first, then mine */
@@ -9095,6 +9234,15 @@ export interface components {
             key: string;
             url: string;
         };
+        Item: {
+            /** Format: int64 */
+            amount: number;
+            /**
+             * @description What is counted
+             * @example attempts
+             */
+            name: string;
+        };
         Jobs: {
             /** Format: int64 */
             failed: number;
@@ -9441,7 +9589,8 @@ export interface components {
             takenBefore: boolean;
             /** Format: uuid */
             testId: string;
-            testTitle: string;
+            /** @description Null when the test no longer exists */
+            testTitle: string | null;
         };
         MockExamSpeakingResponse: {
             /**
@@ -11420,7 +11569,8 @@ export interface components {
             status: "CREATED" | "LIVE" | "ENDED" | "FAILED";
             /** Format: uuid */
             testId: string;
-            testTitle: string;
+            /** @description Null when the test no longer exists */
+            testTitle: string | null;
             voice: string;
         };
         SpeakingSummaryResponse: {
@@ -11449,7 +11599,8 @@ export interface components {
             status: "CREATED" | "LIVE" | "ENDED" | "FAILED";
             /** Format: uuid */
             testId: string;
-            testTitle: string;
+            /** @description Null when the test no longer exists */
+            testTitle: string | null;
         };
         SpeakingVoice: {
             /** @example en-GB-SoniaNeural */
@@ -11588,6 +11739,19 @@ export interface components {
             seconds: number;
             /** Format: date-time */
             startedAt: string;
+        };
+        Step: {
+            /** @description The type of the error when it failed */
+            error: string | null;
+            /** Format: date-time */
+            finishedAt: string | null;
+            /**
+             * @description One part of the system
+             * @example practice
+             */
+            part: string;
+            /** @enum {string} */
+            state: "WAITING" | "DONE" | "FAILED";
         };
         StudyDayResponse: {
             /** Format: date */
@@ -15028,7 +15192,7 @@ export interface operations {
             };
         };
     };
-    get_8: {
+    get_9: {
         parameters: {
             query?: never;
             header?: never;
@@ -15834,7 +15998,7 @@ export interface operations {
             };
         };
     };
-    get_7: {
+    get_8: {
         parameters: {
             query?: never;
             header?: never;
@@ -16076,7 +16240,7 @@ export interface operations {
             };
         };
     };
-    get_6: {
+    get_7: {
         parameters: {
             query?: never;
             header?: never;
@@ -17284,7 +17448,7 @@ export interface operations {
             };
         };
     };
-    get_5: {
+    get_6: {
         parameters: {
             query?: never;
             header?: never;
@@ -17960,7 +18124,7 @@ export interface operations {
             };
         };
     };
-    get_4: {
+    get_5: {
         parameters: {
             query?: never;
             header?: never;
@@ -18112,7 +18276,7 @@ export interface operations {
             };
         };
     };
-    retry_2: {
+    retry_3: {
         parameters: {
             query?: never;
             header?: never;
@@ -19375,6 +19539,367 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["ApiResponseListUserResponse"];
+                };
+            };
+        };
+    };
+    get_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                userId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The order with every part, or null */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseErasureResponse"];
+                };
+            };
+            /** @description Invalid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseErasureResponse"];
+                };
+            };
+            /** @description Missing permission */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseErasureResponse"];
+                };
+            };
+            /** @description RATE_LIMITED with details.retryAfterSeconds */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseErasureResponse"];
+                };
+            };
+        };
+    };
+    order: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                userId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EraseAccountRequest"];
+            };
+        };
+        responses: {
+            /** @description The order */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseErasureResponse"];
+                };
+            };
+            /** @description INVALID_REQUEST */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseErasureResponse"];
+                };
+            };
+            /** @description Invalid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseErasureResponse"];
+                };
+            };
+            /** @description FORBIDDEN, or INVALID_CODE for a wrong, old or used code */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseErasureResponse"];
+                };
+            };
+            /** @description Unknown or deleted user */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseErasureResponse"];
+                };
+            };
+            /** @description OWN_ACCOUNT, TARGET_IS_ADMIN, EMAIL_MISMATCH or ERASURE_PENDING */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseErasureResponse"];
+                };
+            };
+            /** @description RATE_LIMITED with details.retryAfterSeconds */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseErasureResponse"];
+                };
+            };
+            /** @description AUTH_UNAVAILABLE. The account may be locked; repeating it is safe */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseErasureResponse"];
+                };
+            };
+        };
+    };
+    cancel_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                userId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CancelErasureRequest"];
+            };
+        };
+        responses: {
+            /** @description The cancelled order */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseErasureResponse"];
+                };
+            };
+            /** @description INVALID_REQUEST */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseErasureResponse"];
+                };
+            };
+            /** @description Invalid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseErasureResponse"];
+                };
+            };
+            /** @description FORBIDDEN, or INVALID_CODE for a wrong, old or used code */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseErasureResponse"];
+                };
+            };
+            /** @description No open order */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseErasureResponse"];
+                };
+            };
+            /** @description ERASURE_STARTED */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseErasureResponse"];
+                };
+            };
+            /** @description RATE_LIMITED with details.retryAfterSeconds */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseErasureResponse"];
+                };
+            };
+            /** @description AUTH_UNAVAILABLE. Repeating it is safe */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseErasureResponse"];
+                };
+            };
+        };
+    };
+    preview_2: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                userId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description What there is of this user */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseErasurePreviewResponse"];
+                };
+            };
+            /** @description Invalid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseErasurePreviewResponse"];
+                };
+            };
+            /** @description Missing permission */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseErasurePreviewResponse"];
+                };
+            };
+            /** @description Unknown or deleted user */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseErasurePreviewResponse"];
+                };
+            };
+            /** @description OWN_ACCOUNT or TARGET_IS_ADMIN */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseErasurePreviewResponse"];
+                };
+            };
+            /** @description RATE_LIMITED with details.retryAfterSeconds */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseErasurePreviewResponse"];
+                };
+            };
+        };
+    };
+    retry_2: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                userId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The order */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseErasureResponse"];
+                };
+            };
+            /** @description Invalid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseErasureResponse"];
+                };
+            };
+            /** @description Missing permission */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseErasureResponse"];
+                };
+            };
+            /** @description No open order */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseErasureResponse"];
+                };
+            };
+            /** @description ERASURE_NOT_FAILED */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseErasureResponse"];
+                };
+            };
+            /** @description RATE_LIMITED with details.retryAfterSeconds */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseErasureResponse"];
                 };
             };
         };
@@ -24614,7 +25139,7 @@ export interface operations {
             };
         };
     };
-    get_3: {
+    get_4: {
         parameters: {
             query?: never;
             header?: never;
@@ -30766,7 +31291,7 @@ export interface operations {
             };
         };
     };
-    get_2: {
+    get_3: {
         parameters: {
             query?: never;
             header?: never;
@@ -34763,7 +35288,7 @@ export interface operations {
             };
         };
     };
-    get_1: {
+    get_2: {
         parameters: {
             query?: never;
             header?: never;

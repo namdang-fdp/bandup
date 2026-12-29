@@ -57,6 +57,15 @@ public interface RoomService {
     /** Closes the sockets this very session opened, on all its tabs. */
     void signOut(UUID actorId, String cookie);
 
+    /** Open rooms this person runs or sits in. */
+    List<UUID> openOf(UUID userId);
+
+    /**
+     * Somebody whose account is being deleted leaves a room. If they ran it, the next one does, or
+     * it closes when nobody is left.
+     */
+    void leaveForGood(UUID userId, UUID roomId);
+
     /** Two learners no longer want to meet: whoever runs the room keeps it. */
     void separate(UUID a, UUID b);
 

@@ -13,11 +13,15 @@ import org.springframework.stereotype.Component;
 
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
+import java.time.LocalDate;
 import java.time.ZoneOffset;
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
@@ -26,6 +30,7 @@ import io.minio.CopyObjectArgs;
 import io.minio.GetObjectArgs;
 import io.minio.GetPresignedObjectUrlArgs;
 import io.minio.Http;
+import io.minio.ListObjectsArgs;
 import io.minio.MinioClient;
 import io.minio.PostPolicy;
 import io.minio.PutObjectArgs;
@@ -52,6 +57,7 @@ public class ObjectStorage {
     private static final Duration UPLOAD_TTL = Duration.ofMinutes(10);
     private static final Duration MAX_TTL = Duration.ofHours(1);
     private static final String MEDIA = "media/";
+    private static final String ERASURES = "erasures/";
     private static final String ID = "[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}";
 
     MinioClient storageClient;
@@ -217,6 +223,38 @@ public class ObjectStorage {
             storageClient.removeObject(
                     RemoveObjectArgs.builder().bucket(properties.bucket()).object(key).build());
             return null;
+        });
+    }
+
+    /**
+     * Remembers outside the database that this account is being deleted: a restored backup does not
+     * know. Only the id and the day; the bucket drops it after 100 days, longer than any backup.
+     */
+    public void noteErasure(UUID userId) {
+        byte[] day = LocalDate.now(clock).toString().getBytes(StandardCharsets.UTF_8);
+        call(() ->
+                storageClient.putObject(
+                        PutObjectArgs.builder()
+                                .bucket(properties.bucket())
+                                .object(ERASURES + userId)
+                                .contentType("text/plain")
+                                .stream(new ByteArrayInputStream(day), (long) day.length, -1L)
+                                .build()));
+    }
+
+    /** Whose accounts were deleted in the last 100 days. */
+    public List<UUID> erasures() {
+        return call(() -> {
+            var ids = new ArrayList<UUID>();
+            var notes =
+                    storageClient.listObjects(
+                            ListObjectsArgs.builder()
+                                    .bucket(properties.bucket())
+                                    .prefix(ERASURES)
+                                    .build());
+            for (var note : notes)
+                ids.add(UUID.fromString(note.get().objectName().substring(ERASURES.length())));
+            return ids;
         });
     }
 

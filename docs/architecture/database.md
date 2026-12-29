@@ -19,11 +19,11 @@
 - Bảng "trỏ tới đúng một trong nhiều cha" dùng các cột FK nullable + `CHECK (num_nonnulls(...) = 1)` (`content.media_asset`, `practice.ai_grading`).
 - `room` và `community` theo cùng quy ước. `room` đã phát triển ở BAND-28, `community` có bạn bè từ BAND-94 và blog từ BAND-29.
 
-## Tổng quan: 12 module, 144 bảng
+## Tổng quan: 12 module, 146 bảng
 
 | Module | Số bảng | Bảng |
 |---|---|---|
-| identity | 9 | app_user, learner_profile, role, permission, role_permission, user_role, plan_mail, api_token, onboarding_mark |
+| identity | 11 | app_user, learner_profile, role, permission, role_permission, user_role, plan_mail, api_token, onboarding_mark, account_erasure, account_erasure_step |
 | control | 5 | feature, feature_person, setting, announcement, admin_action |
 | intake | 4 | package, item, item_view, package_action |
 | billing | 11 | plan, plan_feature, subscription, payment_order, payment_webhook_event, feature_usage, feature_hold, free_ai_claim, free_ai_day, plan_notice, bonus_use |
@@ -36,11 +36,11 @@
 | community | 16 | post, post_publication, post_slug, post_review, post_image, tag, post_tag, post_reaction, saved_post, post_view_key, post_view, post_day_view, comment, report, friendship, block |
 | monitor | 6 | visit, user_day, day_total, route_hour, failure, alert |
 
-Không tính trong 144 bảng:
+Không tính trong 146 bảng:
 
 - Schema `auth` của Better Auth (`user`, `session`, `account`, `verification` + bảng plugin), do service auth quản lý.
 - Schema `ai_cost` của ai-service (BAND-16): `price`, `operation`, `attempt`, cùng bảng `migration_history`.
-- Bảng của framework: `flyway_schema_history` (mỗi schema); `event_publication` (Spring Modulith) và `jobrunr_*` trong schema kỹ thuật `platform` (BAND-14).
+- Bảng của framework: `flyway_schema_history` (mỗi schema); `event_publication` (Spring Modulith) và `jobrunr_*` trong schema kỹ thuật `platform` (BAND-14). Cùng schema có `erased_object`, danh sách file chờ xoá khi xoá một tài khoản (BAND-79).
 
 ## Quyết định thiết kế đã duyệt
 
@@ -99,6 +99,7 @@ Không tính trong 144 bảng:
 - V9 của identity (BAND-100) thêm `api_token`. Chỉ lưu SHA-256 của token. FK tới `app_user` là `ON DELETE CASCADE`: xoá người dùng là xoá token. `last_used_at` chỉ chính xác tới phút.
 - V10 của identity (BAND-102) thêm quyền `idea:manage` chỉ cho role `ADMIN`.
 - V11 của identity (BAND-107) thêm `onboarding_mark`: mỗi dòng là một bước của lần vào đầu, hoặc một tính năng đã được giới thiệu cho người học. Tài khoản có từ trước được đánh dấu xong ba bước `GOAL`, `HABIT`, `START`.
+- V12 của identity (BAND-79) thêm `account_erasure` và `account_erasure_step`: lệnh xoá một tài khoản và tiến độ từng phần. Chỉ có mã, không có FK tới `app_user` vì dòng này sống lâu hơn tài khoản, giữ 100 ngày. V10 của engagement thêm người gửi vào `notification`, V7 của billing thêm lý do `BUYER_ERASED` cho đơn trả tiền sau khi tài khoản bị xoá, V2 của platform thêm `erased_object`. Mỗi cột trỏ tới người dùng phải có trong [danh sách dữ liệu người dùng](personal-data.md).
 - V2 của vocabulary (BAND-25) thêm index `deck.owner_id`. FK `vocab_item → deck`, `review_state → vocab_item`, `review_log → review_state` là `ON DELETE CASCADE`, ngoại lệ so với mặc định `NO ACTION`: xoá bộ hoặc xoá thẻ là xoá luôn lịch sử ôn. `review_log` thêm `activity` (cách trả lời) và `confused_item_id` (thẻ bị chọn nhầm, `ON DELETE SET NULL`). Trò chơi mới thêm giá trị vào `CHECK` của `activity`.
 - V3 của vocabulary (BAND-64) thêm `review_log.answer_id`, `UNIQUE (review_state_id, answer_id)`: trình duyệt đặt mã cho từng câu trả lời, nên gửi lại khi mất phản hồi không tính hai lần. Cột cho phép trống vì dòng cũ không có mã, API thì bắt buộc.
 - Mỗi thẻ có sẵn hai dòng `review_state` ở `NEW` từ lúc được thêm, một dòng mỗi chiều (BAND-25). Trước câu trả lời đầu tiên, `due_at` là giờ thêm thẻ, `stability` và `difficulty` trống. `reviewed_at` là giờ người học trả lời, không phải giờ server nhận. `review_log.is_correct` để trống, `rating` đã cho biết đúng hay sai.

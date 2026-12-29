@@ -22,6 +22,9 @@ public interface SpeakingRoomService {
     /** Settles the use and asks for the grading. Does nothing when the session is over. */
     void end(UUID sessionId, EndReason reason, Integer seconds);
 
+    /** Ends the session this person has open, if any. */
+    void endOf(UUID userId);
+
     /** Ends sessions that nobody will end any more. */
     void endForgotten();
 }

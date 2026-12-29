@@ -14,9 +14,11 @@ import com.bandup.modules.identity.entity.AppUser;
 import com.bandup.modules.identity.entity.LearnerProfile;
 import com.bandup.modules.identity.entity.Role;
 import com.bandup.modules.identity.enumType.AccountStatus;
+import com.bandup.modules.identity.enumType.ErasureStatus;
 import com.bandup.modules.identity.enumType.SecurityAction;
 import com.bandup.modules.identity.event.AccountLockedEvent;
 import com.bandup.modules.identity.exception.IdentityError;
+import com.bandup.modules.identity.repository.AccountErasureRepository;
 import com.bandup.modules.identity.repository.AppUserRepository;
 import com.bandup.modules.identity.repository.LearnerProfileRepository;
 import com.bandup.modules.identity.service.AccountSecurityService;
@@ -44,6 +46,7 @@ public class AccountSecurityServiceImpl implements AccountSecurityService {
     BetterAuthAdapter auth;
     AppUserRepository users;
     LearnerProfileRepository profiles;
+    AccountErasureRepository erasures;
     RoleService roles;
     ControlApi control;
     RateLimiter limiter;
@@ -69,6 +72,10 @@ public class AccountSecurityServiceImpl implements AccountSecurityService {
         if (roles.get(userId).roles().contains(Role.ADMIN)) {
             throw new ApiException(IdentityError.TARGET_IS_ADMIN, null);
         }
+        // An open account would go on collecting data until the deletion starts.
+        if (action == SecurityAction.UNLOCK
+                && erasures.existsByUserIdAndStatusIn(userId, ErasureStatus.OPEN))
+            throw new ApiException(IdentityError.ERASURE_PENDING, null);
         limiter.check(LIMIT, actorId);
 
         AppUser actor = users.findById(actorId).orElseThrow();

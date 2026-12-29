@@ -11,6 +11,7 @@ import com.bandup.infrastructure.ai.AiServer;
 import com.bandup.infrastructure.storage.StorageStack;
 import com.bandup.modules.content.catalog.enumType.Skill;
 import com.bandup.modules.content.catalog.enumType.TestKind;
+import com.bandup.modules.identity.event.AccountLockedEvent;
 import com.bandup.modules.practice.speaking.job.RecordingRetentionJob;
 import com.bandup.modules.practice.speaking.job.SpeakingUpkeepJob;
 
@@ -21,6 +22,8 @@ import org.junit.jupiter.params.provider.CsvSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.system.CapturedOutput;
 import org.springframework.boot.test.system.OutputCaptureExtension;
+import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.transaction.support.TransactionTemplate;
 
 import java.io.IOException;
 import java.net.URI;
@@ -43,7 +46,23 @@ import okhttp3.Request;
 @ExtendWith(OutputCaptureExtension.class)
 class SpeakingSessionTest extends SpeakingTestBase {
     @Autowired SpeakingUpkeepJob upkeep;
+    @Autowired ApplicationEventPublisher events;
+    @Autowired TransactionTemplate transaction;
     @Autowired RecordingRetentionJob retention;
+
+    @Test
+    void endsWhenTheAccountIsLocked() {
+        String id = id(begun());
+        entered(id);
+        transaction.executeWithoutResult(status ->
+                events.publishEvent(
+                        new AccountLockedEvent(
+                                UUID.randomUUID(), UUID.fromString(userId("learner")))));
+        await().untilAsserted(
+                        () -> assertThat(read(id).path("status").asString()).isNotEqualTo("LIVE"));
+        assertThat(read(id).path("endReason").asString()).isEqualTo("REVOKED");
+        assertThat(use(id)).isEqualTo("RELEASED 0");
+    }
 
     @Test
     void fromTheFirstClickToTheScore(CapturedOutput output) {

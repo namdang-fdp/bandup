@@ -1,0 +1,22 @@
+meta {
+  name: Retry erasure
+  type: http
+  seq: 26
+}
+
+post {
+  url: http://localhost:3000/api/v1/admin/users/{{userId}}/erasure/retry
+  body: none
+  auth: none
+}
+
+headers {
+  Origin: http://localhost:3000
+  Content-Type: application/json
+  X-XSRF-TOKEN: {{xsrf}}
+}
+
+docs {
+  Goes on with a deletion that stopped with an error.
+  Set xsrf to the value of the XSRF-TOKEN cookie that any GET under /api/v1 returns.
+}

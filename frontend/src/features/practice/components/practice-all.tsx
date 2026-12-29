@@ -36,7 +36,7 @@ export function Unfinished() {
         <div className="grid gap-2">
             <OpenAttempt
                 attempt={attempt}
-                title={t('resumeTitle', { title: attempt.testTitle })}
+                title={t('resumeTitle', { title: attempt.testTitle ?? '' })}
             />
             {more > 0 && (
                 <Button

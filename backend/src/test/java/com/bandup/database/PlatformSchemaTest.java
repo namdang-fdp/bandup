@@ -49,9 +49,14 @@ class PlatformSchemaTest {
                                 + " WHERE table_schema = 'platform' AND table_type = 'BASE TABLE'",
                         String.class);
         assertThat(tables)
-                .contains("event_publication", "flyway_schema_history", "jobrunr_jobs")
+                .contains(
+                        "event_publication",
+                        "erased_object",
+                        "flyway_schema_history",
+                        "jobrunr_jobs")
                 .allMatch(t ->
                         t.equals("event_publication")
+                                || t.equals("erased_object")
                                 || t.equals("flyway_schema_history")
                                 || t.startsWith("jobrunr_"));
         assertThat(

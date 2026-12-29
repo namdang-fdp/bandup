@@ -132,8 +132,8 @@ public interface NotificationRepository extends JpaRepository<Notification, UUID
     @Modifying
     @Query(
             """
-            INSERT INTO Notification (id, userId, type, roomId, roomName, personName, endsAt, occurredAt)
-            VALUES (:id, :userId, ROOM_INVITATION, :roomId, :roomName, :inviterName, :endsAt, :occurredAt)
+            INSERT INTO Notification (id, userId, type, roomId, roomName, personId, personName, endsAt, occurredAt)
+            VALUES (:id, :userId, ROOM_INVITATION, :roomId, :roomName, :inviterId, :inviterName, :endsAt, :occurredAt)
             ON CONFLICT DO NOTHING
             """)
     int insertInvitation(
@@ -141,6 +141,7 @@ public interface NotificationRepository extends JpaRepository<Notification, UUID
             UUID userId,
             UUID roomId,
             String roomName,
+            UUID inviterId,
             String inviterName,
             Instant endsAt,
             Instant occurredAt);

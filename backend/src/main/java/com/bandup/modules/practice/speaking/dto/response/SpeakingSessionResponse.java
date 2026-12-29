@@ -19,7 +19,10 @@ import io.swagger.v3.oas.annotations.media.Schema;
 public record SpeakingSessionResponse(
         UUID id,
         UUID testId,
-        String testTitle,
+        @Schema(
+                        types = {"string", "null"},
+                        description = "Null when the test no longer exists")
+                String testTitle,
         ExamCode examCode,
         SpeakingMode mode,
         @Schema(description = "In the order they are asked") List<String> partCodes,

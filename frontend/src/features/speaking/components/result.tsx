@@ -79,7 +79,10 @@ function Page({ session }: { session: Session }) {
     const text = useExamText();
     const { grading } = session;
     const done = grading?.status === 'SUCCEEDED' && grading.feedback !== null;
-    const topic = topicOf(session.testTitle);
+    const topic =
+        session.testTitle === null
+            ? all('history.testRemoved')
+            : topicOf(session.testTitle);
 
     /** Every browser saves what it prints as a PDF, with real text in it. */
     function save() {
@@ -104,12 +107,14 @@ function Page({ session }: { session: Session }) {
                             {t('pdf')}
                         </Button>
                     )}
-                    <Button asChild>
-                        <Link href={`/speaking/new?test=${session.testId}`}>
-                            <RotateCcw aria-hidden />
-                            {t('again')}
-                        </Link>
-                    </Button>
+                    {session.testTitle !== null && (
+                        <Button asChild>
+                            <Link href={`/speaking/new?test=${session.testId}`}>
+                                <RotateCcw aria-hidden />
+                                {t('again')}
+                            </Link>
+                        </Button>
+                    )}
                 </div>
             }
         >
@@ -762,10 +767,9 @@ function Phrases({
         term: phrase,
         meaningVi: meaning,
     });
-    const title = t('deckTitle', { topic: topicOf(session.testTitle) }).slice(
-        0,
-        200,
-    );
+    const title = t('deckTitle', {
+        topic: topicOf(session.testTitle ?? ''),
+    }).slice(0, 200);
     return (
         <Card className="gap-4 px-6">
             <ul className="divide-y">

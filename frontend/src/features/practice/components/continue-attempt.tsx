@@ -26,7 +26,7 @@ export function ContinueAttempt() {
                                 ? skillLooks[scope[0].skill]
                                 : kindLooks.FULL
                         }
-                        title={attempt.testTitle}
+                        title={attempt.testTitle ?? ''}
                         href={openHref(attempt)}
                         action={t('resume')}
                     />
