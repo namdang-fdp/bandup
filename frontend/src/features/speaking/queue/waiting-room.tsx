@@ -94,8 +94,8 @@ function Waiting({ turn, place }: { turn: Turn; place: Place }) {
     const message = useErrorMessage();
     const { data: plan } = useMyPlan();
     const { headStartMinutes, passUsed, passesLeft, missed } = turn;
-    // At the head there is nobody left to go past.
-    const passHelps = !passUsed && passesLeft > 0 && turn.place > 1;
+    // Nobody goes past the head, so the second has nothing to win.
+    const passHelps = !passUsed && passesLeft > 0 && turn.place > 2;
     return (
         <>
             <h1 className="text-4xl">{t('place', { place: turn.place })}</h1>

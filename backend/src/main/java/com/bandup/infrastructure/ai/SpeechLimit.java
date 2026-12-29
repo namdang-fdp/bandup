@@ -12,4 +12,7 @@ public interface SpeechLimit {
 
     /** From here on the rest is kept for the speaking room. */
     BigDecimal paidShadowingUsd();
+
+    /** From here on the rest is kept for the rooms of those who pay. */
+    BigDecimal paidFreeUsd();
 }

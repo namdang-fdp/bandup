@@ -106,7 +106,7 @@ CREATE TABLE engagement.notification (
   user_id      uuid NOT NULL,
   type         text NOT NULL,                  -- TEST_PUBLISHED | TEST_RETURNED | TEST_ARCHIVED | PLAN_ENDING
                                                -- | POST_PUBLISHED | POST_RETURNED | POST_REMOVED | POST_COMMENTED | COMMENT_ANSWERED
-                                               -- | ROOM_INVITATION | STUDY_REMINDER
+                                               -- | ROOM_INVITATION | STUDY_REMINDER | SPEAKING_EARNED
   test_id      uuid,
   post_id      uuid,
   post_slug    text,                           -- address of the article, when it was public

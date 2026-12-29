@@ -51,7 +51,7 @@ const turn = (changes: Partial<Turn> = {}): Turn => ({
     sessionId: 's-1',
     examId: null,
     state: 'WAITING',
-    place: 2,
+    place: 3,
     minutes: 5,
     headStartMinutes: 12,
     passUsed: false,
@@ -131,14 +131,15 @@ it('does not queue again for a room the learner is in', async () => {
 it('shows the place, then calls, and enters with one press', async () => {
     vi.mocked(api.joinQueue).mockResolvedValue(turn());
     await screen.render(both);
-    expect(text()).toContain('Bạn thứ 2');
+    expect(text()).toContain('Bạn thứ 3');
     expect(text()).toContain('khoảng 5 phút');
     expect(text()).toContain('Pro Max · cộng 12 phút');
     expect(line.topic).toBe('speaking-queue:s-1');
     expect(useRoom).not.toHaveBeenCalled();
-    await frame(turn({ place: 1 }));
-    expect(text()).toContain('Bạn thứ 1');
-    // Nobody is left to go past.
+    expect(button('Dùng vé nhanh · còn 2')).toBeDefined();
+    await frame(turn({ place: 2 }));
+    expect(text()).toContain('Bạn thứ 2');
+    // Nobody goes past the head.
     expect(button('Dùng vé nhanh · còn 2')).toBeUndefined();
 
     await frame(called());
@@ -262,7 +263,7 @@ async function elsewhere(path: string, mine: Turn | null) {
 
 it('keeps a small bar on other pages', async () => {
     await elsewhere('/decks', turn());
-    expect(button('Phòng nói · thứ 2 · ~5 phút')?.getAttribute('href')).toBe(
+    expect(button('Phòng nói · thứ 3 · ~5 phút')?.getAttribute('href')).toBe(
         '/speaking/s-1/room',
     );
     await frame(called());

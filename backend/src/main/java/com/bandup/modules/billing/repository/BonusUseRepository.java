@@ -43,6 +43,11 @@ public interface BonusUseRepository extends JpaRepository<BonusUse, UUID> {
             """)
     long countEarnedLeft(UUID userId, String featureCode);
 
+    boolean existsByUserIdAndFeatureCodeAndSource(UUID userId, String featureCode, String source);
+
+    long countByUserIdAndFeatureCodeAndSourceStartingWithAndCreatedAtGreaterThanEqual(
+            UUID userId, String featureCode, String source, Instant from);
+
     /** Returns 0 when somebody else took the last one. */
     @Modifying
     @Query(

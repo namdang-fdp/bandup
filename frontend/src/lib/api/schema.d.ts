@@ -6644,6 +6644,8 @@ export interface components {
         AchievementsResponse: {
             /** @description Every badge there is, lowest first within its kind */
             badges: components["schemas"]["BadgeProgress"][];
+            /** @description The closest that gives one more free speaking session. Null for those who cannot earn one now */
+            nextSpeaking: components["schemas"]["SpeakingGoal"] | null;
             records: components["schemas"]["PersonalBests"];
             rules: components["schemas"]["XpRules"];
             /**
@@ -8335,6 +8337,8 @@ export interface components {
              * @description At most the target
              */
             progress: number;
+            /** @description Gives a free speaking session on the free plan */
+            speaking: boolean;
             /** Format: int32 */
             target: number;
         };
@@ -10019,7 +10023,7 @@ export interface components {
             /** @description Title of the test, the article, the deck, the package or the study time, at that time */
             title: string | null;
             /** @enum {string} */
-            type: "TEST_PUBLISHED" | "TEST_RETURNED" | "TEST_ARCHIVED" | "PACKAGE_PUBLISHED" | "PACKAGE_RETURNED" | "PACKAGE_RETRACTED" | "DECK_PUBLISHED" | "DECK_RETURNED" | "DECK_ARCHIVED" | "PLAN_ENDING" | "POST_PUBLISHED" | "POST_RETURNED" | "POST_REMOVED" | "POST_COMMENTED" | "COMMENT_ANSWERED" | "ROOM_INVITATION" | "STUDY_REMINDER";
+            type: "TEST_PUBLISHED" | "TEST_RETURNED" | "TEST_ARCHIVED" | "PACKAGE_PUBLISHED" | "PACKAGE_RETURNED" | "PACKAGE_RETRACTED" | "DECK_PUBLISHED" | "DECK_RETURNED" | "DECK_ARCHIVED" | "PLAN_ENDING" | "POST_PUBLISHED" | "POST_RETURNED" | "POST_REMOVED" | "POST_COMMENTED" | "COMMENT_ANSWERED" | "ROOM_INVITATION" | "STUDY_REMINDER" | "SPEAKING_EARNED";
         };
         OnlineResponse: {
             /**
@@ -11621,7 +11625,7 @@ export interface components {
         SettingResponse: {
             amount: number | null;
             /** @enum {string} */
-            code: "AI_BUDGET_USD" | "AI_CAP_USD" | "AI_DAY_USD" | "AI_DAY_PACKAGES_USD" | "FREE_WRITING_DAY" | "FREE_SPEAKING_DAY" | "FREE_IMPORT_DAY" | "CALL_VIDEO_GB" | "CALL_AUDIO_GB" | "USD_VND" | "ALERT_CALL_PERCENT" | "SPEECH_HOURS" | "SPEECH_PAID_USD" | "SPEECH_PAID_SHADOWING_USD" | "ALERT_SPEECH_PERCENT" | "ALERT_ERRORS" | "ALERT_SLOW_MS" | "ALERT_SIGN_INS" | "ALERT_JOBS";
+            code: "AI_BUDGET_USD" | "AI_CAP_USD" | "AI_DAY_USD" | "AI_DAY_PACKAGES_USD" | "FREE_WRITING_DAY" | "FREE_SPEAKING_DAY" | "FREE_IMPORT_DAY" | "CALL_VIDEO_GB" | "CALL_AUDIO_GB" | "USD_VND" | "ALERT_CALL_PERCENT" | "SPEECH_HOURS" | "SPEECH_PAID_USD" | "SPEECH_PAID_SHADOWING_USD" | "SPEECH_PAID_FREE_USD" | "ALERT_SPEECH_PERCENT" | "ALERT_ERRORS" | "ALERT_SLOW_MS" | "ALERT_SIGN_INS" | "ALERT_JOBS";
             /** Format: int32 */
             max: number;
             /** Format: int32 */
@@ -11769,6 +11773,15 @@ export interface components {
             code: "FLUENCY" | "VOCABULARY" | "GRAMMAR" | "PRONUNCIATION" | "CONTENT";
             comment: string;
             score: number;
+        };
+        /** @description Days in a row, tests or XP */
+        SpeakingGoal: {
+            /** @enum {string} */
+            kind: "STREAK" | "WORDS" | "TESTS" | "SENTENCES" | "XP";
+            /** Format: int32 */
+            progress: number;
+            /** Format: int32 */
+            target: number;
         };
         /** @description Scores are estimates */
         SpeakingGrading: {

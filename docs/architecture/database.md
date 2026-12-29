@@ -19,7 +19,7 @@
 - Bảng "trỏ tới đúng một trong nhiều cha" dùng các cột FK nullable + `CHECK (num_nonnulls(...) = 1)` (`content.media_asset`, `practice.ai_grading`).
 - `room` và `community` theo cùng quy ước. `room` đã phát triển ở BAND-28, `community` có bạn bè từ BAND-94 và blog từ BAND-29.
 
-## Tổng quan: 12 module, 146 bảng
+## Tổng quan: 12 module, 150 bảng
 
 | Module | Số bảng | Bảng |
 |---|---|---|
@@ -36,7 +36,7 @@
 | community | 16 | post, post_publication, post_slug, post_review, post_image, tag, post_tag, post_reaction, saved_post, post_view_key, post_view, post_day_view, comment, report, friendship, block |
 | monitor | 6 | visit, user_day, day_total, route_hour, failure, alert |
 
-Không tính trong 146 bảng:
+Không tính trong 150 bảng:
 
 - Schema `auth` của Better Auth (`user`, `session`, `account`, `verification` + bảng plugin), do service auth quản lý.
 - Schema `ai_cost` của ai-service (BAND-16): `price`, `operation`, `attempt`, cùng bảng `migration_history`.
@@ -89,6 +89,7 @@ Không tính trong 146 bảng:
 - V7 đến V10 của practice (BAND-76) thêm phòng nói. `speaking_session` giữ một buổi: đề, chế độ, giám khảo, lượt đã giữ, và mã băm của vé, không bao giờ giữ vé. Mỗi người có tối đa một buổi đang mở (index duy nhất). `speaking_answer` giữ từng câu trả lời: `phrases` trống là im lặng, null là máy không nhận ra. Bản ghi nằm ở MinIO, hết hạn sau 30 ngày. `ai_grading` dùng chung cho Viết và Nói, phân biệt bằng `kind`. `examiner` giữ gương mặt: chỉ `shared` mới hiện cho người khác. V10 thêm phòng của buổi nói, ảnh chân dung của giám khảo và `voice_sample`, câu mẫu của từng giọng: Azure đọc một lần, mọi người nghe chung file đó.
 - V14 của practice thêm hàng đợi phòng nói. `speaking_queue` có một dòng cho mỗi buổi đang chờ, đang được gọi, hoặc vừa vào mà ai-service chưa xác nhận phòng chạy (`entered_at`). Thứ tự là `rank_at`: lúc vào hàng trừ phút cộng sẵn của gói và vé nhanh. `speaking_queue_gate` chỉ có một dòng, ai đổi hàng thì khoá dòng đó **trước** mọi dòng `speaking_session`. Hai số `rooms` và thời gian nằm ở `bandup.speaking.queue`. [Thiết kế](../superpowers/specs/2026-12-29-speaking-queue-design.md).
 - V8 của billing thêm lượt kiếm được bằng học: `bonus_use.source` ghi kiếm từ đâu, `granted_by` trống khi không ai tặng, và `UNIQUE (user_id, feature_code, source)` để tính lại không tặng hai lần. Bốn gói trả tiền có thêm `SPEAKING_FAST_PASS`.
+- V9 của billing tăng `AI_SPEAKING_TRIAL` của gói Free từ 1 lên 2 lượt. Học đủ mốc thì được thêm lượt nữa, cũng là `bonus_use` có `source`, và lượt này tính vào `free_ai_day` như lượt của gói. Lượt quản trị viên tặng thì không tính. V11 của engagement thêm loại thông báo `SPEAKING_EARNED`, không kèm cột nào. [Thiết kế](../superpowers/specs/2026-12-29-free-speaking-uses-design.md).
 - V6 của room thêm hẻm nhiều người: `room.kind` là `STUDY` hoặc `ALLEY`. Hẻm do server mở nên không có `host_id`, và không nằm trong danh sách hay số đếm nào của phòng học. `alley_gate` chỉ có một dòng, ai vào hoặc ra hẻm thì khoá dòng đó trước mọi dòng `room`, nên hẻm không bao giờ quá 12 người và không ai ở hai hẻm. Hẻm trống 10 phút thì đóng, lượt ở hẻm xoá sau 7 ngày. `alley_choice` ghi ai chỉ muốn hiện tên. Tin nhắn trong hẻm xoá sau 7 ngày, và ai vào hẻm chỉ đọc được tin từ lúc mình vào. `call_lock.locked_by` trống nghĩa là khoá tự động: 3 người khác nhau từng ở chung hẻm báo cáo cùng một người trong 24 giờ. Khoá này chỉ tắt mic và chat trong hẻm, và tự mở khi mọi báo cáo về người đó trong hẻm đã được xử lý. [Thiết kế](../superpowers/specs/2026-12-29-shared-alley-design.md).
 - V4 của content và V5 của practice (BAND-85) thêm bài ngắn và luyện từng câu. `content.lesson` không phải đề thi nên đứng riêng, một dòng một file nghe. `practice.clip` chép tên và lời từ content, `id` là ID của section, question_group hoặc lesson. Mốc câu trống khi chưa có AI. `clip.preparation_id` là khoá yêu cầu gửi ai-service. `sentence_practice.last_result` giữ chữ đã gõ hoặc điểm từng âm, không bao giờ có âm thanh. `sentence_try` giữ mọi lần thử, chỉ thêm không sửa, theo ADR-008. Mỗi dòng phát một `SentencePracticedEvent` cùng `id`. Lời đổi thì `sentence_practice` bị xoá, `sentence_try` thì không. V5 xoá bảng `dictation_sentence` mà không chép dữ liệu sang: trước khi deploy phải kiểm bảng này trên VPS còn trống.
 - V1 của intake (BAND-100) thêm cổng nhận nội dung. `UNIQUE (sender_id, sender_ref)` và `content_hash` của `package`: gửi lại thì nhận lô cũ, cùng mã mà khác nội dung thì bị từ chối. `item.data` là JSON người gửi đưa, xoá sau 30 ngày. `item.checked_version` là phiên bản máy đã kiểm; nội dung sửa sau đó thì phải có người xem. `item_view` ghi người duyệt đã mở mục nào, ở lần gửi duyệt nào. Mỗi lô chỉ có một `package_action` đang chạy, nhờ unique index một phần.

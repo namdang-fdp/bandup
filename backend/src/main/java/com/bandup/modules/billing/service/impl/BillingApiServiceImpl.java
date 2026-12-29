@@ -92,9 +92,8 @@ public class BillingApiServiceImpl implements BillingApi {
                 feature.isEmpty()
                         ? Optional.of(new ApiException(BillingError.FEATURE_LOCKED, null))
                         : takeFromPlan(userId, plan, feature.get(), period.get(), now);
-        refusal.ifPresent(refused ->
-                holds.chargeTo(
-                        requestId, takeBonus(userId, featureCode, now).orElseThrow(() -> refused)));
+        refusal.ifPresent(
+                refused -> holds.chargeTo(requestId, takeBonus(userId, featureCode, refused, now)));
     }
 
     /** Takes nothing when it refuses. */
@@ -114,12 +113,24 @@ public class BillingApiServiceImpl implements BillingApi {
         return Optional.of(new ApiException(BillingError.FREE_AI_SOLD_OUT, null));
     }
 
-    private Optional<UUID> takeBonus(UUID userId, String featureCode, Instant now) {
-        return bonuses.findLeft(userId, now).stream()
-                .filter(bonus -> bonus.getFeatureCode().equals(featureCode))
-                .map(BonusUse::getId)
-                .filter(id -> bonuses.take(id, now) == 1)
-                .findFirst();
+    /** Throws the refusal of the plan when there is none, or that today is sold out. */
+    private UUID takeBonus(UUID userId, String featureCode, ApiException refused, Instant now) {
+        boolean soldOut = false;
+        for (var bonus : bonuses.findLeft(userId, now)) {
+            if (!bonus.getFeatureCode().equals(featureCode)) continue;
+            var id = bonus.getId();
+            if (soldOut && countsToday(bonus) || bonuses.take(id, now) == 0) continue;
+            if (!countsToday(bonus) || takeFromToday(featureCode, now)) return id;
+            bonuses.giveBack(id, now);
+            soldOut = true;
+        }
+        throw soldOut ? new ApiException(BillingError.FREE_AI_SOLD_OUT, null) : refused;
+    }
+
+    /** What was earned is free AI like that of the plan. Gifts of administrators have no limit. */
+    private static boolean countsToday(BonusUse bonus) {
+        return bonus.getSource() != null
+                && FreeAiPolicy.limitOf(bonus.getFeatureCode()).isPresent();
     }
 
     private boolean alreadyHeld(UUID requestId, UUID userId, String featureCode) {
@@ -165,9 +176,35 @@ public class BillingApiServiceImpl implements BillingApi {
     @Override
     @Transactional
     public boolean grant(UUID userId, String feature, int uses, String source) {
-        long left = bonuses.countEarnedLeft(userId, feature);
-        return EarnedUsePolicy.mayKeep(feature, left, uses)
-                && bonuses.earn(userId, feature, uses, source, Instant.now()) == 1;
+        var now = Instant.now();
+        return mayEarn(userId, feature, uses, source, now)
+                && bonuses.earn(userId, feature, uses, source, now) == 1;
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public boolean mayEarn(UUID userId, String feature, String source) {
+        return mayEarn(userId, feature, 1, source, Instant.now());
+    }
+
+    private boolean mayEarn(UUID userId, String feature, int uses, String source, Instant now) {
+        if (bonuses.existsByUserIdAndFeatureCodeAndSource(userId, feature, source)) return false;
+        return switch (feature) {
+            case SPEAKING_FAST_PASS ->
+                    EarnedUsePolicy.mayKeepPasses(bonuses.countEarnedLeft(userId, feature), uses);
+            case SPEAKING_TRIAL ->
+                    claims.existsById(userId)
+                            && subscriptions.current(userId).isEmpty()
+                            && EarnedUsePolicy.mayEarnTrial(
+                                    source,
+                                    bonuses
+                                            .countByUserIdAndFeatureCodeAndSourceStartingWithAndCreatedAtGreaterThanEqual(
+                                                    userId,
+                                                    feature,
+                                                    EarnedUsePolicy.STREAK,
+                                                    EarnedUsePolicy.monthStart(now)));
+            default -> true;
+        };
     }
 
     @Override

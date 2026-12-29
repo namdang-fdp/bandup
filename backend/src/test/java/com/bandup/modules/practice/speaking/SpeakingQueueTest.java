@@ -221,6 +221,68 @@ class SpeakingQueueTest extends SpeakingTestBase {
         assertThat(turn("chi").path("headStartMinutes").asInt()).isEqualTo(12);
     }
 
+    // The part of the money that is kept for those who pay
+
+    /** Five places, but the free plan may only use the free key. */
+    private void freeKeyForTrials() {
+        limit("SPEECH_PAID_USD", 25);
+        limit("SPEECH_PAID_FREE_USD", 0);
+    }
+
+    private String trial(String user) {
+        jdbc.update(
+                "INSERT INTO billing.free_ai_claim (user_id, google_hash, created_at) VALUES (?::uuid, ?, now())",
+                userId(user),
+                user);
+        var part = parts(test, "SPEAKING").subList(0, 1);
+        var reply = begin(user, test, "EXAM", part);
+        assertThat(reply.status()).as(reply.body().toString()).isEqualTo(201);
+        String session = id(reply.data());
+        join(user, session);
+        return session;
+    }
+
+    /** Enters, and says which keys the room may use. */
+    private String accounts(String user) {
+        String session = turn(user).path("sessionId").asString();
+        String ticket = of(user, "POST", session, "/ticket").data().path("ticket").asString();
+        return exchange(ticket).data().path("accounts").toString();
+    }
+
+    @Test
+    void aTrialWaitsForAnEmptyRoomWithoutHoldingUpThosePaying() {
+        freeKeyForTrials();
+        String first = inside();
+        trial("an");
+        assertThat(place("an")).isEqualTo("WAITING 1");
+        joined("binh", "PRO");
+        assertThat(place("binh")).isEqualTo("CALLED 0");
+        String chi = joined("chi", "PRO");
+        assertThat(accounts("chi")).isEqualTo("[\"FREE\",\"PAID\"]");
+
+        end(first, "COMPLETED");
+        end(chi, "COMPLETED");
+        assertThat(place("an")).as("binh is about to enter").isEqualTo("WAITING 1");
+        of("binh", "POST", turn("binh").path("sessionId").asString(), "/cancel");
+        assertThat(place("an")).isEqualTo("CALLED 0");
+        assertThat(accounts("an")).isEqualTo("[\"FREE\"]");
+    }
+
+    @Test
+    void withoutTheFreeKeyTrialsStopAndThosePayingGoOn() {
+        freeKeyForTrials();
+        inside();
+        String waiting = trial("an");
+        limit("SPEECH_HOURS", 0);
+        later(1);
+        assertThat(place("an")).isEqualTo("OUT");
+        assertThat(hold(waiting)).isEqualTo("RELEASED");
+        assertThat(begin("an", test, "EXAM", parts(test, "SPEAKING").subList(0, 1)).error())
+                .isEqualTo("SPEAKING_UNAVAILABLE");
+        joined("binh", "PRO");
+        assertThat(place("binh")).isEqualTo("CALLED 0");
+    }
+
     // Calls nobody answers
 
     @Test
