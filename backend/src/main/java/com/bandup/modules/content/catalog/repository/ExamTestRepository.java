@@ -91,16 +91,26 @@ public interface ExamTestRepository extends JpaRepository<ExamTest, UUID> {
     /** Oldest first: ids are UUIDv7. */
     List<ExamTest> findByIntakeItemIdInOrderById(Collection<UUID> itemIds);
 
-    /** Published tests with any of these prints, the one with most of them first. */
+    /** Oldest first. */
+    List<ExamTest> findByDerivedFromTestIdInAndStatusInOrderById(
+            Collection<UUID> testIds, Collection<TestStatus> statuses);
+
+    /**
+     * Published tests with any of these prints, the one with most of them first.
+     *
+     * @param exceptItems tests made from these items of a package do not count
+     */
     @Query(
             """
             SELECT t.id, t.title, COUNT(p) FROM ExamTest t
             JOIN t.prints p
             WHERE t.status = PUBLISHED AND p IN :prints
+              AND (t.intakeItemId IS NULL OR t.intakeItemId NOT IN :exceptItems)
             GROUP BY t.id, t.title
             ORDER BY COUNT(p) DESC, t.id
             """)
-    List<SharedQuestions> findSharing(Collection<UUID> prints, Limit limit);
+    List<SharedQuestions> findSharing(
+            Collection<UUID> prints, Collection<UUID> exceptItems, Limit limit);
 
     /**
      * The same among what one person has not published yet.

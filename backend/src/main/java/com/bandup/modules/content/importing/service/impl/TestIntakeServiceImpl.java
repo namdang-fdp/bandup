@@ -134,7 +134,7 @@ public class TestIntakeServiceImpl implements IntakeEditor<SaveTestRequest> {
                         .filter(i -> findings.get(i).stream().noneMatch(IntakeFinding::blocking))
                         .boxed()
                         .toList();
-        var copies = duplicates.find(kept.stream().map(items::get).toList());
+        var copies = duplicates.find(kept.stream().map(items::get).toList(), check.itemIds());
         for (int i = 0; i < kept.size(); i++) {
             var found = findings.get(kept.get(i));
             copies.get(i).stream().map(TestIntakeServiceImpl::finding).forEach(found::add);
@@ -223,7 +223,7 @@ public class TestIntakeServiceImpl implements IntakeEditor<SaveTestRequest> {
 
     @Override
     public SaveTestRequest read(UUID senderId, UUID itemId) {
-        return drafts.getRequest(senderId, current(itemId).getId());
+        return drafts.getRequest(senderId, latest(itemId).getId());
     }
 
     @Override
@@ -254,8 +254,37 @@ public class TestIntakeServiceImpl implements IntakeEditor<SaveTestRequest> {
     }
 
     @Override
+    public boolean revisable() {
+        return true;
+    }
+
+    @Override
+    public boolean revise(
+            UUID senderId,
+            boolean limited,
+            UUID itemId,
+            SaveTestRequest before,
+            SaveTestRequest data) {
+        return drafts.oneAtATime(
+                senderId,
+                () -> {
+                    if (!read(senderId, itemId).equals(before)) return false;
+                    storing(() ->
+                            drafts.revise(
+                                    senderId,
+                                    limited,
+                                    current(itemId),
+                                    data,
+                                    id -> reviews.withdraw(senderId, id),
+                                    id -> reviews.submit(senderId, id)));
+                    return true;
+                });
+    }
+
+    /** What is published cannot be deleted, so this is its new version or nothing. */
+    @Override
     public void delete(UUID senderId, UUID itemId) {
-        drafts.delete(senderId, current(itemId).getId());
+        drafts.delete(senderId, latest(itemId).getId());
     }
 
     @Override
@@ -279,6 +308,11 @@ public class TestIntakeServiceImpl implements IntakeEditor<SaveTestRequest> {
                                 .filter(test -> test.getStatus() == TestStatus.IN_REVIEW)
                                 .map(ExamTest::getId)
                                 .toList());
+        var newVersions =
+                drafts.findNewVersions(
+                        tests.values().stream()
+                                .filter(test -> test.getStatus() == TestStatus.PUBLISHED)
+                                .toList());
         return tests.entrySet().stream()
                 .collect(
                         Collectors.toMap(
@@ -290,8 +324,16 @@ public class TestIntakeServiceImpl implements IntakeEditor<SaveTestRequest> {
                                             test.getTitle(),
                                             test.getStatus().name(),
                                             submissions.get(test.getId()),
-                                            test.getEditVersion());
+                                            test.getEditVersion(),
+                                            newVersion(newVersions.get(test.getId())));
                                 }));
+    }
+
+    private static IntakeContent.NewVersion newVersion(ExamTest next) {
+        return next == null
+                ? null
+                : new IntakeContent.NewVersion(
+                        next.getId(), next.getStatus().name(), next.getEditVersion());
     }
 
     @Override
@@ -321,6 +363,14 @@ public class TestIntakeServiceImpl implements IntakeEditor<SaveTestRequest> {
     private ExamTest current(UUID itemId) {
         return Optional.ofNullable(drafts.findByIntakeItems(List.of(itemId)).get(itemId))
                 .orElseThrow(() -> new ApiException(CommonError.NOT_FOUND, null));
+    }
+
+    /** What its sender works on: the new version of a published test, if there is one. */
+    private ExamTest latest(UUID itemId) {
+        var test = current(itemId);
+        return test.getStatus() == TestStatus.PUBLISHED
+                ? drafts.findNewVersions(List.of(test)).getOrDefault(test.getId(), test)
+                : test;
     }
 
     @Override

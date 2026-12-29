@@ -36,13 +36,14 @@ public class DuplicateServiceImpl implements DuplicateService {
     TransactionTemplate transaction;
 
     @Override
-    public List<List<DuplicateResponse>> find(List<SaveTestRequest> asked) {
+    public List<List<DuplicateResponse>> find(
+            List<SaveTestRequest> asked, Collection<UUID> exceptItems) {
         List<List<DuplicateResponse>> result = new ArrayList<>();
         Map<UUID, List<Integer>> earlier = new HashMap<>();
         for (int i = 0; i < asked.size(); i++) {
             var prints = QuestionPrintPolicy.prints(asked.get(i));
             List<DuplicateResponse> found = new ArrayList<>();
-            published(prints).ifPresent(found::add);
+            published(prints, exceptItems).ifPresent(found::add);
             Map<Integer, Integer> shared = new HashMap<>();
             for (var print : prints) {
                 var places = earlier.computeIfAbsent(print, key -> new ArrayList<>());
@@ -66,12 +67,13 @@ public class DuplicateServiceImpl implements DuplicateService {
     @Override
     @Transactional(readOnly = true)
     public Optional<DuplicateResponse> findPublished(UUID testId) {
-        return tests.findById(testId).flatMap(test -> published(QuestionPrintPolicy.prints(test)));
+        return tests.findById(testId)
+                .flatMap(test -> published(QuestionPrintPolicy.prints(test), List.of()));
     }
 
-    private Optional<DuplicateResponse> published(Set<UUID> prints) {
+    private Optional<DuplicateResponse> published(Set<UUID> prints, Collection<UUID> exceptItems) {
         if (prints.isEmpty()) return Optional.empty();
-        return most(tests.findSharing(prints, Limit.of(1)), prints);
+        return most(tests.findSharing(prints, exceptItems, Limit.of(1)), prints);
     }
 
     @Override

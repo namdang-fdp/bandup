@@ -71,7 +71,10 @@ public class ExamTest extends BaseEntity {
     /** The item of a package it came from, the same in every later version. */
     private UUID intakeItemId;
 
-    /** Goes up with every save, so a save based on an older copy can be refused. */
+    /**
+     * Goes up with every save, so a save based on an older copy can be refused. A new version
+     * counts on from the one before.
+     */
     private int editVersion;
 
     @OneToMany(mappedBy = "test", cascade = CascadeType.ALL, orphanRemoval = true)
@@ -123,21 +126,28 @@ public class ExamTest extends BaseEntity {
         printsVersion = version;
     }
 
+    /** The next version, without its content. */
+    public ExamTest next(UUID author) {
+        var draft = new ExamTest();
+        draft.sourceType = sourceType;
+        draft.derivedFromTestId = getId();
+        draft.createdBy = author;
+        draft.intakeItemId = intakeItemId;
+        draft.editVersion = editVersion;
+        return draft;
+    }
+
     /** A draft of the next version. It shares the stored files, never the rows. */
     public ExamTest revise(UUID author) {
-        var draft = new ExamTest();
+        var draft = next(author);
         draft.examCode = examCode;
         draft.kind = kind;
         draft.title = title;
         draft.description = description;
         draft.durationSeconds = durationSeconds;
-        draft.sourceType = sourceType;
         draft.sourceRef = sourceRef;
         draft.topic = topic;
         draft.difficulty = difficulty;
-        draft.derivedFromTestId = getId();
-        draft.createdBy = author;
-        draft.intakeItemId = intakeItemId;
         draft.replaceSections(sections.stream().map(TestSection::copy).toList());
         return draft;
     }
