@@ -10164,6 +10164,75 @@
         "tags" : [ "Attempts" ]
       }
     },
+    "/api/v1/attempts/{attemptId}/marks" : {
+      "get" : {
+        "description" : "Highlights, notes, scratch pad, options that were ruled out and words, for every part. Also after submitting. Mock exams have the same id here.",
+        "operationId" : "readMarks",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "attemptId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListSectionMarksResponse"
+                }
+              }
+            },
+            "description" : "The marks of each part, in the order of the paper"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListSectionMarksResponse"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "404" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListSectionMarksResponse"
+                }
+              }
+            },
+            "description" : "Unknown attempt, or not yours"
+          },
+          "409" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListSectionMarksResponse"
+                }
+              }
+            },
+            "description" : "TEST_UNDER_EXAM: a mock exam on this test is running"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListSectionMarksResponse"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
+          }
+        },
+        "summary" : "Read my marks",
+        "tags" : [ "Attempts" ]
+      }
+    },
     "/api/v1/attempts/{attemptId}/paper" : {
       "get" : {
         "description" : "The chosen parts without answers. Media URLs work for one hour; call again for new ones.",
@@ -10289,6 +10358,113 @@
           }
         },
         "summary" : "Read the result of my attempt",
+        "tags" : [ "Attempts" ]
+      }
+    },
+    "/api/v1/attempts/{attemptId}/sections/{sectionId}/marks" : {
+      "put" : {
+        "description" : "Replaces all marks of one reading part while it takes answers. A mock exam takes no words. Needs Origin and X-XSRF-TOKEN.",
+        "operationId" : "saveMarks",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "attemptId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "sectionId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/SaveMarksRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseSectionMarksResponse"
+                }
+              }
+            },
+            "description" : "The marks with their new revision"
+          },
+          "400" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseSectionMarksResponse"
+                }
+              }
+            },
+            "description" : "Over a limit, not a reading part, or a question of another part"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseSectionMarksResponse"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseSectionMarksResponse"
+                }
+              }
+            },
+            "description" : "Wrong Origin or CSRF token"
+          },
+          "404" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseSectionMarksResponse"
+                }
+              }
+            },
+            "description" : "Unknown attempt or part, or not yours"
+          },
+          "409" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseSectionMarksResponse"
+                }
+              }
+            },
+            "description" : "MARKS_CHANGED with the newer marks in details, ATTEMPT_CLOSED, ATTEMPT_EXPIRED, EXAM_PART_CLOSED, EXAM_ON_BREAK, EXAM_TIME_UP or EXAM_CLOSED"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseSectionMarksResponse"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
+          }
+        },
+        "summary" : "Save my marks",
         "tags" : [ "Attempts" ]
       }
     },
@@ -30338,6 +30514,24 @@
           }
         }
       },
+      "ApiResponseListSectionMarksResponse" : {
+        "type" : "object",
+        "properties" : {
+          "data" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/SectionMarksResponse"
+            }
+          },
+          "error" : {
+            "$ref" : "#/components/schemas/ApiError"
+          },
+          "meta" : { },
+          "success" : {
+            "type" : "boolean"
+          }
+        }
+      },
       "ApiResponseListSettingResponse" : {
         "type" : "object",
         "properties" : {
@@ -31280,6 +31474,21 @@
           }
         }
       },
+      "ApiResponseSectionMarksResponse" : {
+        "type" : "object",
+        "properties" : {
+          "data" : {
+            "$ref" : "#/components/schemas/SectionMarksResponse"
+          },
+          "error" : {
+            "$ref" : "#/components/schemas/ApiError"
+          },
+          "meta" : { },
+          "success" : {
+            "type" : "boolean"
+          }
+        }
+      },
       "ApiResponseSentPackageResponse" : {
         "type" : "object",
         "properties" : {
@@ -31900,6 +32109,21 @@
         },
         "required" : [ "clientTs", "elapsedMs", "id", "payload", "schemaVersion", "seq", "sessionId", "type" ]
       },
+      "AttemptEvidence" : {
+        "type" : "object",
+        "description" : "From start up to and without end, in the text without its Markdown",
+        "properties" : {
+          "end" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "start" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        },
+        "required" : [ "end", "start" ]
+      },
       "AttemptFlagResponse" : {
         "type" : "object",
         "properties" : {
@@ -32045,6 +32269,13 @@
             "type" : [ "boolean", "null" ],
             "description" : "Null when it is not graded"
           },
+          "evidence" : {
+            "type" : "array",
+            "description" : "The sentences of the passage that hold the answer. Empty when nobody knows",
+            "items" : {
+              "$ref" : "#/components/schemas/AttemptEvidence"
+            }
+          },
           "explanationEn" : {
             "type" : [ "string", "null" ]
           },
@@ -32078,7 +32309,7 @@
             "type" : [ "string", "null" ]
           }
         },
-        "required" : [ "answers", "choices", "correct", "explanationEn", "explanationVi", "grading", "gradingRefusal", "maxPoints", "points", "questionId", "text" ]
+        "required" : [ "answers", "choices", "correct", "evidence", "explanationEn", "explanationVi", "grading", "gradingRefusal", "maxPoints", "points", "questionId", "text" ]
       },
       "AttemptResultResponse" : {
         "type" : "object",
@@ -34219,6 +34450,55 @@
         },
         "required" : [ "status" ]
       },
+      "Highlight" : {
+        "type" : "object",
+        "properties" : {
+          "color" : {
+            "type" : "string",
+            "enum" : [ "YELLOW", "GREEN", "PINK" ]
+          },
+          "end" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "note" : {
+            "type" : "string"
+          },
+          "start" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        },
+        "required" : [ "color", "end", "note", "start" ]
+      },
+      "HighlightRequest" : {
+        "type" : "object",
+        "description" : "Places count in the text of the passage without its Markdown",
+        "properties" : {
+          "color" : {
+            "type" : "string",
+            "enum" : [ "YELLOW", "GREEN", "PINK" ]
+          },
+          "end" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "The first place behind it",
+            "exclusiveMinimum" : 0
+          },
+          "note" : {
+            "type" : "string",
+            "maxLength" : 500,
+            "minLength" : 0,
+            "pattern" : "[^\\x00\\p{Cs}]*"
+          },
+          "start" : {
+            "type" : "integer",
+            "format" : "int32",
+            "minimum" : 0
+          }
+        },
+        "required" : [ "color", "end", "start" ]
+      },
       "IceServerResponse" : {
         "type" : "object",
         "properties" : {
@@ -34858,6 +35138,46 @@
           }
         },
         "required" : [ "coverUrl", "createdAt", "createdBy", "createdByName", "derivedFromTestId", "examCode", "id", "kind", "lastReview", "publishedAt", "skills", "sourceType", "status", "title" ]
+      },
+      "MarkedWord" : {
+        "type" : "object",
+        "properties" : {
+          "sentence" : {
+            "type" : "string"
+          },
+          "start" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "text" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "sentence", "start", "text" ]
+      },
+      "MarkedWordRequest" : {
+        "type" : "object",
+        "properties" : {
+          "sentence" : {
+            "type" : "string",
+            "description" : "The sentence the word was met in",
+            "maxLength" : 500,
+            "minLength" : 0,
+            "pattern" : "[^\\x00\\p{Cs}]*"
+          },
+          "start" : {
+            "type" : "integer",
+            "format" : "int32",
+            "minimum" : 0
+          },
+          "text" : {
+            "type" : "string",
+            "maxLength" : 80,
+            "minLength" : 0,
+            "pattern" : "[^\\x00\\p{Cs}]*"
+          }
+        },
+        "required" : [ "sentence", "start", "text" ]
       },
       "MatchRecordResponse" : {
         "type" : "object",
@@ -38284,6 +38604,51 @@
         },
         "required" : [ "name", "voice" ]
       },
+      "SaveMarksRequest" : {
+        "type" : "object",
+        "properties" : {
+          "highlights" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/HighlightRequest"
+            },
+            "maxItems" : 200,
+            "minItems" : 0
+          },
+          "revision" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "The one these marks started from. 0 before the first save",
+            "minimum" : 0
+          },
+          "scratch" : {
+            "type" : "string",
+            "maxLength" : 5000,
+            "minLength" : 0,
+            "pattern" : "[^\\x00\\p{Cs}]*"
+          },
+          "struck" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "array",
+              "items" : {
+                "type" : "string"
+              }
+            },
+            "description" : "Option keys that were ruled out, by question id"
+          },
+          "words" : {
+            "type" : "array",
+            "description" : "Always empty in a mock exam",
+            "items" : {
+              "$ref" : "#/components/schemas/MarkedWordRequest"
+            },
+            "maxItems" : 100,
+            "minItems" : 0
+          }
+        },
+        "required" : [ "revision" ]
+      },
       "SaveMatchRecordRequest" : {
         "type" : "object",
         "properties" : {
@@ -38563,6 +38928,45 @@
           }
         },
         "required" : [ "sdp" ]
+      },
+      "SectionMarksResponse" : {
+        "type" : "object",
+        "properties" : {
+          "highlights" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/Highlight"
+            }
+          },
+          "revision" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Send it back with the next save. 0 when nothing was saved"
+          },
+          "scratch" : {
+            "type" : "string"
+          },
+          "sectionId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "struck" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "array",
+              "items" : {
+                "type" : "string"
+              }
+            }
+          },
+          "words" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/MarkedWord"
+            }
+          }
+        },
+        "required" : [ "highlights", "revision", "scratch", "sectionId", "struck", "words" ]
       },
       "SecurityActionRequest" : {
         "type" : "object",

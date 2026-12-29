@@ -1,4 +1,5 @@
 import { forgetActivity } from './activity';
+import { forgetMarks } from './pending-marks';
 
 export type Answer = {
     choices: string[];
@@ -84,7 +85,12 @@ export function pendingAnswers(userId: string, attemptId: string) {
                 } catch {
                     // Full. What the learner did can go, the answer cannot.
                     forgetActivity();
-                    store();
+                    try {
+                        store();
+                    } catch {
+                        forgetMarks();
+                        store();
+                    }
                 }
             } catch {
                 memory.set(questionId, raw);

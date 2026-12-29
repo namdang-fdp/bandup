@@ -358,7 +358,8 @@
         "FEATURE_CLOSED": "This feature is not open to you at the moment.",
         "LEVEL_NOT_POSSIBLE": "This one is either on or off for everybody.",
         "CAPS_CROSSED": "The limit for video cannot be higher than the limit for calls.",
-        "AI_COSTS_UNAVAILABLE": "The AI cost ledger does not answer. Please try again later."
+        "AI_COSTS_UNAVAILABLE": "The AI cost ledger does not answer. Please try again later.",
+        "MARKS_CHANGED": "These marks were just changed somewhere else."
     },
     "status": {
         "notFoundTitle": "Oops, this page got lost",
@@ -1934,7 +1935,10 @@
             "submitSaved": "Submit what is saved",
             "copy": "Copy your text",
             "copied": "Copied",
-            "later": "Later"
+            "later": "Later",
+            "strike": "Rule out {option}",
+            "strikeTip": "Rule out",
+            "unstrikeTip": "Bring back"
         },
         "toast": {
             "timeUp": {
@@ -1944,6 +1948,22 @@
             "reported": {
                 "title": "Report sent",
                 "text": "Thank you for pointing it out."
+            },
+            "noFind": {
+                "title": "The exam room has no search",
+                "text": "Press again to open it."
+            },
+            "noFindInExam": {
+                "title": "No search in a mock exam",
+                "text": "The real exam room has none either."
+            },
+            "fullMarks": {
+                "title": "That is 200 highlights",
+                "text": "Delete one to add another."
+            },
+            "fullWords": {
+                "title": "That is 100 words",
+                "text": "Remove one to save another."
             }
         },
         "result": {
@@ -1988,7 +2008,13 @@
             "partly": "{right} of {total} correct",
             "explanation": "Explanation",
             "language": "Language of the explanations",
-            "transcript": "Transcript"
+            "transcript": "Transcript",
+            "struckRight": "You ruled this answer out",
+            "look": "Show in passage",
+            "finding": {
+                "found": "You highlighted the right sentence. The wording was the hard part.",
+                "missed": "The answer is in this sentence."
+            }
         },
         "grading": {
             "ask": "Grade this one",
@@ -2263,6 +2289,39 @@
             "noteHint": "Only reviewers read it, without your name. Up to 500 characters.",
             "send": "Send report",
             "sending": "Sending"
+        },
+        "reader": {
+            "tools": "Mark the passage",
+            "color": {
+                "YELLOW": "Yellow highlight",
+                "GREEN": "Green highlight",
+                "PINK": "Pink highlight"
+            },
+            "highlighted": "{color}",
+            "noted": "{color}, with a note",
+            "savedWord": "Saved word",
+            "note": "Note",
+            "keepWord": "Save word",
+            "forgetWord": "Remove saved word",
+            "remove": "Delete mark",
+            "caret": "Keyboard caret",
+            "scratch": "Scratch pad",
+            "close": "Close",
+            "words": "Saved words",
+            "meaning": "Meaning",
+            "meaningOf": "Meaning of {word}",
+            "saveWords": "{count, plural, one {Add # word to a deck} other {Add # words to a deck}}",
+            "deckTitle": "Words from {title}",
+            "hint": {
+                "found": {
+                    "title": "You often find the right sentence, then trip over the paraphrase.",
+                    "link": "Find Paraphrase decks"
+                },
+                "missed": {
+                    "title": "Many answers went wrong before you found where they are.",
+                    "link": "Practise more reading"
+                }
+            }
         }
     },
     "mockExam": {
@@ -2752,7 +2811,7 @@
     "privacy": {
         "title": "Privacy policy",
         "description": "What data BandUp keeps, why, who receives it, for how long, and how to ask for deletion.",
-        "updated": "Last updated: 28 December 2026",
+        "updated": "Last updated: 29 December 2026",
         "summaryLabel": "In short:",
         "summary": "BandUp keeps only what you need to sign in and study, and to personalise your study. No ads, no selling of data, no tracking cookies. To see or delete your data, email us.",
         "sections": [
@@ -2810,6 +2869,10 @@
                         [
                             "Your attempts: answers, scores, time taken",
                             "To show you results and progress"
+                        ],
+                        [
+                            "Your marks on a reading passage: highlights, notes, scratch pad, options you ruled out and words you saved. They are not sent to AI, and admins have no page to read them",
+                            "To show the test again as you left it and suggest what to practise. Deleted together with the attempt"
                         ],
                         [
                             "Mistakes you report in a test: the test, the question, the reason, your note, the account that sent it and what the reviewer decided",

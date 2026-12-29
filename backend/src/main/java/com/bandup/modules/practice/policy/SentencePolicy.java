@@ -1,5 +1,7 @@
 package com.bandup.modules.practice.policy;
 
+import com.bandup.modules.practice.policy.PassagePolicy.Span;
+
 import java.text.BreakIterator;
 import java.util.ArrayList;
 import java.util.List;
@@ -36,6 +38,24 @@ public final class SentencePolicy {
     private static final Pattern TITLE = Pattern.compile("\\b(Mr|Mrs|Ms|Dr|Prof)\\.$");
 
     private SentencePolicy() {}
+
+    /**
+     * Where the sentences of one paragraph are. Together with the gaps between them they are all.
+     */
+    public static List<Span> sentences(String paragraph) {
+        var breaks = BreakIterator.getSentenceInstance(Locale.ENGLISH);
+        // A line may end in the middle of a sentence.
+        breaks.setText(paragraph.replace('\n', ' '));
+        List<Span> sentences = new ArrayList<>();
+        int start = breaks.first();
+        for (int end = breaks.next(); end != BreakIterator.DONE; end = breaks.next()) {
+            String sentence = paragraph.substring(start, end).stripTrailing();
+            if (end < paragraph.length() && TITLE.matcher(sentence).find()) continue;
+            sentences.add(new Span(start, start + sentence.length()));
+            start = end;
+        }
+        return sentences;
+    }
 
     public static List<String> split(String transcript) {
         var lines = MARKDOWN.matcher(transcript).replaceAll("").lines().map(String::strip).toList();

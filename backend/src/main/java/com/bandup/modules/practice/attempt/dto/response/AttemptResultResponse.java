@@ -54,6 +54,10 @@ public record AttemptResultResponse(
             @Schema(types = {"string", "null"}) String explanationVi,
             @Schema(types = {"string", "null"}) String explanationEn,
             @Schema(
+                            description =
+                                    "The sentences of the passage that hold the answer. Empty when nobody knows")
+                    List<Evidence> evidence,
+            @Schema(
                             types = {"object", "null"},
                             description = "Null unless AI was asked to grade this essay")
                     GradingResponse grading,
@@ -62,4 +66,9 @@ public record AttemptResultResponse(
                             description =
                                     "Why AI cannot grade this essay. Null when it can, and for other skills")
                     GradingRefusal gradingRefusal) {}
+
+    @Schema(
+            name = "AttemptEvidence",
+            description = "From start up to and without end, in the text without its Markdown")
+    public record Evidence(int start, int end) {}
 }

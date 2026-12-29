@@ -1,10 +1,10 @@
 'use client';
 
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeft, TextSearch } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Markdown } from '@/components/markdown';
 import { Segments } from '@/components/segments';
 import { Button } from '@/components/ui/button';
@@ -18,17 +18,21 @@ import type {
     ResultQuestion,
 } from '../api/attempts';
 import { useAttemptText } from '../hooks/use-attempt-text';
+import { useSavedMarks } from '../hooks/use-marks';
 import { setAddress, usePlace } from '../hooks/use-place';
+import { findingsOf } from '../utils/findings';
 import { essaysOf, stateOf } from '../utils/gradings';
 import { marksOf, plain, totalOf, type Mark } from '../utils/marks';
 import { questionsOf } from '../utils/questions';
-import { AnswerReview, type Locale } from './answer-review';
+import { noMarks } from '../utils/reader';
+import { AnswerReview, BlankReview, type Locale } from './answer-review';
 import { EssayFeedback, MarkedEssay, type Graded } from './essay-feedback';
 import { EssayGrading, GradingNews, GradingUses } from './essay-grading';
 import { Folded, PaperSection, QuestionBlock } from './paper-section';
 import { QuestionBar } from './question-bar';
 import { ReportDialog, ReportQuestion, type About } from './report-dialog';
 import { RetakeButton } from './retake-button';
+import { SavedWords } from './saved-words';
 import { Submitted } from './submitted';
 
 type Show = 'all' | 'missed' | 'sure';
@@ -100,6 +104,23 @@ function Reviewing({
             .map((question) => [question.questionId, question]),
     );
     const own = result.sections.find((part) => part.sectionId === section.id);
+
+    const scribbles = useSavedMarks(
+        result.attemptId,
+        sections.some(({ skill }) => skill === 'READING'),
+    ).data;
+    const content =
+        scribbles?.find((one) => one.sectionId === section.id) ?? noMarks;
+    const findings = useMemo(
+        () => findingsOf(result, paper, scribbles ?? []),
+        [result, paper, scribbles],
+    );
+    /** The sentence to look at, in the part it belongs to. */
+    const [looking, look] = useState<{
+        part: string;
+        spans: ResultQuestion['evidence'];
+    }>();
+    const looked = looking?.part === section.id ? looking : undefined;
 
     const essay = essaysOf(result).find(
         (one) =>
@@ -223,7 +244,21 @@ function Reviewing({
                             />
                         )
                     }
-                    after={<Transcript text={own?.transcript} />}
+                    reader={
+                        section.skill === 'READING'
+                            ? { content, show: looked }
+                            : undefined
+                    }
+                    after={
+                        <>
+                            <Transcript text={own?.transcript} />
+                            <SavedWords
+                                key={section.id}
+                                words={content.words}
+                                title={paper.title}
+                            />
+                        </>
+                    }
                     afterGroup={({ id }) => (
                         <Transcript
                             text={
@@ -248,11 +283,60 @@ function Reviewing({
                     renderQuestion={(item) => {
                         const answer = answers.get(item.id)!;
                         const written = section.skill === 'WRITING';
+                        const finding = findings.get(item.id);
+                        const review = (inline: boolean) => (
+                            <AnswerReview
+                                inline={inline}
+                                struck={content.struck[item.id]}
+                                group={item.group}
+                                question={item.question}
+                                result={answer}
+                                locale={locale}
+                                onLocale={setLocale}
+                                feedback={
+                                    answer === essay && (
+                                        <EssayFeedback
+                                            text={answer.text ?? ''}
+                                            grading={answer.grading as Graded}
+                                            part={part}
+                                        />
+                                    )
+                                }
+                            >
+                                {answer.evidence.length > 0 &&
+                                    section.passage && (
+                                        <Evidence
+                                            text={
+                                                finding &&
+                                                t(`finding.${finding}`)
+                                            }
+                                            onLook={() =>
+                                                look({
+                                                    part: section.id,
+                                                    spans: answer.evidence,
+                                                })
+                                            }
+                                        />
+                                    )}
+                                {written && answer !== essay && (
+                                    <div className="grid gap-3">
+                                        <EssayGrading
+                                            key={item.id}
+                                            result={result}
+                                            question={answer}
+                                            offline={offline}
+                                        />
+                                        <GradingUses result={result} />
+                                    </div>
+                                )}
+                            </AnswerReview>
+                        );
                         return (
                             <QuestionBlock
                                 key={item.id}
                                 item={item}
                                 renew={renew}
+                                below={review(true)}
                                 title={
                                     answer === essay
                                         ? grading('title')
@@ -273,38 +357,13 @@ function Reviewing({
                                     </div>
                                 }
                             >
-                                {() => (
-                                    <AnswerReview
-                                        group={item.group}
-                                        question={item.question}
-                                        result={answer}
-                                        locale={locale}
-                                        onLocale={setLocale}
-                                        feedback={
-                                            answer === essay && (
-                                                <EssayFeedback
-                                                    text={answer.text ?? ''}
-                                                    grading={
-                                                        answer.grading as Graded
-                                                    }
-                                                    part={part}
-                                                />
-                                            )
-                                        }
-                                    >
-                                        {written && answer !== essay && (
-                                            <div className="grid gap-3">
-                                                <EssayGrading
-                                                    key={item.id}
-                                                    result={result}
-                                                    question={answer}
-                                                    offline={offline}
-                                                />
-                                                <GradingUses result={result} />
-                                            </div>
-                                        )}
-                                    </AnswerReview>
-                                )}
+                                {(_, inline) =>
+                                    inline ? (
+                                        <BlankReview result={answer} />
+                                    ) : (
+                                        review(false)
+                                    )
+                                }
                             </QuestionBlock>
                         );
                     }}
@@ -371,6 +430,24 @@ function MarkBadge({
                   })
                 : t(`result.legend.${mark}`)}
         </span>
+    );
+}
+
+/** Leads to the sentence that holds the answer. */
+function Evidence({ text, onLook }: { text?: string; onLook: () => void }) {
+    const t = useTranslations('practice.review');
+    const button = (
+        <Button variant="outline" size="sm" onClick={onLook}>
+            <TextSearch aria-hidden="true" />
+            {t('look')}
+        </Button>
+    );
+    if (!text) return <div>{button}</div>;
+    return (
+        <div className="bg-info-soft flex flex-wrap items-center justify-between gap-x-4 gap-y-2 rounded-2xl px-4 py-3">
+            <p className="min-w-0 flex-1 basis-56 font-bold">{text}</p>
+            {button}
+        </div>
     );
 }
 

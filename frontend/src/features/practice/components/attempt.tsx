@@ -29,6 +29,8 @@ import {
     usePaper,
 } from '../hooks/use-attempts';
 import { useIsPast } from '../hooks/use-countdown';
+import { useMarks } from '../hooks/use-marks';
+import { useNoFind } from '../hooks/use-no-find';
 import { usePlace } from '../hooks/use-place';
 import { useRetake } from '../hooks/use-retake';
 import { useToast } from '../hooks/use-toast';
@@ -39,6 +41,7 @@ import {
     questionsOf,
     sameAnswer,
 } from '../utils/questions';
+import { strike } from '../utils/reader';
 import { AnswerField } from './answer-field';
 import { MarkButton, SaveState, Unsaved } from './answer-state';
 import { AttemptClock } from './attempt-clock';
@@ -173,6 +176,15 @@ function Taking({
     const { section, target, current, setCurrent, openPart, ...place } =
         usePlace(sections);
     const activity = useActivityLog(attempt.id, paper, section, appVersion);
+    useNoFind(attempt.id);
+    const marks = useMarks(
+        attempt.id,
+        sections.some(({ skill }) => skill === 'READING'),
+    );
+    const reading = section.skill === 'READING';
+    const marked = marks.of(section.id);
+    const mark = (update: Parameters<typeof marks.change>[1]) =>
+        marks.change(section.id, update);
     function change(id: string, patch: Parameters<typeof saving.change>[1]) {
         saving.change(id, patch);
         activity.change(id, answers.get(id), patch);
@@ -212,12 +224,15 @@ function Taking({
         mutationFn: async () => {
             // Too late to send anything, so only what the server has can be submitted.
             if (!late && !(await saving.flush())) throw new Unsent();
+            // Scribbles get a moment, and the test is handed in with or without them.
+            if (!timeUp) await marks.flush();
             return submitAttempt(attempt.id);
         },
         // Offline it has to say so, instead of waiting without a word.
         networkMode: 'always',
         onSuccess: (result) => {
             saving.clear();
+            marks.finish();
             activity.finish();
             if (timeUp && !openedLate && !lost) toast.success('timeUp');
             queries.setQueryData(resultKey(attempt.id), result);
@@ -330,6 +345,11 @@ function Taking({
                     section={section}
                     renew={renew}
                     target={target}
+                    reader={
+                        reading
+                            ? { content: marked, change: mark, words: true }
+                            : undefined
+                    }
                     progress={`${done(items)}/${countOf(items)}`}
                     header={
                         sections.length > 1 && (
@@ -370,8 +390,23 @@ function Taking({
                                 </div>
                             }
                         >
-                            {(labelledBy) => (
+                            {(labelledBy, inline) => (
                                 <AnswerField
+                                    inline={inline}
+                                    struck={marked.struck[item.id]}
+                                    onStrike={
+                                        reading
+                                            ? (key) =>
+                                                  mark((now) => ({
+                                                      ...now,
+                                                      struck: strike(
+                                                          now.struck,
+                                                          item.id,
+                                                          key,
+                                                      ),
+                                                  }))
+                                            : undefined
+                                    }
                                     group={item.group}
                                     question={item.question}
                                     value={answers.get(item.id)}

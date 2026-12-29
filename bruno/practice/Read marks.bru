@@ -1,0 +1,15 @@
+meta {
+  name: Read marks
+  type: http
+  seq: 713
+}
+
+get {
+  url: http://localhost:3000/api/v1/attempts/{{attemptId}}/marks
+  body: none
+  auth: none
+}
+
+docs {
+  Needs a session and an attempt of yours. Marks stay readable after the attempt is submitted.
+}

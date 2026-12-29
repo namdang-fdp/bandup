@@ -27,6 +27,8 @@ export function AnswerReview({
     locale,
     onLocale,
     feedback,
+    struck,
+    inline = false,
     children,
 }: {
     group: PaperGroup;
@@ -37,6 +39,10 @@ export function AnswerReview({
     onLocale: (locale: Locale) => void;
     /** On an essay that is shown elsewhere. */
     feedback?: ReactNode;
+    /** Options that were ruled out. */
+    struck?: string[];
+    /** The answer already stands in the question. */
+    inline?: boolean;
     /** Under the answer. */
     children?: ReactNode;
 }) {
@@ -54,11 +60,16 @@ export function AnswerReview({
                     {t('skipped')}
                 </p>
             )}
-            {written ? (
-                feedback || (answered && <Written text={result.text!} />)
-            ) : (
-                <Answers group={group} question={question} result={result} />
-            )}
+            {written
+                ? feedback || (answered && <Written text={result.text!} />)
+                : !inline && (
+                      <Answers
+                          group={group}
+                          question={question}
+                          result={result}
+                          struck={struck}
+                      />
+                  )}
             {children}
             <Explanation {...{ result, locale, onLocale }} />
         </div>
@@ -86,10 +97,12 @@ function Answers({
     group,
     question,
     result: { answers, choices, text, correct },
+    struck = [],
 }: {
     group: PaperGroup;
     question: PaperQuestion;
     result: ResultQuestion;
+    struck?: string[];
 }) {
     const t = useTranslations('practice.review');
     const content = useTranslations('content.answer');
@@ -133,7 +146,13 @@ function Answers({
                             >
                                 {!fixed && key.slice(0, 3)}
                             </span>
-                            <div className="min-w-0 flex-1 basis-40 font-medium">
+                            <div
+                                className={cn(
+                                    'min-w-0 flex-1 basis-40 font-medium',
+                                    struck.includes(key) &&
+                                        'text-muted-foreground line-through decoration-2',
+                                )}
+                            >
                                 {fixed ? (
                                     content(key as 'TRUE')
                                 ) : (
@@ -150,6 +169,11 @@ function Answers({
                                               : 'answer',
                                     )}
                                 </Verdict>
+                            )}
+                            {right && struck.includes(key) && (
+                                <p className="basis-full text-sm font-bold">
+                                    {t('struckRight')}
+                                </p>
                             )}
                         </li>
                     );
@@ -180,6 +204,53 @@ function Answers({
                 />
             )}
         </dl>
+    );
+}
+
+/** What was written into the blank of a sentence, and what belongs there. */
+export function BlankReview({
+    result: { answers, text, correct },
+}: {
+    result: ResultQuestion;
+}) {
+    const t = useTranslations('practice.review');
+    const given = text?.trim();
+    const word = (right: boolean, label: string, value: string) => (
+        <span
+            className={cn(
+                'mx-0.5 my-0.5 inline-flex max-w-full items-baseline gap-1 rounded-xl border-2 px-2.5 py-1 leading-snug [&>svg]:self-center',
+                right
+                    ? 'border-success bg-success-soft'
+                    : 'border-destructive bg-destructive-soft',
+            )}
+        >
+            {right ? (
+                <Check
+                    aria-hidden="true"
+                    className="text-success size-4 shrink-0"
+                    strokeWidth={3}
+                />
+            ) : (
+                <X
+                    aria-hidden="true"
+                    className="text-destructive size-4 shrink-0"
+                    strokeWidth={3}
+                />
+            )}
+            <span className="sr-only">{label}: </span>
+            <span className="min-w-0 break-words">{value}</span>
+        </span>
+    );
+    return (
+        <>
+            {given &&
+                word(
+                    !!correct,
+                    t(correct ? 'chosenRight' : 'chosenWrong'),
+                    given,
+                )}
+            {!correct && word(true, t('answer'), answers.join(' / '))}
+        </>
     );
 }
 

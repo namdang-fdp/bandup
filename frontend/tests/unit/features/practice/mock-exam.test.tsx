@@ -14,6 +14,10 @@ import { saved } from './fixtures';
 vi.mock('next/navigation', () => import('../../navigation'));
 vi.mock('@/features/practice/api/attempts');
 vi.mock('@/features/practice/api/mock-exams');
+const { toast } = vi.hoisted(() => ({
+    toast: { success: vi.fn(), error: vi.fn() },
+}));
+vi.mock('@/components/ui/goey-toaster', () => ({ gooeyToast: toast }));
 
 const t = messages.mockExam;
 const screen = setup();
@@ -106,6 +110,57 @@ it('hands a skill in with what was not saved yet, after asking', async () => {
     expect(text()).toContain('Đã nộp phần Đọc');
     // Nothing of a closed part is ever sent again.
     expect(localStorage).toHaveLength(0);
+});
+
+it('has the reading tools of the real exam, and hands in without them', async () => {
+    vi.mocked(attempts.saveMarks).mockRejectedValue(
+        new ApiError(500, 'UNKNOWN'),
+    );
+    await open();
+    expect(button(messages.practice.reader.scratch)).toBeDefined();
+    await click('Gạch phương án B');
+    const letters = document.querySelector('[data-at]')!.firstChild!;
+    Range.prototype.getBoundingClientRect = () => new DOMRect();
+    await act(async () => {
+        document.getSelection()!.setBaseAndExtent(letters, 0, letters, 6);
+        document.dispatchEvent(new Event('selectionchange'));
+    });
+    await wait(200);
+    expect(button(messages.practice.reader.color.PINK)).toBeDefined();
+    // The exam room keeps no vocabulary.
+    expect(button(messages.practice.reader.keepWord)).toBeUndefined();
+    await click('Nộp phần Đọc');
+    await click(
+        [...dialog()!.querySelectorAll('button')].find(
+            (b) => b.textContent === 'Nộp phần Đọc',
+        )!,
+    );
+    expect(attempts.saveMarks).toHaveBeenCalled();
+    expect(finish).toHaveBeenCalledOnce();
+    expect(localStorage).toHaveLength(0);
+});
+
+it('never opens the search of the browser', async () => {
+    await open();
+    for (const init of [
+        { key: 'f', ctrlKey: true },
+        { key: 'f', metaKey: true },
+        { key: 'F3' },
+        { key: 'g', ctrlKey: true },
+    ]) {
+        const event = new KeyboardEvent('keydown', {
+            ...init,
+            bubbles: true,
+            cancelable: true,
+        });
+        await act(async () => document.body.dispatchEvent(event));
+        expect(event.defaultPrevented).toBe(true);
+    }
+    expect(toast.error).toHaveBeenCalledTimes(4);
+    expect(toast.error).toHaveBeenLastCalledWith(
+        'Thi thử không dùng tìm kiếm',
+        expect.any(String),
+    );
 });
 
 it('locks the skill when the time is up and hands it in by itself', async () => {

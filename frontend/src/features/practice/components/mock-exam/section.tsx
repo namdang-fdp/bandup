@@ -18,8 +18,11 @@ import { useKeptAnswers } from '../../hooks/use-answers';
 import { useAttemptText } from '../../hooks/use-attempt-text';
 import { useIsPast } from '../../hooks/use-countdown';
 import { examKey, keepExam, useExamPaper } from '../../hooks/use-mock-exam';
+import { useMarks } from '../../hooks/use-marks';
+import { useNoFind } from '../../hooks/use-no-find';
 import { usePlace } from '../../hooks/use-place';
 import { countOf, isAnswered, questionsOf } from '../../utils/questions';
+import { strike } from '../../utils/reader';
 import { AnswerField } from '../answer-field';
 import { MarkButton, SaveState, Unsaved } from '../answer-state';
 import { AttemptClock } from '../attempt-clock';
@@ -110,6 +113,15 @@ function Taking({
     const { section, target, current, setCurrent, openPart, ...place } =
         usePlace(sections);
     const activity = useActivityLog(id, paper, section, appVersion);
+    useNoFind(id, true);
+    const marks = useMarks(
+        id,
+        sections.some(({ skill }) => skill === 'READING'),
+    );
+    const reading = section.skill === 'READING';
+    const marked = marks.of(section.id);
+    const mark = (update: Parameters<typeof marks.change>[1]) =>
+        marks.change(section.id, update);
     function change(
         question: string,
         patch: Parameters<typeof saving.change>[1],
@@ -128,7 +140,11 @@ function Taking({
         new Date(Date.parse(deadlineAt) + graceMs).toISOString(),
     );
     const finish = useMutation({
-        mutationFn: () => finishSkill(id, exam.skill, saving.rest()),
+        mutationFn: async () => {
+            // Scribbles get a moment, and the skill is handed in with or without them.
+            if (!timeUp) await marks.flush();
+            return finishSkill(id, exam.skill, saving.rest());
+        },
         // Offline it has to say so, instead of waiting without a word.
         networkMode: 'always',
         onSuccess: (next) => {
@@ -136,6 +152,7 @@ function Taking({
             activity.finish();
             keepExam(queries, next);
             saving.clear();
+            marks.finish();
         },
         // Closed in another tab, or by the clock.
         onError: () => queries.invalidateQueries({ queryKey: examKey(id) }),
@@ -239,6 +256,9 @@ function Taking({
                     section={section}
                     renew={renew}
                     target={target}
+                    reader={
+                        reading ? { content: marked, change: mark } : undefined
+                    }
                     progress={`${done(items)}/${countOf(items)}`}
                     header={
                         sections.length > 1 && (
@@ -276,8 +296,23 @@ function Taking({
                                 </div>
                             }
                         >
-                            {(labelledBy) => (
+                            {(labelledBy, inline) => (
                                 <AnswerField
+                                    inline={inline}
+                                    struck={marked.struck[item.id]}
+                                    onStrike={
+                                        reading
+                                            ? (key) =>
+                                                  mark((now) => ({
+                                                      ...now,
+                                                      struck: strike(
+                                                          now.struck,
+                                                          item.id,
+                                                          key,
+                                                      ),
+                                                  }))
+                                            : undefined
+                                    }
                                     group={item.group}
                                     question={item.question}
                                     value={answers.get(item.id)}

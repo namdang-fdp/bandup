@@ -1,0 +1,102 @@
+[
+  {
+    "name": "plain text",
+    "markdown": "The ferry leaves at noon.",
+    "text": "The ferry leaves at noon."
+  },
+  {
+    "name": "bold, italic and both",
+    "markdown": "A **small** harbour, an *old* boat and a ***very old*** man. Under__score__ and snake_case_name stay.",
+    "text": "A small harbour, an old boat and a very old man. Under__score__ and snake_case_name stay."
+  },
+  {
+    "name": "paragraphs A and B under a title",
+    "markdown": "# The Salt Road\n\n**A** Traders walked by night.\n\n**B** They slept by day,\nin the shade of the carts.\n",
+    "text": "The Salt Road\nA Traders walked by night.\nB They slept by day,\nin the shade of the carts."
+  },
+  {
+    "name": "titles of every kind",
+    "markdown": "Harvest\n=======\n\nFirst year\n----------\n\n### A ###\n\nBeans grew.",
+    "text": "Harvest\nFirst year\nA\nBeans grew."
+  },
+  {
+    "name": "lists, tight, loose and nested",
+    "markdown": "- rope\n- **two** *lamps*\n  - oil\n- salt\n\nThen:\n\n1. first\n\n2. second\n\n   still second\n",
+    "text": "rope\ntwo lamps\noil\nsalt\nThen:\nfirst\nsecond\nstill second"
+  },
+  {
+    "name": "a list with ticks",
+    "markdown": "- [x] packed\n- [ ] weighed\n",
+    "text": "packed\nweighed"
+  },
+  {
+    "name": "a table with an empty cell",
+    "markdown": "| Port | Ships |\n| --- | ---: |\n| **Lowe** | 12 |\n| Tarn | |\n| Vey | 3 |\n\nCounted in May.",
+    "text": "Port\nShips\nLowe\n12\nTarn\nVey\n3\nCounted in May."
+  },
+  {
+    "name": "curly quotes, dashes and an apostrophe",
+    "markdown": "“It’s late,” said the keeper – ‘far too late’ — and left…",
+    "text": "“It’s late,” said the keeper – ‘far too late’ — and left…"
+  },
+  {
+    "name": "letters beyond ASCII and beyond 16 bits",
+    "markdown": "Café *Ñandú* bán **phở** ở Đà Nẵng. A 🚢 sails, 𝒙 waits.",
+    "text": "Café Ñandú bán phở ở Đà Nẵng. A 🚢 sails, 𝒙 waits."
+  },
+  {
+    "name": "line breaks inside a paragraph",
+    "markdown": "One line  \nhard break\\\nanother\n   soft break.",
+    "text": "One line\nhard break\nanother\nsoft break."
+  },
+  {
+    "name": "escapes, entities and gaps",
+    "markdown": "5 \\* 3 &amp; 2 &lt; 9, AT&T, a \\_\\_\\_ gap and a ____ one.",
+    "text": "5 * 3 & 2 < 9, AT&T, a ___ gap and a ____ one."
+  },
+  {
+    "name": "links and pictures",
+    "markdown": "See [the **old** map](https://example.org/map \"Map\"), ![a drawing](https://example.org/a.png) and <https://example.org>.",
+    "text": "See the old map,  and https://example.org."
+  },
+  {
+    "name": "a quotation and a line across",
+    "markdown": "> We waited.\n>\n> Nobody came.\n\n---\n\nThe end.",
+    "text": "We waited.\nNobody came.\nThe end."
+  },
+  {
+    "name": "code and struck text",
+    "markdown": "Type `a  b` or ~~nothing~~.\n\n```\nline one\n\nline two\n```\n\nDone.",
+    "text": "Type a  b or nothing.\nline one\n\nline two\n\nDone."
+  },
+  {
+    "name": "HTML is shown as text",
+    "markdown": "Water is H<sub>2</sub>O.\n\n<div>box</div>\n\nAfter.",
+    "text": "Water is H<sub>2</sub>O.\n<div>box</div>\nAfter."
+  },
+  {
+    "name": "notes at the end do not count",
+    "markdown": "The mill closed[^1] in spring.\n\n[^1]: Some say in autumn.\n\nIt never opened again.",
+    "text": "The mill closed in spring.\nIt never opened again."
+  },
+  {
+    "name": "Windows line ends and spaces around",
+    "markdown": "\r\n  First line  \r\nsecond line \r\n\r\nThird.  \r\n",
+    "text": "First line\nsecond line\nThird."
+  },
+  {
+    "name": "addresses without brackets",
+    "markdown": "Ask us,www.example.org or (desk@example.org), **today**.\n\n- desk@example.org\n- a_b@example.org, twice\n",
+    "text": "Ask us,www.example.org or (desk@example.org), today.\ndesk@example.org\na_b@example.org, twice"
+  },
+  {
+    "name": "a tab before a line break",
+    "markdown": "**Oats**\t\nand rye\t \nand barley.",
+    "text": "Oats\nand rye\nand barley."
+  },
+  {
+    "name": "nothing",
+    "markdown": "\n\n",
+    "text": ""
+  }
+]
