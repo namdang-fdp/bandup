@@ -24,8 +24,9 @@ import java.util.List;
  */
 final class FixtureApp {
 
-    /** Jobs the fixture enqueued; the recurring publication resubmit job also lives there. */
-    static final String FIXTURE_JOBS = "platform.jobrunr_jobs WHERE recurringjobid IS NULL";
+    /** Jobs the fixture enqueued; those the application plans at its start also live there. */
+    static final String FIXTURE_JOBS =
+            "platform.jobrunr_jobs WHERE jobsignature LIKE '%FixtureTaskJob%'";
 
     private FixtureApp() {}
 
