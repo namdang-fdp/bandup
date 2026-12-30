@@ -60,6 +60,7 @@ log = logging.getLogger(__name__)
 LEDGER_LOST = (OperationalError, InterfaceError, PoolTimeout)
 LEDGER_DOWN = (*LEDGER_LOST, LedgerTimeout)
 LEASE_MARGIN = 30.0
+RESULT_LIFETIME = timedelta(days=7)
 WRITE_PAUSES = (0.2, 0.6)
 RETRY_AFTER = 30
 # Tokens the provider adds around the messages and the schema.
@@ -88,6 +89,8 @@ class UseCase[I: BaseModel, O: BaseModel]:
     deadline: float
     routes: Mapping[str, Route]
     run: Callable[[Steps, I], Awaitable[O]]
+    # How long a request that comes again gets the stored result. Never longer than the default.
+    lifetime: timedelta = RESULT_LIFETIME
 
     def targets(self) -> set[str]:
         return {target for route in self.routes.values() for target in route.targets}
