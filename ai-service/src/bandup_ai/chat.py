@@ -7,6 +7,7 @@ from typing import Any
 import httpx2
 
 from bandup_ai.providers import (
+    CONTENT_FILTER,
     LlmReply,
     LlmRequest,
     ProviderError,
@@ -17,7 +18,7 @@ from bandup_ai.providers import (
     post,
 )
 
-PROBLEMS = {"stop": None, "length": "TRUNCATED", "content_filter": "CONTENT_FILTER"}
+PROBLEMS = {"stop": None, "length": "TRUNCATED", "content_filter": CONTENT_FILTER}
 
 
 class ChatLlm:
@@ -63,7 +64,7 @@ class ChatLlm:
         error = http_error(response.status_code)
         if self._decisive:
             if response.status_code == 400 and _filtered(response):
-                return ProviderRejected("CONTENT_FILTER")
+                return ProviderRejected(CONTENT_FILTER)
             return error
         # Groq: more tokens than its limit per minute. Refused before the model runs.
         if response.status_code == 413:

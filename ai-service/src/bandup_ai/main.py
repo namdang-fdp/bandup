@@ -1,7 +1,7 @@
 import asyncio
 import logging
 import os
-from collections.abc import AsyncIterator, Mapping
+from collections.abc import AsyncIterator, Iterable, Mapping
 from contextlib import AsyncExitStack, asynccontextmanager
 from datetime import UTC, datetime, timedelta
 from typing import Any
@@ -23,7 +23,13 @@ from bandup_ai.ideas import IDEA_FEEDBACK, ideas_router
 from bandup_ai.importing import TEST_OUTLINE, TEST_PAGE, TEST_PART, importing_router
 from bandup_ai.ledger import Ledger
 from bandup_ai.media import MediaStore
-from bandup_ai.operations import LEDGER_DOWN, OperationRunner, UseCase, ledger_unavailable
+from bandup_ai.operations import (
+    LEDGER_DOWN,
+    RESULT_LIFETIME,
+    OperationRunner,
+    UseCase,
+    ledger_unavailable,
+)
 from bandup_ai.providers import FakeLlm, FakeSpeech, LlmProvider
 from bandup_ai.room.backend import SpringBackend
 from bandup_ai.room.lobby import Lobby
@@ -33,25 +39,30 @@ from bandup_ai.room.speech import LedgerSpeech
 from bandup_ai.routes import SMOKE, costs_router, smoke_router, usage_router, users_router
 from bandup_ai.speaking import PACE, SPEECH_PIECE, speaking_router
 from bandup_ai.speaking_grading import SPEAKING_GRADING, speaking_grading_router
+from bandup_ai.town import TOM_TURN, town_router
 from bandup_ai.voices import VOICE_SAMPLE, VoiceList, voices_router
 from bandup_ai.writing import WRITING_GRADING, writing_router
 
 log = logging.getLogger(__name__)
 
-RESULT_LIFETIME = timedelta(days=7)
-HOUSEKEEPING_INTERVAL = timedelta(hours=1)
+# A result can outlive its time by this much.
+HOUSEKEEPING_INTERVAL = timedelta(minutes=5)
 
 
-async def purge(ledger: Ledger) -> None:
+async def purge(ledger: Ledger, cases: Iterable[UseCase[Any, Any]] = ()) -> None:
+    now = datetime.now(UTC)
     try:
-        await ledger.purge_results(datetime.now(UTC) - RESULT_LIFETIME)
+        await ledger.purge_results(now - RESULT_LIFETIME)
+        for case in cases:
+            if case.lifetime < RESULT_LIFETIME:
+                await ledger.purge_results(now - case.lifetime, case.feature)
     except Exception as error:
         log.error("Purging old results failed: %s", type(error).__name__)
 
 
-async def _every_hour(ledger: Ledger) -> None:
+async def _housekeeping(ledger: Ledger, cases: Iterable[UseCase[Any, Any]]) -> None:
     while True:
-        await purge(ledger)
+        await purge(ledger, cases)
         await asyncio.sleep(HOUSEKEEPING_INTERVAL.total_seconds())
 
 
@@ -86,6 +97,7 @@ def create_app(settings: Settings, providers: Mapping[str, LlmProvider] | None =
         SPEECH_PIECE,
         SPEAKING_GRADING,
         VOICE_SAMPLE,
+        TOM_TURN,
         *ROOM_CASES,
     )
     targets = {target for case in cases for target in case.targets()}
@@ -114,7 +126,7 @@ def create_app(settings: Settings, providers: Mapping[str, LlmProvider] | None =
             closing.push_async_callback(media.close)
             if lobby is not None:
                 closing.push_async_callback(spring.close)
-            housekeeping = asyncio.create_task(_every_hour(ledger))
+            housekeeping = asyncio.create_task(_housekeeping(ledger, cases))
             closing.callback(housekeeping.cancel)
             if settings.real is None:
                 # Under every real name too, so that features run their real order for free.
@@ -182,6 +194,7 @@ def create_app(settings: Settings, providers: Mapping[str, LlmProvider] | None =
     app.include_router(speaking_router())
     app.include_router(speaking_grading_router())
     app.include_router(voices_router())
+    app.include_router(town_router())
     if settings.provider == "fake":
         app.include_router(smoke_router())
 

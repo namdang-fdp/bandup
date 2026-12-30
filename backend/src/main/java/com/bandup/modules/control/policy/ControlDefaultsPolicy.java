@@ -22,7 +22,7 @@ public record ControlDefaultsPolicy(
                     case ROOMS -> rooms;
                     case CALLS -> calls;
                     // Opened by an administrator, for a few people first.
-                    case ALLEY -> false;
+                    case ALLEY, TOM -> false;
                     default -> true;
                 };
         return open ? FeatureLevel.EVERYONE : FeatureLevel.OFF;

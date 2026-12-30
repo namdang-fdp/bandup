@@ -1,5 +1,6 @@
 """Those who hear listening clips, over real sockets."""
 
+import asyncio
 import io
 import json
 import os
@@ -16,6 +17,7 @@ from starlette.requests import Request
 from starlette.responses import JSONResponse, Response
 from test_media import tone
 
+from bandup_ai import aws_speech
 from bandup_ai.aws_speech import AwsSpeech
 from bandup_ai.groq_speech import GroqSpeech
 from bandup_ai.providers import (
@@ -117,6 +119,23 @@ async def test_aws_hears_words_with_their_times(monkeypatch: pytest.MonkeyPatch)
     assert body.keys() == {"Media", "Language"}
     assert body["Language"] == "en"
     assert samples(b64decode(body["Media"]["MediaBytes"])) == sound
+
+
+async def test_aws_gives_up_sooner_on_a_short_line(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(aws_speech, "SHORT_READ_SECONDS", 0.2)
+
+    async def slow(_: Request) -> Response:
+        await asyncio.sleep(0.6)
+        return Response(transcript(""), 200)
+
+    async with http_server(slow) as url:
+        adapter = aws(url)
+        try:
+            with pytest.raises(ProviderUnclear, match="TIMEOUT"):
+                await adapter.transcribe(bytes(15 * 32_000))
+            assert await adapter.transcribe(bytes(15 * 32_000 + 2)) == ()
+        finally:
+            await adapter.close()
 
 
 async def test_aws_hears_nobody() -> None:

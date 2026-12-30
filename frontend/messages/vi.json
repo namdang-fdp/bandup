@@ -349,6 +349,11 @@
         "IDEA_SOLD_OUT": "Hôm nay BandUp đã hết lượt nhận xét cho mọi người. Bài của bạn vẫn còn, mai nộp nhé.",
         "SPEECH_OFF": "Tính năng chấm nói đang tạm tắt. Bạn vẫn thu và nghe lại được.",
         "SPEECH_BUSY": "Máy chấm đang bận. Đợi vài giây rồi thử lại nhé.",
+        "TOM_OFF": "Tom đang nghỉ, chưa trò chuyện được.",
+        "TOM_AI_OFF": "Tom chưa trò chuyện được lúc này. Bạn thử lại sau nhé.",
+        "TOM_VISIT_USED": "Hôm nay bạn trò chuyện với Tom đủ rồi. Mai Tom lại ghé.",
+        "TOM_DAY_SPENT": "Hôm nay Tom đã trò chuyện với đủ người. Mai Tom lại ghé.",
+        "TOM_BUSY": "Tom chưa kịp trả lời. Bạn nói lại nhé.",
         "LESSON_PUBLISHED": "Bài đang đăng. Gỡ bài xuống trước khi sửa.",
         "LESSON_INCOMPLETE": "Bài cần có lời trước khi đăng.",
         "LESSON_DRAFTING": "Máy đang viết nháp lời. Đợi xong rồi thử lại.",
@@ -1083,6 +1088,7 @@
                 "vocabulary": "Bộ thẻ từ vựng",
                 "content": "Đề và bài học",
                 "intake": "Lô nội dung",
+                "town": "Lượt trò chuyện với Tom",
                 "monitor": "Lượt mở trang",
                 "control": "Tính năng mở riêng",
                 "billing": "Gói và đơn mua",
@@ -3305,7 +3311,7 @@
                     "rows": [
                         [
                             "Cloudflare",
-                            "Mọi lượt truy cập đi qua Cloudflare, nên họ xử lý được địa chỉ IP và nội dung trao đổi. Bản sao lưu đã mã hoá cũng lưu ở Cloudflare. Lời của đề và bài nghe đã đăng được gửi tới AI của Cloudflare để dịch. Khi bạn gọi nhóm, tiếng, hình và màn hình bạn chia sẻ đi qua Cloudflare Realtime tới người trong phòng. Khi bạn bật mic trong hẻm chung, giọng bạn cũng đi qua đó tới người đứng gần. Chúng tôi không gửi tên, email hay mã tài khoản của bạn, và không nhờ họ ghi lại"
+                            "Mọi lượt truy cập đi qua Cloudflare, nên họ xử lý được địa chỉ IP và nội dung trao đổi. Bản sao lưu đã mã hoá cũng lưu ở Cloudflare. Lời của đề và bài nghe đã đăng được gửi tới AI của Cloudflare để dịch. Khi Groq không trả lời được câu bạn nói với Tom: chữ của câu đó. Khi bạn gọi nhóm, tiếng, hình và màn hình bạn chia sẻ đi qua Cloudflare Realtime tới người trong phòng. Khi bạn bật mic trong hẻm chung, giọng bạn cũng đi qua đó tới người đứng gần. Chúng tôi không gửi tên, email hay mã tài khoản của bạn, và không nhờ họ ghi lại"
                         ],
                         [
                             "Resend",
@@ -3317,15 +3323,15 @@
                         ],
                         [
                             "Microsoft Azure",
-                            "Khi bạn nhờ AI chấm hay góp ý: đề bài và phần bạn viết. Khi bạn luyện nói theo: câu mẫu và bản ghi giọng bạn. Khi người duyệt sinh đề bằng AI: chủ đề họ gõ và chữ của đề mẫu đã đăng. Khi người duyệt cho AI giải lại đề đang chờ duyệt trong một lô: chữ của đề, không kèm đáp án. Khi bạn nhờ BandUp đọc đề: chữ của đề và đáp án, cùng ảnh của những trang chỉ có hình. Khi bạn vào phòng nói: giọng bạn trong lượt trả lời, câu hỏi và lời bạn đã nói. Chúng tôi không gửi kèm tên, email hay mã tài khoản"
+                            "Khi bạn nhờ AI chấm hay góp ý: đề bài và phần bạn viết. Khi bạn luyện nói theo: câu mẫu và bản ghi giọng bạn. Khi người duyệt sinh đề bằng AI: chủ đề họ gõ và chữ của đề mẫu đã đăng. Khi người duyệt cho AI giải lại đề đang chờ duyệt trong một lô: chữ của đề, không kèm đáp án. Khi bạn nhờ BandUp đọc đề: chữ của đề và đáp án, cùng ảnh của những trang chỉ có hình. Khi bạn vào phòng nói: giọng bạn trong lượt trả lời, câu hỏi và lời bạn đã nói. Khi Groq và Cloudflare không trả lời được câu bạn nói với Tom: chữ của câu đó. Chúng tôi không gửi kèm tên, email hay mã tài khoản"
                         ],
                         [
                             "Amazon Web Services (Mumbai, Ấn Độ)",
-                            "Khi người soạn nhờ chép lời hoặc đăng bài nghe: file âm thanh của bài. Bản ghi khi bạn luyện nói không gửi tới đây"
+                            "Khi người soạn nhờ chép lời hoặc đăng bài nghe: file âm thanh của bài. Khi bạn nói với Tom trong hẻm cà phê: câu bạn nói, để chuyển thành chữ. Bản ghi khi bạn luyện nói không gửi tới đây"
                         ],
                         [
                             "Groq",
-                            "Khi Amazon Web Services không nghe được file âm thanh của bài nghe: chính file đó. Bản ghi khi bạn luyện nói không gửi tới đây"
+                            "Khi Amazon Web Services không nghe được file âm thanh của bài nghe: chính file đó. Khi bạn trò chuyện với Tom: chữ của câu bạn nói hoặc gõ để Tom trả lời, và giọng bạn nếu Amazon Web Services không nghe được. Bản ghi khi bạn luyện nói không gửi tới đây"
                         ],
                         [
                             "Avaturn (avaturn.me)",
@@ -3360,6 +3366,7 @@
                     "Thông báo trong web: 90 ngày.",
                     "Tin nhắn trong phòng học: 90 ngày. Tin bạn xoá biến khỏi phòng ngay.",
                     "Trong hẻm chung: tin nhắn và lượt vào hẻm giữ 7 ngày. Vị trí và cử chỉ không lưu, giọng nói không ghi âm.",
+                    "Trò chuyện với Tom: BandUp không giữ giọng của bạn. Chữ của câu bạn nói xoá sau khoảng một giờ. Số câu của mỗi ngày giữ đến khi bạn xoá tài khoản.",
                     "Lịch học một lần: 7 ngày sau buổi học. Điểm bạn chia sẻ: 30 ngày, hoặc tới khi bạn gỡ.",
                     "Thời điểm vào và rời cuộc gọi, số phút hình: 30 ngày. Không có bản ghi cuộc gọi nào.",
                     "Báo cáo về phòng học: 90 ngày sau khi được xử lý thì xoá người gửi, ghi chú và nội dung tin nhắn.",
@@ -5976,6 +5983,7 @@
                 "TEST_IMPORT": "Đọc đề từ file",
                 "TEST_GENERATION": "Tạo đề bằng AI",
                 "TRANSCRIPT_DRAFT": "Chép lời bài nghe",
+                "TOM": "Trò chuyện với Tom",
                 "MOCK_EXAM": "Thi thử",
                 "SIGN_UP": "Nhận đăng ký"
             },
@@ -5991,6 +5999,7 @@
                 "TEST_IMPORT": "Người dùng gửi file, BandUp chép thành đề nháp.",
                 "TEST_GENERATION": "Dành cho người duyệt nội dung.",
                 "TRANSCRIPT_DRAFT": "Chép lời audio khi soạn bài nghe.",
+                "TOM": "Tom trong hẻm cà phê trả lời bằng AI. Mỗi người một lượt mỗi ngày.",
                 "MOCK_EXAM": "Thi trọn đề bốn kỹ năng. Tắt thì ai đang thi vẫn thi hết.",
                 "SIGN_UP": "Tắt thì không ai tạo được tài khoản mới. Người đã có tài khoản vẫn đăng nhập."
             }
@@ -6024,6 +6033,7 @@
                 "AI_CAP_USD": "Tự dừng khi tháng tới",
                 "AI_DAY_USD": "Tối đa mỗi ngày cho người dùng",
                 "AI_DAY_PACKAGES_USD": "Tối đa mỗi ngày cho giải đề nhập",
+                "TOM_DAY_USD": "Tối đa mỗi ngày cho Tom",
                 "FREE_WRITING_DAY": "Chấm viết",
                 "FREE_SPEAKING_DAY": "Phòng nói",
                 "FREE_IMPORT_DAY": "Đọc đề từ file",
@@ -6046,6 +6056,7 @@
                 "AI_CAP_USD": "USD",
                 "AI_DAY_USD": "USD",
                 "AI_DAY_PACKAGES_USD": "USD",
+                "TOM_DAY_USD": "USD",
                 "FREE_WRITING_DAY": "lượt",
                 "FREE_SPEAKING_DAY": "lượt",
                 "FREE_IMPORT_DAY": "lượt",

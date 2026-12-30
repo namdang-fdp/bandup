@@ -25,6 +25,7 @@ public interface PersonalData {
                     "vocabulary",
                     "content",
                     "intake",
+                    "town",
                     "monitor",
                     "control",
                     "billing",

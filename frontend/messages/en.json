@@ -349,6 +349,11 @@
         "IDEA_SOLD_OUT": "BandUp has given all its feedback for today. Your text is safe, so submit it tomorrow.",
         "SPEECH_OFF": "Speech scoring is turned off for now. You can still record and listen back.",
         "SPEECH_BUSY": "Scoring is busy. Wait a few seconds, then try again.",
+        "TOM_OFF": "Tom is taking a break, so you cannot talk with him now.",
+        "TOM_AI_OFF": "You cannot talk with Tom right now. Please try again later.",
+        "TOM_VISIT_USED": "You have talked with Tom enough for today. He is back tomorrow.",
+        "TOM_DAY_SPENT": "Tom has talked with enough people today. He is back tomorrow.",
+        "TOM_BUSY": "Tom did not manage to answer. Please say it again.",
         "LESSON_PUBLISHED": "This lesson is published. Take it down before changing it.",
         "LESSON_INCOMPLETE": "A lesson needs a transcript before it is published.",
         "LESSON_DRAFTING": "The transcript is still being drafted. Try again when it is done.",
@@ -1083,6 +1088,7 @@
                 "vocabulary": "Vocabulary decks",
                 "content": "Tests and lessons",
                 "intake": "Content packages",
+                "town": "Visits with Tom",
                 "monitor": "Page visits",
                 "control": "Features opened for them",
                 "billing": "Plans and purchases",
@@ -3305,7 +3311,7 @@
                     "rows": [
                         [
                             "Cloudflare",
-                            "Every visit goes through Cloudflare, so they can process your IP address and what is exchanged. Encrypted backups are also stored with Cloudflare. The transcripts of published tests and listening lessons are sent to Cloudflare's AI for translation. In a group call, your voice, picture and shared screen go through Cloudflare Realtime to the people in the room. In the shared alley, your voice goes the same way to the people near you while your microphone is on. We do not send your name, email or account id, and do not ask them to record anything"
+                            "Every visit goes through Cloudflare, so they can process your IP address and what is exchanged. Encrypted backups are also stored with Cloudflare. The transcripts of published tests and listening lessons are sent to Cloudflare's AI for translation. When Groq cannot answer what you say to Tom: the text of it. In a group call, your voice, picture and shared screen go through Cloudflare Realtime to the people in the room. In the shared alley, your voice goes the same way to the people near you while your microphone is on. We do not send your name, email or account id, and do not ask them to record anything"
                         ],
                         [
                             "Resend",
@@ -3317,15 +3323,15 @@
                         ],
                         [
                             "Microsoft Azure",
-                            "When you ask AI to grade or comment: the task and what you wrote. When you practise shadowing: the model sentence and the recording of your voice. When a reviewer generates a test with AI: the topic they typed and the text of published sample tests. When a reviewer lets AI solve tests of a package that wait for review: the text of the test, without its answers. When BandUp reads a test for you: the text of the test and its answers, and pictures of pages that are only pictures. When you use the speaking room: your voice while you answer, the questions and what you said. We do not send your name, email or account number with them"
+                            "When you ask AI to grade or comment: the task and what you wrote. When you practise shadowing: the model sentence and the recording of your voice. When a reviewer generates a test with AI: the topic they typed and the text of published sample tests. When a reviewer lets AI solve tests of a package that wait for review: the text of the test, without its answers. When BandUp reads a test for you: the text of the test and its answers, and pictures of pages that are only pictures. When you use the speaking room: your voice while you answer, the questions and what you said. When Groq and Cloudflare cannot answer what you say to Tom: the text of it. We do not send your name, email or account number with them"
                         ],
                         [
                             "Amazon Web Services (Mumbai, India)",
-                            "When an author asks for a transcript or publishes a listening: its audio. Recordings of your speaking practice are never sent here"
+                            "When an author asks for a transcript or publishes a listening: its audio. When you speak to Tom in the café alley: what you say, to turn it into text. Recordings of your speaking practice are never sent here"
                         ],
                         [
                             "Groq",
-                            "When Amazon Web Services cannot process the audio of a listening: that same audio. Recordings of your speaking practice are never sent here"
+                            "When Amazon Web Services cannot process the audio of a listening: that same audio. When you talk with Tom: the text of what you say or type, so that he can answer, and your voice if Amazon Web Services cannot process it. Recordings of your speaking practice are never sent here"
                         ],
                         [
                             "Avaturn (avaturn.me)",
@@ -3360,6 +3366,7 @@
                     "Notifications in the web app: 90 days.",
                     "Messages in study rooms: 90 days. A message you delete is gone from the room at once.",
                     "In the shared alley: messages and visits are kept for 7 days. Positions and gestures are not stored, and voices are not recorded.",
+                    "Talking with Tom: BandUp does not keep your voice. The text of what you say is deleted after about an hour. How many lines you said on each day is kept until you delete your account.",
                     "A study time that does not repeat: 7 days after it. Scores you share: 30 days, or until you take them back.",
                     "When you came into and left calls, and your video minutes: 30 days. There is no recording of any call.",
                     "Reports about study rooms: 90 days after they are handled, the sender, the note and the text of the message are removed.",
@@ -5976,6 +5983,7 @@
                 "TEST_IMPORT": "Reading tests from files",
                 "TEST_GENERATION": "Making tests with AI",
                 "TRANSCRIPT_DRAFT": "Drafting transcripts",
+                "TOM": "Talking with Tom",
                 "MOCK_EXAM": "Mock exams",
                 "SIGN_UP": "Sign-ups"
             },
@@ -5991,6 +5999,7 @@
                 "TEST_IMPORT": "People send files, BandUp copies them into a draft.",
                 "TEST_GENERATION": "For content reviewers.",
                 "TRANSCRIPT_DRAFT": "Writes down the audio of a listening lesson.",
+                "TOM": "Tom in the café alley answers with AI. One visit per person and day.",
                 "MOCK_EXAM": "Whole tests with all four skills. An exam under way can still finish.",
                 "SIGN_UP": "While off, nobody can make a new account. Everybody else still signs in."
             }
@@ -6024,6 +6033,7 @@
                 "AI_CAP_USD": "Stop when the month reaches",
                 "AI_DAY_USD": "Most per day for people",
                 "AI_DAY_PACKAGES_USD": "Most per day for solving imported tests",
+                "TOM_DAY_USD": "Most per day for Tom",
                 "FREE_WRITING_DAY": "Writing grading",
                 "FREE_SPEAKING_DAY": "Speaking room",
                 "FREE_IMPORT_DAY": "Reading tests from files",
@@ -6046,6 +6056,7 @@
                 "AI_CAP_USD": "USD",
                 "AI_DAY_USD": "USD",
                 "AI_DAY_PACKAGES_USD": "USD",
+                "TOM_DAY_USD": "USD",
                 "FREE_WRITING_DAY": "uses",
                 "FREE_SPEAKING_DAY": "uses",
                 "FREE_IMPORT_DAY": "uses",
