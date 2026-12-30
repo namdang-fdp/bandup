@@ -35,10 +35,12 @@ Chạy ở máy local với dữ liệu mẫu, AI giả, nginx 1.30.6 và doco-c
 | Từ một stack sang A, qua doco-cd | 0 lỗi trên 33.919 yêu cầu. A phục vụ sau 33 giây, xong sau 45 giây |
 | A sang B rồi về A, có người đang nói | 0 lỗi trên khoảng 69.700 yêu cầu. Người đó rớt mạng sau khi chuyển, vào lại đúng bên cũ, nói hết bài và có điểm |
 | RAM của các container BandUp | 1.082 MiB lúc thường, cao nhất 2.305 MiB trong lúc chuyển |
-| Quay về một stack theo README | 0 lỗi trên 35.710 yêu cầu |
+| Quay về một stack: revert commit chuyển đổi, rồi theo README | 0 lỗi trên 30.103 yêu cầu |
 | Bản mới hỏng: backend, migration của AI, thiếu image, nginx từ chối file | Bên cũ phục vụ tiếp, Discord nhận lý do |
-| Giết công cụ ở 8 bước khác nhau | Lần deploy sau luôn tự sửa và chạy xong |
+| Giết công cụ ở 7 bước khác nhau, và giết container chờ phòng nói | Lần deploy sau luôn tự sửa và chạy xong |
 | Bài Viết mở từ trước, vẫn gõ trong lúc chuyển sang bản có file JS khác | Nộp được, đủ 108 trên 108 từ. 196 file chỉ có ở bản cũ vẫn tải được |
 | Phòng học và con hẻm | Socket đóng bằng mã 1012, nối lại sau 0,7 đến 1,1 giây |
-| Việc nền | 280 việc, không việc nào chạy hai lần, không việc nào hỏng |
-| Tab cũ chỉ biết `/ws/speaking` | Bên mới từ chối bằng mã 4003, buổi nói vẫn còn. Tải lại trang thì vào tiếp được |
+| Việc nền | 374 việc, không việc nào chạy hai lần, không việc nào hỏng. Sau khi chuyển, việc chạy mỗi phút có thể chạy lại sớm, cách lần trước 5 đến 31 giây, vì đồng hồ tính từ lúc bên mới nhận việc. Khởi động lại một stack cũng vậy |
+| Tab cũ chỉ biết `/ws/speaking` | Bên mới từ chối bằng mã 4003, buổi nói vẫn còn |
+
+Chưa thử: hai bản có code khác nhau thật (các image chỉ khác nhãn, trừ giao diện), tải image từ GHCR, và chạy `cutover.sh` với registry thật.
