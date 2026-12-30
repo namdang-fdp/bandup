@@ -15,7 +15,7 @@ import { useTranslations } from 'next-intl';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { memo, useState } from 'react';
+import { memo, useState, type ReactNode } from 'react';
 import { OpenPage } from '@/components/open-page';
 import { Segments } from '@/components/segments';
 import { Button } from '@/components/ui/button';
@@ -37,6 +37,7 @@ import {
 import { useAnswerQueue, type AnswerQueue } from '../hooks/use-answer-queue';
 import { useDeckSteps } from '../hooks/use-deck-reviews';
 import { useDeck, useDeckAction, useStudied } from '../hooks/use-decks';
+import { useSource } from '../hooks/use-source';
 import { directionQuery, useDirection } from '../hooks/use-direction';
 import { useToast } from '../hooks/use-toast';
 import {
@@ -54,24 +55,34 @@ import { ModeTiles } from './mode-tiles';
 import { QueueNotice } from './queue-notice';
 import { SpeakButton } from './speak-button';
 
+type Slot = {
+    /** The way to what the words come from. */
+    reading?: (link: NonNullable<Deck['reading']>) => ReactNode;
+};
+
 /** One deck: a look at its cards, the ways to study it, and every card with its progress. */
-export function DeckPage({ id }: { id: string }) {
+export function DeckPage({ id, reading }: { id: string } & Slot) {
     const t = useTranslations('vocabulary');
     const queue = useAnswerQueue();
     const deck = useDeck(id);
     return (
         <OpenPage query={deck} back={{ href: '/decks', text: t('title') }}>
-            {(data) => <Content deck={data} queue={queue} />}
+            {(data) => <Content deck={data} queue={queue} reading={reading} />}
         </OpenPage>
     );
 }
 
-function Content({ deck, queue }: { deck: Deck; queue: AnswerQueue }) {
+function Content({
+    deck,
+    queue,
+    reading,
+}: { deck: Deck; queue: AnswerQueue } & Slot) {
     const t = useTranslations('vocabulary');
     const router = useRouter();
     const direction = useDirection();
     const { items } = useStudied(deck, queue.pending);
     const count = items.length;
+    const from = useSource(deck.source);
     const add = (
         <Button variant={count ? 'secondary' : 'default'} asChild>
             <Link href={`/decks/${deck.id}/add`}>
@@ -83,12 +94,14 @@ function Content({ deck, queue }: { deck: Deck; queue: AnswerQueue }) {
     return (
         <Workspace
             title={deck.title}
-            description={`${t('counts', {
-                count,
-                known: items.filter(isKnown).length,
-            })}${deck.visibility === 'PUBLIC' ? ` · ${t('share.on')}` : ''}${
-                deck.inReview ? ` · ${t('share.waits')}` : ''
-            }`}
+            description={[
+                t('counts', { count, known: items.filter(isKnown).length }),
+                from,
+                deck.visibility === 'PUBLIC' && t('share.on'),
+                deck.inReview && t('share.waits'),
+            ]
+                .filter(Boolean)
+                .join(' · ')}
             back={{ href: '/decks', text: t('title') }}
             actions={
                 <DeckMenu
@@ -104,6 +117,7 @@ function Content({ deck, queue }: { deck: Deck; queue: AnswerQueue }) {
                     {deck.description}
                 </p>
             )}
+            {deck.reading && reading?.(deck.reading)}
             <Refused id={deck.id} />
             <QueueNotice queue={queue} />
             {count ? (

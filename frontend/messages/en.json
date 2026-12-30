@@ -1997,7 +1997,8 @@
             "another": "Another one",
             "reasonWeak": "You got {right}/{total} right in Part {part}",
             "reasonNever": "You have not practised {skill} yet",
-            "reasonLongAgo": "You last practised {skill} on {date}"
+            "reasonLongAgo": "You last practised {skill} on {date}",
+            "allDone": "You have done every {exam} part"
         },
         "marks": "{marks} correct",
         "estimate": "estimate",
@@ -2143,6 +2144,10 @@
             "fullWords": {
                 "title": "That is 100 words",
                 "text": "Remove one to save another."
+            },
+            "wordNotKept": {
+                "title": "Word not saved",
+                "text": "Try again in a moment."
             }
         },
         "result": {
@@ -2168,7 +2173,8 @@
                 "blank": "Left blank"
             },
             "report": "Report a mistake",
-            "testRemoved": "This test was removed"
+            "testRemoved": "This test was removed",
+            "before": "Last time {before} · This time {now}"
         },
         "review": {
             "title": "Review",
@@ -2493,11 +2499,6 @@
             "scratch": "Scratch pad",
             "outline": "Outline",
             "close": "Close",
-            "words": "Saved words",
-            "meaning": "Meaning",
-            "meaningOf": "Meaning of {word}",
-            "saveWords": "{count, plural, one {Add # word to a deck} other {Add # words to a deck}}",
-            "deckTitle": "Words from {title}",
             "hint": {
                 "found": {
                     "title": "You often find the right sentence, then trip over the paraphrase.",
@@ -2507,7 +2508,36 @@
                     "title": "Many answers went wrong before you found where they are.",
                     "link": "Practise more reading"
                 }
-            }
+            },
+            "deckWord": "Word from the deck",
+            "vocabulary": "Vocabulary"
+        },
+        "words": {
+            "title": "Words from this test",
+            "saved": "Words you saved",
+            "decks": "Decks for this test",
+            "known": "{count, plural, one {# word} other {# words}} · {known} known",
+            "studyOf": "Study {title}",
+            "highlights": "{count, plural, one {# highlight} other {# highlights}}",
+            "notes": "{count, plural, one {# note} other {# notes}}",
+            "byBu": "Bu wrote this",
+            "waiting": "Bu is writing the meaning",
+            "before": "Already in {deck}",
+            "edit": "Edit the meaning of {word}",
+            "meaning": "Meaning",
+            "meaningOf": "Meaning of {word}",
+            "save": "Save",
+            "saveElsewhere": "Save {word} to another deck",
+            "newDeck": "Words from {title}",
+            "add": "Add to a deck",
+            "adding": "Adding",
+            "keep": "Save {word}",
+            "kept": "{word} saved",
+            "ofAnswer": "Words in this sentence",
+            "ready": "You know {known} of the {count} words in this one",
+            "open": "Read this passage",
+            "openListening": "Listen to this part",
+            "review": "Review the test"
         }
     },
     "mockExam": {
@@ -3792,6 +3822,15 @@
                 "REQUEST_CHANGES": "{name} returned it",
                 "PUBLISH": "{name} published it",
                 "ARCHIVE": "{name} took it down"
+            },
+            "reading": {
+                "title": "Test of this deck",
+                "none": "Not linked to a test",
+                "change": "Choose a test",
+                "test": "Test",
+                "part": "Part",
+                "remove": "Unlink",
+                "save": "Save"
             }
         },
         "flags": {
@@ -3837,7 +3876,8 @@
                 "SPELLING": "Spelling",
                 "OTHER": "Other"
             }
-        }
+        },
+        "source": "{book}, passage {number}"
     },
     "engagement": {
         "title": "Study habit",

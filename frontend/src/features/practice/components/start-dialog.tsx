@@ -13,7 +13,12 @@ import type { ExamCode } from '@/lib/exam/exam-structure';
 import { useErrorMessage } from '@/lib/hooks/use-error-message';
 import { partsKey, useAttempts, useStart } from '../hooks/use-attempts';
 import { usePartText } from '../hooks/use-part-text';
-import { nameOf, numberOfPart, secondsOf, type Unit } from '../utils/parts';
+import {
+    nameOf,
+    numberOfPart,
+    secondsOf,
+    type StartUnit,
+} from '../utils/parts';
 import { OpenAttempt } from './open-attempt';
 
 /** The parts of one skill of a test, to add or take away, and whether a clock runs. */
@@ -22,7 +27,7 @@ export function StartDialog({
     examCode,
     onClose,
 }: {
-    unit: Unit;
+    unit: StartUnit;
     examCode: ExamCode;
     onClose: () => void;
 }) {

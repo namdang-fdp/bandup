@@ -1,5 +1,5 @@
 import { getTranslations } from 'next-intl/server';
-import { DeckPage } from '@/features/vocabulary/components/deck-page';
+import { Deck } from './deck';
 
 export async function generateMetadata() {
     return { title: (await getTranslations('vocabulary'))('title') };
@@ -10,5 +10,5 @@ export default async function Page({
 }: {
     params: Promise<{ id: string }>;
 }) {
-    return <DeckPage id={(await params).id} />;
+    return <Deck id={(await params).id} />;
 }

@@ -30,6 +30,7 @@ export function AnswerReview({
     struck,
     inline = false,
     children,
+    below,
 }: {
     group: PaperGroup;
     question: PaperQuestion;
@@ -45,6 +46,8 @@ export function AnswerReview({
     inline?: boolean;
     /** Under the answer. */
     children?: ReactNode;
+    /** Under the explanation. */
+    below?: ReactNode;
 }) {
     const t = useTranslations('practice.review');
     const answered = isAnswered({
@@ -72,6 +75,7 @@ export function AnswerReview({
                   )}
             {children}
             <Explanation {...{ result, locale, onLocale }} />
+            {below}
         </div>
     );
 }

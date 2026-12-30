@@ -1997,7 +1997,8 @@
             "another": "Đổi bài khác",
             "reasonWeak": "Bạn đúng {right}/{total} câu ở Phần {part}",
             "reasonNever": "Bạn chưa luyện {skill}",
-            "reasonLongAgo": "Lần gần nhất bạn luyện {skill} là {date}"
+            "reasonLongAgo": "Lần gần nhất bạn luyện {skill} là {date}",
+            "allDone": "Bạn đã làm hết bài {exam}"
         },
         "marks": "{marks} câu",
         "estimate": "ước tính",
@@ -2143,6 +2144,10 @@
             "fullWords": {
                 "title": "Đã đủ 100 từ",
                 "text": "Bỏ bớt một từ rồi lưu tiếp nhé."
+            },
+            "wordNotKept": {
+                "title": "Chưa lưu được từ",
+                "text": "Bạn thử lại sau một lát nhé."
             }
         },
         "result": {
@@ -2168,7 +2173,8 @@
                 "blank": "Bỏ trống"
             },
             "report": "Báo lỗi đề",
-            "testRemoved": "Đề này đã bị gỡ"
+            "testRemoved": "Đề này đã bị gỡ",
+            "before": "Lần trước {before} · Lần này {now}"
         },
         "review": {
             "title": "Xem lại bài",
@@ -2493,11 +2499,6 @@
             "scratch": "Giấy nháp",
             "outline": "Dàn ý",
             "close": "Đóng",
-            "words": "Từ đã lưu",
-            "meaning": "Nghĩa",
-            "meaningOf": "Nghĩa của {word}",
-            "saveWords": "Thêm {count} từ vào bộ thẻ",
-            "deckTitle": "Từ trong {title}",
             "hint": {
                 "found": {
                     "title": "Bạn hay tìm đúng câu rồi vướng ở cách diễn đạt lại.",
@@ -2507,7 +2508,36 @@
                     "title": "Nhiều câu sai vì chưa tìm ra chỗ có đáp án.",
                     "link": "Luyện thêm bài đọc"
                 }
-            }
+            },
+            "deckWord": "Từ trong bộ thẻ",
+            "vocabulary": "Từ vựng"
+        },
+        "words": {
+            "title": "Từ vựng bài này",
+            "saved": "Từ bạn đã lưu",
+            "decks": "Bộ thẻ của bài",
+            "known": "{count} từ · đã thuộc {known}",
+            "studyOf": "Học {title}",
+            "highlights": "{count} chỗ tô",
+            "notes": "{count} ghi chú",
+            "byBu": "Bu điền",
+            "waiting": "Bu đang điền nghĩa",
+            "before": "Đã có trong {deck}",
+            "edit": "Sửa nghĩa của {word}",
+            "meaning": "Nghĩa",
+            "meaningOf": "Nghĩa của {word}",
+            "save": "Lưu",
+            "saveElsewhere": "Lưu {word} vào bộ thẻ khác",
+            "newDeck": "Từ trong {title}",
+            "add": "Thêm vào bộ thẻ",
+            "adding": "Đang thêm",
+            "keep": "Lưu {word}",
+            "kept": "Đã lưu {word}",
+            "ofAnswer": "Từ trong câu này",
+            "ready": "Bạn đã thuộc {known}/{count} từ của bài này",
+            "open": "Đọc bài này",
+            "openListening": "Nghe bài này",
+            "review": "Xem lại bài"
         }
     },
     "mockExam": {
@@ -3792,6 +3822,15 @@
                 "REQUEST_CHANGES": "{name} trả về",
                 "PUBLISH": "{name} đăng",
                 "ARCHIVE": "{name} gỡ khỏi kho"
+            },
+            "reading": {
+                "title": "Bài của bộ thẻ",
+                "none": "Chưa nối với bài nào",
+                "change": "Chọn bài",
+                "test": "Đề",
+                "part": "Phần",
+                "remove": "Bỏ nối",
+                "save": "Lưu"
             }
         },
         "flags": {
@@ -3837,7 +3876,8 @@
                 "SPELLING": "Chính tả",
                 "OTHER": "Khác"
             }
-        }
+        },
+        "source": "{book}, bài đọc {number}"
     },
     "engagement": {
         "title": "Thói quen học",
