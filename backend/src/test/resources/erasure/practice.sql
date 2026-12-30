@@ -9,8 +9,10 @@ INSERT INTO practice.score_result (id, attempt_id, attempt_section_id, scoring_p
 INSERT INTO practice.speaking_session (id, user_id, attempt_section_id, exam_code, mode, status, started_at, ended_at, created_at, updated_at, test_id, section_ids, examiner_id, voice, max_seconds, seconds, end_reason)
 VALUES ('{id:talk}', '{me}', '{id:attempt-section}', 'VSTEP', 'PRACTICE', 'ENDED', now(), now(), now(), now(), '{id:test}', '[]', '{id:examiner}', 'voice', 60, 9, 'COMPLETED');
 INSERT INTO practice.speaking_queue (session_id, user_id, joined_at, rank_at, head_start_seconds, locked, missed, busy, pass_id) VALUES ('{id:talk}', '{me}', now(), now(), 0, false, 0, 0, '{id:pass}');
-INSERT INTO practice.speaking_answer (id, session_id, turn, part_code, follow_up, question, seconds, recording_key, recording_expires_at, created_at, updated_at)
-VALUES ('{id:said}', '{id:talk}', 1, 'SPEAKING_1', false, 'Why?', 3, 'media/speaking-recording/{id:said}', now() + interval '30 days', now(), now());
+INSERT INTO practice.speaking_answer (id, session_id, turn, part_code, follow_up, question, seconds, recording_key, recording_expires_at, better_voice_key, created_at, updated_at)
+VALUES ('{id:said}', '{id:talk}', 1, 'SPEAKING_1', false, 'Why?', 3, 'media/speaking-recording/{id:said}', now() + interval '30 days', 'media/speaking-better/{id:said}', now(), now());
+INSERT INTO practice.speaking_try (id, answer_id, upload_id, status, seconds, phrases, improved, missing, recording_key, recording_expires_at, created_at, updated_at)
+VALUES ('{id:again}', '{id:said}', '{id:upload}', 'SUCCEEDED', 3, '[]', 'Better, {key}', 'More, {key}', 'media/speaking-try/{id:again}', now() + interval '30 days', now(), now());
 INSERT INTO practice.mock_exam_run (id, attempt_id, audio_played, created_at, updated_at, speaking_session_id) VALUES ('{id:run}', '{id:attempt}', '[]', now(), now(), '{id:talk}');
 INSERT INTO practice.ai_grading (id, answer_id, speaking_session_id, kind, status, rubric_code, requested_at, language) VALUES
   ('{id:writing-grade}', '{id:answer}', NULL, 'WRITING', 'SUCCEEDED', 'R', now(), 'vi'),

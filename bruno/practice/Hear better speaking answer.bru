@@ -1,0 +1,20 @@
+meta {
+  name: Hear better speaking answer
+  type: http
+  seq: 720
+}
+
+post {
+  url: http://localhost:3000/api/v1/speaking/sessions/{{sessionId}}/answers/{{turn}}/voice
+  body: none
+  auth: none
+}
+
+headers {
+  Origin: http://localhost:3000
+  X-XSRF-TOKEN: {{xsrf}}
+}
+
+docs {
+  Needs a session. The first call makes the recording, later ones find it.
+}

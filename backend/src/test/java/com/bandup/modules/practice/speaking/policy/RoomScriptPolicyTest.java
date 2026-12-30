@@ -13,6 +13,7 @@ import com.bandup.modules.practice.speaking.enumType.SpeakingMode;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.EnumSource;
 
 import tools.jackson.databind.JsonNode;
@@ -250,5 +251,27 @@ class RoomScriptPolicyTest {
                                 Path.of("../ai-service/tests/contract/speaking-room.json")));
         var plan = JSON.treeToValue(sample.path("plan"), RoomPlanResponse.class);
         assertThat(JSON.<JsonNode>valueToTree(plan)).isEqualTo(sample.path("plan"));
+    }
+
+    /** Saying a question again takes as long as the first time. */
+    @ParameterizedTest
+    @CsvSource({
+        "VSTEP, EXAM, SPEAKING_PART_1, true, 40",
+        "VSTEP, PRACTICE, SPEAKING_PART_1, true, 60",
+        "VSTEP, EXAM, SPEAKING_PART_2, true, 120",
+        "VSTEP, EXAM, SPEAKING_PART_3, true, 180",
+        "VSTEP, EXAM, SPEAKING_PART_3, false, 45",
+        "VSTEP, PRACTICE, SPEAKING_PART_3, false, 60",
+        "IELTS, EXAM, SPEAKING_PART_2, true, 120",
+        "IELTS, EXAM, SPEAKING_PART_3, true, 60",
+        "IELTS, PRACTICE, SPEAKING_PART_3, false, 90",
+    })
+    void howLongAnAnswerMayBe(
+            com.bandup.modules.practice.enumType.ExamCode exam,
+            SpeakingMode mode,
+            String part,
+            boolean first,
+            int seconds) {
+        assertThat(RoomScriptPolicy.answerSeconds(exam, mode, part, first)).isEqualTo(seconds);
     }
 }

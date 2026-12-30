@@ -111,6 +111,8 @@ bandup:
     grace: PT30S
     recheck: PT60S
   speaking:
+    answers:
+      read-aloud: ${SPEAKING_READ_ALOUD:false} # Needs AWS_POLLY_REGION and AWS_POLLY_VOICE.
     queue:
       rooms: ${SPEAKING_ROOMS:5} # ai-service opens as many and has to be given the same number.
       tick: PT1S

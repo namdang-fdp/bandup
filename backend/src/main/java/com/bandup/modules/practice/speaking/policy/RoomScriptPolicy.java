@@ -62,6 +62,25 @@ public class RoomScriptPolicy {
     }
 
     /**
+     * How many seconds the learner has for one answer.
+     *
+     * @param first the first question that the test asks in this part, or what the examiner asked
+     *     because of the answer to it
+     */
+    public static int answerSeconds(
+            ExamCode exam, SpeakingMode mode, String partCode, boolean first) {
+        boolean practice = mode == SpeakingMode.PRACTICE;
+        return switch (KINDS.get(exam).get(partCode).name()) {
+            case "one" -> practice ? 60 : 40;
+            case "two" -> 120;
+            default -> {
+                if (exam == ExamCode.IELTS) yield practice ? 90 : 60;
+                yield first ? 180 : practice ? 60 : 45;
+            }
+        };
+    }
+
+    /**
      * @param paper only the parts of this session, in order
      */
     public RoomPlanResponse plan(
@@ -74,17 +93,27 @@ public class RoomScriptPolicy {
         for (var section : paper.sections()) {
             var kind = KINDS.get(session.getExamCode()).get(section.partCode());
             boolean first = parts.isEmpty();
+            int seconds =
+                    answerSeconds(
+                            session.getExamCode(), session.getMode(), section.partCode(), true);
             var script =
                     switch (kind.name()) {
-                        case "one" -> interview(session.getExamCode(), section, practice);
+                        case "one" -> interview(session.getExamCode(), section, seconds);
                         case "two" ->
                                 session.getExamCode() == ExamCode.VSTEP
-                                        ? solution(section)
-                                        : longTurn(section);
+                                        ? solution(section, seconds)
+                                        : longTurn(section, seconds);
                         default ->
                                 session.getExamCode() == ExamCode.VSTEP
-                                        ? topic(section, practice)
-                                        : discussion(section, practice);
+                                        ? topic(
+                                                section,
+                                                seconds,
+                                                answerSeconds(
+                                                        session.getExamCode(),
+                                                        session.getMode(),
+                                                        section.partCode(),
+                                                        false))
+                                        : discussion(section, seconds);
                     };
             var turns = new ArrayList<RoomPlanResponse.Turn>();
             turns.add(line(opening(first, kind, practice) + script.opening()));
@@ -120,9 +149,8 @@ public class RoomScriptPolicy {
     }
 
     /** Short questions about the learner. VSTEP has two topics here. */
-    private static Script interview(ExamCode exam, TestPaper.Section section, boolean practice) {
+    private static Script interview(ExamCode exam, TestPaper.Section section, int seconds) {
         var turns = new ArrayList<RoomPlanResponse.Turn>();
-        int seconds = practice ? 60 : 40;
         for (var group : section.groups()) {
             boolean next = !turns.isEmpty();
             for (var question : group.questions()) {
@@ -146,7 +174,7 @@ public class RoomScriptPolicy {
     }
 
     /** VSTEP Part 2: one situation, three ways out. */
-    private static Script solution(TestPaper.Section section) {
+    private static Script solution(TestPaper.Section section, int seconds) {
         var question = section.groups().getFirst().questions().getFirst();
         String situation = SpokenTextPolicy.spoken(question.text());
         var options =
@@ -164,11 +192,11 @@ public class RoomScriptPolicy {
                                         + " minutes to speak.",
                                 question.id(),
                                 PREPARATION,
-                                120)));
+                                seconds)));
     }
 
     /** VSTEP Part 3: one topic, then the questions that the test prints under it. */
-    private static Script topic(TestPaper.Section section, boolean practice) {
+    private static Script topic(TestPaper.Section section, int seconds, int more) {
         var question = section.groups().getFirst().questions().getFirst();
         var topic = SpokenTextPolicy.topic(question.text());
         var turns = new ArrayList<RoomPlanResponse.Turn>();
@@ -179,9 +207,8 @@ public class RoomScriptPolicy {
                                 + " minutes to speak.",
                         question.id(),
                         PREPARATION,
-                        180));
-        for (String more : topic.questions())
-            turns.add(turn(more, question.id(), 0, practice ? 60 : 45));
+                        seconds));
+        for (String text : topic.questions()) turns.add(turn(text, question.id(), 0, more));
         return new Script(
                 aloud("Here is your topic. ", topic.statement(), "Please read your topic."),
                 card("Topic", topic.statement(), List.of(), topic.ideas()),
@@ -189,7 +216,7 @@ public class RoomScriptPolicy {
     }
 
     /** IELTS Part 2: the cue card. */
-    private static Script longTurn(TestPaper.Section section) {
+    private static Script longTurn(TestPaper.Section section, int seconds) {
         var question = section.groups().getFirst().questions().getFirst();
         var topic = SpokenTextPolicy.topic(question.text());
         return new Script(
@@ -202,11 +229,11 @@ public class RoomScriptPolicy {
                                         + " going to say. You can make some notes if you wish.",
                                 question.id(),
                                 PREPARATION,
-                                120)));
+                                seconds)));
     }
 
     /** IELTS Part 3: more general questions. */
-    private static Script discussion(TestPaper.Section section, boolean practice) {
+    private static Script discussion(TestPaper.Section section, int seconds) {
         var turns =
                 section.groups().stream()
                         .flatMap(group -> group.questions().stream())
@@ -216,7 +243,7 @@ public class RoomScriptPolicy {
                                         SpokenTextPolicy.spoken(question.text()),
                                         question.id(),
                                         0,
-                                        practice ? 90 : 60))
+                                        seconds))
                         .toList();
         return new Script("Let's discuss some more general questions.", null, turns);
     }

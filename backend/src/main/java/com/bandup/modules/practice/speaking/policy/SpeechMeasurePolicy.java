@@ -33,10 +33,18 @@ public final class SpeechMeasurePolicy {
     private SpeechMeasurePolicy() {}
 
     public static Measures measure(Collection<SpeakingAnswer> answers) {
+        return count(answers.stream().map(SpeechMeasurePolicy::words).toList());
+    }
+
+    /** One answer alone. */
+    public static Measures measure(List<SpokenPhrase> phrases) {
+        return count(List.of(words(phrases)));
+    }
+
+    private static Measures count(List<List<SpokenPhrase.Word>> answers) {
         int count = 0, pauses = 0, fillers = 0;
         long spokenMs = 0;
-        for (var answer : answers) {
-            var words = words(answer);
+        for (var words : answers) {
             if (words.isEmpty()) continue;
             count += words.size();
             var last = words.getLast();
@@ -46,7 +54,7 @@ public final class SpeechMeasurePolicy {
                 if (i > 0 && gap(words.get(i - 1), words.get(i)) > LONG_PAUSE_MS) pauses++;
             }
         }
-        var all = answers.stream().flatMap(answer -> words(answer).stream()).toList();
+        var all = answers.stream().flatMap(List::stream).toList();
         var scored = all.stream().filter(word -> word.accuracy() != null).toList();
         return new Measures(
                 count,
@@ -73,9 +81,11 @@ public final class SpeechMeasurePolicy {
     }
 
     private static List<SpokenPhrase.Word> words(SpeakingAnswer answer) {
-        return answer.spoken()
-                ? answer.getPhrases().stream().flatMap(phrase -> phrase.words().stream()).toList()
-                : List.of();
+        return answer.spoken() ? words(answer.getPhrases()) : List.of();
+    }
+
+    private static List<SpokenPhrase.Word> words(List<SpokenPhrase> phrases) {
+        return phrases.stream().flatMap(phrase -> phrase.words().stream()).toList();
     }
 
     private static int gap(SpokenPhrase.Word before, SpokenPhrase.Word after) {

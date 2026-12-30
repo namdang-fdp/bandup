@@ -2,10 +2,12 @@ package com.bandup.modules.practice.speaking.service.impl;
 
 import com.bandup.infrastructure.job.JobIds;
 import com.bandup.modules.identity.api.IdentityApi;
+import com.bandup.modules.practice.event.SpeakingAnswersRequestedEvent;
 import com.bandup.modules.practice.event.SpeakingFinishedEvent;
 import com.bandup.modules.practice.event.SpeakingGradingRequestedEvent;
 import com.bandup.modules.practice.scoring.enumType.GradingStatus;
 import com.bandup.modules.practice.speaking.dto.response.SpeakingSessionResponse;
+import com.bandup.modules.practice.speaking.entity.AnswerFeedback;
 import com.bandup.modules.practice.speaking.entity.SpeakingAnswer;
 import com.bandup.modules.practice.speaking.entity.SpeakingGrade;
 import com.bandup.modules.practice.speaking.entity.SpeakingGrading;
@@ -13,8 +15,10 @@ import com.bandup.modules.practice.speaking.entity.SpeakingMark;
 import com.bandup.modules.practice.speaking.entity.SpeakingSession;
 import com.bandup.modules.practice.speaking.entity.SpeakingWork;
 import com.bandup.modules.practice.speaking.enumType.SpeakingCriterion;
+import com.bandup.modules.practice.speaking.job.SpeakingAnswersJob;
 import com.bandup.modules.practice.speaking.job.SpeakingGradingJob;
 import com.bandup.modules.practice.speaking.mapper.SpeakingMapper;
+import com.bandup.modules.practice.speaking.policy.SpeakingAnswerPolicy;
 import com.bandup.modules.practice.speaking.policy.SpeakingRubricPolicy;
 import com.bandup.modules.practice.speaking.policy.SpeechMeasurePolicy;
 import com.bandup.modules.practice.speaking.repository.SpeakingAnswerRepository;
@@ -34,13 +38,17 @@ import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.Comparator;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import java.util.function.Function;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 @Service
 @RequiredArgsConstructor
@@ -56,6 +64,7 @@ public class SpeakingGradingServiceImpl implements SpeakingGradingService {
     IdentityApi identity;
     JobScheduler jobs;
     SpeakingMapper mapper;
+    SpeakingAnswerPolicy policy;
     ApplicationEventPublisher events;
 
     @Override
@@ -85,8 +94,110 @@ public class SpeakingGradingServiceImpl implements SpeakingGradingService {
 
     @Override
     public SpeakingSessionResponse.Grading toResponse(
-            SpeakingSession session, SpeakingGrading grading) {
-        return mapper.toResponse(grading, SpeakingRubricPolicy.of(session.getExamCode()).getMax());
+            SpeakingSession session, SpeakingGrading grading, List<SpeakingAnswer> given) {
+        return mapper.toResponse(
+                grading,
+                SpeakingRubricPolicy.of(session.getExamCode()).getMax(),
+                answersStatus(grading, given),
+                policy.readAloud());
+    }
+
+    private static GradingStatus answersStatus(
+            SpeakingGrading grading, List<SpeakingAnswer> given) {
+        if (grading.getAnswers() == null) return null;
+        if (grading.getAnswersRequestId() != null) return GradingStatus.QUEUED;
+        return without(grading, given).isEmpty() ? GradingStatus.SUCCEEDED : GradingStatus.FAILED;
+    }
+
+    /** Not what nobody could understand, which is not the learner's silence. */
+    private static List<SpeakingAnswer> gradable(List<SpeakingAnswer> given) {
+        return given.stream()
+                .filter(answer -> answer.getPhrases() != null)
+                .limit(MAX_ANSWERS)
+                .toList();
+    }
+
+    private static List<SpeakingAnswer> without(
+            SpeakingGrading grading, List<SpeakingAnswer> given) {
+        var known =
+                grading.getAnswers().stream().map(AnswerFeedback::turn).collect(Collectors.toSet());
+        return gradable(given).stream()
+                .filter(answer -> !known.contains(answer.getTurn()))
+                .toList();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public boolean lacksAnswers(SpeakingGrading grading) {
+        return answersStatus(grading, given(grading)) == GradingStatus.FAILED;
+    }
+
+    private List<SpeakingAnswer> given(SpeakingGrading grading) {
+        return answers.findBySessionIdOrderByTurn(grading.getSession().getId());
+    }
+
+    @Override
+    @Transactional
+    public void requestAnswers(SpeakingGrading grading) {
+        grading.setAnswersRequestId(UUID.randomUUID());
+        grading.setAnswersRequestedAt(now());
+        gradings.save(grading);
+        events.publishEvent(
+                new SpeakingAnswersRequestedEvent(grading.getId(), grading.getAnswersRequestId()));
+    }
+
+    @Override
+    public void enqueueAnswers(UUID gradingId, UUID requestId) {
+        jobs.<SpeakingAnswersJob>enqueue(
+                JobIds.stable(SpeakingAnswersJob.KIND, requestId),
+                job -> job.run(gradingId, requestId));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Optional<SpeakingWork> prepareAnswers(UUID gradingId, UUID requestId) {
+        return gradings.findById(gradingId)
+                .filter(grading -> requestId.equals(grading.getAnswersRequestId()))
+                .map(grading -> work(grading, without(grading, given(grading)), graded(grading)));
+    }
+
+    private static SpeakingWork.Graded graded(SpeakingGrading grading) {
+        // The service judges no pronunciation, so it knows no score for it either.
+        var marks =
+                grading.getCriteria().stream()
+                        .collect(
+                                Collectors.partitioningBy(
+                                        mark -> mark.code() == SpeakingCriterion.PRONUNCIATION));
+        return new SpeakingWork.Graded(
+                marks.get(false),
+                marks.get(true).stream().map(SpeakingMark::comment).findFirst().orElse(""),
+                grading.getFeedback());
+    }
+
+    @Override
+    @Transactional
+    public void endAnswers(UUID gradingId, UUID requestId, SpeakingGrade grade) {
+        var grading = gradings.findLockedById(gradingId).orElseThrow();
+        if (!requestId.equals(grading.getAnswersRequestId())) return;
+        grading.endAnswersRequest();
+        if (grade == null) return;
+        var missing =
+                without(grading, given(grading)).stream()
+                        .map(SpeakingAnswer::getTurn)
+                        .collect(Collectors.toSet());
+        grading.setAnswers(
+                Stream.concat(grading.getAnswers().stream(), usable(grade, missing).stream())
+                        .sorted(Comparator.comparing(AnswerFeedback::turn))
+                        .toList());
+    }
+
+    /** Null, as from before there was any, when the service does not know about it. */
+    private static List<AnswerFeedback> usable(SpeakingGrade grade, Set<Integer> turns) {
+        if (grade.answers() == null) return null;
+        var left = new HashSet<>(turns);
+        return grade.answers().stream()
+                .filter(item -> item != null && item.complete() && left.remove(item.turn()))
+                .toList();
     }
 
     @Override
@@ -100,33 +211,30 @@ public class SpeakingGradingServiceImpl implements SpeakingGradingService {
     public Optional<SpeakingWork> prepare(UUID gradingId) {
         return gradings.findById(gradingId)
                 .filter(grading -> grading.getStatus() == GradingStatus.QUEUED)
-                .map(this::work);
+                .map(grading -> work(grading, gradable(given(grading)), null));
     }
 
-    private SpeakingWork work(SpeakingGrading grading) {
+    private SpeakingWork work(
+            SpeakingGrading grading, List<SpeakingAnswer> asked, SpeakingWork.Graded graded) {
         var session = grading.getSession();
-        var given = answers.findBySessionIdOrderByTurn(session.getId());
-        var measures = SpeechMeasurePolicy.measure(given);
+        var measures = SpeechMeasurePolicy.measure(given(grading));
         return new SpeakingWork(
                 session.getUserId(),
                 new SpeakingWork.Input(
                         session.getExamCode().name(),
                         grading.getLanguage(),
-                        given.stream()
-                                // Nobody could understand it, which is not the learner's silence.
-                                .filter(answer -> answer.getPhrases() != null)
-                                .limit(MAX_ANSWERS)
-                                .map(SpeakingGradingServiceImpl::material)
-                                .toList(),
+                        asked.stream().map(SpeakingGradingServiceImpl::material).toList(),
                         measures.wordsPerMinute(),
                         measures.longPauses(),
                         measures.fillers(),
-                        measures.weakWords()));
+                        measures.weakWords(),
+                        graded));
     }
 
     private static SpeakingWork.Answer material(SpeakingAnswer answer) {
         String code = answer.getPartCode();
         return new SpeakingWork.Answer(
+                answer.getTurn(),
                 Character.getNumericValue(code.charAt(code.length() - 1)),
                 cut(answer.getQuestion(), MAX_QUESTION),
                 cut(answer.text(), MAX_ANSWER));
@@ -151,6 +259,12 @@ public class SpeakingGradingServiceImpl implements SpeakingGradingService {
         grading.setPromptVersion(grade.promptVersion());
         grading.setCriteria(marks);
         grading.setFeedback(grade.feedback());
+        var turns =
+                gradable(given(grading)).stream()
+                        .map(SpeakingAnswer::getTurn)
+                        .collect(Collectors.toSet());
+        grading.setAnswers(usable(grade, turns));
+        grading.setWeakestTurn(turns.contains(grade.weakest()) ? grade.weakest() : null);
         grading.setOverallScore(rubric.overall(marks.stream().map(SpeakingMark::score).toList()));
         finish(grading, GradingStatus.SUCCEEDED, null);
     }
