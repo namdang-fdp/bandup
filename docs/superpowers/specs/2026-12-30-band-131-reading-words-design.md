@@ -1,6 +1,6 @@
 # BAND-131: Làm xong bài là học được từ của bài
 
-**Bản nháp ngày 30/12/2026, chờ owner duyệt** · Kaneo BAND-131 · Bắt đầu sau khi BAND-129 merge
+**Owner duyệt ngày 30/12/2026** · Kaneo BAND-131 · Bắt đầu sau khi BAND-129 merge
 
 ## Vấn đề
 
@@ -115,14 +115,14 @@ Nối nhận mọi mã phần, kể cả bài Nghe. Khi có bộ từ cho bài N
 
 Lỗi ở đây không được ảnh hưởng tới việc nộp bài hay trang kết quả.
 
-**Lượt làm trước khi có tính năng:** trang kết quả hiện từ đã lưu kèm nút `Thêm vào bộ thẻ`. Nút này chạy bước 2 và 3, từ còn lại thì người học tự nhập nghĩa. **Không gửi các từ này cho AI**, vì lúc họ lưu, trang quyền riêng tư nói là không gửi.
+**Lượt làm nộp khi công tắc AI còn tắt, kể cả trước khi có tính năng:** trang kết quả hiện từ đã lưu kèm nút `Thêm vào bộ thẻ`. Nút này chạy bước 2 và 3, từ còn lại thì người học tự nhập nghĩa. **Không gửi các từ này cho AI**, vì lúc họ lưu, trang quyền riêng tư nói là không gửi.
 
 ## AI
 
 - Use case `word-meanings` trong `ai-service`, tuyến `SMALL`, trả nghĩa tiếng Việt theo đúng câu và từ loại cho từng từ. Phiên âm lấy từ `pronunciation.py`, không hỏi AI.
 - Chỉ gửi từ và câu chứa nó, bọc `Untrusted`. Trả thiếu hay thừa từ thì xử lý như `clip-translation`.
 - Tối đa 30 từ mỗi lượt làm, 60 từ mỗi người một ngày, 1.500 từ cho tất cả một ngày, theo ngày Việt Nam. Ghi chi phí vào sổ như mọi use case.
-- Công tắc `WORD_MEANINGS` dưới `AI` trên trang admin, tắt được. Tắt thì mọi phần khác vẫn chạy.
+- Công tắc `WORD_MEANINGS` dưới `AI` trên trang admin, **mặc định tắt**. Tắt thì mọi phần khác vẫn chạy, từ không có trong bộ thẻ thì người học tự nhập nghĩa. Chỉ bật sau khi trang quyền riêng tư mới đã lên production.
 
 ## API và ranh giới module
 
@@ -144,7 +144,7 @@ Lỗi ở đây không được ảnh hưởng tới việc nộp bài hay trang
 
 ## Quyền riêng tư
 
-Trang quyền riêng tư đang ghi từ đã lưu "Không gửi cho AI". Sửa, vi và en: chỗ tô, ghi chú, giấy nháp và phương án đã gạch vẫn không gửi; **từ đã lưu và câu chứa nó được gửi cho AI để điền nghĩa, không kèm tên hay email**. Cập nhật `docs/architecture/personal-data.md`. Xoá tài khoản xoá cả `saved_word`. Không ghi từ hay câu vào log.
+Owner muốn sửa trang này sau cùng, nên đây là commit cuối của PR và công tắc AI tắt cho tới lúc đó. Trang quyền riêng tư đang ghi từ đã lưu "Không gửi cho AI". Sửa, vi và en: chỗ tô, ghi chú, giấy nháp và phương án đã gạch vẫn không gửi; **từ đã lưu và câu chứa nó được gửi cho AI để điền nghĩa, không kèm tên hay email**. Cập nhật `docs/architecture/personal-data.md`. Xoá tài khoản xoá cả `saved_word`. Không ghi từ hay câu vào log.
 
 ## Kiểm thử
 
@@ -170,8 +170,5 @@ Một nhánh, một PR tiếng Anh, commit tách theo phần. Không cần khoá
 
 - Từ đã lưu tự vào bộ "Từ tôi đã lưu" khi nộp bài, không hỏi lại.
 - Làm đủ năm phần đề xuất, thêm lời mời làm lại bài sau khi thuộc từ. Bộ từ cho bài Nghe soạn riêng.
-
-## Owner cần quyết
-
-1. Đổi câu trong trang quyền riêng tư, vì từ đã lưu sẽ được gửi cho AI để điền nghĩa. Đề xuất: đồng ý.
-2. Mời làm lại khi thuộc 80% số từ và đã qua 7 ngày. Đề xuất: có, vì làm lại sớm hơn thì dễ nhớ đáp án.
+- Trang quyền riêng tư được đổi, làm sau cùng.
+- Mời làm lại khi thuộc 80% số từ và đã qua 7 ngày.
