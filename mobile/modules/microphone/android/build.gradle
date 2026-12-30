@@ -13,3 +13,9 @@ android {
     versionName '1.0.0'
   }
 }
+
+dependencies {
+  compileOnly 'com.facebook.react:react-android'
+  // The builder of React Native's WebSocket.
+  compileOnly 'com.squareup.okhttp3:okhttp:4.9.2'
+}

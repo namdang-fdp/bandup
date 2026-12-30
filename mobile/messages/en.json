@@ -47,5 +47,15 @@
         "blocked": "Your phone blocks the microphone for BandUp. Open the settings, go to Permissions and allow the microphone.",
         "interrupted": "Recording stopped because of a call or another app. Tap the microphone to say it again.",
         "openSettings": "Open settings"
+    },
+    "speaking": {
+        "turn": "It is your turn in the speaking room",
+        "start": "Talk to an examiner",
+        "startText": "With a score",
+        "enter": "Go in",
+        "replaced": "This session is open somewhere else",
+        "replacedText": "A session can only be open in one place. Go on there, or move it here.",
+        "interrupted": "The microphone went off for a call or another app.",
+        "denied": "The app needs the microphone so the examiner can hear you. Try again and allow it."
     }
 }

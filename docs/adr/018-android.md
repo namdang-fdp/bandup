@@ -16,6 +16,8 @@ Người học cần một app riêng, dùng chung tài khoản và dữ liệu 
 
 **Câu trả lời ôn thẻ nằm trên máy cho tới khi máy chủ nhận.** Mỗi câu có `answerId` riêng nên gửi lại không bị tính hai lần. Khoá lưu có mã người dùng, người đăng nhập sau không thấy và không gửi.
 
+**Phòng nói dùng hai WebSocket của web.** `/api/v1/socket` giữ chỗ trong hàng chờ và nhận cookie như mọi lời gọi khác. `/ws/speaking` chỉ nhận vé dùng một lần, không nhận cookie. App tự đặt `Origin` cho cả hai, và module `mobile/modules/microphone` tắt việc đi theo chuyển hướng của WebSocket.
+
 **Thư mục `android/` được sinh lúc build** và không commit. CI ký APK bằng khoá debug.
 
 ## Hệ quả và kiểm chứng

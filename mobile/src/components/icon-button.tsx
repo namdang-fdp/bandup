@@ -9,6 +9,7 @@ export const IconButton = ({
     onPress,
     disabled,
     main,
+    selected,
     testID,
 }: {
     icon: LucideIcon;
@@ -17,18 +18,21 @@ export const IconButton = ({
     disabled?: boolean;
     /** The one that is pressed most. */
     main?: boolean;
+    /** For one that stays on. */
+    selected?: boolean;
     testID?: string;
 }) => (
     <Pressable
         accessibilityRole="button"
         accessibilityLabel={label}
-        accessibilityState={{ disabled: !!disabled }}
+        accessibilityState={{ disabled: !!disabled, selected }}
         disabled={disabled}
         onPress={onPress}
         testID={testID}
         style={({ pressed }) => [
             styles.button,
             main && styles.main,
+            selected && styles.selected,
             pressed && styles.pressed,
             disabled && styles.disabled,
         ]}
@@ -56,6 +60,10 @@ const styles = StyleSheet.create({
         height: 64,
         borderWidth: 0,
         backgroundColor: colors.primary,
+    },
+    selected: {
+        borderColor: colors.primary,
+        backgroundColor: colors.brandSoft,
     },
     pressed: { opacity: 0.7 },
     disabled: { opacity: 0.4 },

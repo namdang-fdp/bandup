@@ -4,7 +4,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslations } from 'use-intl';
 import { Bu } from '~/components/bu';
 import { Button } from '~/components/button';
-import { ChevronRight, CircleCheck } from '~/components/icons';
+import { ChevronRight, CircleCheck, Mic } from '~/components/icons';
 import { Load } from '~/components/load';
 import { Panel } from '~/components/panel';
 import { ProgressBar } from '~/components/progress-bar';
@@ -16,12 +16,14 @@ import type { Habit } from '~/features/engagement/api';
 import { useHabit } from '~/features/engagement/hooks';
 import { Week } from '~/features/engagement/week';
 import { useProfile } from '~/features/identity/hooks';
+import { openRoom, useRoomOpen } from '~/features/speaking/hooks';
+import { useTurn } from '~/features/speaking/queue';
 import type { DeckSummary, Today } from '~/features/vocabulary/api';
 import { useDecks, useToday } from '~/features/vocabulary/hooks';
 import { nextStep } from '~/features/vocabulary/next-step';
 import { together } from '~/lib/together';
 import { useRefresh } from '~/lib/use-refresh';
-import { colors, radius, space } from '~/theme';
+import { colors, radius, space, touch } from '~/theme';
 
 /** What there is to do today, and one large button to go on. */
 export default function TodayPage() {
@@ -49,6 +51,7 @@ export default function TodayPage() {
                         <View style={styles.body}>
                             <HabitPanel habit={habit} />
                             <Tasks today={today} />
+                            <Speaking />
                         </View>
                     </>
                 )}
@@ -173,6 +176,38 @@ function Tasks({ today }: { today: Today[] }) {
     );
 }
 
+/** The way into the speaking room, or back to the place in its queue. */
+function Speaking() {
+    const t = useTranslations();
+    const open = useRoomOpen('/home');
+    const { data: turn } = useTurn();
+    if (!open) return null;
+    return (
+        <Row
+            picture={
+                <View style={styles.mic}>
+                    <Mic size={24} color={colors.skillSpeaking} />
+                </View>
+            }
+            title={t('app.speaking.start')}
+            text={
+                turn
+                    ? turn.state === 'CALLED'
+                        ? t('app.speaking.turn')
+                        : t('speaking.queue.bar', {
+                              place: turn.place,
+                              minutes: turn.minutes,
+                          })
+                    : t('app.speaking.startText')
+            }
+            onPress={() =>
+                turn ? openRoom(turn.sessionId) : router.push('/speaking')
+            }
+            testID="speaking"
+        />
+    );
+}
+
 const styles = StyleSheet.create({
     page: { paddingHorizontal: 0, paddingTop: 0, gap: 0 },
     hero: {
@@ -189,4 +224,12 @@ const styles = StyleSheet.create({
     body: { padding: space(5), gap: space(6) },
     line: { flexDirection: 'row', alignItems: 'center', gap: space(3) },
     tasks: { gap: space(3) },
+    mic: {
+        width: touch,
+        height: touch,
+        alignItems: 'center',
+        justifyContent: 'center',
+        borderRadius: radius.md,
+        backgroundColor: colors.skillSpeakingSoft,
+    },
 });

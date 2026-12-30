@@ -1,5 +1,7 @@
 import type { components } from '~/lib/api/schema';
 import { listening } from './listening';
+import { giveTicket } from './room';
+import { speaking, speakingRoutes } from './speaking';
 import { study } from './study';
 
 type Schemas = components['schemas'];
@@ -75,5 +77,13 @@ export function routes(
             };
             return data(profile);
     }
-    return listening(method, path, request) ?? study(method, path, request);
+    if (/^POST \/speaking\/sessions\/[\w-]+\/ticket$/.test(`${method} ${path}`))
+        return speaking.invited()
+            ? data({ ticket: giveTicket() })
+            : { status: 409, body: { error: 'NOT_YOUR_TURN' } };
+    return (
+        listening(method, path, request) ??
+        speakingRoutes(method, path, request) ??
+        study(method, path, request)
+    );
 }

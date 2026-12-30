@@ -6,7 +6,8 @@ cd "$(dirname "$0")/.."
 out="$1"
 mkdir -p "$out/screens"
 
-export EXPECTED=sign-in,sign-out,renewed,redirect,write,token,"refused sign-in","answer counted","answer sent twice","deck copied","card added","recording asked for","sentence written","sentence spoken"
+export EXPECTED=sign-in,sign-out,renewed,redirect,write,token,"refused sign-in","answer counted","answer sent twice","deck copied","card added","recording asked for","sentence written","sentence spoken","session started","waits for the room","socket redirect","queue joined","room entered",held,"goes on","answer done","back in the room","examiner heard","answer streamed",ping
+export ANSWER_SECONDS=180
 bun e2e/server.ts >"$out/server.log" 2>&1 &
 server=$!
 # From the start and into a file: the phone itself keeps only the last minutes.
@@ -34,6 +35,7 @@ flow sign-in
 flow study
 flow tour
 flow listening
+flow speaking
 adb shell settings put system font_scale 2.0
 flow large-text
 adb shell settings put system font_scale 1.0
