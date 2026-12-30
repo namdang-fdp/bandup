@@ -1,0 +1,44 @@
+{
+    "tabs": {
+        "today": "Hôm nay",
+        "decks": "Bộ thẻ",
+        "me": "Tôi"
+    },
+    "language": {
+        "vi": "Tiếng Việt",
+        "en": "English"
+    },
+    "thenSignIn": "Mở liên kết trong thư xong, bạn quay lại đây đăng nhập nhé.",
+    "setUpOnSite": "Mở trang web",
+    "leave": {
+        "title": "Rời đi khi chưa lưu?",
+        "text": "Những gì bạn vừa nhập sẽ mất.",
+        "stay": "Ở lại",
+        "leave": "Rời đi"
+    },
+    "today": {
+        "continue": "Học tiếp",
+        "pick": "Chọn bộ thẻ",
+        "words": "{count} từ đang đợi bạn đó.",
+        "deck": "Mình học tiếp bộ \"{title}\" nhé.",
+        "library": "Lấy một bộ thẻ về học thử nhé.",
+        "done": "xong hôm nay"
+    },
+    "decks": {
+        "which": "Bộ thẻ của ai",
+        "allTopics": "Mọi chủ đề",
+        "emptyText": "Lấy một bộ có sẵn hoặc tự tạo bộ của bạn.",
+        "explore": "Xem bộ có sẵn",
+        "noTopic": "Không có bộ nào ở chủ đề này."
+    },
+    "study": {
+        "notDurable": "Máy này không cho lưu tạm, nên đừng đóng ứng dụng khi chưa thấy \"Đã lưu\".",
+        "details": "Thêm chi tiết",
+        "fewerDetails": "Ẩn chi tiết"
+    },
+    "me": {
+        "none": "chưa đặt",
+        "reminderOff": "không nhắc",
+        "reminderAt": "nhắc lúc {time}"
+    }
+}

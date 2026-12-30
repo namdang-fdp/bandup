@@ -1,0 +1,18 @@
+{
+    "extends": "expo/tsconfig.base",
+    "compilerOptions": {
+        "strict": true,
+        "noUncheckedIndexedAccess": false,
+        "resolveJsonModule": true,
+        "types": ["node"],
+        "paths": {
+            "~/*": ["./src/*"],
+            // Only for the types that shared files of the site mention. Lint forbids it in this app.
+            "@/*": ["../frontend/src/*"],
+            "axios": ["./node_modules/axios"],
+            "zod": ["./node_modules/zod"]
+        }
+    },
+    "include": ["**/*.ts", "**/*.tsx", "expo-env.d.ts"],
+    "exclude": ["node_modules", "android", "dist"]
+}

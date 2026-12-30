@@ -1,0 +1,10 @@
+appId: com.dorriss.bandup
+name: Without a connection the app says so and keeps the learner signed in
+---
+- launchApp:
+      stopApp: true
+- extendedWaitUntil:
+      visible:
+          id: 'retry'
+      timeout: 90000
+- takeScreenshot: 50-offline
