@@ -115,7 +115,9 @@ Nối nhận mọi mã phần, kể cả bài Nghe. Khi có bộ từ cho bài N
 
 Lỗi ở đây không được ảnh hưởng tới việc nộp bài hay trang kết quả.
 
-**Lượt làm nộp khi công tắc AI còn tắt, kể cả trước khi có tính năng:** trang kết quả hiện từ đã lưu kèm nút `Thêm vào bộ thẻ`. Nút này chạy bước 2 và 3, từ còn lại thì người học tự nhập nghĩa. **Không gửi các từ này cho AI**, vì lúc họ lưu, trang quyền riêng tư nói là không gửi.
+**Lượt làm trước khi có tính năng:** trang kết quả hiện từ đã lưu kèm nút `Thêm vào bộ thẻ`. Nút này chạy bước 2 và 3, từ còn lại thì người học tự nhập nghĩa. **Không gửi các từ này cho AI**, vì lúc họ lưu, trang quyền riêng tư nói là không gửi.
+
+Lượt nộp khi công tắc AI tắt vẫn tự chạy bước 2 và 3. Từ còn lại ở `NEEDS_MEANING`, bật công tắc sau này cũng không gửi chúng đi.
 
 ## AI
 
