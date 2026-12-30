@@ -1,0 +1,31 @@
+#!/usr/bin/env bash
+# Runs the flows on the connected emulator against the mock server.
+#   run.sh <folder for screenshots and logs>
+set -euo pipefail
+cd "$(dirname "$0")/.."
+out="$1"
+mkdir -p "$out"
+
+export EXPECTED=sign-in,sign-out,renewed,redirect,write,token,"refused sign-in"
+bun e2e/server.ts >"$out/server.log" 2>&1 &
+server=$!
+trap 'kill "$server"; adb logcat -d >"$out/logcat.log" || true' EXIT
+
+# The app talks to localhost, as on the machine of a developer. 4011 must never be called.
+adb reverse tcp:4010 tcp:4010
+adb reverse tcp:4011 tcp:4011
+adb install -r android/app/build/outputs/apk/release/app-release.apk
+
+status=0
+for flow in e2e/flows/*.yaml; do
+  maestro test --env "SHOTS=$out" --debug-output "$out/maestro" "$flow" || status=1
+done
+curl -fsS http://localhost:4010/__report | tee "$out/report.json"
+echo
+# Secrets must not reach the log of the phone.
+if adb logcat -d | grep -E 'mat-khau-cua-lan|session_token=|XSRF-TOKEN='; then
+  echo "A password or a cookie is in the log of the phone" >&2
+  status=1
+fi
+[[ "$(jq .ok "$out/report.json")" == true ]] || status=1
+exit "$status"

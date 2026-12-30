@@ -32,6 +32,7 @@ jobs:
       ai: ${{ steps.paths.outputs.ai }}
       avatar: ${{ steps.paths.outputs.avatar }}
       backend: ${{ steps.paths.outputs.backend }}
+      mobile: ${{ steps.paths.outputs.mobile }}
       workflow: ${{ steps.paths.outputs.workflow }}
       app: ${{ steps.paths.outputs.app }}
     steps:
@@ -49,7 +50,7 @@ jobs:
             range="$BASE...$HEAD_SHA"
           fi
           git diff --no-renames --name-only -z "$range" > "$RUNNER_TEMP/paths"
-          frontend=false auth=false backend=false ai=false avatar=false workflow=false
+          frontend=false auth=false backend=false ai=false avatar=false mobile=false workflow=false
           while IFS= read -r -d '' file; do
             case "$file" in
               frontend/*) frontend=true ;;
@@ -66,15 +67,19 @@ jobs:
               backend/*) auth=true; backend=true ;;
               .github/workflows/ci.yml|.github/scripts/*) workflow=true; auth=true; frontend=true; backend=true; ai=true; avatar=true ;;
             esac
+            case "$file" in
+              mobile/*|frontend/messages/*|backend/openapi.json|.github/workflows/ci.yml) mobile=true ;;
+            esac
           done < "$RUNNER_TEMP/paths"
           echo "auth=$auth" >> "$GITHUB_OUTPUT"
           # A release is one commit, so any application change gives all five images its tag.
+          # The Android app is not part of it.
           app=false
           if [[ "$frontend$auth$backend$ai$avatar" == *true* ]]; then app=true; fi
           echo "app=$app" >> "$GITHUB_OUTPUT"
-          printf 'frontend=%s\nbackend=%s\nai=%s\navatar=%s\nworkflow=%s\n' "$frontend" "$backend" "$ai" "$avatar" "$workflow" >> "$GITHUB_OUTPUT"
+          printf 'frontend=%s\nbackend=%s\nai=%s\navatar=%s\nmobile=%s\nworkflow=%s\n' "$frontend" "$backend" "$ai" "$avatar" "$mobile" "$workflow" >> "$GITHUB_OUTPUT"
           areas=
-          for area in frontend auth backend ai avatar; do
+          for area in frontend auth backend ai avatar mobile; do
             if [[ "${!area}" == true ]]; then areas+="${areas:+-}$area"; fi
           done
           echo "areas=$areas" >> "$GITHUB_OUTPUT"
@@ -348,6 +353,138 @@ jobs:
       - name: Build the image and convert a mannequin in it
         run: sh tests/smoke.sh
 
+  mobile:
+    needs: changes
+    if: needs.changes.outputs.mobile == 'true' && needs.changes.outputs.tested != 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: mobile
+    env:
+      EXPO_NO_TELEMETRY: '1'
+    steps:
+      - &mobile-checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - &mobile-node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+      - &mobile-bun
+        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version: '1.4.5'
+      - &mobile-packages
+        name: Cache Bun packages
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.bun/install/cache
+          key: bun-packages-mobile-${{ runner.os }}-${{ hashFiles('mobile/bun.lock') }}
+      - run: bun install --frozen-lockfile
+      - name: Check that the API types match the backend document
+        run: |
+          bun run api:types
+          git diff --exit-code -- src/lib/api/schema.d.ts
+      - run: bun run lint
+      - run: bun run format:check
+      - run: bun run check-types
+      - run: bun run test
+      - &mobile-java
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '17'
+      - &mobile-gradle
+        name: Cache Gradle and its dependencies
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.gradle/caches/modules-2
+            ~/.gradle/wrapper
+          key: gradle-mobile-${{ runner.os }}-${{ hashFiles('mobile/bun.lock') }}
+      # Signed with the public debug key of the template: nobody can publish it, everybody can install it.
+      - name: Build the APK for phones
+        run: |
+          bunx expo prebuild --platform android --no-install
+          cd android
+          ./gradlew --no-daemon -Dorg.gradle.jvmargs="-Xmx5g -XX:MaxMetaspaceSize=1g" app:assembleRelease -PreactNativeArchitectures=arm64-v8a,armeabi-v7a
+          cp app/build/outputs/apk/release/app-release.apk "$RUNNER_TEMP/bandup.apk"
+      - name: Keep the APK
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: bandup-apk
+          path: ${{ runner.temp }}/bandup.apk
+          retention-days: 7
+          overwrite: true
+
+  # The app on an emulator against mobile/e2e/server.ts, which refuses what the site would not send.
+  mobile-emulator:
+    needs: changes
+    if: needs.changes.outputs.mobile == 'true' && needs.changes.outputs.tested != 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    defaults:
+      run:
+        working-directory: mobile
+    env:
+      EXPO_NO_TELEMETRY: '1'
+      EXPO_PUBLIC_SERVER_URL: http://localhost:4010
+      MAESTRO_CLI_NO_ANALYTICS: '1'
+    steps:
+      - *mobile-checkout
+      - *mobile-node
+      - *mobile-bun
+      - *mobile-packages
+      - run: bun install --frozen-lockfile
+      - *mobile-java
+      - *mobile-gradle
+      - name: Build the APK for the emulator
+        run: |
+          bunx expo prebuild --platform android --no-install
+          cd android
+          ./gradlew --no-daemon -Dorg.gradle.jvmargs="-Xmx5g -XX:MaxMetaspaceSize=1g" app:assembleRelease -PreactNativeArchitectures=x86_64
+      - name: Cache the Maestro archive
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ runner.temp }}/maestro.zip
+          key: maestro-2.9.0
+      - name: Install Maestro
+        working-directory: ${{ runner.temp }}
+        run: |
+          echo '855bb2ce1399d82f4f4a73d84a4d945f70b0d43eb86127e027af82809f63f0bd  maestro.zip' > maestro.sha256
+          sha256sum -c maestro.sha256 || {
+            curl -fsSL --retry 3 https://github.com/mobile-dev-inc/maestro/releases/download/cli-2.9.0/maestro.zip -o maestro.zip
+            sha256sum -c maestro.sha256
+          }
+          unzip -q maestro.zip
+          echo "$RUNNER_TEMP/maestro/bin" >> "$GITHUB_PATH"
+      - name: Let the emulator use the processor
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Use the app on an emulator
+        uses: ReactiveCircus/android-emulator-runner@e93c997dcab69054e999e3924af3d21c4a736e13 # v2.9.0
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          working-directory: mobile
+          script: bash e2e/run.sh "$RUNNER_TEMP/emulator"
+      - name: Keep the screenshots
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: bandup-emulator
+          path: ${{ runner.temp }}/emulator
+          retention-days: 7
+          overwrite: true
+
   trivy-policy:
     runs-on: ubuntu-24.04
     steps:
@@ -437,7 +574,7 @@ jobs:
 
   checks:
     if: always()
-    needs: [changes, gitleaks, frontend, auth, backend-package, backend, ai, avatar, trivy-policy, trivy-vuln, deploy-config, images]
+    needs: [changes, gitleaks, frontend, auth, backend-package, backend, ai, avatar, mobile, mobile-emulator, trivy-policy, trivy-vuln, deploy-config, images]
     runs-on: ubuntu-24.04
     steps:
       - name: Verify required results
@@ -456,6 +593,9 @@ jobs:
           EXPECTED_AI: ${{ needs.changes.outputs.ai == 'true' && needs.changes.outputs.tested != 'true' && 'success' || 'skipped' }}
           AVATAR: ${{ needs.avatar.result }}
           EXPECTED_AVATAR: ${{ needs.changes.outputs.avatar == 'true' && needs.changes.outputs.tested != 'true' && 'success' || 'skipped' }}
+          MOBILE: ${{ needs.mobile.result }}
+          MOBILE_EMULATOR: ${{ needs.mobile-emulator.result }}
+          EXPECTED_MOBILE: ${{ needs.changes.outputs.mobile == 'true' && needs.changes.outputs.tested != 'true' && 'success' || 'skipped' }}
           POLICY: ${{ needs.trivy-policy.result }}
           VULN_SCAN: ${{ needs.trivy-vuln.result }}
           LEAKS: ${{ needs.gitleaks.result }}
@@ -471,6 +611,8 @@ jobs:
           test "$BACKEND" = "$EXPECTED_BACKEND"
           test "$AI" = "$EXPECTED_AI"
           test "$AVATAR" = "$EXPECTED_AVATAR"
+          test "$MOBILE" = "$EXPECTED_MOBILE"
+          test "$MOBILE_EMULATOR" = "$EXPECTED_MOBILE"
           test "$POLICY" = success
           test "$VULN_SCAN" = success
           test "$DEPLOY_CONFIG" = success
