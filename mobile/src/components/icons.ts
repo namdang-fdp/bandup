@@ -1,8 +1,6 @@
 // One by one: the index of the package would put every icon there is into the app.
 export type { LucideIcon } from 'lucide-react-native';
-export { default as Award } from 'lucide-react-native/icons/award';
 export { default as CalendarDays } from 'lucide-react-native/icons/calendar-days';
-export { default as ChartColumn } from 'lucide-react-native/icons/chart-column';
 export { default as Check } from 'lucide-react-native/icons/check';
 export { default as ChevronDown } from 'lucide-react-native/icons/chevron-down';
 export { default as ChevronRight } from 'lucide-react-native/icons/chevron-right';
@@ -25,10 +23,7 @@ export { default as Pencil } from 'lucide-react-native/icons/pencil';
 export { default as Plus } from 'lucide-react-native/icons/plus';
 export { default as Puzzle } from 'lucide-react-native/icons/puzzle';
 export { default as RefreshCw } from 'lucide-react-native/icons/refresh-cw';
-export { default as RotateCcw } from 'lucide-react-native/icons/rotate-ccw';
 export { default as Search } from 'lucide-react-native/icons/search';
-export { default as Settings } from 'lucide-react-native/icons/settings';
-export { default as Target } from 'lucide-react-native/icons/target';
 export { default as TextCursorInput } from 'lucide-react-native/icons/text-cursor-input';
 export { default as Timer } from 'lucide-react-native/icons/timer';
 export { default as Trash2 } from 'lucide-react-native/icons/trash-2';
