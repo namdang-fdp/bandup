@@ -1,6 +1,6 @@
 # BAND-130: Công cụ cho trang làm bài Viết
 
-**Bản nháp ngày 30/12/2026, chờ owner duyệt** · Kaneo BAND-130
+**Spec đã duyệt ngày 30/12/2026** · Kaneo BAND-130
 
 ## Vấn đề
 
@@ -85,7 +85,7 @@ Người học đọc đề, nhìn rõ biểu đồ, lập dàn ý rồi viết 
 
 Một nhánh, một PR tiếng Anh. Không cần khoá thật nào. Không tự merge.
 
-## Owner cần quyết
+## Owner đã duyệt
 
-1. Đồng hồ giờ đã viết hiện sẵn, bấm để ẩn. Đề xuất: có.
-2. Nộp thiếu từ chỉ nhắc, không chặn. Đề xuất: có, như thi thật.
+1. Đồng hồ giờ đã viết hiện sẵn, bấm để ẩn. Có.
+2. Nộp thiếu từ chỉ nhắc, không chặn. Có, như thi thật.
