@@ -81,3 +81,8 @@ at `http://media.localhost:3000` through the proxy (or your `PROXY_PORT`).
 Event publications and JobRunr tables live in the `platform` schema.
 
 See the [Bruno contract checks](backend/bruno/README.md) for the test-only v1 endpoint and OpenAPI document.
+
+## License
+
+Copyright (c) 2025-2026 The BandUp authors. All rights reserved. This is not an
+open source project, see [LICENSE](LICENSE).
