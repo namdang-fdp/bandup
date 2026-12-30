@@ -5674,6 +5674,7 @@
             "DUPLICATE_OWN": "Much like something you have already. {text}",
             "SENDER_NOTE": "Note from the sender: {text}",
             "DUPLICATE_IN_PACKAGE": "Much like another item of the same package. {text}",
+            "UNKNOWN_READING": "There is no such test or part to link. {text}",
             "DUPLICATE_TERM": "This word is in the deck more than once: {text}",
             "DECK_EMPTY": "A deck to be shared needs at least one card.",
             "SUBMIT_REQUIRED": "This type can only ask to be published (submit: true).",
@@ -5976,6 +5977,7 @@
                 "TEST_IMPORT": "Reading tests from files",
                 "TEST_GENERATION": "Making tests with AI",
                 "TRANSCRIPT_DRAFT": "Drafting transcripts",
+                "WORD_MEANINGS": "Meanings of saved words",
                 "MOCK_EXAM": "Mock exams",
                 "SIGN_UP": "Sign-ups"
             },
@@ -5991,6 +5993,7 @@
                 "TEST_IMPORT": "People send files, BandUp copies them into a draft.",
                 "TEST_GENERATION": "For content reviewers.",
                 "TRANSCRIPT_DRAFT": "Writes down the audio of a listening lesson.",
+                "WORD_MEANINGS": "Writes what the words learners save while reading mean. Turn on once the new privacy page is live.",
                 "MOCK_EXAM": "Whole tests with all four skills. An exam under way can still finish.",
                 "SIGN_UP": "While off, nobody can make a new account. Everybody else still signs in."
             }

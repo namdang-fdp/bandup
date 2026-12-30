@@ -23,6 +23,7 @@ public interface ControlApi {
     String TEST_IMPORT = "TEST_IMPORT";
     String TEST_GENERATION = "TEST_GENERATION";
     String TRANSCRIPT_DRAFT = "TRANSCRIPT_DRAFT";
+    String WORD_MEANINGS = "WORD_MEANINGS";
 
     /** Starting a whole test. An exam under way goes on, with its speaking part. */
     String MOCK_EXAM = "MOCK_EXAM";

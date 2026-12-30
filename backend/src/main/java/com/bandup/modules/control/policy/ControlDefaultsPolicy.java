@@ -23,6 +23,8 @@ public record ControlDefaultsPolicy(
                     case CALLS -> calls;
                     // Opened by an administrator, for a few people first.
                     case ALLEY -> false;
+                    // Opened once learners can read on the privacy page what is sent.
+                    case WORD_MEANINGS -> false;
                     default -> true;
                 };
         return open ? FeatureLevel.EVERYONE : FeatureLevel.OFF;
