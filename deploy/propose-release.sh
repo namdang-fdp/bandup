@@ -13,9 +13,9 @@ set -euo pipefail
 file=deploy/compose.prod.yaml
 branch=automation/release
 image=ghcr.io/namdang-fdp/bandup
-components=(auth backend frontend ai avatar)
-# Not in production from the start. Its first digest is added by hand, see README.md.
-optional=avatar
+components=(auth backend frontend ai avatar deployer)
+# Not in production from the start. Their first digests are added by hand, see README.md.
+optional=" avatar deployer "
 
 die() {
   echo "::error::$*"
@@ -68,8 +68,9 @@ updated="$(sed -E "s/^# release: .*/# release: run-$RUN_NUMBER sha-$SOURCE_SHA/"
 digests=""
 for component in "${components[@]}"; do
   name="$image-$component"
-  pinned="image: $name@sha256:[0-9a-f]{64}\$"
-  if [[ "$component" == "$optional" ]] && ! grep -qE "$pinned" <<<"$updated"; then
+  # The deploy tool starts the others, and gets them as AUTH_IMAGE and so on.
+  pinned="(image|[A-Z]+_IMAGE): $name@sha256:[0-9a-f]{64}\$"
+  if [[ "$optional" == *" $component "* ]] && ! grep -qE "$pinned" <<<"$updated"; then
     echo "::notice::$name is not in $file yet"
     continue
   fi
@@ -77,7 +78,7 @@ for component in "${components[@]}"; do
     die "$name:sha-$SOURCE_SHA is not published"
   [[ "$digest" =~ ^sha256:[0-9a-f]{64}$ ]] || die "invalid digest for $name"
   grep -qE "$pinned" <<<"$updated" || die "main: no pinned $name in $file"
-  updated="$(sed -E "s|$pinned|image: $name@$digest|" <<<"$updated")"
+  updated="$(sed -E "s#$pinned#\1: $name@$digest#" <<<"$updated")"
   digests+="| \`$name\` | \`$digest\` |"$'\n'
 done
 
@@ -115,12 +116,8 @@ fi
     sed 's/.*/- `&`/' <<<"$migrations"
     echo
   fi
-  if grep -q '^auth/' <<<"$migrations"; then
-    echo "**This release cannot be rolled back by reverting:** the previous auth image refuses to start on a newer schema."
-    echo
-  fi
-  if grep -q '^ai-service/' <<<"$migrations"; then
-    echo "**After a revert the previous AI service runs on the newer \`ai_cost\` schema:** \`bandup-ai-migrate\` fails, the other services still start. Check \`bandup-ai\` before relying on it."
+  if [[ -n "$migrations" ]]; then
+    echo "Reverting this keeps the new schema and runs the previous images on it. That works as long as the migrations only add, see AGENTS.md."
     echo
   fi
   echo "The \`$branch\` branch is rewritten on every release. Do not commit to it."
