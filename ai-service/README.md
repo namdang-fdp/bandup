@@ -31,7 +31,8 @@ from a public proxy.
 | `AI_SERVICE_KEY` | Bearer key for `/internal/*`, at least 32 characters, different from `AUTH_SERVICE_KEY` |
 | `AI_DATABASE_URL` | `postgresql+psycopg://…`, with the `ai_cost` schema created by `auth/provision.sql` |
 | `AI_PROVIDER` | Required: `fake` or `real`. Compose defaults to `fake` |
-| `AI_BACKEND_URL`, `AI_APP_ORIGIN` | Spring, and the site whose pages may open the speaking room, both without a path. Without the two there is no room |
+| `AI_BACKEND_URL`, `AI_APP_ORIGIN` | Spring, and the site whose pages may open the speaking room, both without a path. Without the two there is no room. `{side}` in the first stands for the backend that serves now, read from `platform.deployment` |
+| `AI_SIDE` | `a` or `b` while a release can run two of this service, see [deploy](../deploy/README.md#two-sides). The room is then also at `/ws/speaking/<side>`, and `GET /internal/v1/rooms` says how many are open |
 | `AI_MEDIA_ORIGIN` | Where media links must point, such as `http://minio:9000`, without a path. Without it the media routes answer 503 `MEDIA_OFF`, and the rest works |
 
 With `real` these are required too, and the service refuses to start without them:

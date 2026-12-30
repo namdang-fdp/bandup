@@ -5,9 +5,9 @@ Merging a release pull request is the only way to deploy. doco-cd on the server 
 ## Release
 
 1. Merge a code pull request into `main`.
-2. CI runs its checks, builds the four images and pushes them to GHCR with the tag `sha-<commit>`.
+2. CI runs its checks, builds the images and pushes them to GHCR with the tag `sha-<commit>`.
 3. The release bot opens or updates one pull request from `automation/release`. It changes only the digests in `compose.prod.yaml`.
-4. Review it and merge it. doco-cd picks it up at its next poll and starts migrate, auth, backend and frontend in that order. The AI service starts on its own and blocks nothing.
+4. Review it and merge it. doco-cd picks it up at its next poll and starts it. [Two sides](#two-sides) says what happens then.
 
 Changes to docs or to this directory build no images. The bot rewrites its branch on every release, so do not commit to it.
 
@@ -15,9 +15,76 @@ Changes to docs or to this directory build no images. The bot rewrites its branc
 
 Revert the release pull request and merge the revert. doco-cd deploys the previous digests.
 
-**A release with an auth migration cannot be rolled back this way.** The older auth image refuses to start on a database with a migration it does not know. Fix forward, or restore the database. The release pull request says when this applies, so back up the database before merging it.
+The schema stays as the newer release left it, and the older images run on it. That works because migrations only add, see "Two versions, one database" in [AGENTS.md](../AGENTS.md). A migration with a `breaking-ok` comment is the exception: read it before you revert. Images from before BAND-133 are not made for this: the auth image among them refuses a newer schema.
 
-After a revert across an AI migration, `bandup-ai-migrate` fails and the previous AI service runs on the newer `ai_cost` schema. The other services are not affected.
+## Two sides
+
+> [!IMPORTANT]
+> This starts with the [change to two sides](#change-to-two-sides). Until then `compose.prod.yaml` is one stack that a release stops and starts, and the site is away for about a minute.
+
+There are two sides, `a` and `b`, each a Compose project with auth, backend, frontend, AI service and avatar service. One serves. A release goes to the other one and stays there, so the next release goes back. `compose.prod.yaml` has one service, `bandup-deployer`, which doco-cd starts and waits for. It runs [deploy.sh](../deployer/deploy.sh):
+
+1. It waits for speaking sessions that are left on the other side, for up to 35 minutes. After that the deploy fails and nothing has changed.
+2. It pulls the images, runs the auth and AI migrations and starts the other side. That backend migrates its schemas and then waits: it answers, but runs no clocks and no jobs.
+3. When everything there is healthy and answers, it writes the side into `platform.deployment`. The old backend lets go of the clocks and jobs, the new one takes them.
+4. It points nginx to the new side and asks the site from outside. If that fails, nginx and the database go back.
+5. It stops the old side. Study rooms and the alley connect again within two seconds. A speaking session goes on in the old AI service, and `bandup-drain-a` or `-b` removes that service after the last one.
+
+A deploy that fails sends a message to Discord, and the side that served goes on. Read more in `docker logs bandup-prod-bandup-deployer-1`.
+
+| You want to | Do this |
+|---|---|
+| See who serves | `docker exec core_nginx cat /etc/nginx/bandup/targets.conf` |
+| Try a failed deploy again | `docker start -a bandup-prod-bandup-deployer-1`. It is safe at any moment, also after a kill or a restart of the server. |
+| Release while people talk | Just merge. The second release in a row waits for them. |
+
+**Memory.** Both sides run for about a minute. In the rehearsal the app containers took 1.1 GB with one side and 2.3 GB at the peak.
+
+**Never set `worker_shutdown_timeout` in nginx.** It would cut speaking sessions off at every release.
+
+<a id="change-to-two-sides"></a>
+### Change to two sides
+
+Once, by the owner. Step 3 takes every site behind `core_nginx` away for a few seconds. Step 5 waits until nobody is in a speaking session, for up to 35 minutes, so pick a quiet hour. Each step can be undone on its own until step 5.
+
+1. **Release this code to the single stack.** CI then publishes `bandup-deployer` for the first time. Make that package public in GHCR. Back up the database.
+2. **Make the file that nginx will read,** with the single stack in it. nginx does not start without the file, so do this first:
+
+   ```sh
+   docker volume create bandup_targets
+   docker run --rm -v bandup_targets:/t busybox sh -c 'for x in frontend:3000 auth:3001 backend:8080 ai:8000; do
+     echo "map \"\" \$bandup_${x%:*} { default bandup-$x; }"; done | tee /t/targets.conf'
+   ```
+
+3. **Let nginx read it.** Copy its `nginx.conf` to `nginx.conf.new`. Change the BandUp part to [nginx.example.conf](nginx.example.conf): the `include`, `keepalive_min_timeout`, the location for `/ws/speaking/a` and `/b`, and no `set $bandup_…` lines any more. Test it in a container of its own:
+
+   ```sh
+   docker run --rm --network selfhost_net -v "$PWD/nginx.conf.new:/etc/nginx/nginx.conf:ro" \
+     -v bandup_targets:/etc/nginx/bandup:ro "$(docker inspect -f '{{.Image}}' core_nginx)" nginx -t
+   ```
+
+   Only when it says `test is successful`: keep the old file as `nginx.conf.old`, put the new one in its place, add the volume to the Compose file of nginx and recreate it with `docker compose up -d`.
+
+   ```yaml
+       volumes:
+         - bandup_targets:/etc/nginx/bandup:ro
+   volumes:
+     bandup_targets:
+       external: true
+   ```
+
+   Open the site and one of the others. To undo it, put `nginx.conf.old` back and run `docker compose up -d`.
+4. **Make the pull request.** On a new branch from `main` run `bash deploy/cutover.sh`. It puts `compose.deployer.yaml` in the place of `compose.prod.yaml`, with the digests that are live now, and tells doco-cd to wait longer and to leave the old containers to the tool.
+5. **Merge it** and watch `docker logs -f bandup-prod-bandup-deployer-1`. It ends with `Done`. Side `a` serves the same images as before, and the single stack is gone.
+
+**Back to the single stack.** Revert the pull request of step 5 and wait until doco-cd has started `bandup-prod-bandup-backend-1` again and it is healthy. Then run the second command of step 2, and:
+
+```sh
+docker exec core_nginx nginx -t && docker exec core_nginx nginx -s reload
+docker exec core_postgres18 sh -c 'psql -U "$POSTGRES_USER" -d bandup -c "UPDATE platform.deployment SET serving = NULL, working = NULL, changed_at = now()"'
+# This ends speaking sessions that are still running.
+docker ps -aq --filter name=^bandup-a- --filter name=^bandup-b- --filter name=^bandup-drain- | xargs -r docker rm -f
+```
 
 ## Change a setting or secret
 
@@ -41,9 +108,9 @@ This needs an age private key that matches `.sops.yaml`. Commit the file and ope
 2. In Azure, make a second Speech resource of tier S0 with a budget alert of 10 USD. It is `AZURE_SPEECH_KEY_S0` and `AZURE_SPEECH_REGION_S0`. `AZURE_SPEECH_KEY` stays the free one: the ledger counts what it does as free.
 3. Try both services that hear clips with `ai-service/tests/live_transcribers.py`.
 
-**Switch it off.** Set `scale: 0` on `bandup-ai`. Hiding it behind a Compose profile leaves the container running.
+**Switch it off.** With two sides see below, "Turn it off for learners": the service then has nothing to do. With one stack set `scale: 0` on `bandup-ai`.
 
-**After a release with an AI migration,** read the log of `bandup-ai-migrate`. A failure there stops nothing, on purpose.
+**A failed AI migration** stops the release with two sides, and the side that serves goes on. With one stack it stops nothing: read the log of `bandup-ai-migrate`.
 
 **Learners use it** through `AI_SERVICE_URL` and `AI_SERVICE_KEY` of `bandup-backend`. The two turn on everything at once: grading, feedback on ideas, shadowing, sentence practice, transcript drafts and the speaking room. Merging a change to them takes effect in about a minute, so before turning it on:
 
@@ -53,7 +120,7 @@ This needs an age private key that matches `.sops.yaml`. Commit the file and ope
 
 Groq hears a clip when Amazon Transcribe fails. Check that Zero Data Retention is on in the Groq console, under Data Controls. `/privacy` names both.
 
-**Turn it off for learners.** Remove `AI_SERVICE_URL` from `bandup-backend`. The site keeps working: grading and the scoring of spoken sentences disappear, and the ideas page says that there is no feedback now.
+**Turn it off for learners.** Set `AI_ENABLED: ""` on `bandup-deployer`, or with one stack remove `AI_SERVICE_URL` from `bandup-backend`. The site keeps working: grading and the scoring of spoken sentences disappear, and the ideas page says that there is no feedback now.
 
 ## Switches, monitoring and alerts
 
@@ -174,13 +241,13 @@ Then put the new role and password into `AI_DATABASE_URL` with `sops edit` and m
 
 It needs 2.2 GB of disk. It uses 40 MB while it waits, 510 MB for about six seconds to convert a face and 725 MB for about 15 seconds to take its picture, one at a time. Avaturn's terms for a paid service are not confirmed yet: ask them before you advertise this feature.
 
-**What it costs.** Five rooms can be open at once. The sixth learner waits in a queue and is called when a room is free. When only the free key is left, there is one room. The first uses the free key of Azure Speech (F0), the others the paid one (S0). The admin pages hold the limits: `SPEECH_HOURS` for the free key, `SPEECH_PAID_USD` for the paid one, and `SPEECH_PAID_SHADOWING_USD`, where shadowing stops so that the rooms can go on. `SPEECH_PAID_FREE_USD` stops new sessions of the free plan and leaves the rest to those who pay. Limits that are already in the database stay as they are: a changed default only reaches new machines. To open more rooms, raise `SPEAKING_ROOMS` on **both** `bandup-backend` and `bandup-ai` in `compose.prod.yaml`, and `mem_limit` of `bandup-ai` by about 15 MB for each (measured: 114 MB at rest, 131 with one room, 179 with six). Every session is in the ledger like all other AI calls.
+**What it costs.** Five rooms can be open at once. The sixth learner waits in a queue and is called when a room is free. When only the free key is left, there is one room. The first uses the free key of Azure Speech (F0), the others the paid one (S0). The admin pages hold the limits: `SPEECH_HOURS` for the free key, `SPEECH_PAID_USD` for the paid one, and `SPEECH_PAID_SHADOWING_USD`, where shadowing stops so that the rooms can go on. `SPEECH_PAID_FREE_USD` stops new sessions of the free plan and leaves the rest to those who pay. Limits that are already in the database stay as they are: a changed default only reaches new machines. To open more rooms, raise `SPEAKING_ROOMS` in `compose.prod.yaml` (with one stack on **both** `bandup-backend` and `bandup-ai`), and `mem_limit` of the AI service by about 15 MB for each (measured: 114 MB at rest, 131 with one room, 179 with six). Every session is in the ledger like all other AI calls.
 
 **Recordings** are deleted after 30 days by a job of the backend. They are not in any backup.
 
 ## Study rooms
 
-Two switches on `bandup-backend`, both `"true"` since 26 December 2026: `ROOM_ENABLED` for the rooms and `ROOM_VIDEO_ENABLED` for calls inside them. While rooms are off, the menu entry is gone and the API refuses. The socket stays open to anybody who is signed in, because other features use it, but it tells nothing about rooms. Merging a change to a switch takes effect in about a minute.
+Two switches in `compose.prod.yaml`, both `"true"` since 26 December 2026: `ROOM_ENABLED` for the rooms and `ROOM_VIDEO_ENABLED` for calls inside them. While rooms are off, the menu entry is gone and the API refuses. The socket stays open to anybody who is signed in, because other features use it, but it tells nothing about rooms. Merging a change to a switch takes effect in about a minute.
 
 **Let the socket through first.** The Nginx of dorriss-server already does: its BandUp server passes `Upgrade` on for every path. On another server, add the blocks below. Rooms keep one WebSocket open at `/api/v1/socket`, and the Nginx on the server is not part of this repository. In its `http` block:
 
@@ -226,7 +293,7 @@ The server sends something every 25 seconds, so 90 seconds are enough. Cloudflar
 
 **Caps.** From 900 GB in a month every room only hears each other, from 980 GB on there are no calls until the next month. `ROOM_VIDEO_CAP_GB` and `ROOM_AUDIO_CAP_GB` change them. Set `ROOM_VIDEO_ENABLED: "false"` to stop calls at once: the rooms keep working.
 
-**Only one backend.** Who is in a room is kept in memory. A second backend needs a shared channel first, see ADR-014.
+**Only one backend serves.** Who is in a room is kept in memory. During a release two run, but only one of them has people. A second one that serves needs a shared channel first, see ADR-014.
 
 ## Set up the release bot
 
@@ -242,6 +309,9 @@ Until then CI still publishes images, but opens no release pull request. After t
 |---|---|
 | `../.doco-cd.yaml` | Points doco-cd here. It must stay in the repository root. |
 | `compose.prod.yaml` | The production stack, pinned by digest |
+| `compose.deployer.yaml`, `cutover.sh` | What replaces it for two sides, and the script that does it once |
+| `../deployer/` | The deploy tool: `deploy.sh`, and `compose.side.yaml` with the services of a side |
+| `nginx.example.conf` | The BandUp part of the nginx on the server |
 | `secrets.prod.enc.env` | Settings and secrets, encrypted with SOPS |
 | `check.sh` | CI rules for this directory. It decrypts nothing. |
 | `propose-release.sh` | Run by CI to open the release pull request |

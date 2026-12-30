@@ -6,6 +6,17 @@ Under com.bandup.modules.<module> declare package-info.java, expose api/ interfa
 
 Call lower layers synchronously via API only. Coordinate peers and upward flows with durable events and idempotent @ApplicationModuleListener handlers after commit. Keep transactions local. Use JobRunr for retryable work outside request transactions. A listener enqueues with `JobIds.stable(kind, businessId)`; a job reads by ID outside any transaction, calls the remote service, then writes its result in a short transaction with `WHERE status = 'PENDING'` (the real duplicate guard, since JobRunr purges finished jobs). Record data errors as a failed status with a reason and return; throw only for transient errors. Use Flyway per schema and ID references across modules. Never enable automatic DDL updates.
 
+## Two backends during a release
+
+A release starts the next backend while this one serves (BAND-133, [ADR-009](../docs/adr/009-delivery.md)). The waiting one answers requests, but must not change data on its own:
+
+- Work at startup belongs in a listener of `WorkStarted`, or in `RealtimeScheduler.first` for a clock, never in `@PostConstruct` or `ApplicationReadyEvent`. `SideTest` compares the whole database before and after a backend started to wait.
+- Repeat work with JobRunr or `RealtimeScheduler.every`. Both rest until this side works. Do not use `@Scheduled`.
+- What a socket or a clock keeps in memory is built again from the database when the other side takes over.
+- Read a table of switches or settings by the names this version knows (`findAllById`), because the next version may have added rows.
+- Migrations only add, see "Two versions, one database" in the [repository rules](../AGENTS.md). `ModuleMigrations` sets the `lock_timeout`.
+- Keys of a Redis cache carry a version number, so that two versions never read each other's shape.
+
 ## Lombok and constructor injection
 
 - For stateless controllers, service implementations, infrastructure adapters, helpers, event listeners, jobs and policies with injected dependencies, put `@RequiredArgsConstructor` and `@FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)` on the class. Declare dependencies without repeating `private final`. Keep explicit constructors when validation or custom initialization is required.
