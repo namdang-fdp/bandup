@@ -1,12 +1,16 @@
 import { Tabs } from 'expo-router';
 import { useTranslations } from 'use-intl';
-import { User } from '~/components/icons';
-import { useLocaleSync, useProfile } from '~/features/identity/hooks';
+import { House, Layers, User } from '~/components/icons';
 import { colors, type } from '~/theme';
+
+const tabs = [
+    { name: 'index', title: 'today', Icon: House },
+    { name: 'decks', title: 'decks', Icon: Layers },
+    { name: 'me', title: 'me', Icon: User },
+] as const;
 
 export default function TabsLayout() {
     const t = useTranslations('app.tabs');
-    useLocaleSync(useProfile().data?.uiLocale);
     return (
         <Tabs
             screenOptions={{
@@ -21,13 +25,19 @@ export default function TabsLayout() {
                 sceneStyle: { backgroundColor: colors.background },
             }}
         >
-            <Tabs.Screen
-                name="index"
-                options={{
-                    title: t('me'),
-                    tabBarIcon: ({ color }) => <User size={24} color={color} />,
-                }}
-            />
+            {tabs.map(({ name, title, Icon }) => (
+                <Tabs.Screen
+                    key={name}
+                    name={name}
+                    options={{
+                        title: t(title),
+                        tabBarButtonTestID: `tab-${title}`,
+                        tabBarIcon: ({ color }) => (
+                            <Icon size={24} color={color} />
+                        ),
+                    }}
+                />
+            ))}
         </Tabs>
     );
 }

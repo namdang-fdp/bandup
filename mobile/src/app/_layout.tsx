@@ -38,9 +38,9 @@ export default function RootLayout() {
                         }}
                     >
                         <Stack.Protected guard={known} redirectTo="(auth)">
-                            <Stack.Screen name="(tabs)" />
+                            <Stack.Screen name="(app)" />
                         </Stack.Protected>
-                        <Stack.Protected guard={!known} redirectTo="(tabs)">
+                        <Stack.Protected guard={!known} redirectTo="(app)">
                             <Stack.Screen name="(auth)" />
                         </Stack.Protected>
                     </Stack>
