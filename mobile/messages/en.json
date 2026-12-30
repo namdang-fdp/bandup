@@ -2,7 +2,8 @@
     "tabs": {
         "today": "Today",
         "decks": "Decks",
-        "me": "Me"
+        "me": "Me",
+        "listening": "Listening"
     },
     "language": {
         "vi": "Tiếng Việt",
@@ -40,5 +41,11 @@
         "none": "not set",
         "reminderOff": "no reminder",
         "reminderAt": "reminder at {time}"
+    },
+    "listening": {
+        "denied": "The app needs the microphone to hear you. Tap again and choose to allow it. You can still play the model.",
+        "blocked": "Your phone blocks the microphone for BandUp. Open the settings, go to Permissions and allow the microphone.",
+        "interrupted": "Recording stopped because of a call or another app. Tap the microphone to say it again.",
+        "openSettings": "Open settings"
     }
 }

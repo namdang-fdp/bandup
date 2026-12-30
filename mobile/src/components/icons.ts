@@ -31,3 +31,16 @@ export { default as TriangleAlert } from 'lucide-react-native/icons/triangle-ale
 export { default as User } from 'lucide-react-native/icons/user';
 export { default as WifiOff } from 'lucide-react-native/icons/wifi-off';
 export { default as X } from 'lucide-react-native/icons/x';
+export { default as AudioLines } from 'lucide-react-native/icons/audio-lines';
+export { default as Headphones } from 'lucide-react-native/icons/headphones';
+export { default as Info } from 'lucide-react-native/icons/info';
+export { default as ListMusic } from 'lucide-react-native/icons/list-music';
+export { default as Mic } from 'lucide-react-native/icons/mic';
+export { default as Pause } from 'lucide-react-native/icons/pause';
+export { default as PencilLine } from 'lucide-react-native/icons/pencil-line';
+export { default as Play } from 'lucide-react-native/icons/play';
+export { default as Replace } from 'lucide-react-native/icons/replace';
+export { default as RotateCcw } from 'lucide-react-native/icons/rotate-ccw';
+export { default as SkipBack } from 'lucide-react-native/icons/skip-back';
+export { default as SkipForward } from 'lucide-react-native/icons/skip-forward';
+export { default as Square } from 'lucide-react-native/icons/square';
