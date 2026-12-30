@@ -7,7 +7,8 @@ import { useCountdown } from '../hooks/use-countdown';
 const warnAt = [300, 60];
 const warningMs = 8000;
 
-const digits = (seconds: number) =>
+/** 04:09, and 1:04:09 from an hour on. */
+export const digits = (seconds: number) =>
     [
         ...(seconds >= 3600 ? [Math.floor(seconds / 3600)] : []),
         Math.floor(seconds / 60) % 60,

@@ -11172,7 +11172,7 @@
     },
     "/api/v1/attempts/{attemptId}/sections/{sectionId}/marks" : {
       "put" : {
-        "description" : "Replaces all marks of one reading part while it takes answers. A mock exam takes no words. Needs Origin and X-XSRF-TOKEN.",
+        "description" : "Replaces all marks of one reading or writing part while it takes answers. A mock exam takes no words, and a writing part neither words nor ruled out options. Needs Origin and X-XSRF-TOKEN.",
         "operationId" : "saveMarks",
         "parameters" : [ {
           "in" : "path",
@@ -11220,7 +11220,7 @@
                 }
               }
             },
-            "description" : "Over a limit, not a reading part, or a question of another part"
+            "description" : "Over a limit, not a reading or writing part, a question of another part, or something this part does not take"
           },
           "401" : {
             "content" : {
@@ -35789,7 +35789,7 @@
       },
       "HighlightRequest" : {
         "type" : "object",
-        "description" : "Places count in the text of the passage without its Markdown",
+        "description" : "Places count in the text of the passage, or of the question of a writing part, without its Markdown",
         "properties" : {
           "color" : {
             "type" : "string",
@@ -39994,11 +39994,11 @@
                 "type" : "string"
               }
             },
-            "description" : "Option keys that were ruled out, by question id"
+            "description" : "Option keys that were ruled out, by question id. Always empty for a writing part"
           },
           "words" : {
             "type" : "array",
-            "description" : "Always empty in a mock exam",
+            "description" : "Always empty in a mock exam and for a writing part",
             "items" : {
               "$ref" : "#/components/schemas/MarkedWordRequest"
             },

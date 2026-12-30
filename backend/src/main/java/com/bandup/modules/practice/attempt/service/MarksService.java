@@ -12,8 +12,8 @@ public interface MarksService {
     List<SectionMarksResponse> list(UUID actorId, UUID attemptId);
 
     /**
-     * Replaces the marks of a reading part, for as long as it takes answers. MARKS_CHANGED holds
-     * the newer ones when the revision is an old one.
+     * Replaces the marks of a reading or writing part, for as long as it takes answers.
+     * MARKS_CHANGED holds the newer ones when the revision is an old one.
      */
     SectionMarksResponse save(
             UUID actorId, UUID attemptId, UUID sectionId, SaveMarksRequest request);

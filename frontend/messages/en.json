@@ -1608,6 +1608,9 @@
             "groupAudio": "Audio for this group only",
             "image": "Picture in the test, learners see it while answering",
             "alt": "Picture that comes with the test",
+            "zoom": "Enlarge the picture that comes with the test",
+            "realSize": "Actual size",
+            "close": "Close",
             "AUDIO": {
                 "choose": "Choose or drop an audio file",
                 "limit": "MP3 or M4A, up to 50 MB",
@@ -2063,7 +2066,12 @@
             "pick": "Choose {count} answers",
             "enough": "You have chosen {count}. To change one, clear another first.",
             "words": "{count, plural, one {# word} other {# words}}",
-            "wordsAsked": "The task asks for at least {count} words",
+            "wordsOf": "{count} / {least} words",
+            "wordsReached": "You have reached {least} words",
+            "short": "{part} has {count, plural, one {# word} other {# words}}, the task asks for {least}",
+            "written": "{minutes, plural, one {# minute} other {# minutes}} spent writing",
+            "hideWritten": "Hide time spent writing",
+            "showWritten": "Show time spent writing",
             "full": "You have reached the limit of 20,000 characters.",
             "numbers": "Questions",
             "question": "Question {label}",
@@ -2468,7 +2476,7 @@
             "noteText": "Your scores and your answers are still here. The questions, the key and the explanations can no longer be shown."
         },
         "reader": {
-            "tools": "Mark the passage",
+            "tools": "Marking tools",
             "color": {
                 "YELLOW": "Yellow highlight",
                 "GREEN": "Green highlight",
@@ -2483,6 +2491,7 @@
             "remove": "Delete mark",
             "caret": "Keyboard caret",
             "scratch": "Scratch pad",
+            "outline": "Outline",
             "close": "Close",
             "words": "Saved words",
             "meaning": "Meaning",
@@ -3033,7 +3042,7 @@
     "privacy": {
         "title": "Privacy policy",
         "description": "What data BandUp keeps, why, who receives it, for how long, and how to ask for deletion.",
-        "updated": "Last updated: 29 December 2026",
+        "updated": "Last updated: 30 December 2026",
         "summaryLabel": "In short:",
         "summary": "BandUp keeps only what you need to sign in and study, and to personalise your study. No ads, no selling of data, no tracking cookies. To see or delete your data, email us.",
         "sections": [
@@ -3093,7 +3102,7 @@
                             "To show you results and progress"
                         ],
                         [
-                            "Your marks on a reading passage: highlights, notes, scratch pad, options you ruled out and words you saved. They are not sent to AI, and admins have no page to read them",
+                            "Your marks on a reading passage or a writing task: highlights, notes, scratch pad, outline, options you ruled out and words you saved. They are not sent to AI, and admins have no page to read them",
                             "To show the test again as you left it and suggest what to practise. Deleted together with the attempt"
                         ],
                         [

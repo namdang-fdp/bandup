@@ -175,7 +175,7 @@ Xoá đề, bài viết, phòng của một người thì những gì người k
 | `practice.examiner.source_key` | xoá | file |
 | `practice.mock_exam_run` | xoá | theo bài làm |
 | `practice.score_result` | xoá | theo bài làm |
-| `practice.section_marks` | xoá | theo bài làm: đoạn tô, ghi chú, giấy nháp và từ đã lưu |
+| `practice.section_marks` | xoá | theo bài làm: đoạn tô, ghi chú, giấy nháp, dàn ý và từ đã lưu |
 | `practice.sentence_practice.user_id` | xoá | cả dòng và mọi thứ bên trong |
 | `practice.sentence_try.user_id` | xoá | cả dòng và mọi thứ bên trong |
 | `practice.speaking_answer.recording_key` | xoá | file |

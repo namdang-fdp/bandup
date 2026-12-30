@@ -70,14 +70,15 @@ public class MarksController {
     @Operation(
             summary = "Save my marks",
             description =
-                    "Replaces all marks of one reading part while it takes answers. A mock exam takes no words. Needs Origin and X-XSRF-TOKEN.")
+                    "Replaces all marks of one reading or writing part while it takes answers. A mock exam takes no words, and a writing part neither words nor ruled out options. Needs Origin and X-XSRF-TOKEN.")
     @ApiResponses({
         @io.swagger.v3.oas.annotations.responses.ApiResponse(
                 responseCode = "200",
                 description = "The marks with their new revision"),
         @io.swagger.v3.oas.annotations.responses.ApiResponse(
                 responseCode = "400",
-                description = "Over a limit, not a reading part, or a question of another part"),
+                description =
+                        "Over a limit, not a reading or writing part, a question of another part, or something this part does not take"),
         @io.swagger.v3.oas.annotations.responses.ApiResponse(
                 responseCode = "401",
                 description = "Invalid session"),
