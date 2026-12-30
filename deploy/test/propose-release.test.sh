@@ -154,6 +154,7 @@ check "opens one pull request" test "$(calls)" = "create "
 check "names the commit" has "$(body)" "$c1"
 check "links the workflow run" has "$(body)" "https://example.invalid/run/11"
 check "leaves no worktree" test "$(git -C "$repo" worktree list | wc -l)" = 1
+check "says that every service changes" has "$(body)" "Services that change: **auth, backend, frontend, ai**"
 ((fails == 0)) || exit 1
 
 echo "same release again"
@@ -194,11 +195,26 @@ release "$c3" 15
 check "next commit is proposed" has "$(proposed)" "$(digest 1 15)"
 check "says nothing about migrations" lacks "$(body)" "cannot be rolled back"
 
+echo "release that changes only the frontend"
+merge_proposal
+digest 3 16 >"$FAKE/digest-frontend"
+commit frontend
+release "$sha" 16
+check "succeeds" succeeded
+check "names it" has "$(body)" "Services that change: **frontend**. The others keep running."
+check "marks it" has "$(body)" "| \`$image-frontend\` | **yes** | \`$(digest 3 16)\` |"
+check "marks the others" has "$(body)" "| \`$image-backend\` | no | \`$(digest 2 15)\` |"
+check "changes one digest" test "$(remote diff main "$branch" -- "$file" | grep -c '^+ .*image:')" = 1
+merge_proposal
+commit nothing
+release "$sha" 17
+check "says when nothing changes" has "$(body)" "Services that change: **none**"
+
 echo "release with an auth migration"
 echo two >"$repo/auth/migrations/004_x.sql"
 commit migration
-digests 16
-release "$sha" 16
+digests 18
+release "$sha" 18
 check "succeeds" succeeded
 check "says what a revert does" has "$(body)" "keeps the new schema"
 check "names the file" has "$(body)" "auth/migrations/004_x.sql"
@@ -207,8 +223,8 @@ echo "release with an AI migration"
 merge_proposal
 echo one >"$repo/ai-service/migrations/004_x.sql"
 commit ai-migration
-digests 17
-release "$sha" 17
+digests 19
+release "$sha" 19
 check "succeeds" succeeded
 check "names the file" has "$(body)" "ai-service/migrations/004_x.sql"
 
@@ -250,6 +266,7 @@ digest 5 11 >"$FAKE/digest-avatar"
 digest 6 11 >"$FAKE/digest-deployer"
 release "$sha" 11
 check "succeeds" succeeded
+check "says that everything starts again" has "$(cat "$FAKE"/* 2>/dev/null)" "All of them start again"
 check "pins the tool" has "$(proposed)" "    image: $image-deployer@$(digest 6 11)"
 check "pins what it starts" has "$(proposed)" "      BACKEND_IMAGE: $image-backend@$(digest 2 11)"
 check "leaves no placeholder" lacks "$(proposed)" "$zeros"

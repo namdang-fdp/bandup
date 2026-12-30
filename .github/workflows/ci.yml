@@ -19,7 +19,14 @@ env:
 jobs:
   changes:
     runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      actions: read # To find the run that tested the same files.
     outputs:
+      tested: ${{ steps.tested.outputs.tested }}
+      areas: ${{ steps.paths.outputs.areas }}
+      tree: ${{ steps.paths.outputs.tree }}
+      images: ${{ steps.paths.outputs.images }}
       frontend: ${{ steps.paths.outputs.frontend }}
       auth: ${{ steps.paths.outputs.auth }}
       ai: ${{ steps.paths.outputs.ai }}
@@ -58,15 +65,30 @@ jobs:
               backend/openapi.json|backend/src/main/java/*Error.java) frontend=true; auth=true; backend=true ;;
               backend/src/test/resources/passage-texts.json) frontend=true; auth=true; backend=true ;; # Both sides test it.
               backend/*) auth=true; backend=true ;;
-              .github/workflows/ci.yml) workflow=true; auth=true; frontend=true; backend=true; ai=true; avatar=true ;;
+              .github/workflows/ci.yml|.github/scripts/*) workflow=true; auth=true; frontend=true; backend=true; ai=true; avatar=true ;;
             esac
           done < "$RUNNER_TEMP/paths"
           echo "auth=$auth" >> "$GITHUB_OUTPUT"
-          # A release is one commit, so any application change builds all six images.
+          # A release is one commit, so any application change gives all six images its tag.
           app=false
           if [[ "$frontend$auth$backend$ai$avatar$deployer" == *true* ]]; then app=true; fi
           echo "app=$app" >> "$GITHUB_OUTPUT"
           printf 'frontend=%s\nbackend=%s\nai=%s\navatar=%s\nworkflow=%s\n' "$frontend" "$backend" "$ai" "$avatar" "$workflow" >> "$GITHUB_OUTPUT"
+          areas=
+          for area in frontend auth backend ai avatar; do
+            if [[ "${!area}" == true ]]; then areas+="${areas:+-}$area"; fi
+          done
+          echo "areas=$areas" >> "$GITHUB_OUTPUT"
+          if [[ -n "$areas" ]]; then echo "tree=$(bash .github/scripts/tested-tree.sh name "$areas")" >> "$GITHUB_OUTPUT"; fi
+          echo "images=$(bash .github/scripts/images.sh changed "$RUNNER_TEMP/paths")" >> "$GITHUB_OUTPUT"
+      - name: Look for a pull request that already tested these files
+        id: tested
+        if: github.event_name == 'push' && steps.paths.outputs.areas != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          AREAS: ${{ steps.paths.outputs.areas }}
+        run: echo "tested=$(bash .github/scripts/tested-tree.sh find "$AREAS")" >> "$GITHUB_OUTPUT"
 
   gitleaks:
     needs: changes
@@ -102,7 +124,7 @@ jobs:
 
   frontend:
     needs: changes
-    if: needs.changes.outputs.frontend == 'true'
+    if: needs.changes.outputs.frontend == 'true' && needs.changes.outputs.tested != 'true'
     runs-on: ubuntu-24.04
     defaults:
       run:
@@ -141,7 +163,7 @@ jobs:
 
   auth:
     needs: changes
-    if: needs.changes.outputs.auth == 'true'
+    if: needs.changes.outputs.auth == 'true' && needs.changes.outputs.tested != 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
@@ -173,7 +195,7 @@ jobs:
             </mirrors>
           </settings>
           XML
-      # Only the backend job saves this cache: the other jobs resolve a subset of the dependencies.
+      # Only backend-package saves this cache. The others download the little that it does not need.
       - &maven-restore
         name: Restore Maven and its dependencies
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
@@ -213,10 +235,40 @@ jobs:
         working-directory: auth
         run: bun run test:cross
 
+  # Everything of `mvnw verify` but the tests, once.
+  backend-package:
+    needs: changes
+    if: needs.changes.outputs.backend == 'true' && needs.changes.outputs.tested != 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '25'
+      - name: Check that the parts hold every test class once
+        run: bash .github/scripts/test-parts.sh check 4
+      - *maven-mirror
+      - name: Cache Maven and its dependencies
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with: *maven-cache
+      - *maven-install
+      - name: Spotless, Checkstyle and packaging
+        working-directory: backend
+        run: sh mvnw -B --no-transfer-progress verify -DskipTests
+
   backend:
     needs: changes
-    if: needs.changes.outputs.backend == 'true'
+    if: needs.changes.outputs.backend == 'true' && needs.changes.outputs.tested != 'true'
     runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false # One run shows every failure.
+      matrix:
+        part: [1, 2, 3, 4]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -226,17 +278,23 @@ jobs:
           distribution: temurin
           java-version: '25'
       - *maven-mirror
-      - name: Cache Maven and its dependencies
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with: *maven-cache
+      - *maven-restore
       - *maven-install
-      - name: Verify backend
-        working-directory: backend
-        run: sh mvnw -B --no-transfer-progress verify
+      - name: Test this part of the backend
+        env:
+          PART: ${{ matrix.part }}
+        run: |
+          bash .github/scripts/test-parts.sh part "$PART" 4 > "$RUNNER_TEMP/tests"
+          cd backend
+          sh mvnw -B --no-transfer-progress test -Dspotless.check.skip -Dcheckstyle.skip -Dsurefire.includesFile="$RUNNER_TEMP/tests"
+      - name: Check that exactly this part has run
+        env:
+          PART: ${{ matrix.part }}
+        run: bash .github/scripts/test-parts.sh ran "$PART" 4
 
   ai:
     needs: changes
-    if: needs.changes.outputs.ai == 'true'
+    if: needs.changes.outputs.ai == 'true' && needs.changes.outputs.tested != 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     defaults:
@@ -261,7 +319,7 @@ jobs:
 
   avatar:
     needs: changes
-    if: needs.changes.outputs.avatar == 'true'
+    if: needs.changes.outputs.avatar == 'true' && needs.changes.outputs.tested != 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     defaults:
@@ -350,21 +408,21 @@ jobs:
       - *checkout
       - name: Check the production stack
         run: bash deploy/check.sh
-      - name: Test the deployment scripts
+      - name: Test the scripts of deployment and CI
         run: |
-          for test in deploy/test/*.test.sh; do
+          for test in deploy/test/*.test.sh .github/scripts/test/*.test.sh; do
             echo "== $test"
             bash "$test"
           done
 
   images:
     needs: changes
-    if: github.event_name == 'pull_request' && needs.changes.outputs.app == 'true'
+    if: github.event_name == 'pull_request' && needs.changes.outputs.images != '[]'
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     strategy:
       matrix:
-        component: [auth, backend, frontend, ai, avatar, deployer]
+        component: ${{ fromJSON(needs.changes.outputs.images) }}
     steps:
       - *checkout
       - &buildx
@@ -380,33 +438,37 @@ jobs:
 
   checks:
     if: always()
-    needs: [changes, gitleaks, frontend, auth, backend, ai, avatar, trivy-policy, trivy-vuln, deploy-config, images]
+    needs: [changes, gitleaks, frontend, auth, backend-package, backend, ai, avatar, trivy-policy, trivy-vuln, deploy-config, images]
     runs-on: ubuntu-24.04
     steps:
       - name: Verify required results
         env:
           CHANGES: ${{ needs.changes.result }}
+          # Only this output allows a test job to be skipped although its files changed.
+          TESTED: ${{ needs.changes.outputs.tested }}
           FRONTEND: ${{ needs.frontend.result }}
-          EXPECTED: ${{ needs.changes.outputs.frontend == 'true' && 'success' || 'skipped' }}
+          EXPECTED: ${{ needs.changes.outputs.frontend == 'true' && needs.changes.outputs.tested != 'true' && 'success' || 'skipped' }}
           AUTH: ${{ needs.auth.result }}
-          EXPECTED_AUTH: ${{ needs.changes.outputs.auth == 'true' && 'success' || 'skipped' }}
-          BACKEND: ${{ needs.backend.result }}
-          EXPECTED_BACKEND: ${{ needs.changes.outputs.backend == 'true' && 'success' || 'skipped' }}
+          EXPECTED_AUTH: ${{ needs.changes.outputs.auth == 'true' && needs.changes.outputs.tested != 'true' && 'success' || 'skipped' }}
+          BACKEND_PACKAGE: ${{ needs.backend-package.result }}
+          BACKEND: ${{ needs.backend.result }} # Success only if all four parts passed.
+          EXPECTED_BACKEND: ${{ needs.changes.outputs.backend == 'true' && needs.changes.outputs.tested != 'true' && 'success' || 'skipped' }}
           AI: ${{ needs.ai.result }}
-          EXPECTED_AI: ${{ needs.changes.outputs.ai == 'true' && 'success' || 'skipped' }}
+          EXPECTED_AI: ${{ needs.changes.outputs.ai == 'true' && needs.changes.outputs.tested != 'true' && 'success' || 'skipped' }}
           AVATAR: ${{ needs.avatar.result }}
-          EXPECTED_AVATAR: ${{ needs.changes.outputs.avatar == 'true' && 'success' || 'skipped' }}
+          EXPECTED_AVATAR: ${{ needs.changes.outputs.avatar == 'true' && needs.changes.outputs.tested != 'true' && 'success' || 'skipped' }}
           POLICY: ${{ needs.trivy-policy.result }}
           VULN_SCAN: ${{ needs.trivy-vuln.result }}
           LEAKS: ${{ needs.gitleaks.result }}
           DEPLOY_CONFIG: ${{ needs.deploy-config.result }}
           IMAGES: ${{ needs.images.result }}
-          EXPECTED_IMAGES: ${{ github.event_name == 'pull_request' && needs.changes.outputs.app == 'true' && 'success' || 'skipped' }}
+          EXPECTED_IMAGES: ${{ github.event_name == 'pull_request' && needs.changes.outputs.images != '[]' && 'success' || 'skipped' }}
         run: |
           test "$CHANGES" = success
           test "$LEAKS" = success
           test "$FRONTEND" = "$EXPECTED"
           test "$AUTH" = "$EXPECTED_AUTH"
+          test "$BACKEND_PACKAGE" = "$EXPECTED_BACKEND"
           test "$BACKEND" = "$EXPECTED_BACKEND"
           test "$AI" = "$EXPECTED_AI"
           test "$AVATAR" = "$EXPECTED_AVATAR"
@@ -414,6 +476,19 @@ jobs:
           test "$VULN_SCAN" = success
           test "$DEPLOY_CONFIG" = success
           test "$IMAGES" = "$EXPECTED_IMAGES"
+          if [[ "$TESTED" == true ]]; then echo "::notice::The tests were skipped: a pull request passed them with exactly these files."; fi
+      # On main the same files need no second test, see .github/scripts/tested-tree.sh.
+      - name: Write the file of the artifact
+        run: echo "$GITHUB_SHA" > "$RUNNER_TEMP/tested" # Only the name of the artifact counts.
+      - name: Remember that they passed
+        if: github.event_name == 'pull_request' && needs.changes.outputs.areas != ''
+        continue-on-error: true # Without it main only tests again.
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ${{ needs.changes.outputs.tree }}
+          path: ${{ runner.temp }}/tested
+          retention-days: 30
+          overwrite: true
 
   publish:
     needs: [changes, checks]
@@ -432,7 +507,10 @@ jobs:
     env:
       IMAGE: ghcr.io/namdang-fdp/bandup-${{ matrix.component }}
     steps:
-      - *checkout
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0 # To find the last commit with an image.
+          persist-credentials: false
       - *buildx
       - &ghcr
         name: Log in to GHCR
@@ -441,8 +519,14 @@ jobs:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ github.token }}
+      - name: Reuse the last image if nothing in it changed
+        id: reuse
+        env:
+          COMPONENT: ${{ matrix.component }}
+        run: bash .github/scripts/images.sh reuse "$COMPONENT" >> "$GITHUB_OUTPUT"
       - name: Build and publish
         id: build
+        if: steps.reuse.outputs.digest == ''
         uses: docker/build-push-action@53b7df96c91f9c12dcc8a07bcb9ccacbed38856a # v7.3.0
         with:
           context: ${{ matrix.component == 'ai' && 'ai-service' || matrix.component == 'avatar' && 'avatar-service' || matrix.component }}
@@ -457,8 +541,9 @@ jobs:
           cache-to: type=gha,mode=max,scope=${{ matrix.component }}
       - name: Record the digest
         env:
-          DIGEST: ${{ steps.build.outputs.digest }}
-        run: echo "- \`$IMAGE@$DIGEST\`" >> "$GITHUB_STEP_SUMMARY"
+          DIGEST: ${{ steps.reuse.outputs.digest || steps.build.outputs.digest }}
+          HOW: ${{ steps.reuse.outputs.digest && 'not changed' || 'built' }}
+        run: echo "- \`$IMAGE@$DIGEST\` ($HOW)" >> "$GITHUB_STEP_SUMMARY"
 
   propose:
     needs: publish

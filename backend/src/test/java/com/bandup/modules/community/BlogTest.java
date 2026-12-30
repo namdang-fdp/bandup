@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import com.bandup.infrastructure.storage.ObjectStorageTest;
 import com.bandup.infrastructure.storage.StorageStack;
 
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import java.net.URLEncoder;
@@ -18,6 +19,12 @@ import java.util.stream.IntStream;
 class BlogTest extends PostTestBase {
     private List<String> search(String text) {
         return titles("?q=" + URLEncoder.encode(text, StandardCharsets.UTF_8));
+    }
+
+    /** Other classes leave pictures in the storage, which all of them share. */
+    @BeforeEach
+    void emptyPictures() {
+        StorageStack.run("rm", "-rf", "/data/bandup-media/media/post-image");
     }
 
     private static String files() {
