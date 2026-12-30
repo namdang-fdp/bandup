@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.awaitility.Awaitility.await;
 
 import com.bandup.database.PostgresTestBase;
+import com.bandup.infrastructure.realtime.RealtimeScheduler;
 import com.bandup.infrastructure.side.Side;
 import com.bandup.modules.practice.event.SpeakingFinishedEvent;
 import com.bandup.modules.practice.service.FixtureTaskService;
@@ -15,6 +16,7 @@ import org.springframework.context.ConfigurableApplicationContext;
 import org.springframework.jdbc.core.JdbcTemplate;
 
 import java.time.Duration;
+import java.util.ArrayList;
 import java.util.Map;
 import java.util.TreeMap;
 import java.util.UUID;
@@ -32,9 +34,14 @@ class SideTest {
             jdbc = a.getBean(JdbcTemplate.class);
             assertThat(count("platform.jobrunr_recurring_jobs")).isZero();
             assertThat(count("platform.jobrunr_jobs")).isZero();
+            var server = a.getBean(BackgroundJobServer.class);
+            assertThat(server.isRunning()).isFalse();
+            var jobsRanAlready = new ArrayList<Boolean>();
+            a.getBean(RealtimeScheduler.class).first(() -> jobsRanAlready.add(server.isRunning()));
 
             serve("a");
             awaitWork(a, "a");
+            assertThat(jobsRanAlready).containsExactly(false);
             assertThat(count("platform.jobrunr_recurring_jobs")).isPositive();
 
             // Nobody works, so whatever changes now was written by the start of the other side.

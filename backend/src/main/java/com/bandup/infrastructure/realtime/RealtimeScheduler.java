@@ -9,6 +9,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
 import org.springframework.context.event.EventListener;
+import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
 
 import java.time.Duration;
@@ -42,6 +43,8 @@ public class RealtimeScheduler {
         first.add(task);
     }
 
+    // Before the jobs. Without an order a listener comes last.
+    @Order(0)
     @EventListener(WorkStarted.class)
     void begin() {
         first.forEach(Runnable::run);

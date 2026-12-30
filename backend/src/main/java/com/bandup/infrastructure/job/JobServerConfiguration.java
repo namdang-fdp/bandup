@@ -68,8 +68,8 @@ class JobServerConfiguration {
             ConfigurableListableBeanFactory beans,
             IncompleteEventPublications publications) {
 
-        /** After the other listeners: they put the data in order that jobs and events use. */
-        @Order
+        /** After RealtimeScheduler, which puts the data in order that jobs and events use. */
+        @Order(1)
         @EventListener
         void start(WorkStarted started) {
             var recurring = new RecurringJobPostProcessor();
