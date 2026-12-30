@@ -56,7 +56,6 @@ export const markText = (marks: TextMark[]) => (tree: HastNode) => {
             const named = first.filter(({ label }) => label);
             properties['data-mark'] = on.map(({ id }) => id).join(' ');
             properties.className = [
-                'bg-transparent text-inherit',
                 ...on.map(({ className }) => className),
                 ...on.map((mark) => (mark.end <= to && mark.endClass) || ''),
             ].filter(Boolean);
