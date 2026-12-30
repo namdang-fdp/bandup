@@ -1,4 +1,6 @@
 import { Tabs } from 'expo-router';
+import { useWindowDimensions } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslations } from 'use-intl';
 import { House, Layers, User } from '~/components/icons';
 import { colors, type } from '~/theme';
@@ -11,6 +13,8 @@ const tabs = [
 
 export default function TabsLayout() {
     const t = useTranslations('app.tabs');
+    const { fontScale } = useWindowDimensions();
+    const { bottom } = useSafeAreaInsets();
     return (
         <Tabs
             screenOptions={{
@@ -19,6 +23,8 @@ export default function TabsLayout() {
                 tabBarInactiveTintColor: colors.mutedForeground,
                 tabBarLabelStyle: { ...type.caption, fontSize: 12 },
                 tabBarStyle: {
+                    // The labels grow with the text size of the phone.
+                    height: 36 + 20 * Math.max(1, fontScale) + bottom,
                     backgroundColor: colors.card,
                     borderTopColor: colors.border,
                 },
