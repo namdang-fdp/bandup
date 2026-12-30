@@ -119,6 +119,15 @@ This needs an age private key that matches `.sops.yaml`. Commit the file and ope
 2. In Azure, make a second Speech resource of tier S0 with a budget alert of 10 USD. It is `AZURE_SPEECH_KEY_S0` and `AZURE_SPEECH_REGION_S0`. `AZURE_SPEECH_KEY` stays the free one: the ledger counts what it does as free.
 3. Try both services that hear clips with `ai-service/tests/live_transcribers.py`.
 
+**The voice of better speaking answers** is off until you turn it on. Everything else of the speaking result works without it.
+
+1. Add `polly:SynthesizeSpeech` on `*` to the inline policy of the IAM user above.
+2. Listen to the voices: `ai-service/tests/live_polly.py` writes one sample for each. All eight cost about 0.04 USD.
+3. In `compose.prod.yaml`, set `AWS_POLLY_REGION` and `AWS_POLLY_VOICE` on `bandup-deployer` (with one stack on `bandup-ai`), such as `ap-south-1` and `Joanna`. `/privacy` says Mumbai, so change that text before you use another region.
+4. Set `SPEAKING_READ_ALOUD` to `"true"` there (with one stack on `bandup-backend`). Until the change to two sides, make both changes in `compose.deployer.yaml` too: `check.sh` fails if you forget.
+
+Amazon Polly costs 16 USD per million characters, about 0.04 USD for a long answer of three minutes. Each answer is read once, when somebody first wants to hear it. Another voice only counts for answers that nobody has heard yet.
+
 **Switch it off.** With two sides see below, "Turn it off for learners": the service then has nothing to do. With one stack set `scale: 0` on `bandup-ai`.
 
 **A failed AI migration** stops the release with two sides, and the side that serves goes on. With one stack it stops nothing: read the log of `bandup-ai-migrate`.
@@ -153,6 +162,25 @@ If you were too late, run them and start the backend again. Nothing is lost.
 **Watch the backend from outside.** It sends every alert itself, so it cannot tell you that it is down. Let a free uptime service call `https://<site>/api/v1/sign-up` every few minutes and expect 200.
 
 **Read the logs in Dozzle.** Search for the `req` code of an error on `/admin/system` to see the same call in every service.
+
+## Tom
+
+Talking with Tom has its own module and schema. **Before you merge the release pull request that brings it,** create the schema as the database administrator, or the new backend does not start:
+
+```sql
+CREATE SCHEMA town AUTHORIZATION bandup_app;
+REVOKE ALL ON SCHEMA town FROM public;
+```
+
+If you were too late, run them and start the backend again. Nothing is lost.
+
+The switch `TOM` on `/admin/features` is off after the release. Before you turn it on:
+
+1. The new text on `/privacy` is live. Learners speak to Amazon Transcribe and, when that fails, to Groq.
+2. Zero Data Retention is on in the Groq console, under Data Controls.
+3. Run `ai-service/tests/live_tom.py` with the real keys. It says how fast and how well Tom answers. The goal is half of the lines under 4 seconds.
+
+`TOM_DAY_USD` on the same page is the most he may cost per day, 1 USD at first.
 
 ## Packages from scripts
 
@@ -254,7 +282,7 @@ It needs 2.2 GB of disk. It uses 40 MB while it waits, 510 MB for about six seco
 
 **What it costs.** Five rooms can be open at once. The sixth learner waits in a queue and is called when a room is free. When only the free key is left, there is one room. The first uses the free key of Azure Speech (F0), the others the paid one (S0). The admin pages hold the limits: `SPEECH_HOURS` for the free key, `SPEECH_PAID_USD` for the paid one, and `SPEECH_PAID_SHADOWING_USD`, where shadowing stops so that the rooms can go on. `SPEECH_PAID_FREE_USD` stops new sessions of the free plan and leaves the rest to those who pay. Limits that are already in the database stay as they are: a changed default only reaches new machines. To open more rooms, raise `SPEAKING_ROOMS` in `compose.prod.yaml` (with one stack on **both** `bandup-backend` and `bandup-ai`), and `mem_limit` of the AI service by about 15 MB for each (measured: 114 MB at rest, 131 with one room, 179 with six). Every session is in the ledger like all other AI calls.
 
-**Recordings** are deleted after 30 days by a job of the backend. They are not in any backup.
+**Recordings**, also those of questions that were said again, are deleted after 30 days by a job of the backend. They are not in any backup.
 
 ## Study rooms
 

@@ -69,9 +69,26 @@ public class SpeakingGrading {
 
     private BigDecimal overallScore;
 
+    /** Null when it was graded before answers got feedback of their own. */
+    @JdbcTypeCode(SqlTypes.JSON)
+    private List<AnswerFeedback> answers;
+
+    /** The answer to look at first. */
+    private Integer weakestTurn;
+
+    /** Set while feedback that was missing is asked for again: the request id for the service. */
+    private UUID answersRequestId;
+
+    private Instant answersRequestedAt;
+
     /** A short code, never content. */
     private String error;
 
     private Instant requestedAt;
     private Instant completedAt;
+
+    public void endAnswersRequest() {
+        answersRequestId = null;
+        answersRequestedAt = null;
+    }
 }

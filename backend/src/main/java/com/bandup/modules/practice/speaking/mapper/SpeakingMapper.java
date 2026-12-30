@@ -1,15 +1,20 @@
 package com.bandup.modules.practice.speaking.mapper;
 
 import com.bandup.infrastructure.storage.ObjectStorage;
+import com.bandup.modules.practice.scoring.enumType.GradingStatus;
 import com.bandup.modules.practice.speaking.dto.request.RoomAnswerRequest;
 import com.bandup.modules.practice.speaking.dto.response.ExaminerResponse;
 import com.bandup.modules.practice.speaking.dto.response.ExaminerUploadResponse;
 import com.bandup.modules.practice.speaking.dto.response.SpeakingSessionResponse;
 import com.bandup.modules.practice.speaking.dto.response.SpeakingSummaryResponse;
+import com.bandup.modules.practice.speaking.dto.response.SpeakingTriesResponse;
+import com.bandup.modules.practice.speaking.dto.response.SpeakingTryUploadResponse;
+import com.bandup.modules.practice.speaking.entity.AnswerFeedback;
 import com.bandup.modules.practice.speaking.entity.Examiner;
 import com.bandup.modules.practice.speaking.entity.SpeakingAnswer;
 import com.bandup.modules.practice.speaking.entity.SpeakingGrading;
 import com.bandup.modules.practice.speaking.entity.SpeakingSession;
+import com.bandup.modules.practice.speaking.entity.SpeakingTry;
 import com.bandup.modules.practice.speaking.entity.SpokenPhrase;
 import com.bandup.modules.practice.speaking.policy.SpeechMeasurePolicy;
 
@@ -41,7 +46,25 @@ public interface SpeakingMapper {
             SpeechMeasurePolicy.Measures measures,
             SpeakingSessionResponse.Grading grading);
 
-    SpeakingSessionResponse.Answer toResponse(SpeakingAnswer answer, String recordingUrl);
+    @Mapping(target = "turn", source = "answer.turn")
+    @Mapping(target = "seconds", source = "answer.seconds")
+    SpeakingSessionResponse.Answer toResponse(
+            SpeakingAnswer answer,
+            String recordingUrl,
+            int answerSeconds,
+            SpeechMeasurePolicy.Measures measures,
+            AnswerFeedback feedback);
+
+    @Mapping(
+            target = "better",
+            expression = "java(feedback.better().isBlank() ? null : feedback.better())")
+    SpeakingSessionResponse.AnswerFeedback toResponse(AnswerFeedback feedback);
+
+    @Mapping(target = "turn", source = "item.answer.turn")
+    SpeakingTriesResponse.Try toResponse(
+            SpeakingTry item, SpeechMeasurePolicy.Measures measures, String recordingUrl);
+
+    SpeakingTryUploadResponse toTryUpload(ObjectStorage.Upload upload);
 
     /** Null is not silence: nobody could tell. */
     default List<SpeakingSessionResponse.Phrase> toPhrases(List<SpokenPhrase> phrases) {
@@ -52,7 +75,12 @@ public interface SpeakingMapper {
 
     @Mapping(target = "score", source = "grading.overallScore")
     @Mapping(target = "criteria", source = "grading.criteria")
-    SpeakingSessionResponse.Grading toResponse(SpeakingGrading grading, BigDecimal maxScore);
+    @Mapping(target = "answers", source = "feedbackStatus")
+    SpeakingSessionResponse.Grading toResponse(
+            SpeakingGrading grading,
+            BigDecimal maxScore,
+            GradingStatus feedbackStatus,
+            boolean readAloud);
 
     @Mapping(target = "id", source = "session.id")
     @Mapping(target = "status", source = "session.status")

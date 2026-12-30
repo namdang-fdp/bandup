@@ -1,12 +1,20 @@
 from collections.abc import Mapping
-from typing import Annotated, Literal
+from typing import Annotated, Literal, Self
 
-from pydantic import AfterValidator, BaseModel, ConfigDict, Field, SecretStr
+from pydantic import AfterValidator, BaseModel, ConfigDict, Field, SecretStr, model_validator
 
 ORIGIN = r"^https?://[A-Za-z0-9.-]+(:[0-9]+)?$"
 # {side} stands for the backend that serves now, see platform.deployment.
 BACKEND = r"^https?://[A-Za-z0-9.-]*(\{side\})?[A-Za-z0-9.-]+(:[0-9]+)?$"
-OPTIONAL = ("AI_MEDIA_ORIGIN", "AI_BACKEND_URL", "AI_APP_ORIGIN", "AI_SIDE")
+AWS_REGION = r"^[a-z]{2}(-[a-z]+)+-[0-9]$"
+OPTIONAL = (
+    "AI_MEDIA_ORIGIN",
+    "AI_BACKEND_URL",
+    "AI_APP_ORIGIN",
+    "AI_SIDE",
+    "AWS_POLLY_REGION",
+    "AWS_POLLY_VOICE",
+)
 
 
 def _bare(origin: str | None) -> str | None:
@@ -27,9 +35,7 @@ class RealSettings(BaseModel):
     # The paid key (S0), for learners when the free one is taken or used up.
     speech_region_s0: Annotated[str, Field(alias="AZURE_SPEECH_REGION_S0", pattern=r"^[a-z0-9]+$")]
     speech_key_s0: Annotated[SecretStr, Field(alias="AZURE_SPEECH_KEY_S0", min_length=1)]
-    transcribe_region: Annotated[
-        str, Field(alias="AWS_TRANSCRIBE_REGION", pattern=r"^[a-z]{2}(-[a-z]+)+-[0-9]$")
-    ]
+    transcribe_region: Annotated[str, Field(alias="AWS_TRANSCRIBE_REGION", pattern=AWS_REGION)]
     aws_key_id: Annotated[SecretStr, Field(alias="AWS_ACCESS_KEY_ID", min_length=1)]
     aws_secret: Annotated[SecretStr, Field(alias="AWS_SECRET_ACCESS_KEY", min_length=1)]
     groq_key: Annotated[SecretStr, Field(alias="GROQ_API_KEY", min_length=1)]
@@ -58,10 +64,23 @@ class Settings(BaseModel):
     ] = None
     # During a release two of this service run. Browsers name the one that has their room.
     side: Annotated[Literal["a", "b"] | None, Field(alias="AI_SIDE")] = None
+    # Where Amazon Polly reads aloud, and as whom. Without both nothing is read aloud. The fake
+    # needs them too, so that a machine without them looks like production before it is turned on.
+    polly_region: Annotated[str | None, Field(alias="AWS_POLLY_REGION", pattern=AWS_REGION)] = None
+    # Only a voice that has the neural engine in that region works.
+    polly_voice: Annotated[
+        str | None, Field(alias="AWS_POLLY_VOICE", pattern=r"^[A-Z][A-Za-z]{1,30}$")
+    ] = None
     # Open at once, about 15 MB of memory each. Spring lets as many in: give both the same number.
     speaking_rooms: Annotated[int, Field(alias="SPEAKING_ROOMS", ge=1, le=50)] = 5
     # Set exactly when the provider is real.
     real: RealSettings | None = None
+
+    @model_validator(mode="after")
+    def _reads_somewhere_as_somebody(self) -> Self:
+        if (self.polly_region is None) != (self.polly_voice is None):
+            raise ValueError("AWS_POLLY_REGION and AWS_POLLY_VOICE belong together")
+        return self
 
     @classmethod
     def from_env(cls, env: Mapping[str, str]) -> Settings:

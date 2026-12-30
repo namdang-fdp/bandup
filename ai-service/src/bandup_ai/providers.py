@@ -16,6 +16,9 @@ from bandup_ai.content import Picture
 
 Effort = Literal["low", "medium", "high"]
 
+# The code of a refusal because of what the text says.
+CONTENT_FILTER = "CONTENT_FILTER"
+
 
 @dataclass(frozen=True)
 class LlmRequest:
@@ -159,7 +162,13 @@ class Transcriber(Protocol):
         ...
 
 
-class SpeechProvider(Transcriber, Protocol):
+class Reader(Protocol):
+    """All it takes to read a text aloud. One call, no retries."""
+
+    async def synthesize(self, speech: SpeechText) -> bytes: ...
+
+
+class SpeechProvider(Transcriber, Reader, Protocol):
     """Everything a learner needs. One call each, no retries."""
 
     def listen(self, heard: Callable[[str], None]) -> AbstractAsyncContextManager[Listening]:
@@ -171,8 +180,6 @@ class SpeechProvider(Transcriber, Protocol):
     ) -> Assessment | None:
         """Compares a short recording with the text. None means that nobody spoke."""
         ...
-
-    async def synthesize(self, speech: SpeechText) -> bytes: ...
 
     async def voices(self) -> tuple[Voice, ...]:
         """Every standard voice for English."""

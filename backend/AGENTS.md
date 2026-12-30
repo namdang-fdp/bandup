@@ -30,7 +30,7 @@ A release starts the next backend while this one serves (BAND-133, [ADR-009](../
 
 ## Architecture tests
 
-Run ApplicationModules.of(...).verify() and assert discovery of all twelve modules. Give each ArchUnit rule a because(...) clause.
+Run ApplicationModules.of(...).verify() and assert discovery of all thirteen modules. Give each ArchUnit rule a because(...) clause.
 
 1. Cross-module imports target only api.. or direct event records, never event.listener.
 2. Controllers call services only and never accept or return entities.

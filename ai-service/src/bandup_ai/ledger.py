@@ -425,15 +425,15 @@ class Ledger:
             )
 
     @_bounded
-    async def purge_results(self, before: datetime) -> int:
+    async def purge_results(self, before: datetime, feature: str | None = None) -> int:
+        """Drops results that are older, of one feature or of all."""
+        old = [Operation.result.is_not(None), Operation.finished_at < before]
+        if feature is not None:
+            old.append(Operation.feature == feature)
         async with self._session.begin() as db:
             done = cast(
                 CursorResult[Any],
-                await db.execute(
-                    update(Operation)
-                    .where(Operation.result.is_not(None), Operation.finished_at < before)
-                    .values(result=None)
-                ),
+                await db.execute(update(Operation).where(*old).values(result=None)),
             )
             return done.rowcount
 

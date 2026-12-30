@@ -35,7 +35,7 @@ class ModuleMigrationsTest {
                         jdbc.queryForObject(
                                 "SELECT count(*) FROM information_schema.tables WHERE table_name = 'flyway_schema_history'",
                                 Integer.class))
-                .isEqualTo(13); // twelve modules and platform
+                .isEqualTo(14); // thirteen modules and platform
     }
 
     @Test

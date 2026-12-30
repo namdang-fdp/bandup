@@ -1,10 +1,13 @@
 package com.bandup.modules.practice.event.listener;
 
 import com.bandup.modules.practice.event.ExaminerUploadedEvent;
+import com.bandup.modules.practice.event.SpeakingAnswersRequestedEvent;
 import com.bandup.modules.practice.event.SpeakingFinishedEvent;
 import com.bandup.modules.practice.event.SpeakingGradingRequestedEvent;
+import com.bandup.modules.practice.event.SpeakingTryRequestedEvent;
 import com.bandup.modules.practice.mockexam.service.ExamSpeakingService;
 import com.bandup.modules.practice.speaking.service.ExaminerService;
+import com.bandup.modules.practice.speaking.service.SpeakingAnswerService;
 import com.bandup.modules.practice.speaking.service.SpeakingGradingService;
 
 import lombok.AccessLevel;
@@ -20,12 +23,23 @@ import org.springframework.stereotype.Component;
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class SpeakingListener {
     SpeakingGradingService gradings;
+    SpeakingAnswerService answers;
     ExaminerService examiners;
     ExamSpeakingService exams;
 
     @ApplicationModuleListener
     void on(SpeakingGradingRequestedEvent event) {
         gradings.enqueue(event.gradingId());
+    }
+
+    @ApplicationModuleListener
+    void on(SpeakingAnswersRequestedEvent event) {
+        gradings.enqueueAnswers(event.gradingId(), event.requestId());
+    }
+
+    @ApplicationModuleListener
+    void on(SpeakingTryRequestedEvent event) {
+        answers.enqueue(event.tryId());
     }
 
     @ApplicationModuleListener

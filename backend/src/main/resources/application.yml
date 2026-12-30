@@ -77,6 +77,7 @@ bandup:
       ai-budget-usd: ${AI_MONTHLY_ALERT_USD:10}
       ai-day-usd: 2 # For all test imports and generations together, one day in Vietnam.
       ai-day-packages-usd: 1 # The part of it that solving packages again may take.
+      tom-day-usd: 1 # For Tom in the alley, everybody together, one day in Vietnam.
       free-writing-day: 20 # For all free users together, so extra accounts cannot raise the bill.
       free-speaking-day: 30
       free-import-day: 3
@@ -117,6 +118,8 @@ bandup:
     grace: PT30S
     recheck: PT60S
   speaking:
+    answers:
+      read-aloud: ${SPEAKING_READ_ALOUD:false} # Needs AWS_POLLY_REGION and AWS_POLLY_VOICE.
     queue:
       rooms: ${SPEAKING_ROOMS:5} # ai-service opens as many and has to be given the same number.
       tick: PT1S

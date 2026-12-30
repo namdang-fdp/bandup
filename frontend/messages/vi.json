@@ -349,6 +349,11 @@
         "IDEA_SOLD_OUT": "Hôm nay BandUp đã hết lượt nhận xét cho mọi người. Bài của bạn vẫn còn, mai nộp nhé.",
         "SPEECH_OFF": "Tính năng chấm nói đang tạm tắt. Bạn vẫn thu và nghe lại được.",
         "SPEECH_BUSY": "Máy chấm đang bận. Đợi vài giây rồi thử lại nhé.",
+        "TOM_OFF": "Tom đang nghỉ, chưa trò chuyện được.",
+        "TOM_AI_OFF": "Tom chưa trò chuyện được lúc này. Bạn thử lại sau nhé.",
+        "TOM_VISIT_USED": "Hôm nay bạn trò chuyện với Tom đủ rồi. Mai Tom lại ghé.",
+        "TOM_DAY_SPENT": "Hôm nay Tom đã trò chuyện với đủ người. Mai Tom lại ghé.",
+        "TOM_BUSY": "Tom chưa kịp trả lời. Bạn nói lại nhé.",
         "LESSON_PUBLISHED": "Bài đang đăng. Gỡ bài xuống trước khi sửa.",
         "LESSON_INCOMPLETE": "Bài cần có lời trước khi đăng.",
         "LESSON_DRAFTING": "Máy đang viết nháp lời. Đợi xong rồi thử lại.",
@@ -439,6 +444,8 @@
         "SESSION_OVER": "Buổi nói này đã kết thúc.",
         "NOTHING_TO_GRADE": "Buổi nói này không có gì cần chấm lại.",
         "WRONG_SIDE": "Phòng đang ở nơi khác. Hãy vào lại.",
+        "NOT_GRADED": "Buổi nói này chưa có điểm.",
+        "NO_TRIES_LEFT": "Bạn đã nói lại câu này đủ số lần.",
         "TICKET_INVALID": "Vé vào phòng đã hết hạn. Hãy vào lại.",
         "EXAMINER_NOT_READY": "Giám khảo này chưa sẵn sàng. Hãy chọn người khác.",
         "EXAMINER_LIMIT": "Bạn đã có đủ 5 giám khảo. Xoá bớt một người rồi thử lại.",
@@ -1084,6 +1091,7 @@
                 "vocabulary": "Bộ thẻ từ vựng",
                 "content": "Đề và bài học",
                 "intake": "Lô nội dung",
+                "town": "Lượt trò chuyện với Tom",
                 "monitor": "Lượt mở trang",
                 "control": "Tính năng mở riêng",
                 "billing": "Gói và đơn mua",
@@ -2977,6 +2985,7 @@
             "pdf": "Tải PDF",
             "estimateText": "AI chấm từng tiêu chí rồi lấy trung bình cộng. Riêng phát âm tính từ số đo của Azure. Đây không phải điểm thi chính thức.",
             "tab": {
+                "answers": "Từng câu",
                 "fix": "Cần sửa",
                 "listen": "Nghe lại",
                 "phrases": "Cụm từ nên học"
@@ -2988,7 +2997,42 @@
             "deckTitle": "Luyện nói: {topic}",
             "saveOne": "Lưu “{phrase}” vào bộ thẻ",
             "saveAll": "Lưu {count} cụm vào bộ thẻ",
-            "alley": "Về hẻm"
+            "alley": "Về hẻm",
+            "keptDays": "Bản ghi tự xoá sau 30 ngày.",
+            "answers": {
+                "first": "Nên xem trước",
+                "reasons": "Vì sao ở mức này",
+                "next": "Để lên mức cao hơn",
+                "start": "Cách bắt đầu",
+                "better": "Nói hay hơn",
+                "play": "Nghe câu nói hay hơn",
+                "stop": "Dừng",
+                "loading": "Đang tải tiếng",
+                "working": "Đang viết nhận xét từng câu",
+                "missing": "Thiếu nhận xét ở vài câu",
+                "ask": "Lấy nhận xét",
+                "again": "Nói lại câu này",
+                "left": "Còn {count} lần",
+                "used": "Đã nói lại đủ {count} lần",
+                "closed": "Tạm thời chưa nói lại được",
+                "asking": "Đang mở micro",
+                "stopTalking": "Nói xong",
+                "cancel": "Bỏ",
+                "timeLeft": "Thời gian còn lại",
+                "sending": "Đang gửi",
+                "listening": "Đang nghe câu mới của bạn",
+                "quiet": "Chưa nghe thấy bạn nói. Bạn không mất lần nào.",
+                "failed": "Chưa nghe được lần này. Bạn không mất lần nào.",
+                "resend": "Gửi lại",
+                "micLost": "Micro vừa bị ngắt nên chưa gửi gì. Cắm lại rồi nói lại nhé.",
+                "before": "Lần đầu",
+                "after": "Lần mới",
+                "try": "Lần {number}",
+                "measure": "So sánh",
+                "weak": "từ chưa rõ",
+                "improved": "Tốt hơn",
+                "lacks": "Còn thiếu"
+            }
         },
         "examiners": {
             "title": "Giám khảo",
@@ -3123,7 +3167,7 @@
                             "Cho bạn biết âm nào cần luyện"
                         ],
                         [
-                            "Khi bạn vào phòng nói: bản ghi giọng từng câu trả lời, chữ máy nghe được, độ rõ của từng từ, điểm và nhận xét",
+                            "Khi bạn vào phòng nói hoặc nói lại một câu: bản ghi giọng từng câu trả lời, chữ máy nghe được, độ rõ của từng từ, điểm và nhận xét",
                             "Chấm điểm, cho bạn nghe lại và biết cần sửa gì. Bản ghi tự xoá sau 30 ngày, và bạn xoá được bất cứ lúc nào"
                         ],
                         [
@@ -3306,7 +3350,7 @@
                     "rows": [
                         [
                             "Cloudflare",
-                            "Mọi lượt truy cập đi qua Cloudflare, nên họ xử lý được địa chỉ IP và nội dung trao đổi. Bản sao lưu đã mã hoá cũng lưu ở Cloudflare. Lời của đề và bài nghe đã đăng được gửi tới AI của Cloudflare để dịch. Khi bạn gọi nhóm, tiếng, hình và màn hình bạn chia sẻ đi qua Cloudflare Realtime tới người trong phòng. Khi bạn bật mic trong hẻm chung, giọng bạn cũng đi qua đó tới người đứng gần. Chúng tôi không gửi tên, email hay mã tài khoản của bạn, và không nhờ họ ghi lại"
+                            "Mọi lượt truy cập đi qua Cloudflare, nên họ xử lý được địa chỉ IP và nội dung trao đổi. Bản sao lưu đã mã hoá cũng lưu ở Cloudflare. Lời của đề và bài nghe đã đăng được gửi tới AI của Cloudflare để dịch. Khi Groq không trả lời được câu bạn nói với Tom: chữ của câu đó. Khi bạn gọi nhóm, tiếng, hình và màn hình bạn chia sẻ đi qua Cloudflare Realtime tới người trong phòng. Khi bạn bật mic trong hẻm chung, giọng bạn cũng đi qua đó tới người đứng gần. Chúng tôi không gửi tên, email hay mã tài khoản của bạn, và không nhờ họ ghi lại"
                         ],
                         [
                             "Resend",
@@ -3318,15 +3362,15 @@
                         ],
                         [
                             "Microsoft Azure",
-                            "Khi bạn nhờ AI chấm hay góp ý: đề bài và phần bạn viết. Khi bạn luyện nói theo: câu mẫu và bản ghi giọng bạn. Khi người duyệt sinh đề bằng AI: chủ đề họ gõ và chữ của đề mẫu đã đăng. Khi người duyệt cho AI giải lại đề đang chờ duyệt trong một lô: chữ của đề, không kèm đáp án. Khi bạn nhờ BandUp đọc đề: chữ của đề và đáp án, cùng ảnh của những trang chỉ có hình. Khi bạn vào phòng nói: giọng bạn trong lượt trả lời, câu hỏi và lời bạn đã nói. Chúng tôi không gửi kèm tên, email hay mã tài khoản"
+                            "Khi bạn nhờ AI chấm hay góp ý: đề bài và phần bạn viết. Khi bạn luyện nói theo: câu mẫu và bản ghi giọng bạn. Khi người duyệt sinh đề bằng AI: chủ đề họ gõ và chữ của đề mẫu đã đăng. Khi người duyệt cho AI giải lại đề đang chờ duyệt trong một lô: chữ của đề, không kèm đáp án. Khi bạn nhờ BandUp đọc đề: chữ của đề và đáp án, cùng ảnh của những trang chỉ có hình. Khi bạn vào phòng nói hoặc nói lại một câu: giọng bạn trong lượt trả lời, câu hỏi và lời bạn đã nói. Khi Groq và Cloudflare không trả lời được câu bạn nói với Tom: chữ của câu đó. Chúng tôi không gửi kèm tên, email hay mã tài khoản"
                         ],
                         [
                             "Amazon Web Services (Mumbai, Ấn Độ)",
-                            "Khi người soạn nhờ chép lời hoặc đăng bài nghe: file âm thanh của bài. Bản ghi khi bạn luyện nói không gửi tới đây"
+                            "Khi người soạn nhờ chép lời hoặc đăng bài nghe: file âm thanh của bài. Khi bạn nói với Tom trong hẻm cà phê: câu bạn nói, để chuyển thành chữ. Khi bạn bấm nghe câu nói hay hơn: chữ của câu đó, do AI viết từ ý của bạn. Bản ghi khi bạn luyện nói không gửi tới đây"
                         ],
                         [
                             "Groq",
-                            "Khi Amazon Web Services không nghe được file âm thanh của bài nghe: chính file đó. Bản ghi khi bạn luyện nói không gửi tới đây"
+                            "Khi Amazon Web Services không nghe được file âm thanh của bài nghe: chính file đó. Khi bạn trò chuyện với Tom: chữ của câu bạn nói hoặc gõ để Tom trả lời, và giọng bạn nếu Amazon Web Services không nghe được. Bản ghi khi bạn luyện nói không gửi tới đây"
                         ],
                         [
                             "Avaturn (avaturn.me)",
@@ -3361,6 +3405,7 @@
                     "Thông báo trong web: 90 ngày.",
                     "Tin nhắn trong phòng học: 90 ngày. Tin bạn xoá biến khỏi phòng ngay.",
                     "Trong hẻm chung: tin nhắn và lượt vào hẻm giữ 7 ngày. Vị trí và cử chỉ không lưu, giọng nói không ghi âm.",
+                    "Trò chuyện với Tom: BandUp không giữ giọng của bạn. Chữ của câu bạn nói xoá sau khoảng một giờ. Số câu của mỗi ngày giữ đến khi bạn xoá tài khoản.",
                     "Lịch học một lần: 7 ngày sau buổi học. Điểm bạn chia sẻ: 30 ngày, hoặc tới khi bạn gỡ.",
                     "Thời điểm vào và rời cuộc gọi, số phút hình: 30 ngày. Không có bản ghi cuộc gọi nào.",
                     "Báo cáo về phòng học: 90 ngày sau khi được xử lý thì xoá người gửi, ghi chú và nội dung tin nhắn.",
@@ -3368,7 +3413,7 @@
                     "Bản chia sẻ của bộ thẻ và lịch sử duyệt: đến khi bạn xoá bộ thẻ. Bản người khác đã chép về là của họ. Báo lỗi bộ thẻ bạn gửi: 90 ngày sau khi được xử lý thì xoá tài khoản đã gửi.",
                     "Hồ sơ mua gói: giữ để đối soát và giải quyết hoàn tiền, kể cả sau khi tài khoản bị xoá.",
                     "Điểm và nhận xét của AI: giữ cùng bài làm của bạn. Bản tạm ở phần xử lý AI của BandUp được xoá sau 7 ngày. Sau đó phần này chỉ còn ghi tài khoản nào dùng tính năng nào, lúc nào, tốn bao nhiêu, không có nội dung bài.",
-                    "Bản ghi buổi nói: 30 ngày, hoặc đến khi bạn xoá. Chữ, điểm và nhận xét của buổi nói: giữ như bài làm của bạn.",
+                    "Bản ghi buổi nói và những câu bạn nói lại: 30 ngày, hoặc đến khi bạn xoá. Chữ, điểm và nhận xét của buổi nói: giữ như bài làm của bạn.",
                     "File đề bạn nhờ BandUp đọc: 30 ngày, hoặc đến khi bạn xoá bản nháp. Chữ lấy ra: đến khi đề được đăng hoặc bị xoá. Lần đọc hỏng thì cả hai giữ 7 ngày, hoặc đến khi bạn chọn đề khác. Bản tạm ở phần xử lý AI cũng xoá sau 7 ngày.",
                     "Lô gửi bằng token: nội dung gốc xoá sau 30 ngày. Tên lô, nguồn, kết quả từng mục và các quyết định được giữ tới khi bạn yêu cầu xoá. Đề, bộ thẻ và bài viết tạo ra từ lô được giữ như những gì bạn tự soạn. File đã tải lên mà không dùng thì xoá sau 1 ngày.",
                     "Một lần đăng nhập có hiệu lực 30 ngày và được gia hạn khi bạn dùng tiếp.",
@@ -5977,6 +6022,7 @@
                 "TEST_IMPORT": "Đọc đề từ file",
                 "TEST_GENERATION": "Tạo đề bằng AI",
                 "TRANSCRIPT_DRAFT": "Chép lời bài nghe",
+                "TOM": "Trò chuyện với Tom",
                 "MOCK_EXAM": "Thi thử",
                 "SIGN_UP": "Nhận đăng ký"
             },
@@ -5992,6 +6038,7 @@
                 "TEST_IMPORT": "Người dùng gửi file, BandUp chép thành đề nháp.",
                 "TEST_GENERATION": "Dành cho người duyệt nội dung.",
                 "TRANSCRIPT_DRAFT": "Chép lời audio khi soạn bài nghe.",
+                "TOM": "Tom trong hẻm cà phê trả lời bằng AI. Mỗi người một lượt mỗi ngày.",
                 "MOCK_EXAM": "Thi trọn đề bốn kỹ năng. Tắt thì ai đang thi vẫn thi hết.",
                 "SIGN_UP": "Tắt thì không ai tạo được tài khoản mới. Người đã có tài khoản vẫn đăng nhập."
             }
@@ -6025,6 +6072,7 @@
                 "AI_CAP_USD": "Tự dừng khi tháng tới",
                 "AI_DAY_USD": "Tối đa mỗi ngày cho người dùng",
                 "AI_DAY_PACKAGES_USD": "Tối đa mỗi ngày cho giải đề nhập",
+                "TOM_DAY_USD": "Tối đa mỗi ngày cho Tom",
                 "FREE_WRITING_DAY": "Chấm viết",
                 "FREE_SPEAKING_DAY": "Phòng nói",
                 "FREE_IMPORT_DAY": "Đọc đề từ file",
@@ -6047,6 +6095,7 @@
                 "AI_CAP_USD": "USD",
                 "AI_DAY_USD": "USD",
                 "AI_DAY_PACKAGES_USD": "USD",
+                "TOM_DAY_USD": "USD",
                 "FREE_WRITING_DAY": "lượt",
                 "FREE_SPEAKING_DAY": "lượt",
                 "FREE_IMPORT_DAY": "lượt",

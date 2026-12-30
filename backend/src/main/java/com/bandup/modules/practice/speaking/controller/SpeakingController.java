@@ -121,7 +121,7 @@ public class SpeakingController {
     @Operation(
             summary = "Read a session",
             description =
-                    "What was asked and said, with the scores once the grading has SUCCEEDED. Read it again while the session is LIVE or the grading QUEUED.")
+                    "What was asked and said, with the scores once the grading has SUCCEEDED. Read it again while the session is LIVE, or the grading or its answers QUEUED.")
     @ApiResponses({
         @io.swagger.v3.oas.annotations.responses.ApiResponse(
                 responseCode = "200",
@@ -235,7 +235,7 @@ public class SpeakingController {
     @Operation(
             summary = "Grade a session again",
             description =
-                    "Only after the grading FAILED, and free. Otherwise it answers with the session as it is. Needs Origin and X-XSRF-TOKEN.")
+                    "Only after the grading or its answers FAILED, and free. The score of a graded session stays. Otherwise it answers with the session as it is. Needs Origin and X-XSRF-TOKEN.")
     @ApiResponses({
         @io.swagger.v3.oas.annotations.responses.ApiResponse(
                 responseCode = "200",
@@ -267,7 +267,7 @@ public class SpeakingController {
     @Operation(
             summary = "Delete the recordings of a session",
             description =
-                    "The words and the scores stay. Recordings are deleted after 30 days in any case. Needs Origin and X-XSRF-TOKEN.")
+                    "Those of questions said again too. The words and the scores stay. Recordings are deleted after 30 days in any case. Needs Origin and X-XSRF-TOKEN.")
     @ApiResponses({
         @io.swagger.v3.oas.annotations.responses.ApiResponse(
                 responseCode = "204",

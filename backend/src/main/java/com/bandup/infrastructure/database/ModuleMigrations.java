@@ -27,7 +27,8 @@ public final class ModuleMigrations {
                     "engagement",
                     "room",
                     "community",
-                    "monitor");
+                    "monitor",
+                    "town");
 
     /** Framework tables (Modulith event publications, JobRunr), kept apart from the modules. */
     public static final String PLATFORM_SCHEMA = "platform";

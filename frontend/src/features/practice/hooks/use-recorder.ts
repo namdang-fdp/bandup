@@ -17,7 +17,7 @@ export type Recording = {
     /** False when only silence was recorded, so there is nothing to score. */
     voice: boolean;
 };
-export type MicProblem = 'denied' | 'missing' | 'failed';
+export type MicProblem = 'denied' | 'missing' | 'failed' | 'lost';
 
 const problems: Record<string, MicProblem> = {
     NotAllowedError: 'denied',
@@ -26,8 +26,24 @@ const problems: Record<string, MicProblem> = {
 /** People press the button on their last sound. */
 const tail = 200;
 
+type Options = {
+    /** The longest recording. */
+    seconds?: number;
+    /**
+     * An answer and not one sentence: thinking in silence does not end it, and one that was cut off
+     * because the microphone went away is not handed over.
+     */
+    answer?: boolean;
+    /** The microphone to prefer. Without it the one of the system. */
+    device?: string | null;
+};
+
 /** Records one sentence. Stops by itself when it gets quiet, and after 20 seconds. */
-export function useRecorder() {
+export function useRecorder({
+    seconds = maxSeconds,
+    answer = false,
+    device,
+}: Options = {}) {
     const [phase, setPhase] = useState<'idle' | 'asking' | 'recording'>('idle');
     const [levels, setLevels] = useState<number[]>([]);
     const [problem, setProblem] = useState<MicProblem>();
@@ -64,7 +80,10 @@ export function useRecorder() {
             context = new AudioContext();
             const { sampleRate } = context;
             stream = await navigator.mediaDevices.getUserMedia({
-                audio: { channelCount: 1 },
+                audio: {
+                    channelCount: 1,
+                    ...(device && { deviceId: { ideal: device } }),
+                },
             });
             // The learner may have left while the browser was asking.
             if (!live) return release();
@@ -92,6 +111,7 @@ export function useRecorder() {
                     const samples = trim(
                         await toSpeechRate(all, sampleRate),
                         speechRate,
+                        seconds,
                     );
                     if (left) return;
                     const wav = toWav(samples);
@@ -115,14 +135,20 @@ export function useRecorder() {
                 pieces.push(data);
                 heard.push(...levelsOf(data, sampleRate));
                 setLevels([...heard]);
-                if (isOver(heard)) void done();
+                if (!answer && isOver(heard)) void done();
             };
             context.createMediaStreamSource(stream).connect(node);
             // It stays silent, but a browser may skip what leads nowhere.
             node.connect(context.destination);
             // A microphone that is unplugged or taken away.
-            stream.getTracks()[0].onended = () => void done();
-            timers.push(setTimeout(done, maxSeconds * 1000));
+            stream.getTracks()[0].onended = () => {
+                if (!answer) return void done();
+                if (!live) return;
+                release();
+                setPhase('idle');
+                setProblem('lost');
+            };
+            timers.push(setTimeout(done, seconds * 1000));
             setPhase('recording');
         } catch (error) {
             if (!live) return;
