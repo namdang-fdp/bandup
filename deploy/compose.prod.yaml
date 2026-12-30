@@ -74,6 +74,8 @@ services:
       AI_ALERT_WEBHOOK_URL: "${AI_ALERT_WEBHOOK_URL:?Required}"
       # Speaking rooms at once. Must be the number that bandup-ai gets below.
       SPEAKING_ROOMS: "5"
+      # Better speaking answers can be heard. README.md says what comes before "true".
+      SPEAKING_READ_ALOUD: "false"
       # Study rooms, and calls inside them. README.md says how to turn them off.
       ROOM_ENABLED: "true"
       ROOM_VIDEO_ENABLED: "true"

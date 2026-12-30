@@ -24,6 +24,8 @@ public interface SpeakingGradingRepository extends JpaRepository<SpeakingGrading
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     Optional<SpeakingGrading> findLockedById(UUID id);
 
+    List<SpeakingGrading> findByAnswersRequestedAtBefore(Instant before);
+
     @Query(
             "SELECT g.id FROM SpeakingGrading g WHERE g.status = :status AND g.requestedAt < :before")
     List<UUID> findIdsRequestedBefore(GradingStatus status, Instant before);

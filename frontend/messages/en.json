@@ -443,6 +443,8 @@
         "SPEAKING_RUNNING": "You have a speaking session that is not finished.",
         "SESSION_OVER": "This speaking session is over.",
         "NOTHING_TO_GRADE": "This session has nothing to score again.",
+        "NOT_GRADED": "This session has no score yet.",
+        "NO_TRIES_LEFT": "You have used every try for this question.",
         "TICKET_INVALID": "The ticket for the room has expired. Please enter again.",
         "EXAMINER_NOT_READY": "This examiner is not ready. Please choose another one.",
         "EXAMINER_LIMIT": "You have 5 examiners already. Delete one and try again.",
@@ -2982,6 +2984,7 @@
             "pdf": "Save as PDF",
             "estimateText": "AI scores each criterion, and this is the mean. Pronunciation comes from measurements of Azure. It is not an official score.",
             "tab": {
+                "answers": "Answers",
                 "fix": "To improve",
                 "listen": "Listen again",
                 "phrases": "Phrases to learn"
@@ -2993,7 +2996,42 @@
             "deckTitle": "Speaking: {topic}",
             "saveOne": "Save “{phrase}” to a deck",
             "saveAll": "Save {count, plural, one {# phrase} other {# phrases}} to a deck",
-            "alley": "Back to the alley"
+            "alley": "Back to the alley",
+            "keptDays": "Recordings are deleted after 30 days.",
+            "answers": {
+                "first": "Start here",
+                "reasons": "Why this level",
+                "next": "To reach the next level",
+                "start": "How to begin",
+                "better": "A better answer",
+                "play": "Hear the better answer",
+                "stop": "Stop",
+                "loading": "Loading the sound",
+                "working": "Writing feedback on each answer",
+                "missing": "Some answers have no feedback yet",
+                "ask": "Get feedback",
+                "again": "Say it again",
+                "left": "{count, plural, one {# try left} other {# tries left}}",
+                "used": "All {count} tries used",
+                "closed": "Not available right now",
+                "asking": "Opening the microphone",
+                "stopTalking": "Done",
+                "cancel": "Cancel",
+                "timeLeft": "Time left",
+                "sending": "Sending",
+                "listening": "Listening to your new answer",
+                "quiet": "We did not hear you. It did not cost a try.",
+                "failed": "This one could not be heard. It did not cost a try.",
+                "resend": "Send again",
+                "micLost": "The microphone was unplugged, so nothing was sent. Plug it in and try again.",
+                "before": "First time",
+                "after": "New try",
+                "try": "Try {number}",
+                "measure": "Comparison",
+                "weak": "unclear words",
+                "improved": "Better now",
+                "lacks": "Still missing"
+            }
         },
         "examiners": {
             "title": "Examiners",
@@ -3128,7 +3166,7 @@
                             "To show you which sounds to practise"
                         ],
                         [
-                            "When you use the speaking room: a recording of each answer, the words we understood, how clear each word was, scores and feedback",
+                            "When you use the speaking room or say a question again: a recording of each answer, the words we understood, how clear each word was, scores and feedback",
                             "To score you, let you listen again and show what to improve. Recordings are deleted after 30 days, and you can delete them at any time"
                         ],
                         [
@@ -3323,11 +3361,11 @@
                         ],
                         [
                             "Microsoft Azure",
-                            "When you ask AI to grade or comment: the task and what you wrote. When you practise shadowing: the model sentence and the recording of your voice. When a reviewer generates a test with AI: the topic they typed and the text of published sample tests. When a reviewer lets AI solve tests of a package that wait for review: the text of the test, without its answers. When BandUp reads a test for you: the text of the test and its answers, and pictures of pages that are only pictures. When you use the speaking room: your voice while you answer, the questions and what you said. When Groq and Cloudflare cannot answer what you say to Tom: the text of it. We do not send your name, email or account number with them"
+                            "When you ask AI to grade or comment: the task and what you wrote. When you practise shadowing: the model sentence and the recording of your voice. When a reviewer generates a test with AI: the topic they typed and the text of published sample tests. When a reviewer lets AI solve tests of a package that wait for review: the text of the test, without its answers. When BandUp reads a test for you: the text of the test and its answers, and pictures of pages that are only pictures. When you use the speaking room or say a question again: your voice while you answer, the questions and what you said. When Groq and Cloudflare cannot answer what you say to Tom: the text of it. We do not send your name, email or account number with them"
                         ],
                         [
                             "Amazon Web Services (Mumbai, India)",
-                            "When an author asks for a transcript or publishes a listening: its audio. When you speak to Tom in the café alley: what you say, to turn it into text. Recordings of your speaking practice are never sent here"
+                            "When an author asks for a transcript or publishes a listening: its audio. When you speak to Tom in the café alley: what you say, to turn it into text. When you press to hear a better answer: the words of that answer, which AI wrote from your ideas. Recordings of your speaking practice are never sent here"
                         ],
                         [
                             "Groq",
@@ -3374,7 +3412,7 @@
                     "The shared copy of a deck and the history of its review: until you delete the deck. Copies other people made are theirs. Reports about decks: the account that sent one is removed 90 days after it is closed.",
                     "Purchase records: kept to check payments and settle refunds, also after the account is deleted.",
                     "Scores and comments from AI: kept with your attempt. The temporary copy in the part of BandUp that handles AI is deleted after 7 days. After that, this part only records which account used which feature, when and at what cost, not what you wrote.",
-                    "Recordings of speaking sessions: 30 days, or until you delete them. Their words, scores and comments: kept like your attempts.",
+                    "Recordings of speaking sessions and of questions you say again: 30 days, or until you delete them. Their words, scores and comments: kept like your attempts.",
                     "Test files BandUp reads for you: 30 days, or until you delete the draft. The text taken from them: until the test is published or deleted. After a failed reading both are kept for 7 days, or until you choose another test. The temporary copy in the part that handles AI is deleted after 7 days too.",
                     "Packages sent with a token: the original content is deleted after 30 days. The title, source, result of each item and the decisions stay until you ask us to delete them. Tests, decks and articles made from a package are kept like those you write yourself. Files that were uploaded but not used are deleted after 1 day.",
                     "A sign-in lasts 30 days and is extended while you keep using the site.",

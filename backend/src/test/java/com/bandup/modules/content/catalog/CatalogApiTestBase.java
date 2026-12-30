@@ -73,6 +73,7 @@ public abstract class CatalogApiTestBase {
         registry.add("STORAGE_BUCKET", () -> StorageStack.BUCKET);
         registry.add("STORAGE_ACCESS_KEY", () -> StorageStack.ACCESS_KEY);
         registry.add("STORAGE_SECRET_KEY", () -> StorageStack.SECRET_KEY);
+        registry.add("bandup.speaking.answers.read-aloud", () -> true);
         registry.add("bandup.ai.url", AI::url);
         registry.add("bandup.ai.service-key", () -> AiServer.KEY);
         registry.add("bandup.avatar.url", AVATARS::url);

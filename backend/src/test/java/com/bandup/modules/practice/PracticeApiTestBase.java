@@ -32,6 +32,7 @@ public abstract class PracticeApiTestBase extends CatalogApiTestBase {
                         "clip",
                         "score_result",
                         "ai_grading",
+                        "speaking_try",
                         "speaking_answer",
                         "speaking_queue",
                         "speaking_session",

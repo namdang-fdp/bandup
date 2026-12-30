@@ -19,7 +19,7 @@
 - Bảng "trỏ tới đúng một trong nhiều cha" dùng các cột FK nullable + `CHECK (num_nonnulls(...) = 1)` (`content.media_asset`, `practice.ai_grading`).
 - `room` và `community` theo cùng quy ước. `room` đã phát triển ở BAND-28, `community` có bạn bè từ BAND-94 và blog từ BAND-29.
 
-## Tổng quan: 13 module, 151 bảng
+## Tổng quan: 13 module, 152 bảng
 
 | Module | Số bảng | Bảng |
 |---|---|---|
@@ -28,7 +28,7 @@
 | intake | 4 | package, item, item_view, package_action |
 | billing | 11 | plan, plan_feature, subscription, payment_order, payment_webhook_event, feature_usage, feature_hold, free_ai_claim, free_ai_day, plan_notice, bonus_use |
 | content | 22 | test, question_print, section, question_group, question, media_asset, test_snapshot, test_snapshot_file, test_review, question_flag, import_job, import_file, generation_job, generation_try, generation_audio, running_ai_work, topic, topic_prompt, topic_idea, topic_expression, sentence_frame, lesson |
-| practice | 18 | attempt, attempt_section, section_marks, answer, mock_exam_run, score_result, ai_grading, speaking_session, speaking_answer, speaking_queue, speaking_queue_gate, examiner, voice_sample, clip, clip_sentence, sentence_practice, sentence_try, placement_paper |
+| practice | 19 | attempt, attempt_section, section_marks, answer, mock_exam_run, score_result, ai_grading, speaking_session, speaking_answer, speaking_try, speaking_queue, speaking_queue_gate, examiner, voice_sample, clip, clip_sentence, sentence_practice, sentence_try, placement_paper |
 | vocabulary | 12 | deck, deck_submission, deck_submission_card, deck_review, deck_flag, vocab_item, review_state, review_log, vocab_import, idea_question, idea_exercise, missing_term |
 | analytics | 7 | attempt_event, attempt_analysis, question_signal, user_baseline, skill_progress, question_stat, reported_score |
 | engagement | 14 | goal_setting, activity, daily_activity, xp_item, xp_total, badge, league_week, league_member, league_place, friend_pair, reminder, notification, notification_comment, push_device |
@@ -37,7 +37,7 @@
 | monitor | 6 | visit, user_day, day_total, route_hour, failure, alert |
 | town | 1 | visit |
 
-Không tính trong 151 bảng:
+Không tính trong 152 bảng:
 
 - Schema `auth` của Better Auth (`user`, `session`, `account`, `verification` + bảng plugin), do service auth quản lý.
 - Schema `ai_cost` của ai-service (BAND-16): `price`, `operation`, `attempt`, cùng bảng `migration_history`.
@@ -89,6 +89,7 @@ Không tính trong 151 bảng:
 - V2 của practice (BAND-22) thêm index `attempt.user_id` và cho phép `scaled_score`, `scale` trống: hai cột cùng có hoặc cùng trống. V3 thêm bảng `dictation_sentence`, V5 đã xoá.
 - V7 đến V10 của practice (BAND-76) thêm phòng nói. `speaking_session` giữ một buổi: đề, chế độ, giám khảo, lượt đã giữ, và mã băm của vé, không bao giờ giữ vé. Mỗi người có tối đa một buổi đang mở (index duy nhất). `speaking_answer` giữ từng câu trả lời: `phrases` trống là im lặng, null là máy không nhận ra. Bản ghi nằm ở MinIO, hết hạn sau 30 ngày. `ai_grading` dùng chung cho Viết và Nói, phân biệt bằng `kind`. `examiner` giữ gương mặt: chỉ `shared` mới hiện cho người khác. V10 thêm phòng của buổi nói, ảnh chân dung của giám khảo và `voice_sample`, câu mẫu của từng giọng: Azure đọc một lần, mọi người nghe chung file đó.
 - V14 của practice thêm hàng đợi phòng nói. `speaking_queue` có một dòng cho mỗi buổi đang chờ, đang được gọi, hoặc vừa vào mà ai-service chưa xác nhận phòng chạy (`entered_at`). Thứ tự là `rank_at`: lúc vào hàng trừ phút cộng sẵn của gói và vé nhanh. `speaking_queue_gate` chỉ có một dòng, ai đổi hàng thì khoá dòng đó **trước** mọi dòng `speaking_session`. Hai số `rooms` và thời gian nằm ở `bandup.speaking.queue`. [Thiết kế](../superpowers/specs/2026-12-29-speaking-queue-design.md).
+- V15 của practice (BAND-115) thêm nhận xét từng câu nói. `ai_grading.answers` giữ nhận xét, `weakest_turn` là câu nên xem trước; buổi chấm trước đó để trống và hiện như cũ. Xin lại nhận xét còn thiếu dùng `answers_request_id` trên đúng dòng đó, không đụng tới điểm. `speaking_answer.better_voice_key` là bản đọc câu nói hay hơn, chỉ có sau lần nghe đầu. `speaking_try` giữ mỗi lần nói lại một câu: một file tải lên chỉ thành một lần, và mỗi câu chỉ có một lần đang chờ. Lần `FAILED` không tính vào 3 lần. [Thiết kế](../superpowers/specs/2026-12-30-band-115-speaking-answers-design.md).
 - V8 của billing thêm lượt kiếm được bằng học: `bonus_use.source` ghi kiếm từ đâu, `granted_by` trống khi không ai tặng, và `UNIQUE (user_id, feature_code, source)` để tính lại không tặng hai lần. Bốn gói trả tiền có thêm `SPEAKING_FAST_PASS`.
 - V9 của billing tăng `AI_SPEAKING_TRIAL` của gói Free từ 1 lên 2 lượt. Học đủ mốc thì được thêm lượt nữa, cũng là `bonus_use` có `source`, và lượt này tính vào `free_ai_day` như lượt của gói. Lượt quản trị viên tặng thì không tính. V11 của engagement thêm loại thông báo `SPEAKING_EARNED`, không kèm cột nào. [Thiết kế](../superpowers/specs/2026-12-29-free-speaking-uses-design.md).
 - V6 của room thêm hẻm nhiều người: `room.kind` là `STUDY` hoặc `ALLEY`. Hẻm do server mở nên không có `host_id`, và không nằm trong danh sách hay số đếm nào của phòng học. `alley_gate` chỉ có một dòng, ai vào hoặc ra hẻm thì khoá dòng đó trước mọi dòng `room`, nên hẻm không bao giờ quá 12 người và không ai ở hai hẻm. Hẻm trống 10 phút thì đóng, lượt ở hẻm xoá sau 7 ngày. `alley_choice` ghi ai chỉ muốn hiện tên. Tin nhắn trong hẻm xoá sau 7 ngày, và ai vào hẻm chỉ đọc được tin từ lúc mình vào. `call_lock.locked_by` trống nghĩa là khoá tự động: 3 người khác nhau từng ở chung hẻm báo cáo cùng một người trong 24 giờ. Khoá này chỉ tắt mic và chat trong hẻm, và tự mở khi mọi báo cáo về người đó trong hẻm đã được xử lý. [Thiết kế](../superpowers/specs/2026-12-29-shared-alley-design.md).

@@ -65,7 +65,31 @@ public record SpeakingSessionResponse(
                             types = {"string", "null"},
                             description = "Signed; works for one hour. Null once it is deleted")
                     String recordingUrl,
-            @Schema(types = {"string", "null"}) Instant recordingExpiresAt) {}
+            @Schema(types = {"string", "null"}) Instant recordingExpiresAt,
+            @Schema(description = "How long an answer to this question may take") int answerSeconds,
+            @Schema(
+                            types = {"object", "null"},
+                            description = "Null when it could not be understood")
+                    Measures measures,
+            @Schema(
+                            types = {"object", "null"},
+                            description = "Null when there is none")
+                    AnswerFeedback feedback) {}
+
+    @Schema(name = "SpeakingAnswerFeedback", description = "Without a score of its own")
+    public record AnswerFeedback(
+            @Schema(description = "Why this level. Empty for silence") List<Reason> reasons,
+            @Schema(description = "What to do to reach the next level") List<String> next,
+            List<GradingResponse.Correction> corrections,
+            @Schema(
+                            types = {"string", "null"},
+                            description =
+                                    "The same ideas about one level better. Null when there was nothing to build on")
+                    String better) {}
+
+    @Schema(name = "SpeakingReason")
+    public record Reason(
+            @Schema(description = "An exact piece of the answer") String quote, String comment) {}
 
     @Schema(name = "SpokenPhrase")
     public record Phrase(String text, int offsetMs, int durationMs, List<Word> words) {}
@@ -100,7 +124,17 @@ public record SpeakingSessionResponse(
             @Schema(
                             types = {"object", "null"},
                             description = "Null until SUCCEEDED")
-                    GradingResponse.Feedback feedback) {}
+                    GradingResponse.Feedback feedback,
+            @Schema(
+                            types = {"string", "null"},
+                            description =
+                                    "The feedback on single answers. Null for sessions graded before there was any. FAILED means that some is missing and can be asked for again, for free")
+                    GradingStatus answers,
+            @Schema(
+                            types = {"integer", "null"},
+                            description = "The turn of the answer to look at first")
+                    Integer weakestTurn,
+            @Schema(description = "Better versions can be read aloud") boolean readAloud) {}
 
     @Schema(name = "SpeakingCriterionScore")
     public record Criterion(SpeakingCriterion code, BigDecimal score, String comment) {}

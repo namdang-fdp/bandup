@@ -35,7 +35,17 @@ public class PracticeErasureServiceImpl implements PersonalData {
                                     + ")"),
                     delete("score_result", "attempt_id IN " + ATTEMPTS),
                     delete("mock_exam_run", "attempt_id IN " + ATTEMPTS),
-                    delete("speaking_answer", "session_id IN " + SESSIONS, "recording_key"),
+                    delete(
+                            "speaking_try",
+                            "answer_id IN (SELECT id FROM speaking_answer WHERE session_id IN "
+                                    + SESSIONS
+                                    + ")",
+                            "recording_key"),
+                    delete(
+                            "speaking_answer",
+                            "session_id IN " + SESSIONS,
+                            "recording_key",
+                            "better_voice_key"),
                     delete("speaking_queue", "user_id = :user"),
                     delete("speaking_session", "user_id = :user"),
                     delete("answer", "attempt_section_id IN " + SECTIONS),
@@ -60,6 +70,8 @@ public class PracticeErasureServiceImpl implements PersonalData {
                 erasers.of(
                         "practice",
                         new FileColumn("speaking_answer", "recording_key"),
+                        new FileColumn("speaking_answer", "better_voice_key"),
+                        new FileColumn("speaking_try", "recording_key"),
                         new FileColumn("examiner", "source_key"),
                         new FileColumn("examiner", "model_key"),
                         new FileColumn("examiner", "portrait_key"),

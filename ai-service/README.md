@@ -5,8 +5,8 @@ another model when one fails, and records what each call cost in the `ai_cost` s
 
 It runs on free **fake providers** by default, or on **real** ones: GPT-5.4 mini on Microsoft
 Foundry, gpt-oss-120b on Groq and Cloudflare Workers AI, Amazon Transcribe and Whisper on Groq for the
-words of listening clips, and two keys of Azure Speech, one free (F0) and one paid (S0), for everything a
-learner says or hears. Writing grading (`writing.py`), feedback on short answers
+words of listening clips, two keys of Azure Speech, one free (F0) and one paid (S0), for everything a
+learner says and for the examiner, and Amazon Polly, which reads better answers aloud. Writing grading (`writing.py`), feedback on short answers
 (`ideas.py`), sentence practice, making tests and the speaking room, see below, use them.
 
 Design, in Vietnamese: [service and ledger](../docs/superpowers/specs/2026-12-22-band-16-ai-service-design.md),
@@ -34,6 +34,8 @@ from a public proxy.
 | `AI_BACKEND_URL`, `AI_APP_ORIGIN` | Spring, and the site whose pages may open the speaking room, both without a path. Without the two there is no room |
 | `AI_MEDIA_ORIGIN` | Where media links must point, such as `http://minio:9000`, without a path. Without it the media routes answer 503 `MEDIA_OFF`, and the rest works |
 
+| `AWS_POLLY_REGION`, `AWS_POLLY_VOICE` | Both or neither: where Amazon Polly reads better answers aloud, and with which neural voice, such as `ap-southeast-1` and `Joanna`. Without them `/internal/v1/readings` answers 503 `READING_OFF` |
+
 With `real` these are required too, and the service refuses to start without them:
 
 | Variable | Meaning |
@@ -42,7 +44,7 @@ With `real` these are required too, and the service refuses to start without the
 | `AZURE_FOUNDRY_API_KEY`, `AZURE_SPEECH_KEY` | BandUp's own keys, not shared with other projects |
 | `AZURE_SPEECH_REGION` | Of the free F0 key, for example `southeastasia` |
 | `AZURE_SPEECH_KEY_S0`, `AZURE_SPEECH_REGION_S0` | The paid S0 key. Set a budget alert in the Azure portal |
-| `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY` | Of an IAM user that may only do `transcribe:TranscribeAudio` |
+| `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY` | Of an IAM user that may only do `transcribe:TranscribeAudio`, and `polly:SynthesizeSpeech` once answers are read aloud |
 | `AWS_TRANSCRIBE_REGION` | `ap-south-1`. Not every region has `TranscribeAudio` |
 | `GROQ_API_KEY` | For the models and for clips that AWS cannot hear. Turn on Zero Data Retention in the Groq console, under Data Controls |
 | `CLOUDFLARE_ACCOUNT_ID` | 32 hex characters |
@@ -156,7 +158,22 @@ in Vietnamese). `room/` holds it:
 - Spring gets every answer again and again for three minutes, long enough for a release.
 
 `POST /internal/v1/speaking-gradings` scores a finished session (`speaking_grading.py`). It gives no
-score for pronunciation: Spring works that out from what the recognizer measured.
+score for pronunciation: Spring works that out from what the recognizer measured. After the grade it
+explains every answer (`speaking_answers.py`): why with exact quotes, what to do next, corrections and a
+better version, without a score.
+
+- **The answers never cost the grade.** At most three calls run side by side, so one bad reply loses only
+  its own answers, and what is missing is asked for once more. Whatever still fails is left out of `answers`.
+- **Asking for the rest.** With the grade in `graded` the service keeps it as it is and explains only the
+  answers it gets.
+- **Quotes** that are not in that very answer are dropped, and a reason without its quote too.
+
+`POST /internal/v1/speaking-tries` hears one question answered again and compares it with the first answer
+(`speaking_tries.py`), in up to 240 seconds. Only Azure Speech hears it, on the keys in `accounts`.
+
+`POST /internal/v1/readings` reads up to 3,000 characters aloud with Amazon Polly and puts the MP3 where
+`uploadUrl` says (`reading.py`). Another feature that needs this voice uses `steps.synthesize` with the target
+`POLLY`.
 
 `GET /internal/v1/voices` lists the English voices of Azure, once a day, without those for children and
 the expensive ones. `POST /internal/v1/voice-samples` reads the same sentence with one of them
@@ -201,9 +218,10 @@ target answers. In `fake` mode the same orders run on the fake, and the ledger s
 uv run python tests/live.py      # Foundry and Azure Speech
 uv run python tests/live_llm.py  # Groq, Cloudflare and Foundry
 uv run python tests/live_transcribers.py clip.mp3  # one clip with AWS and with Groq
+uv run python tests/live_polly.py folder           # one answer with eight voices of Amazon Polly
 ```
 
-All need the variables above and a migrated database. `live.py` makes one model call, one speech call and two
+All but `live_polly.py` need the variables above and a migrated database. `live.py` makes one model call, one speech call and two
 transcriptions, one of them silent. It compares each ledger row with the usage, and exits 1 on a
 difference. It costs up to about 0.05 USD. Azure reports usage only for language models: compare the
 printed seconds and characters with the metrics in the Azure portal.
@@ -227,6 +245,7 @@ Tests start PostgreSQL 18 in Docker.
 ```sh
 uv run python tests/live_screening.py  # finds messages to the examiner, about 0.03 USD
 uv run python tests/live_writing.py    # grades sample essays, about 0.15 USD
+uv run python tests/live_speaking.py   # old and new feedback on the same session, about 0.05 USD
 uv run python tests/live_ideas.py      # feedback on sample ideas, about 0.03 USD
 uv run python tests/live_tom.py        # Tom answers sample lines. The cost is not measured yet
 uv run python tests/live_import.py     # reads one test from a photo, about 0.05 USD

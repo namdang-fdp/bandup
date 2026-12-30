@@ -9,8 +9,8 @@ import { setup } from '../../render';
 
 const screen = setup();
 const seen = vi.fn<(recorder: ReturnType<typeof useRecorder>) => void>();
-function Page() {
-    seen(useRecorder());
+function Page(options: Parameters<typeof useRecorder>[0]) {
+    seen(useRecorder(options));
     return null;
 }
 const now = () => seen.mock.lastCall![0];
@@ -158,4 +158,36 @@ it('explains a browser that cannot record', async () => {
     await screen.render(<Page />);
     await start();
     expect(now()).toMatchObject({ phase: 'idle', problem: 'failed' });
+});
+
+it('lets somebody think in the middle of an answer, up to its own limit', async () => {
+    await screen.render(<Page seconds={40} answer />);
+    await start();
+    await hear(0.3, 1);
+    await hear(0, 10);
+    await hear(0.3, 20);
+    expect(done).not.toHaveBeenCalled();
+    await wait(40_000);
+    expect(done).toHaveBeenCalledTimes(1);
+    // More than the 20 seconds of one sentence.
+    expect(done.mock.calls[0][0].wav.size).toBeGreaterThan(44 + 30 * 32_000);
+});
+
+it('hands over no answer that was cut off by an unplugged microphone', async () => {
+    await screen.render(<Page answer />);
+    await start();
+    await hear(0.3, 1);
+    await act(async () => track.onended!());
+    await wait(30_000);
+    expect(done).not.toHaveBeenCalled();
+    expect(now()).toMatchObject({ phase: 'idle', problem: 'lost' });
+    expect(track.stop).toHaveBeenCalled();
+});
+
+it('prefers the microphone that was chosen', async () => {
+    await screen.render(<Page device="m-1" />);
+    await start();
+    expect(getUserMedia).toHaveBeenCalledWith({
+        audio: { channelCount: 1, deviceId: { ideal: 'm-1' } },
+    });
 });

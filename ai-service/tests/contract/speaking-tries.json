@@ -1,0 +1,38 @@
+{
+  "input": {
+    "question": "Where do you live?",
+    "first": "I live in Hanoi with my parent.",
+    "advice": ["Thêm một chi tiết về khu bạn ở."],
+    "language": "vi",
+    "recordingUrl": "http://minio:9000/bandup/speaking-try/1",
+    "accounts": ["FREE", "PAID"]
+  },
+  "result": {
+    "promptVersion": 1,
+    "seconds": 6.4,
+    "phrases": [
+      {
+        "text": "With my parents.",
+        "offsetMs": 100,
+        "durationMs": 1500,
+        "accuracy": 86.0,
+        "fluency": 80.0,
+        "words": [
+          { "text": "With", "offsetMs": 100, "durationMs": 200, "accuracy": 98.0, "error": null },
+          { "text": "my", "offsetMs": 320, "durationMs": 400, "accuracy": 91.0, "error": null },
+          { "text": "parents", "offsetMs": 800, "durationMs": 800, "accuracy": 58.0, "error": "Mispronunciation" }
+        ]
+      }
+    ],
+    "comparison": {
+      "improved": "Bạn đã nói đúng số nhiều “my parents”.",
+      "missing": "Thêm một chi tiết về nơi ở, ví dụ: near the lake."
+    }
+  },
+  "silent": { "promptVersion": 1, "seconds": 4.0, "phrases": [], "comparison": null },
+  "reading": {
+    "text": "I live in Hanoi with my parents.",
+    "uploadUrl": "http://minio:9000/bandup/speaking-better/1"
+  },
+  "read": { "sizeBytes": 31248 }
+}

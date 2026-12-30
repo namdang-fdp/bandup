@@ -44,6 +44,7 @@ from bandup_ai.providers import (
     ProviderRejected,
     ProviderUnavailable,
     ProviderUnclear,
+    Reader,
     Segment,
     SpeechProvider,
     SpeechText,
@@ -227,6 +228,7 @@ class Steps:
         providers: Mapping[str, LlmProvider],
         speech: Mapping[str, SpeechProvider],
         transcribers: Mapping[str, Transcriber],
+        readers: Mapping[str, Reader],
         claim: Claim,
         routes: Mapping[str, Route],
         turn: SpeechTurn,
@@ -236,14 +238,15 @@ class Steps:
         self._providers = providers
         self._speech = speech
         self._transcribers: Mapping[str, Transcriber] = {**speech, **transcribers}
+        self._readers: Mapping[str, Reader] = {**speech, **readers}
         self.prices: Mapping[str, Price] = {}
         self._claim = claim
         self.request_id = claim.request_id
         self._routes = routes
         self._turn = turn
         self._media = media
-        self._open: tuple[str, int] | None = None
-        self._started = 0.0
+        # Step and number of the calls that run now, with their start. Some steps run side by side.
+        self._open: dict[tuple[str, int], float] = {}
         self.last_target = ""
         # The last target whose filter refused the content, if any did.
         self.filtered_by = ""
@@ -317,7 +320,11 @@ class Steps:
         step: str,
         pcm: bytes,
         example: Callable[[], tuple[Segment, ...]] | None = None,
+        *,
+        patience: float | None = None,
+        providers: Collection[str] | None = None,
     ) -> tuple[Segment, ...]:
+        """With patience a learner waits for it. Without it is background work."""
         check_audio(pcm)
         seconds = audio_seconds(pcm)
 
@@ -332,7 +339,10 @@ class Steps:
             lambda price: self._transcribers[price.provider].transcribe(pcm, example),
             lambda price, _: Bill(_cost(price, seconds, 0), seconds),
             accept,
-            turn=self._turn.background,
+            turn=(
+                self._turn.background if patience is None else lambda: self._turn.learner(patience)
+            ),
+            only=providers,
         )
 
     async def assess[T](
@@ -417,7 +427,7 @@ class Steps:
         return await self._attempt(
             step,
             lambda price: _cost(price, characters, 0),
-            lambda price: self._speech[price.provider].synthesize(speech),
+            lambda price: self._readers[price.provider].synthesize(speech),
             lambda price, _: Bill(_cost(price, characters, 0), characters),
             lambda audio: audio,
             turn=self._turn.reading,
@@ -468,29 +478,29 @@ class Steps:
     ) -> tuple[T] | None:
         """One target. None means that the next one should try."""
         number = await self._ledger.start_attempt(self._claim, step, price, ceiling(price))
-        self._open = (step, number)
-        self._started = time.monotonic()
+        call_id = (step, number)
+        self._open[call_id] = time.monotonic()
         try:
             async with asyncio.timeout(seconds):
                 reply = await call(price)
         except ProviderRejected as error:
             # Azure charges for a prompt its content filter refuses, without saying how much.
-            await self._close("UNKNOWN", target, error_code=error.code)
+            await self._close(call_id, "UNKNOWN", target, error_code=error.code)
             if error.code == CONTENT_FILTER:
                 self.filtered_by = target
             raise
         except ProviderUnavailable as error:
-            await self._close("FAILED", target, FREE, error_code=error.code)
+            await self._close(call_id, "FAILED", target, FREE, error_code=error.code)
             self.refused = True
             return None
         except TimeoutError:
-            await self._close("UNKNOWN", target, error_code="TIMEOUT")
+            await self._close(call_id, "UNKNOWN", target, error_code="TIMEOUT")
             return None
         except ProviderUnclear as error:
-            await self._close("UNKNOWN", target, error_code=error.code)
+            await self._close(call_id, "UNKNOWN", target, error_code=error.code)
             return None
         except Exception as error:
-            await self._close("UNKNOWN", target, error_code=type(error).__name__)
+            await self._close(call_id, "UNKNOWN", target, error_code=type(error).__name__)
             return None
 
         charged = bill(price, reply)
@@ -498,29 +508,29 @@ class Steps:
             output = accept(reply)
         except Exception as error:  # Whatever accept trips over, this output is unusable.
             code = error.code if isinstance(error, Unusable) else None
-            await self._close("INVALID_OUTPUT", target, charged, error_code=code)
+            await self._close(call_id, "INVALID_OUTPUT", target, charged, error_code=code)
             if code == CONTENT_FILTER:
                 self.filtered_by = target
             return None
-        await self._close("SUCCEEDED", target, charged)
+        await self._close(call_id, "SUCCEEDED", target, charged)
         self.last_target = target
         return (output,)
 
     async def abandon(self) -> None:
-        """Write off a call that the deadline interrupted."""
-        if self._open is not None:
-            await self._close("UNKNOWN", "", error_code="DEADLINE")
+        """Write off the calls that a deadline interrupted."""
+        for call_id in list(self._open):
+            await self._close(call_id, "UNKNOWN", "", error_code="DEADLINE")
 
     async def _close(
         self,
+        call_id: tuple[str, int],
         status: str,
         target: str,
         bill: Bill = UNKNOWN,
         *,
         error_code: str | None = None,
     ) -> None:
-        assert self._open is not None  # noqa: S101
-        step, number = self._open
+        step, number = call_id
         log.info(
             "%s %s #%d %s: %s %s %.1fs",
             self._claim.request_id,
@@ -529,7 +539,7 @@ class Steps:
             target,
             status,
             error_code or "",
-            time.monotonic() - self._started,
+            time.monotonic() - self._open[call_id],
         )
         await _write(
             lambda: self._ledger.finish_attempt(
@@ -544,7 +554,7 @@ class Steps:
                 error_code=error_code,
             )
         )
-        self._open = None
+        del self._open[call_id]
 
 
 class OperationRunner:
@@ -556,11 +566,13 @@ class OperationRunner:
         media: MediaStore | None = None,
         speech_pace: float = 0,
         transcribers: Mapping[str, Transcriber] | None = None,
+        readers: Mapping[str, Reader] | None = None,
     ) -> None:
         self._ledger = ledger
         self._providers = providers
         self._speech = speech or {}
         self._transcribers = transcribers or {}
+        self._readers = readers or {}
         self._media = media or MediaStore(None)
         self._turn = SpeechTurn(speech_pace)
 
@@ -599,6 +611,7 @@ class OperationRunner:
             self._providers,
             self._speech,
             self._transcribers,
+            self._readers,
             claim,
             use_case.routes,
             self._turn,

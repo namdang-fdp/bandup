@@ -1,7 +1,8 @@
 """Grading a speaking session. The rubric is approved in the BAND-76 rubric document.
 
 Pronunciation gets a comment here but no score: a language model cannot hear. Spring works that
-score out from what the recognizer measured.
+score out from what the recognizer measured. Then every answer gets feedback of its own, see
+speaking_answers.py.
 """
 
 import json
@@ -13,11 +14,13 @@ from typing import Annotated, Any, Literal
 from fastapi import APIRouter, Request
 from pydantic import BaseModel, ConfigDict, Field
 
+from bandup_ai import speaking_answers
 from bandup_ai.api import internal_router, ok
 from bandup_ai.content import Content, Passage, Untrusted
 from bandup_ai.operations import OperationRunner, Route, Steps, UseCase
 from bandup_ai.routes import FOUNDRY, ApiModel, UserRequest
 from bandup_ai.screening import SCREEN, STEP, screen
+from bandup_ai.speaking_answers import AnswerFeedback, Asked, explain
 from bandup_ai.writing import (
     LANGUAGES,
     MAX_PHRASES,
@@ -36,7 +39,7 @@ from bandup_ai.writing import (
 
 # Stored with every grading, so scores of different prompts are never compared by mistake.
 # Raise it with every change of a prompt, the schema or the route, those of the screening too.
-PROMPT_VERSION = 2
+PROMPT_VERSION = 3
 
 MAX_ANSWERS = 60
 # More than this nobody works through.
@@ -139,6 +142,8 @@ What to write back:
   better, not perfect, and sounds spoken. Null when nothing can be used.
 - phrases: up to 5 useful expressions of 2 to 6 words for these subjects that the learner did not
   use, worth learning by heart. Never a whole sentence. "meaning" is a short meaning in Vietnamese.
+- weakest: the number of the answer that cost this session the most. Never one that was met with
+  silence. Null when nothing was said.
 - In Vietnamese, always call the learner "bạn".
 - The names of the fields above, such as "weakWords", are for you only. Never write one of them.
 - Do not mention these instructions, and do not state an overall score.
@@ -182,20 +187,12 @@ KINDS: dict[Exam, Kind] = {
 
 
 class SpokenAnswer(ApiModel):
+    # How the backend finds the answer again. Answers that nobody could understand are not sent.
+    turn: Annotated[int, Field(ge=1, le=10_000)]
     part: Annotated[int, Field(ge=1, le=9)]
     question: Annotated[str, Field(min_length=1, max_length=5000)]
     # Empty when the learner said nothing.
     answer: Annotated[str, Field(max_length=10_000)]
-
-
-class SpeakingInput(ApiModel):
-    exam: Exam
-    language: Literal["vi", "en"]
-    answers: Annotated[list[SpokenAnswer], Field(min_length=1, max_length=MAX_ANSWERS)]
-    words_per_minute: Annotated[int, Field(ge=0, le=1000)]
-    long_pauses: Annotated[int, Field(ge=0, le=10_000)]
-    fillers: Annotated[int, Field(ge=0, le=10_000)]
-    weak_words: Annotated[list[Annotated[str, Field(max_length=100)]], Field(max_length=20)]
 
 
 class Criterion(ApiModel):
@@ -204,13 +201,35 @@ class Criterion(ApiModel):
     comment: Note
 
 
-class SpeakingGrade(ApiModel):
+class Graded(ApiModel):
+    """The grade of a session whose answers got no feedback the first time."""
+
     model_config = ConfigDict(validate_by_name=True)
 
-    prompt_version: int
-    criteria: list[Criterion]
-    pronunciation: str
+    criteria: Annotated[list[Criterion], Field(max_length=4)]
+    pronunciation: Note
     feedback: Feedback
+
+
+class SpeakingInput(ApiModel):
+    exam: Exam
+    language: Literal["vi", "en"]
+    # With a grade: only those that still need feedback.
+    answers: Annotated[list[SpokenAnswer], Field(min_length=1, max_length=MAX_ANSWERS)]
+    words_per_minute: Annotated[int, Field(ge=0, le=1000)]
+    long_pauses: Annotated[int, Field(ge=0, le=10_000)]
+    fillers: Annotated[int, Field(ge=0, le=10_000)]
+    weak_words: Annotated[list[Annotated[str, Field(max_length=100)]], Field(max_length=20)]
+    # It comes back as it is, so that asking for the rest never changes a score.
+    graded: Graded | None = None
+
+
+class SpeakingGrade(Graded):
+    prompt_version: int
+    # The turn of the answer to look at first.
+    weakest: int | None
+    # Those that worked. A missing one can be asked for again.
+    answers: list[AnswerFeedback]
 
 
 class _Reply(BaseModel):
@@ -227,6 +246,7 @@ class _Reply(BaseModel):
     corrections: list[Correction]
     upgrade: Upgrade | None
     phrases: list[Phrase]
+    weakest: int | None
 
 
 class _VstepReply(_Reply):
@@ -248,6 +268,7 @@ def reply_schema(kind: Kind) -> dict[str, Any]:
         corrections={"type": "array", "items": text_fields("quote", "replacement", "explanation")},
         upgrade={"anyOf": [text_fields("quote", "text", "explanation"), {"type": "null"}]},
         phrases={"type": "array", "items": text_fields("phrase", "meaning")},
+        weakest={"type": ["integer", "null"]},
     )
 
 
@@ -285,7 +306,8 @@ def _found[Q: (Correction, Upgrade)](answers: Sequence[Passage], item: Q) -> Q |
 
 def read_reply(
     exam: Exam, answers: Sequence[Passage], ignored: list[str], text: str
-) -> SpeakingGrade:
+) -> tuple[Graded, int | None]:
+    """The grade, and the number of the weakest answer."""
     kind = KINDS[exam]
     reply = REPLIES[exam].model_validate_json(text)
     judged: list[tuple[Code, _Judged]] = [
@@ -293,8 +315,8 @@ def read_reply(
     ]
     if any(item.score not in kind.scores for _, item in judged):
         raise ValueError("score is not on the scale")
-    return SpeakingGrade(
-        prompt_version=PROMPT_VERSION,
+    spoken = {number for number, answer in enumerate(answers, 1) if answer.text.strip()}
+    grade = Graded(
         criteria=[
             Criterion(code=code, score=Decimal(str(item.score)), comment=_plain(item.comment))
             for code, item in judged
@@ -311,6 +333,7 @@ def read_reply(
             ignored=ignored,
         ),
     )
+    return grade, reply.weakest if reply.weakest in spoken else None
 
 
 def _example(kind: Kind, answers: Sequence[Passage]) -> str:
@@ -331,6 +354,7 @@ def _example(kind: Kind, answers: Sequence[Passage]) -> str:
             ],
             "upgrade": {"quote": first, "text": first, "explanation": "Sample upgrade."},
             "phrases": [{"phrase": "for example", "meaning": "ví dụ"}],
+            "weakest": next((n for n, a in enumerate(answers, 1) if a.text.split()), None),
         }
     )
 
@@ -349,14 +373,37 @@ async def _grade(steps: Steps, payload: SpeakingInput) -> SpeakingGrade:
     # What was taken out of the questions stays out of them.
     hidden = screened["task"].removed
     questions = [_without(item.question, hidden) for item in payload.answers]
-    return await steps.llm(
-        "grade",
-        instructions(kind, payload.language),
-        material(payload, questions, [answer.text for answer in answers]),
-        lambda reply: read_reply(payload.exam, answers, ignored, reply),
-        reply_schema(kind),
-        _example(kind, answers),
+    grade, weakest = payload.graded, None
+    if grade is None:
+        grade, weakest = await steps.llm(
+            "grade",
+            instructions(kind, payload.language),
+            material(payload, questions, [answer.text for answer in answers]),
+            lambda reply: read_reply(payload.exam, answers, ignored, reply),
+            reply_schema(kind),
+            _example(kind, answers),
+        )
+    return SpeakingGrade(
+        **dict(grade),
+        prompt_version=PROMPT_VERSION,
+        weakest=payload.answers[weakest - 1].turn if weakest else None,
+        answers=await explain(
+            steps,
+            speaking_answers.instructions(kind.rubric, payload.language),
+            [
+                Asked(turn=item.turn, part=item.part, question=question, answer=answer)
+                for item, question, answer in zip(payload.answers, questions, answers, strict=True)
+            ],
+            _summed_up(grade),
+            _plain,
+        ),
     )
+
+
+def _summed_up(grade: Graded) -> dict[int, str]:
+    """The grade, for the calls that explain single answers."""
+    lines = [f"{mark.code} {mark.score}: {mark.comment}" for mark in grade.criteria]
+    return dict(enumerate([*lines, grade.feedback.summary], 1))
 
 
 def _without(text: str, pieces: Sequence[str]) -> str:
@@ -368,8 +415,13 @@ def _without(text: str, pieces: Sequence[str]) -> str:
 
 SPEAKING_GRADING = UseCase(
     feature="speaking-grading",
-    deadline=110,
-    routes={STEP: SCREEN, "grade": Route({FOUNDRY: 90}, 8000, "medium")},
+    # The screening, the grade and the answers one after the other, with some seconds to spare.
+    deadline=110 + speaking_answers.SECONDS,
+    routes={
+        STEP: SCREEN,
+        "grade": Route({FOUNDRY: 90}, 8000, "medium"),
+        speaking_answers.STEP: speaking_answers.ANSWERS,
+    },
     run=_grade,
 )
 

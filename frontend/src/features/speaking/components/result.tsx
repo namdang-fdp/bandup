@@ -11,6 +11,7 @@ import {
     Hourglass,
     LoaderCircle,
     MessageCircleMore,
+    MessagesSquare,
     PenLine,
     RotateCcw,
     Trash2,
@@ -49,10 +50,13 @@ import {
     useGradeAgain,
     useSession,
 } from '../hooks/use-sessions';
+import { useTries } from '../hooks/use-tries';
 import { topicOf } from '../utils/topic';
-import { clearlyNot, tokensOf } from '../utils/transcript';
+import { clearlyNot } from '../utils/transcript';
 import { AlleyLink } from './alley-link';
+import { AnswerCards } from './answer-cards';
 import { Clip, PlayerProvider, usePlayer } from './result-player';
+import { Spoken } from './spoken';
 
 type Feedback = NonNullable<Grading['feedback']>;
 
@@ -342,10 +346,21 @@ function Details({
     feedback: Feedback | null;
 }) {
     const t = useTranslations('speaking.result');
-    const fixes = feedback && (feedback.corrections.length || feedback.upgrade);
+    // Sessions graded before there was feedback on single answers keep the page they had.
+    const single = !!feedback && !!session.grading?.answers;
+    const fixes =
+        !single &&
+        feedback &&
+        (feedback.corrections.length || feedback.upgrade);
     const phrases = feedback?.phrases ?? [];
-    const spoken = session.answers.length > 0;
+    const spoken = !single && session.answers.length > 0;
     const tabs = [
+        single && {
+            value: 'answers',
+            icon: MessagesSquare,
+            text: t('tab.answers'),
+            count: 0,
+        },
         fixes && {
             value: 'fix',
             icon: PenLine,
@@ -386,6 +401,15 @@ function Details({
                 ))}
             </TabsList>
             {/* All of them are in the page, so that all of them are in the PDF. */}
+            {single && (
+                <Panel value="answers" title={t('tab.answers')}>
+                    <Overall session={session} />
+                    <Strengths strengths={feedback.strengths} />
+                    <AnswerCards session={session} />
+                    <Ignored passages={feedback.ignored} />
+                    <Recordings session={session} />
+                </Panel>
+            )}
             {fixes ? (
                 <Panel value="fix" title={t('tab.fix')}>
                     <Fixes feedback={feedback} />
@@ -490,42 +514,52 @@ function Fixes({ feedback }: { feedback: Feedback }) {
                     </p>
                 </section>
             )}
-            {strengths.length > 0 && (
-                <ul className="flex flex-wrap gap-2.5">
-                    {strengths.map((strength) => (
-                        <li
-                            key={strength}
-                            className="bg-success-soft flex items-start gap-2 rounded-2xl px-4 py-2.5 font-semibold"
-                        >
-                            <Check
-                                aria-hidden
-                                strokeWidth={3}
-                                className="text-success mt-1 size-4 shrink-0"
-                            />
-                            {strength}
-                        </li>
-                    ))}
-                </ul>
-            )}
-            {ignored.length > 0 && (
-                <Note tone="quiet" title={t('ignoredTitle')}>
-                    <ul lang="en" className="grid gap-1">
-                        {ignored.map((passage) => (
-                            <li key={passage}>“{passage}”</li>
-                        ))}
-                    </ul>
-                </Note>
-            )}
+            <Strengths strengths={strengths} />
+            <Ignored passages={ignored} />
         </>
     );
 }
 
-function Listen({ session }: { session: Session }) {
+function Strengths({ strengths }: { strengths: string[] }) {
+    if (!strengths.length) return null;
+    return (
+        <ul className="flex flex-wrap gap-2.5">
+            {strengths.map((strength) => (
+                <li
+                    key={strength}
+                    className="bg-success-soft flex items-start gap-2 rounded-2xl px-4 py-2.5 font-semibold"
+                >
+                    <Check
+                        aria-hidden
+                        strokeWidth={3}
+                        className="text-success mt-1 size-4 shrink-0"
+                    />
+                    {strength}
+                </li>
+            ))}
+        </ul>
+    );
+}
+
+function Ignored({ passages }: { passages: string[] }) {
     const t = useTranslations('speaking.result');
-    const text = useExamText();
+    if (!passages.length) return null;
+    return (
+        <Note tone="quiet" title={t('ignoredTitle')}>
+            <ul lang="en" className="grid gap-1">
+                {passages.map((passage) => (
+                    <li key={passage}>“{passage}”</li>
+                ))}
+            </ul>
+        </Note>
+    );
+}
+
+/** How it was said, over the whole session. */
+function Overall({ session }: { session: Session }) {
+    const t = useTranslations('speaking.result');
     const { answers, measures } = session;
     const player = usePlayer();
-    const codes = [...new Set(answers.map(({ partCode }) => partCode))];
     return (
         <>
             {measures && measures.words > 0 && <Measures measures={measures} />}
@@ -567,6 +601,17 @@ function Listen({ session }: { session: Session }) {
                     })}
                 </section>
             )}
+        </>
+    );
+}
+
+function Listen({ session }: { session: Session }) {
+    const text = useExamText();
+    const { answers } = session;
+    const codes = [...new Set(answers.map(({ partCode }) => partCode))];
+    return (
+        <>
+            <Overall session={session} />
             {codes.map((code) => (
                 <Card key={code} className="gap-6 px-6">
                     {codes.length > 1 && (
@@ -663,97 +708,18 @@ function Tile({
 
 function Turn({ answer }: { answer: Answer }) {
     const t = useTranslations('speaking.result');
-    const player = usePlayer();
     const { question, phrases, recordingUrl, seconds } = answer;
-    const tokens = phrases ? tokensOf(phrases) : [];
-    const now = recordingUrl && player.url === recordingUrl ? player.at : -1;
     return (
         <li className="grid gap-3">
             <p lang="en" className="text-muted-foreground font-bold">
                 <span className="sr-only">{t('examiner')}: </span>
                 {question}
             </p>
-            <p className="text-lg leading-[1.9] font-semibold">
-                <span className="sr-only">{t('you')}: </span>
-                {phrases === null ? (
-                    <em className="text-muted-foreground">{t('unheard')}</em>
-                ) : !tokens.length ? (
-                    <em className="text-muted-foreground">{t('silence')}</em>
-                ) : (
-                    <span lang="en">
-                        {tokens.map((token, i) =>
-                            token.kind === 'word' ? (
-                                <span key={i}>
-                                    <Word
-                                        token={token}
-                                        on={
-                                            now >= token.at &&
-                                            now < token.at + token.length
-                                        }
-                                        onPlay={
-                                            recordingUrl
-                                                ? () =>
-                                                      player.play(
-                                                          recordingUrl,
-                                                          token.at,
-                                                      )
-                                                : undefined
-                                        }
-                                    />{' '}
-                                </span>
-                            ) : (
-                                <span
-                                    key={i}
-                                    className="bg-warning-soft text-warning mr-1.5 inline-block rounded-full px-2.5 text-sm leading-6 font-bold"
-                                >
-                                    {token.kind === 'pause'
-                                        ? t('pause', { seconds: token.seconds })
-                                        : token.text}
-                                </span>
-                            ),
-                        )}
-                    </span>
-                )}
-            </p>
+            <Spoken phrases={phrases} url={recordingUrl} />
             {recordingUrl && (
                 <Clip url={recordingUrl} seconds={seconds} label={question} />
             )}
         </li>
-    );
-}
-
-/** A word plays the recording from its place. Only a mouse needs that: the player has a slider. */
-function Word({
-    token,
-    on,
-    onPlay,
-}: {
-    token: Extract<ReturnType<typeof tokensOf>[number], { kind: 'word' }>;
-    on: boolean;
-    onPlay?: () => void;
-}) {
-    const t = useTranslations('speaking.result');
-    const className = cn(
-        'rounded-md transition-colors',
-        onPlay && 'cursor-pointer hover:bg-accent',
-        on && 'bg-skill-speaking-soft text-skill-speaking',
-        token.weak &&
-            'decoration-destructive underline decoration-wavy decoration-2 underline-offset-4',
-    );
-    if (token.weak)
-        return (
-            <mark
-                title={t('accuracy', { score: Math.round(token.accuracy!) })}
-                onClick={onPlay}
-                className={cn('bg-transparent text-inherit', className)}
-            >
-                {token.text}
-            </mark>
-        );
-    return (
-        <span onClick={onPlay} className={className}>
-            {token.text}
-        </span>
     );
 }
 
@@ -816,14 +782,19 @@ function Recordings({ session }: { session: Session }) {
     const text = useExamText();
     const remove = useDeleteRecordings(session.id);
     const [open, setOpen] = useState(false);
+    // A question said again later is kept longer.
+    const again = useTries(
+        session.id,
+        !!session.grading?.answers,
+    ).data?.tries.some(({ recordingUrl }) => recordingUrl);
     const until = session.answers.find(
         ({ recordingExpiresAt }) => recordingExpiresAt,
     )?.recordingExpiresAt;
-    if (!until) return null;
+    if (!until && !again) return null;
     return (
         <div className="flex flex-wrap items-center justify-between gap-3 px-2 print:hidden">
             <p className="text-muted-foreground text-sm font-semibold">
-                {t('kept', { date: text.date(until) })}
+                {again ? t('keptDays') : t('kept', { date: text.date(until!) })}
             </p>
             <AlertDialog open={open} onOpenChange={setOpen}>
                 <AlertDialogTrigger asChild>

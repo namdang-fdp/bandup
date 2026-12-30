@@ -15,6 +15,7 @@ FILES = [
     "003_groq_cloudflare.sql",
     "004_pronunciation.sql",
     "005_speech_providers.sql",
+    "006_polly.sql",
 ]
 
 

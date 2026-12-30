@@ -1,4 +1,5 @@
 import type {
+    Try,
     Answer,
     ExaminerInfo,
     Session,
@@ -28,6 +29,15 @@ export const answer = (changes: Partial<Answer> = {}): Answer => ({
     ],
     recordingUrl: '/2.mp3',
     recordingExpiresAt: '2027-01-25T08:00:00Z',
+    answerSeconds: 40,
+    measures: {
+        words: 3,
+        wordsPerMinute: 96,
+        longPauses: 0,
+        fillers: 0,
+        weakWords: ['live'],
+    },
+    feedback: null,
     ...changes,
 });
 
@@ -112,6 +122,74 @@ export const session = (changes: Partial<Session> = {}): Session => ({
             phrases: [],
             ignored: [],
         },
+        // Graded before there was feedback on single answers.
+        answers: null,
+        weakestTurn: null,
+        readAloud: false,
     },
+    ...changes,
+});
+
+export const feedback = (
+    changes: Partial<NonNullable<Answer['feedback']>> = {},
+): NonNullable<Answer['feedback']> => ({
+    reasons: [{ quote: 'I live here', comment: 'Đúng ý nhưng quá ngắn.' }],
+    next: ['Thêm một chi tiết về khu bạn ở.'],
+    corrections: [
+        {
+            quote: 'live here',
+            replacement: 'live near here',
+            explanation: 'Rõ hơn.',
+        },
+    ],
+    better: 'I live near here, by the lake.',
+    ...changes,
+});
+
+/** Graded with feedback on every answer. The second question is the weakest. */
+export const explained = (
+    changes: Partial<Session> = {},
+    grading: Partial<NonNullable<Session['grading']>> = {},
+) => {
+    const base = session();
+    return session({
+        answers: [
+            answer({ feedback: feedback() }),
+            answer({
+                turn: 4,
+                partCode: 'SPEAKING_PART_2',
+                question: 'Which one?',
+                recordingUrl: '/4.mp3',
+                feedback: feedback({ next: ['Chọn ngay một phương án.'] }),
+            }),
+        ],
+        grading: {
+            ...base.grading!,
+            answers: 'SUCCEEDED',
+            weakestTurn: 4,
+            readAloud: true,
+            ...grading,
+        },
+        ...changes,
+    });
+};
+
+export const again = (changes: Partial<Try> = {}): Try => ({
+    id: 'y-1',
+    turn: 4,
+    status: 'SUCCEEDED',
+    seconds: 6,
+    phrases: answer().phrases,
+    measures: {
+        words: 20,
+        wordsPerMinute: 121,
+        longPauses: 1,
+        fillers: 0,
+        weakWords: [],
+    },
+    improved: 'Bạn nói liền mạch hơn.',
+    missing: 'Còn thiếu một ví dụ.',
+    recordingUrl: '/y-1.wav',
+    createdAt: '2026-12-26T09:00:00Z',
     ...changes,
 });
