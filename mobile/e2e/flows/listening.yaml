@@ -1,8 +1,10 @@
 appId: com.dorriss.bandup
 name: Write down a sentence, say it, and get a call while speaking
 ---
-# Runs signed in, and nobody has asked for the microphone yet.
-- launchApp
+# Runs signed in. Maestro allows everything unless it is told not to, and then Android never asks.
+- launchApp:
+      permissions:
+          all: unset
 - extendedWaitUntil:
       visible:
           id: 'tab-listening'

@@ -1,4 +1,4 @@
-import { StyleSheet } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { goodScore } from '../../../../frontend/src/features/practice/utils/speech';
 import { Text } from '~/components/text';
 import { colors, radius, space, type Color } from '~/theme';
@@ -18,13 +18,12 @@ export function Pill({
               ? ['successSoft', 'success']
               : ['warningSoft', 'warning'];
     return (
-        <Text
-            variant="caption"
-            color={text}
-            style={[styles.pill, { backgroundColor: colors[ground] }]}
-        >
-            {children}
-        </Text>
+        // Android gives a text with space inside of it the wrong height.
+        <View style={[styles.pill, { backgroundColor: colors[ground] }]}>
+            <Text variant="caption" color={text}>
+                {children}
+            </Text>
+        </View>
     );
 }
 
@@ -33,6 +32,5 @@ const styles = StyleSheet.create({
         paddingHorizontal: space(3),
         paddingVertical: space(1),
         borderRadius: radius.md,
-        overflow: 'hidden',
     },
 });

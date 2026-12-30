@@ -247,7 +247,12 @@ export function Written({
 const styles = StyleSheet.create({
     reveal: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap' },
     note: { flexShrink: 1 },
-    pills: { flexDirection: 'row', flexWrap: 'wrap', gap: space(2) },
+    pills: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        flexWrap: 'wrap',
+        gap: space(2),
+    },
     words: { flexDirection: 'row', flexWrap: 'wrap', gap: space(2) },
     typed: { textDecorationLine: 'line-through' },
 });
