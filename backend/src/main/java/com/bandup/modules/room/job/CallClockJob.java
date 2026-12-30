@@ -11,6 +11,7 @@ import jakarta.annotation.PostConstruct;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
+import lombok.experimental.NonFinal;
 
 import org.springframework.stereotype.Component;
 
@@ -27,12 +28,14 @@ public class CallClockJob {
     VideoProvider video;
     CallPolicy policy;
 
+    /** Pages could not report while no backend worked; the media went on without it. */
+    @NonFinal volatile Instant fair = Instant.MAX;
+
     @PostConstruct
     void start() {
         // The keys come from the environment; whether calls are switched on can change any time.
         if (!video.available()) return;
-        // Pages could not report while this process was away; the media went on without it.
-        var fair = Instant.now().plus(policy.silence());
+        scheduler.first(() -> fair = Instant.now().plus(policy.silence()));
         scheduler.every(
                 policy.sweep(),
                 () -> {

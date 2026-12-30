@@ -14,6 +14,8 @@ import lombok.experimental.FieldDefaults;
 import lombok.extern.slf4j.Slf4j;
 
 import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.context.event.ContextClosedEvent;
+import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.support.TransactionSynchronization;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
@@ -42,8 +44,9 @@ import java.util.stream.Collectors;
  * Everybody who is connected, what they listen to and who is present. Frames sent within a
  * transaction leave after its commit, so nobody loads the state from before.
  *
- * <p>All of it lives in this process. Before a second backend runs, publishing has to go through
- * Redis (ADR-014).
+ * <p>All of it lives in this process. During a release two backends run, but only one serves: the
+ * old one sends everybody over when it stops. Before two serve at once, publishing has to go
+ * through Redis (ADR-014).
  */
 @Slf4j
 @Component
@@ -81,6 +84,12 @@ public class RealtimeHub {
     void start() {
         scheduler.every(properties.beat(), this::beat);
         scheduler.every(SWEEP, this::sweep);
+    }
+
+    /** Everybody connects again within two seconds, to the backend that serves by then. */
+    @EventListener(ContextClosedEvent.class)
+    void sendAway() {
+        connections.values().forEach(connection -> connection.close(CloseStatus.SERVICE_RESTARTED));
     }
 
     /** To everybody who listens to the topic. */

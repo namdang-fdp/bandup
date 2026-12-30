@@ -51,11 +51,13 @@ class PlatformSchemaTest {
         assertThat(tables)
                 .contains(
                         "event_publication",
+                        "deployment",
                         "erased_object",
                         "flyway_schema_history",
                         "jobrunr_jobs")
                 .allMatch(t ->
                         t.equals("event_publication")
+                                || t.equals("deployment")
                                 || t.equals("erased_object")
                                 || t.equals("flyway_schema_history")
                                 || t.startsWith("jobrunr_"));

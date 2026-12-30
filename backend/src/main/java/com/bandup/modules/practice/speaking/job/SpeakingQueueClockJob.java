@@ -30,7 +30,8 @@ public class SpeakingQueueClockJob {
 
     @PostConstruct
     void start() {
-        queue.forgetPresence(Instant.now());
+        // Whoever still waits joins again, and is absent until then.
+        scheduler.first(() -> queue.forgetPresence(Instant.now()));
         scheduler.every(
                 policy.tick(),
                 () -> {
