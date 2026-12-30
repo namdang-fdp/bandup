@@ -1,0 +1,126 @@
+appId: com.dorriss.bandup
+name: Write down a sentence, say it, and get a call while speaking
+---
+# Runs signed in, and nobody has asked for the microphone yet.
+- launchApp
+- extendedWaitUntil:
+      visible:
+          id: 'tab-listening'
+      timeout: 60000
+- tapOn:
+      id: 'tab-listening'
+- extendedWaitUntil:
+      visible: 'Giờ mở cửa thư viện'
+      timeout: 20000
+- takeScreenshot: 60-listening
+- tapOn:
+      id: 'dictation'
+      index: 0
+- extendedWaitUntil:
+      visible:
+          id: 'word-1'
+      timeout: 20000
+- tapOn:
+      id: 'play'
+- extendedWaitUntil:
+      visible: 'Dừng'
+      timeout: 10000
+# It stops by itself at the end of the sentence.
+- extendedWaitUntil:
+      visible: 'Phát'
+      timeout: 15000
+- takeScreenshot: 61-dictation
+- tapOn:
+      id: 'word-1'
+- inputText: 'the '
+- inputText: 'open '
+- takeScreenshot: 62-writing
+- hideKeyboard
+- tapOn:
+      id: 'reveal'
+- tapOn:
+      id: 'finish'
+- extendedWaitUntil:
+      visible: 'Còn .* từ trống'
+      timeout: 5000
+- takeScreenshot: 63-words-left-empty
+- tapOn:
+      id: 'android:id/button1'
+- extendedWaitUntil:
+      visible: 'Đúng .*'
+      timeout: 15000
+- takeScreenshot: 64-written
+- tapOn:
+      id: 'exit'
+- extendedWaitUntil:
+      visible:
+          id: 'shadowing'
+          index: 0
+      timeout: 15000
+- tapOn:
+      id: 'shadowing'
+      index: 0
+- extendedWaitUntil:
+      visible:
+          id: 'speak'
+      timeout: 20000
+- tapOn:
+      id: 'speak'
+- extendedWaitUntil:
+      visible:
+          id: 'com.android.permissioncontroller:id/permission_deny_button'
+      timeout: 15000
+- takeScreenshot: 65-may-it-listen
+- tapOn:
+      id: 'com.android.permissioncontroller:id/permission_deny_button'
+- extendedWaitUntil:
+      visible: 'App cần micro.*'
+      timeout: 10000
+- takeScreenshot: 66-refused
+- tapOn:
+      id: 'speak'
+- tapOn:
+      id: 'com.android.permissioncontroller:id/permission_allow_foreground_only_button'
+- extendedWaitUntil:
+      visible: 'Dừng'
+      timeout: 10000
+- takeScreenshot: 67-speaking
+- tapOn:
+      id: 'speak'
+- extendedWaitUntil:
+      visible:
+          id: 'play-mine'
+      timeout: 10000
+# The microphone of the emulator hears nothing, so the app does not send it by itself.
+- runFlow:
+      when:
+          visible:
+              id: 'score'
+      commands:
+          - tapOn:
+                id: 'score'
+- extendedWaitUntil:
+      visible: 'library, .*'
+      timeout: 20000
+- takeScreenshot: 68-scored
+- scrollUntilVisible:
+      element: 'Đủ từ.*'
+- takeScreenshot: 69-scores
+- tapOn:
+      id: 'next'
+- extendedWaitUntil:
+      visible: 'Please'
+      timeout: 15000
+- tapOn:
+      id: 'speak'
+- extendedWaitUntil:
+      visible: 'Dừng'
+      timeout: 10000
+- runScript: ../call.js
+- extendedWaitUntil:
+      visible: 'Đã dừng thu.*'
+      timeout: 10000
+- takeScreenshot: 70-somebody-called
+- runScript: ../hang-up.js
+- tapOn:
+      id: 'exit'
