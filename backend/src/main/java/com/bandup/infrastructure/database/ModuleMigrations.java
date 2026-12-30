@@ -70,6 +70,7 @@ public final class ModuleMigrations {
                         true) // Flyway creates the module schema; the app role owns the database
                 .failOnMissingLocations(
                         true) // a typo'd location must not look like "nothing to migrate"
+                .callbacks(new LockTimeout())
                 .cleanDisabled(true)
                 .validateOnMigrate(true)
                 .load();
