@@ -52,6 +52,11 @@ Thi thử không có từ đã lưu, nhưng trang kết quả của nó vẫn hi
 
 Bộ trong kho và bản đã lưu về có nút `Đọc bài này`, mở hộp bắt đầu của đúng phần đó. Đã nộp phần đó rồi thì có thêm `Xem lại bài`. Đề không còn mở thì ẩn nút đọc.
 
+**Dòng nguồn**, owner thêm ngày 30/12/2026: một dòng nhỏ cho biết bộ thẻ lấy từ đâu, như `12 từ · Cambridge 17 Test 3, bài đọc 2`.
+
+- Hiện ở hộp xem trước của trang Khám phá, trang bộ trong kho và trang bộ của tôi, kể cả bản đã lưu về. Không hiện trên thẻ ở các kệ và không đưa vào tên.
+- Lấy từ `deck.source`. Đuôi ` – P<số>` đổi thành "bài đọc <số>" (en: "passage <số>"); chữ khác giữ nguyên. Không có `source` thì không hiện gì.
+
 ### Làm lại bài khi đã thuộc từ
 
 Mời làm lại khi đủ cả bốn điều kiện:
@@ -140,6 +145,7 @@ Lượt nộp khi công tắc AI tắt vẫn tự chạy bước 2 và 3. Từ c
 | `GET /api/v1/reading-returns` | Các phần nên làm lại |
 
 - `GET /shared-decks/{id}` và `GET /decks/{id}` thêm đề, phần và lượt nộp gần nhất của người gọi.
+- Hai API đó cũng trả `source`. BAND-129 giấu trường này khỏi kho; nay người học được thấy, sau khi người duyệt đã xem. Danh sách `GET /shared-decks` vẫn không trả. Sửa test, mô tả trường và mô tả của MCP đang nói `source` chỉ dành cho người gửi và người duyệt.
 - Hai API theo lượt làm chỉ trả cho chủ lượt làm, chỉ sau khi nộp, và phải qua `checkExamSeal`. Đang thi thử đề đó thì nhận `TEST_UNDER_EXAM`.
 - Vị trí của từ: tìm câu nguồn của thẻ trong bài rồi tìm từ trong câu đó; không có thì tìm từ nguyên vẹn trong cả bài. Không thấy thì không đánh dấu. Xuất hiện nhiều lần thì đánh dấu lần đầu. Vị trí dùng chung hệ với chỗ tô và `evidence`.
 - Trình duyệt tự ghép từ với câu sai bằng cách so vị trí với `evidence`, không cần API thêm.
@@ -157,6 +163,7 @@ Owner muốn sửa trang này sau cùng, nên đây là commit cuối của PR v
 - Vị trí từ: Markdown, dấu nháy cong, từ lặp, từ ở hai đoạn. Dùng chung fixture của BAND-117.
 - Làm lại: từng điều kiện, mốc 80% và 7 ngày, đề có phiên bản mới, điểm giảm.
 - Frontend: ô ở trang kết quả với đủ trạng thái, bấm `Học` hai lần, nhãn `Bu điền` mất khi sửa, tối đa ba từ dưới câu sai, tắt đánh dấu từ, chỗ tô và từ chồng nhau, tab "Tất cả" khi làm hết bài.
+- Dòng nguồn: có đuôi bài đọc, không có đuôi, không có nguồn, bản đã lưu về; không có trên kệ; bộ chưa duyệt không lộ.
 - Trong trình duyệt ở 1280 và 390 px: trang Xem lại không cuộn cả trang.
 - Dùng AI giả. Fixture tự viết, không đưa đề Cambridge vào Git. Tạo lại `openapi.json` và `schema.d.ts`. Đủ vi và en. Bộ kiểm thử đầy đủ để CI chạy.
 
@@ -174,3 +181,4 @@ Một nhánh, một PR tiếng Anh, commit tách theo phần. Không cần khoá
 - Làm đủ năm phần đề xuất, thêm lời mời làm lại bài sau khi thuộc từ. Bộ từ cho bài Nghe soạn riêng.
 - Trang quyền riêng tư được đổi, làm sau cùng.
 - Mời làm lại khi thuộc 80% số từ và đã qua 7 ngày.
+- Tên bộ thẻ không có tên sách; nguồn là một dòng nhỏ bên trong bộ.
