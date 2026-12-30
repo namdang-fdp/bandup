@@ -2,7 +2,8 @@
     "tabs": {
         "today": "Today",
         "decks": "Decks",
-        "me": "Me"
+        "me": "Me",
+        "tests": "Tests"
     },
     "language": {
         "vi": "Tiếng Việt",
@@ -40,5 +41,23 @@
         "none": "not set",
         "reminderOff": "no reminder",
         "reminderAt": "reminder at {time}"
+    },
+    "tests": {
+        "history": "History",
+        "allParts": "All parts",
+        "minutes": "{minutes} min",
+        "leave": "Leave the test. Your answers are kept",
+        "back": "Back to the tests",
+        "picture": "Picture of the test",
+        "enlarge": "Show the picture larger",
+        "close": "Close",
+        "pictureBroken": "The picture did not load.",
+        "grading": {
+            "disclaimer": "Bu's Writing score is an estimate, not an official one.",
+            "estimate": "Bu's estimate",
+            "unsupported": "Bu cannot grade this kind of task yet",
+            "unknown": "Your writing is saved. Pull the page down to load it again.",
+            "ignored": "What Bu did not grade"
+        }
     }
 }

@@ -31,3 +31,11 @@ export { default as TriangleAlert } from 'lucide-react-native/icons/triangle-ale
 export { default as User } from 'lucide-react-native/icons/user';
 export { default as WifiOff } from 'lucide-react-native/icons/wifi-off';
 export { default as X } from 'lucide-react-native/icons/x';
+export { default as ClipboardList } from 'lucide-react-native/icons/clipboard-list';
+export { default as Flag } from 'lucide-react-native/icons/flag';
+export { default as History } from 'lucide-react-native/icons/history';
+export { default as Pause } from 'lucide-react-native/icons/pause';
+export { default as Play } from 'lucide-react-native/icons/play';
+export { default as RotateCcw } from 'lucide-react-native/icons/rotate-ccw';
+export { default as Square } from 'lucide-react-native/icons/square';
+export { default as SquareCheck } from 'lucide-react-native/icons/square-check';
