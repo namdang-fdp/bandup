@@ -5,6 +5,7 @@ import {
     createContext,
     useContext,
     useEffect,
+    useEffectEvent,
     useRef,
     useState,
     type ReactNode,
@@ -105,3 +106,9 @@ export function useAnswerQueue() {
     return { ...queue, ...useStore(queue.store) };
 }
 export type AnswerQueue = ReturnType<typeof useAnswerQueue>;
+
+/** However the learner leaves the page, what they answered there is on its way. */
+export function useSendOnLeave({ flush }: AnswerQueue) {
+    const send = useEffectEvent(flush);
+    useEffect(() => () => void send(), []);
+}
