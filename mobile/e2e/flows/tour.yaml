@@ -49,6 +49,8 @@ name: Take a deck, add a card, change the habit and look at every page
 - extendedWaitUntil:
       visible: 'Đã thêm thẻ.*'
       timeout: 10000
+# The form is ready for the next word, with the keyboard open.
+- hideKeyboard
 - back
 - extendedWaitUntil:
       visible:

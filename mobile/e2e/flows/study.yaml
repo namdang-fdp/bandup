@@ -68,24 +68,21 @@ name: Open a deck, answer cards, lose a reply, and find it all again after a res
       visible: '.*đã thuộc 1.*'
       timeout: 40000
 - takeScreenshot: 15-counted-once
-# The way a slower reader sees the same page.
+# A word that was not known is due again today, and this way it has to be typed.
 - tapOn:
-      id: 'tab-today'
+      id: 'tab-decks'
+- tapOn: 'Nông nghiệp trong bài Đọc.*'
 - extendedWaitUntil:
       visible:
-          id: 'review-VI_EN'
+          id: 'mode-type'
       timeout: 20000
-- scrollUntilVisible:
-      element:
-          id: 'review-VI_EN'
-- takeScreenshot: 16-today-tasks
 - tapOn:
-      id: 'review-VI_EN'
+      id: 'mode-type'
 - extendedWaitUntil:
       visible:
           id: 'typed'
       timeout: 20000
-- takeScreenshot: 17-typing
+- takeScreenshot: 16-typing
 - hideKeyboard
 - tapOn:
       id: 'give-up'
@@ -93,10 +90,29 @@ name: Open a deck, answer cards, lose a reply, and find it all again after a res
       visible:
           id: 'next'
       timeout: 10000
-- takeScreenshot: 18-typed-wrong
+- takeScreenshot: 17-typed-wrong
 - tapOn:
       id: 'exit'
 - extendedWaitUntil:
       visible:
-          id: 'review-VI_EN'
+          id: 'edit-deck'
+      timeout: 10000
+- back
+- tapOn:
+      id: 'tab-today'
+- extendedWaitUntil:
+      visible: '1 từ hôm nay'
       timeout: 20000
+- takeScreenshot: 18-today-due
+- scrollUntilVisible:
+      element:
+          id: 'review-VI_EN'
+- tapOn:
+      id: 'review-VI_EN'
+- extendedWaitUntil:
+      visible:
+          id: 'typed'
+      timeout: 20000
+- hideKeyboard
+- tapOn:
+      id: 'exit'
