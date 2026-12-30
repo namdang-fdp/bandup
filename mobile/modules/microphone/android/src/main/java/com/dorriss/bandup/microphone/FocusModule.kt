@@ -5,6 +5,7 @@ import android.media.AudioAttributes
 import android.media.AudioFocusRequest
 import android.media.AudioManager
 import android.os.Build
+import com.facebook.react.modules.websocket.WebSocketModule
 import expo.modules.kotlin.exception.Exceptions
 import expo.modules.kotlin.modules.Module
 import expo.modules.kotlin.modules.ModuleDefinition
@@ -34,6 +35,10 @@ class FocusModule : Module() {
     Function("hold") { hold() }
     Function("release") { release() }
     OnDestroy { release() }
+    // A redirect would take the cookies of the learner to whatever answers there.
+    OnCreate {
+      WebSocketModule.setCustomClientBuilder { it.followRedirects(false).followSslRedirects(false) }
+    }
   }
 
   private fun hold(): Boolean {
