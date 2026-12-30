@@ -72,17 +72,19 @@ if [[ -f "$side" ]] && grep -q '^  bandup-deployer:' "$deployer"; then
     error "$side uses $name, which bandup-deployer in $deployer does not pass on"
   done < <(variables "$side" | grep -vx RELEASE | grep -vxFf "$work/given" || true)
   if [[ "$deployer" != "$compose" ]]; then
-    # A setting that only one of the two files has would be lost, or come as a surprise.
+    # A setting that only one of the two files has, or that differs, would be lost or surprise.
+    # An empty one is the same as none.
     settings() { # compose file, side
       config "$1" | jq -r --arg side "$2" '.services | to_entries[] | (.key | sub("bandup-\($side)"; "")) as $name |
-        .value.environment // {} | keys[] | select(. != "BANDUP_SIDE" and . != "AI_SIDE") | "\($name) \(.)"' | sort
+        .value.environment // {} | to_entries[] | select(.key != "BANDUP_SIDE" and .key != "AI_SIDE" and .value != "") |
+        "\($name) \(.key) \(.value | sub("(__SIDE__|{side})-"; "") | @json)"' | sort
     }
-    sed 's/$/=x/' "$work/given" >>"$work/env"
+    jq -r '.services["bandup-deployer"].environment | to_entries[] | "\(.key)=\(.value)"' "$work/project" >"$work/env"
     settings "$compose" "" >"$work/before"
     settings "$side" "__SIDE__-" >"$work/after"
     while IFS= read -r line; do
-      error "Not the same in $compose and $side: ${line//$'\t'/}"
-    done < <(comm -3 "$work/before" "$work/after")
+      error "Not the same in $compose and $side: $line"
+    done < <(comm -3 "$work/before" "$work/after" | tr -d '\t' | cut -d' ' -f1,2 | sort -u)
   fi
 fi
 

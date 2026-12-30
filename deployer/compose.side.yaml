@@ -75,6 +75,7 @@ services:
       # The Discord webhook of every alert, not only those about AI.
       AI_ALERT_WEBHOOK_URL: "${AI_ALERT_WEBHOOK_URL:?Required}"
       SPEAKING_ROOMS: "${SPEAKING_ROOMS:?Required}"
+      SPEAKING_READ_ALOUD: "${SPEAKING_READ_ALOUD:?Required}"
       ROOM_ENABLED: "${ROOM_ENABLED:?Required}"
       ROOM_VIDEO_ENABLED: "${ROOM_VIDEO_ENABLED:?Required}"
       CLOUDFLARE_SFU_APP_ID: "${CLOUDFLARE_SFU_APP_ID:?Required}"
@@ -137,6 +138,9 @@ services:
       AZURE_SPEECH_REGION_S0: "${AZURE_SPEECH_REGION_S0:?Required}"
       AZURE_SPEECH_KEY_S0: "${AZURE_SPEECH_KEY_S0:?Required}"
       AWS_TRANSCRIBE_REGION: ap-south-1
+      # Empty: nothing is read aloud.
+      AWS_POLLY_REGION: "${AWS_POLLY_REGION:-}"
+      AWS_POLLY_VOICE: "${AWS_POLLY_VOICE:-}"
       AWS_ACCESS_KEY_ID: "${AWS_ACCESS_KEY_ID:?Required}"
       AWS_SECRET_ACCESS_KEY: "${AWS_SECRET_ACCESS_KEY:?Required}"
       GROQ_API_KEY: "${GROQ_API_KEY:?Required}"
