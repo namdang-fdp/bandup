@@ -1,6 +1,6 @@
 # BAND-129: Bộ thẻ cho biết học gì tiếp
 
-**Bản nháp ngày 30/12/2026, chờ owner duyệt** · Kaneo BAND-129
+**Owner đã duyệt ngày 30/12/2026, gồm mọi đề xuất ở "Owner cần quyết"** · Kaneo BAND-129
 
 ## Vấn đề
 
