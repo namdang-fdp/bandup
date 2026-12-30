@@ -761,10 +761,10 @@ export function file(
     if (name === 'chart.png') return { type: 'image/png', bytes: chart() };
 }
 
-/** Forty seconds of soft notes, so nobody's voice is in Git. */
+/** Three minutes of soft notes, so nobody's voice is in Git. */
 function melody() {
     const rate = 8000;
-    const samples = 40 * rate;
+    const samples = 180 * rate;
     const bytes = Buffer.alloc(44 + samples * 2);
     bytes.write('RIFF', 0);
     bytes.writeUInt32LE(36 + samples * 2, 4);

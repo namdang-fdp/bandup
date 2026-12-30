@@ -134,8 +134,9 @@ name: Take a Reading, a Listening and a Writing test, and find each of them agai
       visible:
           id: 'audio-pause'
       timeout: 20000
+# Any time but the first two seconds: the emulator may be slow to look.
 - extendedWaitUntil:
-      visible: '00:0[2-9].*'
+      visible: '(00:0[2-9]|00:[1-5][0-9]|0[12]:[0-9]+) / 03:00'
       timeout: 20000
 - tapOn:
       id: 'answer-1-C'
