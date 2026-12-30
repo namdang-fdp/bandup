@@ -22,7 +22,7 @@ public record ControlDefaultsPolicy(
                     case ROOMS -> rooms;
                     case CALLS -> calls;
                     // Opened by an administrator, for a few people first.
-                    case ALLEY -> false;
+                    case ALLEY, TOM -> false;
                     // Opened once learners can read on the privacy page what is sent.
                     case WORD_MEANINGS -> false;
                     default -> true;

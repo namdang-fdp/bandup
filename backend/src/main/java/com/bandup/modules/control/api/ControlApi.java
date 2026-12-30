@@ -25,6 +25,9 @@ public interface ControlApi {
     String TRANSCRIPT_DRAFT = "TRANSCRIPT_DRAFT";
     String WORD_MEANINGS = "WORD_MEANINGS";
 
+    /** Talking with Tom, the guest of the café in the alley. */
+    String TOM = "TOM";
+
     /** Starting a whole test. An exam under way goes on, with its speaking part. */
     String MOCK_EXAM = "MOCK_EXAM";
 
@@ -37,6 +40,7 @@ public interface ControlApi {
     String AI_CAP_USD = "AI_CAP_USD";
     String AI_DAY_USD = "AI_DAY_USD";
     String AI_DAY_PACKAGES_USD = "AI_DAY_PACKAGES_USD";
+    String TOM_DAY_USD = "TOM_DAY_USD";
     String FREE_WRITING_DAY = "FREE_WRITING_DAY";
     String FREE_SPEAKING_DAY = "FREE_SPEAKING_DAY";
     String FREE_IMPORT_DAY = "FREE_IMPORT_DAY";

@@ -23,12 +23,15 @@ Backend là **một ứng dụng Spring Boot (modular monolith)**: deploy một 
 | Theo dõi | `monitor` | lượt mở trang, lượt gọi theo route, lỗi, sức khoẻ dịch vụ, việc nền, cảnh báo (Discord và trong web), số liệu cho trang quản trị. Chỉ đọc các module dưới |
 | Nền | `control` | công tắc tính năng (tắt, chọn người, mọi người), hạn mức, thông báo toàn web, nhật ký quản trị |
 | Quan sát | `community` | bạn bè, blog, bình luận dưới bài viết và dưới đề |
+| Nền | `town` | trò chuyện với Tom trong hẻm cà phê: số câu của mỗi lần Tom ghé, trần tiền mỗi ngày |
 
 `room` là tầng trên cùng từ [ADR-014](../adr/014-study-rooms.md): module này gọi xuống mọi tầng dưới, không module nào gọi `room`, chỉ nghe event của nó. `community` được mở cho phần bạn bè tại [ADR-013](../adr/013-community-friends.md), cho blog và bình luận tại [ADR-015](../adr/015-blog.md).
 
 `vocabulary` đứng trên `practice` (BAND-131): nó hỏi `practice.api` về bài đã nộp (từ đã lưu, số chỗ tô, điểm lần gần nhất) và nghe `AttemptSubmittedEvent`. `practice` không gọi `vocabulary`. Chữ trong ghi chú và nháp không đi qua `practice.api`.
 
 `control` là tầng thấp nhất: mọi module hỏi được nó, nó không hỏi ai. `monitor` ở trên cùng: nó đọc `api/` của các module khác, không module nào gọi nó ([ADR-017](../adr/017-control-and-monitor.md)).
+
+`town` chỉ gọi `control` và ai-service, không module nào gọi nó (BAND-72). Hẻm nhiều người vẫn thuộc `room`.
 
 Ngoài module: `common` (không nghiệp vụ) và `infrastructure` (adapter kỹ thuật).
 

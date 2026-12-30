@@ -366,6 +366,13 @@ Xoá đề, bài viết, phòng của một người thì những gì người k
 | `monitor.alert.subject` | không phải người | dịch vụ hoặc route |
 | `monitor.failure.request_id` | không phải người | mã lần gọi |
 
+## `town`
+
+| Cột hoặc bảng | Cách | Lý do |
+|---|---|---|
+| `town.visit.user_id` | xoá | cả dòng |
+| `town.visit.request_ids` | không phải người | mã của từng câu, không có lời nào |
+
 JobRunr tự tạo bảng `platform.jobrunr_*`. Việc nào có mã của người đó trong tham số thì bị xoá cùng `platform.event_publication`.
 
 ## File trong kho lưu trữ

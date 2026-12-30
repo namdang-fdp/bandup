@@ -19,7 +19,7 @@
 - Bảng "trỏ tới đúng một trong nhiều cha" dùng các cột FK nullable + `CHECK (num_nonnulls(...) = 1)` (`content.media_asset`, `practice.ai_grading`).
 - `room` và `community` theo cùng quy ước. `room` đã phát triển ở BAND-28, `community` có bạn bè từ BAND-94 và blog từ BAND-29.
 
-## Tổng quan: 12 module, 151 bảng
+## Tổng quan: 13 module, 152 bảng
 
 | Module | Số bảng | Bảng |
 |---|---|---|
@@ -35,6 +35,7 @@
 | room | 24 | room, alley_gate, alley_choice, room_member, room_ban, room_invite, room_message, message_reaction, study_timer, study_session, study_interval, study_task, call_seat, call_track, call_view, call_hidden, call_lock, call_usage, call_measure, call_minutes, study_plan, plan_reminder, plan_score, room_report |
 | community | 16 | post, post_publication, post_slug, post_review, post_image, tag, post_tag, post_reaction, saved_post, post_view_key, post_view, post_day_view, comment, report, friendship, block |
 | monitor | 6 | visit, user_day, day_total, route_hour, failure, alert |
+| town | 1 | visit |
 
 Không tính trong 151 bảng:
 
@@ -130,6 +131,7 @@ Không tính trong 151 bảng:
 - Ràng buộc thêm so với thiết kế: `CHECK` cho mọi cột có tập giá trị đóng (không gồm cột do adapter kiểm: `part_code`, `question_type`, `difficulty`, `target_level`), `UNIQUE` cho idempotency, một gói ACTIVE mỗi người, `community.comment` và `community.report` thuộc đúng một đối tượng, `friendship` một dòng cho mỗi cặp. Mọi FK trong module có index. Chi tiết trong [spec BAND-12](../superpowers/specs/2026-12-21-band-12-flyway-v1-design.md).
 - Chưa có index cho truy vấn nghiệp vụ (ví dụ theo `user_id`); thêm bằng migration mới khi module được port và có truy vấn đo được.
 - Sau V1 chỉ thêm migration mới, không sửa V1.
+- V1 của town (BAND-72) tạo `visit`: một dòng cho mỗi người mỗi ngày giờ Việt Nam, giữ mã của các câu đã nói với Tom, tối đa 12. Số câu là độ dài của mảng, nên gửi lại một câu không bị tính hai lần. Không lưu lời nào.
 
 ## Khi migration lỗi
 

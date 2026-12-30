@@ -6713,6 +6713,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/town/turns": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Say one line to Tom
+         * @description Answers within about 12 seconds. Neither the recording nor the words are stored here. The first line takes the visit of today and gives it back when AI fails. Send the same requestId to repeat a line. At most 15 a minute and 60 a day. Needs Origin and X-XSRF-TOKEN.
+         */
+        post: operations["turn"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/town/visit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Can I talk with Tom
+         * @description One visit for each Vietnamese day, of at most 12 lines. The game goes on with written lines when he does not talk.
+         */
+        get: operations["visit"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -8155,6 +8195,18 @@ export interface components {
             meta?: unknown;
             success?: boolean;
         };
+        ApiResponseTomTurnResponse: {
+            data?: components["schemas"]["TomTurnResponse"];
+            error?: components["schemas"]["ApiError"];
+            meta?: unknown;
+            success?: boolean;
+        };
+        ApiResponseTomVisitResponse: {
+            data?: components["schemas"]["TomVisitResponse"];
+            error?: components["schemas"]["ApiError"];
+            meta?: unknown;
+            success?: boolean;
+        };
         ApiResponseUnreadCountResponse: {
             data?: components["schemas"]["UnreadCountResponse"];
             error?: components["schemas"]["ApiError"];
@@ -9208,18 +9260,18 @@ export interface components {
             /** Format: date-time */
             endsAt: string | null;
             /** @enum {string} */
-            feature: "ROOMS" | "CALLS" | "ALLEY" | "AI" | "SPEAKING_ROOM" | "WRITING_GRADING" | "IDEA_FEEDBACK" | "SHADOWING" | "TEST_IMPORT" | "TEST_GENERATION" | "TRANSCRIPT_DRAFT" | "WORD_MEANINGS" | "MOCK_EXAM" | "SIGN_UP";
+            feature: "ROOMS" | "CALLS" | "ALLEY" | "AI" | "SPEAKING_ROOM" | "WRITING_GRADING" | "IDEA_FEEDBACK" | "SHADOWING" | "TEST_IMPORT" | "TEST_GENERATION" | "TRANSCRIPT_DRAFT" | "WORD_MEANINGS" | "TOM" | "MOCK_EXAM" | "SIGN_UP";
             note: string | null;
             /** Format: uuid */
             userId: string;
         };
         FeatureResponse: {
             /** @enum {string} */
-            code: "ROOMS" | "CALLS" | "ALLEY" | "AI" | "SPEAKING_ROOM" | "WRITING_GRADING" | "IDEA_FEEDBACK" | "SHADOWING" | "TEST_IMPORT" | "TEST_GENERATION" | "TRANSCRIPT_DRAFT" | "WORD_MEANINGS" | "MOCK_EXAM" | "SIGN_UP";
+            code: "ROOMS" | "CALLS" | "ALLEY" | "AI" | "SPEAKING_ROOM" | "WRITING_GRADING" | "IDEA_FEEDBACK" | "SHADOWING" | "TEST_IMPORT" | "TEST_GENERATION" | "TRANSCRIPT_DRAFT" | "WORD_MEANINGS" | "TOM" | "MOCK_EXAM" | "SIGN_UP";
             /** @enum {string} */
             level: "OFF" | "CHOSEN" | "EVERYONE";
             /** @enum {string|null} */
-            parent: "ROOMS" | "CALLS" | "ALLEY" | "AI" | "SPEAKING_ROOM" | "WRITING_GRADING" | "IDEA_FEEDBACK" | "SHADOWING" | "TEST_IMPORT" | "TEST_GENERATION" | "TRANSCRIPT_DRAFT" | "WORD_MEANINGS" | "MOCK_EXAM" | "SIGN_UP" | null;
+            parent: "ROOMS" | "CALLS" | "ALLEY" | "AI" | "SPEAKING_ROOM" | "WRITING_GRADING" | "IDEA_FEEDBACK" | "SHADOWING" | "TEST_IMPORT" | "TEST_GENERATION" | "TRANSCRIPT_DRAFT" | "WORD_MEANINGS" | "TOM" | "MOCK_EXAM" | "SIGN_UP" | null;
             /** Format: int64 */
             people: number;
             personal: boolean;
@@ -11939,7 +11991,7 @@ export interface components {
         SettingResponse: {
             amount: number | null;
             /** @enum {string} */
-            code: "AI_BUDGET_USD" | "AI_CAP_USD" | "AI_DAY_USD" | "AI_DAY_PACKAGES_USD" | "FREE_WRITING_DAY" | "FREE_SPEAKING_DAY" | "FREE_IMPORT_DAY" | "CALL_VIDEO_GB" | "CALL_AUDIO_GB" | "USD_VND" | "ALERT_CALL_PERCENT" | "SPEECH_HOURS" | "SPEECH_PAID_USD" | "SPEECH_PAID_SHADOWING_USD" | "SPEECH_PAID_FREE_USD" | "ALERT_SPEECH_PERCENT" | "ALERT_ERRORS" | "ALERT_SLOW_MS" | "ALERT_SIGN_INS" | "ALERT_JOBS";
+            code: "AI_BUDGET_USD" | "AI_CAP_USD" | "AI_DAY_USD" | "AI_DAY_PACKAGES_USD" | "TOM_DAY_USD" | "FREE_WRITING_DAY" | "FREE_SPEAKING_DAY" | "FREE_IMPORT_DAY" | "CALL_VIDEO_GB" | "CALL_AUDIO_GB" | "USD_VND" | "ALERT_CALL_PERCENT" | "SPEECH_HOURS" | "SPEECH_PAID_USD" | "SPEECH_PAID_SHADOWING_USD" | "SPEECH_PAID_FREE_USD" | "ALERT_SPEECH_PERCENT" | "ALERT_ERRORS" | "ALERT_SLOW_MS" | "ALERT_SIGN_INS" | "ALERT_JOBS";
             /** Format: int32 */
             max: number;
             /** Format: int32 */
@@ -13045,6 +13097,65 @@ export interface components {
             /** Format: date-time */
             lastUsedAt: string | null;
             name: string;
+        };
+        TomLineRequest: {
+            /** @enum {string} */
+            speaker: "TOM" | "PLAYER";
+            text: string;
+        };
+        TomTurnRequest: {
+            /**
+             * Format: byte
+             * @description PCM: 16 kHz, 16-bit, mono, at most 15 seconds. Either this or text
+             */
+            audio?: string | null;
+            /**
+             * @description What is on his mind while he hesitates
+             * @enum {string|null}
+             */
+            doubt?: "STRONG" | "SWEET" | "COLD" | "OTHER" | null;
+            /**
+             * @description The drink he leans towards
+             * @enum {string}
+             */
+            drink: "ICED" | "BAC_XIU" | "TEA";
+            /** @description What the two said before, the newest last */
+            recent: components["schemas"]["TomLineRequest"][];
+            /**
+             * Format: uuid
+             * @description The same one when the same line is sent again: it counts once
+             */
+            requestId: string;
+            /** @enum {string} */
+            step: "ASK" | "WAVER" | "WAIT" | "TASTE";
+            text?: string | null;
+        };
+        TomTurnResponse: {
+            /** @description Whether it answers what he asked */
+            answered: boolean;
+            /** @description What was said. Empty when nobody was heard; that counts as no line */
+            heard: string;
+            /** Format: int32 */
+            linesLeft: number;
+            /** @description What Tom says, at most 200 characters */
+            say: string;
+            /**
+             * @description The drink that was recommended to him
+             * @enum {string|null}
+             */
+            suggested: "ICED" | "BAC_XIU" | "TEA" | null;
+        };
+        TomVisitResponse: {
+            /**
+             * @description Why Tom does not talk now. Null: he does
+             * @enum {string|null}
+             */
+            absence: "TOM_OFF" | "TOM_AI_OFF" | "TOM_VISIT_USED" | "TOM_DAY_SPENT" | null;
+            /**
+             * Format: int32
+             * @description Of the visit of today
+             */
+            linesLeft: number;
         };
         TrackStateRequest: {
             muted: boolean;
@@ -37557,6 +37668,122 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["ApiResponseCommentResponse"];
+                };
+            };
+        };
+    };
+    turn: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TomTurnRequest"];
+            };
+        };
+        responses: {
+            /** @description What was heard and what Tom says */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseTomTurnResponse"];
+                };
+            };
+            /** @description Invalid body, or not exactly one of audio and text */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseTomTurnResponse"];
+                };
+            };
+            /** @description Invalid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseTomTurnResponse"];
+                };
+            };
+            /** @description Wrong Origin or CSRF token */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseTomTurnResponse"];
+                };
+            };
+            /** @description TOM_VISIT_USED: no line is left today. TOM_DAY_SPENT: all visits together cost enough today */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseTomTurnResponse"];
+                };
+            };
+            /** @description RATE_LIMITED with details.retryAfterSeconds */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseTomTurnResponse"];
+                };
+            };
+            /** @description TOM_OFF: turned off. TOM_AI_OFF: no AI at the moment. TOM_BUSY: this line got no answer */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseTomTurnResponse"];
+                };
+            };
+        };
+    };
+    visit: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Whether he talks now, and how many lines are left */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseTomVisitResponse"];
+                };
+            };
+            /** @description Invalid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseTomVisitResponse"];
+                };
+            };
+            /** @description RATE_LIMITED with details.retryAfterSeconds */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseTomVisitResponse"];
                 };
             };
         };

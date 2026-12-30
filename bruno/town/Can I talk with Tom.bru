@@ -1,0 +1,15 @@
+meta {
+  name: Can I talk with Tom
+  type: http
+  seq: 723
+}
+
+get {
+  url: http://localhost:3000/api/v1/town/visit
+  body: none
+  auth: none
+}
+
+docs {
+  Needs a session. absence says why Tom does not talk now: TOM_OFF, TOM_AI_OFF, TOM_VISIT_USED or TOM_DAY_SPENT. Null: he does. TOM is off until an administrator opens it.
+}

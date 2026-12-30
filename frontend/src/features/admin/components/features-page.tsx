@@ -62,6 +62,7 @@ export function FeaturesPage() {
                                     'AI_CAP_USD',
                                     'AI_DAY_USD',
                                     'AI_DAY_PACKAGES_USD',
+                                    'TOM_DAY_USD',
                                 ]}
                             />
                         </Panel>

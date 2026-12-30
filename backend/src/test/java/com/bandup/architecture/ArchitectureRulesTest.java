@@ -25,6 +25,7 @@ class ArchitectureRulesTest {
                     Map.entry("control", 0),
                     Map.entry("identity", 1),
                     Map.entry("billing", 1),
+                    Map.entry("town", 1),
                     Map.entry("intake", 2),
                     Map.entry("content", 3),
                     Map.entry("practice", 4),

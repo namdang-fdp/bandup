@@ -164,6 +164,9 @@
     "description" : "Decide on many items at once. Needs content:review and a session; a token never reviews. Single tests are decided under Test review.",
     "name" : "Package review"
   }, {
+    "description" : "Talk with Tom in the café of the alley. Nothing is scored.",
+    "name" : "Town"
+  }, {
     "description" : "The voices of the examiner, from Azure Speech",
     "name" : "Speaking voices"
   }, {
@@ -29728,6 +29731,136 @@
         "summary" : "Comment on a part of a test",
         "tags" : [ "Comments" ]
       }
+    },
+    "/api/v1/town/turns" : {
+      "post" : {
+        "description" : "Answers within about 12 seconds. Neither the recording nor the words are stored here. The first line takes the visit of today and gives it back when AI fails. Send the same requestId to repeat a line. At most 15 a minute and 60 a day. Needs Origin and X-XSRF-TOKEN.",
+        "operationId" : "turn",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/TomTurnRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseTomTurnResponse"
+                }
+              }
+            },
+            "description" : "What was heard and what Tom says"
+          },
+          "400" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseTomTurnResponse"
+                }
+              }
+            },
+            "description" : "Invalid body, or not exactly one of audio and text"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseTomTurnResponse"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseTomTurnResponse"
+                }
+              }
+            },
+            "description" : "Wrong Origin or CSRF token"
+          },
+          "409" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseTomTurnResponse"
+                }
+              }
+            },
+            "description" : "TOM_VISIT_USED: no line is left today. TOM_DAY_SPENT: all visits together cost enough today"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseTomTurnResponse"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
+          },
+          "503" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseTomTurnResponse"
+                }
+              }
+            },
+            "description" : "TOM_OFF: turned off. TOM_AI_OFF: no AI at the moment. TOM_BUSY: this line got no answer"
+          }
+        },
+        "summary" : "Say one line to Tom",
+        "tags" : [ "Town" ]
+      }
+    },
+    "/api/v1/town/visit" : {
+      "get" : {
+        "description" : "One visit for each Vietnamese day, of at most 12 lines. The game goes on with written lines when he does not talk.",
+        "operationId" : "visit",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseTomVisitResponse"
+                }
+              }
+            },
+            "description" : "Whether he talks now, and how many lines are left"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseTomVisitResponse"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseTomVisitResponse"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
+          }
+        },
+        "summary" : "Can I talk with Tom",
+        "tags" : [ "Town" ]
+      }
     }
   },
   "components" : {
@@ -33435,6 +33568,36 @@
           }
         }
       },
+      "ApiResponseTomTurnResponse" : {
+        "type" : "object",
+        "properties" : {
+          "data" : {
+            "$ref" : "#/components/schemas/TomTurnResponse"
+          },
+          "error" : {
+            "$ref" : "#/components/schemas/ApiError"
+          },
+          "meta" : { },
+          "success" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "ApiResponseTomVisitResponse" : {
+        "type" : "object",
+        "properties" : {
+          "data" : {
+            "$ref" : "#/components/schemas/TomVisitResponse"
+          },
+          "error" : {
+            "$ref" : "#/components/schemas/ApiError"
+          },
+          "meta" : { },
+          "success" : {
+            "type" : "boolean"
+          }
+        }
+      },
       "ApiResponseUnreadCountResponse" : {
         "type" : "object",
         "properties" : {
@@ -35656,7 +35819,7 @@
           },
           "feature" : {
             "type" : "string",
-            "enum" : [ "ROOMS", "CALLS", "ALLEY", "AI", "SPEAKING_ROOM", "WRITING_GRADING", "IDEA_FEEDBACK", "SHADOWING", "TEST_IMPORT", "TEST_GENERATION", "TRANSCRIPT_DRAFT", "WORD_MEANINGS", "MOCK_EXAM", "SIGN_UP" ]
+            "enum" : [ "ROOMS", "CALLS", "ALLEY", "AI", "SPEAKING_ROOM", "WRITING_GRADING", "IDEA_FEEDBACK", "SHADOWING", "TEST_IMPORT", "TEST_GENERATION", "TRANSCRIPT_DRAFT", "WORD_MEANINGS", "TOM", "MOCK_EXAM", "SIGN_UP" ]
           },
           "note" : {
             "type" : [ "string", "null" ]
@@ -35673,7 +35836,7 @@
         "properties" : {
           "code" : {
             "type" : "string",
-            "enum" : [ "ROOMS", "CALLS", "ALLEY", "AI", "SPEAKING_ROOM", "WRITING_GRADING", "IDEA_FEEDBACK", "SHADOWING", "TEST_IMPORT", "TEST_GENERATION", "TRANSCRIPT_DRAFT", "WORD_MEANINGS", "MOCK_EXAM", "SIGN_UP" ]
+            "enum" : [ "ROOMS", "CALLS", "ALLEY", "AI", "SPEAKING_ROOM", "WRITING_GRADING", "IDEA_FEEDBACK", "SHADOWING", "TEST_IMPORT", "TEST_GENERATION", "TRANSCRIPT_DRAFT", "WORD_MEANINGS", "TOM", "MOCK_EXAM", "SIGN_UP" ]
           },
           "level" : {
             "type" : "string",
@@ -35681,7 +35844,7 @@
           },
           "parent" : {
             "type" : [ "string", "null" ],
-            "enum" : [ "ROOMS", "CALLS", "ALLEY", "AI", "SPEAKING_ROOM", "WRITING_GRADING", "IDEA_FEEDBACK", "SHADOWING", "TEST_IMPORT", "TEST_GENERATION", "TRANSCRIPT_DRAFT", "WORD_MEANINGS", "MOCK_EXAM", "SIGN_UP" ]
+            "enum" : [ "ROOMS", "CALLS", "ALLEY", "AI", "SPEAKING_ROOM", "WRITING_GRADING", "IDEA_FEEDBACK", "SHADOWING", "TEST_IMPORT", "TEST_GENERATION", "TRANSCRIPT_DRAFT", "WORD_MEANINGS", "TOM", "MOCK_EXAM", "SIGN_UP" ]
           },
           "people" : {
             "type" : "integer",
@@ -41430,7 +41593,7 @@
           },
           "code" : {
             "type" : "string",
-            "enum" : [ "AI_BUDGET_USD", "AI_CAP_USD", "AI_DAY_USD", "AI_DAY_PACKAGES_USD", "FREE_WRITING_DAY", "FREE_SPEAKING_DAY", "FREE_IMPORT_DAY", "CALL_VIDEO_GB", "CALL_AUDIO_GB", "USD_VND", "ALERT_CALL_PERCENT", "SPEECH_HOURS", "SPEECH_PAID_USD", "SPEECH_PAID_SHADOWING_USD", "SPEECH_PAID_FREE_USD", "ALERT_SPEECH_PERCENT", "ALERT_ERRORS", "ALERT_SLOW_MS", "ALERT_SIGN_INS", "ALERT_JOBS" ]
+            "enum" : [ "AI_BUDGET_USD", "AI_CAP_USD", "AI_DAY_USD", "AI_DAY_PACKAGES_USD", "TOM_DAY_USD", "FREE_WRITING_DAY", "FREE_SPEAKING_DAY", "FREE_IMPORT_DAY", "CALL_VIDEO_GB", "CALL_AUDIO_GB", "USD_VND", "ALERT_CALL_PERCENT", "SPEECH_HOURS", "SPEECH_PAID_USD", "SPEECH_PAID_SHADOWING_USD", "SPEECH_PAID_FREE_USD", "ALERT_SPEECH_PERCENT", "ALERT_ERRORS", "ALERT_SLOW_MS", "ALERT_SIGN_INS", "ALERT_JOBS" ]
           },
           "max" : {
             "type" : "integer",
@@ -44086,6 +44249,110 @@
           }
         },
         "required" : [ "bulk", "createdAt", "expiresAt", "id", "lastUsedAt", "name" ]
+      },
+      "TomLineRequest" : {
+        "type" : "object",
+        "properties" : {
+          "speaker" : {
+            "type" : "string",
+            "enum" : [ "TOM", "PLAYER" ]
+          },
+          "text" : {
+            "type" : "string",
+            "maxLength" : 300,
+            "minLength" : 0
+          }
+        },
+        "required" : [ "speaker", "text" ]
+      },
+      "TomTurnRequest" : {
+        "type" : "object",
+        "properties" : {
+          "audio" : {
+            "type" : [ "string", "null" ],
+            "format" : "byte",
+            "description" : "PCM: 16 kHz, 16-bit, mono, at most 15 seconds. Either this or text",
+            "maxLength" : 480000,
+            "minLength" : 2
+          },
+          "doubt" : {
+            "type" : [ "string", "null" ],
+            "description" : "What is on his mind while he hesitates",
+            "enum" : [ "STRONG", "SWEET", "COLD", "OTHER" ]
+          },
+          "drink" : {
+            "type" : "string",
+            "description" : "The drink he leans towards",
+            "enum" : [ "ICED", "BAC_XIU", "TEA" ]
+          },
+          "recent" : {
+            "type" : "array",
+            "description" : "What the two said before, the newest last",
+            "items" : {
+              "$ref" : "#/components/schemas/TomLineRequest"
+            },
+            "maxItems" : 6,
+            "minItems" : 0
+          },
+          "requestId" : {
+            "type" : "string",
+            "format" : "uuid",
+            "description" : "The same one when the same line is sent again: it counts once"
+          },
+          "step" : {
+            "type" : "string",
+            "enum" : [ "ASK", "WAVER", "WAIT", "TASTE" ]
+          },
+          "text" : {
+            "type" : [ "string", "null" ],
+            "maxLength" : 300,
+            "minLength" : 0
+          }
+        },
+        "required" : [ "drink", "recent", "requestId", "step" ]
+      },
+      "TomTurnResponse" : {
+        "type" : "object",
+        "properties" : {
+          "answered" : {
+            "type" : "boolean",
+            "description" : "Whether it answers what he asked"
+          },
+          "heard" : {
+            "type" : "string",
+            "description" : "What was said. Empty when nobody was heard; that counts as no line"
+          },
+          "linesLeft" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "say" : {
+            "type" : "string",
+            "description" : "What Tom says, at most 200 characters"
+          },
+          "suggested" : {
+            "type" : [ "string", "null" ],
+            "description" : "The drink that was recommended to him",
+            "enum" : [ "ICED", "BAC_XIU", "TEA" ]
+          }
+        },
+        "required" : [ "answered", "heard", "linesLeft", "say", "suggested" ]
+      },
+      "TomVisitResponse" : {
+        "type" : "object",
+        "properties" : {
+          "absence" : {
+            "type" : [ "string", "null" ],
+            "description" : "Why Tom does not talk now. Null: he does",
+            "enum" : [ "TOM_OFF", "TOM_AI_OFF", "TOM_VISIT_USED", "TOM_DAY_SPENT" ]
+          },
+          "linesLeft" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Of the visit of today"
+          }
+        },
+        "required" : [ "absence", "linesLeft" ]
       },
       "TrackStateRequest" : {
         "type" : "object",

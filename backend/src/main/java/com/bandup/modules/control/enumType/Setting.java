@@ -18,6 +18,8 @@ public enum Setting {
     AI_CAP_USD(0, 10_000, false, true),
     AI_DAY_USD(0, 1_000, false, false),
     AI_DAY_PACKAGES_USD(0, 1_000, false, false),
+    /** What Tom may cost in one day, everybody together. */
+    TOM_DAY_USD(0, 1_000, false, false),
     FREE_WRITING_DAY(0, 10_000, true, false),
     FREE_SPEAKING_DAY(0, 10_000, true, false),
     FREE_IMPORT_DAY(0, 10_000, true, false),
