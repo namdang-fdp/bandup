@@ -1,5 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { clearlyNot, tokensOf } from '@/features/speaking/utils/transcript';
+import {
+    clearlyNot,
+    segmentsOf,
+    tokensOf,
+} from '@/features/speaking/utils/transcript';
 import { answer } from './fixtures';
 
 const word = (
@@ -133,4 +137,54 @@ it('finds where a word was said the least clearly', () => {
         length: 0.3,
     });
     expect(clearlyNot(answers, 'here')).toBeUndefined();
+});
+
+describe('quotes in what was said', () => {
+    const tokens = tokensOf([
+        {
+            text: 'I live, um, in a city. I live there.',
+            offsetMs: 0,
+            durationMs: 5000,
+            words: [
+                'i',
+                'live',
+                'um',
+                'in',
+                'a',
+                'city',
+                'i',
+                'live',
+                'there',
+            ].map((text, i) => word(text, i * 350 + (i > 3 ? 2000 : 0))),
+        },
+    ]);
+    const marked = (quotes: string[]) =>
+        segmentsOf(tokens, quotes)
+            .filter(({ quote }) => quote !== undefined)
+            .map(({ quote, tokens }) => [
+                quote,
+                tokens
+                    .map((token) => ('text' in token ? token.text : '…'))
+                    .join(' '),
+            ]);
+
+    it('finds them over capitals, commas and pauses', () => {
+        expect(marked(['i live um in a'])).toEqual([[0, 'I live, um, in … a']]);
+    });
+
+    it('keeps every word once, whatever is marked', () => {
+        const all = segmentsOf(tokens, ['a city.', 'I live']).flatMap(
+            ({ tokens }) => tokens,
+        );
+        expect(all).toEqual(tokens);
+    });
+
+    it('gives two equal quotes two places, and leaves out what is not there', () => {
+        expect(
+            marked(['I live', 'I live', 'I live', 'in Paris', '...']),
+        ).toEqual([
+            [0, 'I live,'],
+            [1, 'I live'],
+        ]);
+    });
 });
