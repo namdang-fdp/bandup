@@ -1,9 +1,8 @@
 appId: com.dorriss.bandup
 name: Wait for a place, talk to the examiner while the line breaks and a call comes, see the score
 ---
-# Signed in, and the microphone was allowed in the flow before.
-- launchApp:
-      permissions: { all: unset }
+# Signed in. Maestro allows the microphone here: the question for it is in listening.yaml.
+- launchApp
 - extendedWaitUntil:
       visible:
           id: 'tab-today'
