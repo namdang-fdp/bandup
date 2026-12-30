@@ -156,7 +156,7 @@ class AdminErasureTest {
         await().atMost(Duration.ofSeconds(30)).until(() -> status().equals("DONE"));
 
         assertThat(progress().data().path("steps").valueStream())
-                .hasSize(15)
+                .hasSize(16)
                 .allMatch(step -> step.path("state").asString().equals("DONE"));
         assertThat(
                         jdbc.queryForObject(

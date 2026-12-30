@@ -32,7 +32,8 @@ class BaselineSchemaTest {
                     Map.entry("engagement", 14),
                     Map.entry("room", 24),
                     Map.entry("community", 16),
-                    Map.entry("monitor", 6));
+                    Map.entry("monitor", 6),
+                    Map.entry("town", 1));
 
     private static DataSource ds;
     private static JdbcTemplate jdbc;
@@ -59,7 +60,7 @@ class BaselineSchemaTest {
                                         r -> (String) r.get("s"),
                                         r -> ((Number) r.get("n")).intValue()));
         assertThat(perSchema).isEqualTo(TABLES);
-        assertThat(perSchema.values().stream().mapToInt(Integer::intValue).sum()).isEqualTo(150);
+        assertThat(perSchema.values().stream().mapToInt(Integer::intValue).sum()).isEqualTo(151);
     }
 
     @Test

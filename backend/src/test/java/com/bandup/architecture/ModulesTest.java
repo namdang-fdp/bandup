@@ -30,7 +30,8 @@ class ModulesTest {
                         "engagement",
                         "room",
                         "community",
-                        "monitor");
+                        "monitor",
+                        "town");
         modules.forEach(module -> {
             assertThat(module.getNamedInterfaces().getByName("api")).isPresent();
             assertThat(module.getNamedInterfaces().getByName("event")).isPresent();

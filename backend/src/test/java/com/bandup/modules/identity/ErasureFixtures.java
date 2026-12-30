@@ -51,7 +51,8 @@ final class ErasureFixtures {
                     "intake",
                     "billing",
                     "control",
-                    "monitor");
+                    "monitor",
+                    "town");
 
     private static final Pattern THING = Pattern.compile("\\{(id|their|new|shared):([a-z-]+)}");
 
