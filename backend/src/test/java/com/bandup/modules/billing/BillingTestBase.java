@@ -5,6 +5,7 @@ import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.when;
 
 import com.bandup.ApiClient;
+import com.bandup.FastJobPolling;
 import com.bandup.database.PostgresTestBase;
 import com.bandup.infrastructure.auth.BetterAuthAdapter;
 import com.bandup.infrastructure.payment.PayOsServer;
@@ -38,7 +39,7 @@ import java.util.function.IntFunction;
 
 /** One application and one database for all billing tests; every test starts without customers. */
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
-@Import(BillingTestBase.Listening.class)
+@Import({BillingTestBase.Listening.class, FastJobPolling.class})
 abstract class BillingTestBase {
     /** Gets the events the way another module does: after commit. Here, so there is one context. */
     @TestConfiguration(proxyBeanMethods = false)

@@ -14,6 +14,7 @@ import static org.mockito.Mockito.when;
 
 import com.bandup.ApiClient;
 import com.bandup.ApiClient.Reply;
+import com.bandup.FastJobPolling;
 import com.bandup.database.PostgresTestBase;
 import com.bandup.infrastructure.auth.BetterAuthAdapter;
 import com.bandup.infrastructure.auth.BetterAuthAdapter.AdminCommand;
@@ -30,6 +31,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.system.CapturedOutput;
 import org.springframework.boot.test.system.OutputCaptureExtension;
+import org.springframework.context.annotation.Import;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
@@ -47,6 +49,7 @@ import java.util.UUID;
             "jobrunr.background-job-server.poll-interval-in-seconds=5"
         })
 @ExtendWith(OutputCaptureExtension.class)
+@Import(FastJobPolling.class)
 class AdminErasureTest {
     @Value("${local.server.port}")
     int port;
