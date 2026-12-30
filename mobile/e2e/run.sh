@@ -16,6 +16,10 @@ adb reverse tcp:4010 tcp:4010
 adb reverse tcp:4011 tcp:4011
 adb install -r android/app/build/outputs/apk/release/app-release.apk
 
+# The home screen of the emulator is often too slow for Android, whose dialog then covers the app.
+# Crashes of the app itself are looked for below.
+adb shell settings put global hide_error_dialogs 1
+
 status=0
 for flow in e2e/flows/*.yaml; do
   maestro test --debug-output "$out/maestro" "$flow" || status=1
@@ -27,6 +31,10 @@ echo
 # Secrets must not reach the log of the phone.
 if adb logcat -d | grep -E 'mat-khau-cua-lan|session_token=|XSRF-TOKEN='; then
   echo "A password or a cookie is in the log of the phone" >&2
+  status=1
+fi
+if adb logcat -d | grep -E 'ANR in com\.dorriss\.bandup|Process: com\.dorriss\.bandup'; then
+  echo "The app crashed or stopped answering" >&2
   status=1
 fi
 [[ "$(jq .ok "$out/report.json")" == true ]] || status=1
