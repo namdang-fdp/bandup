@@ -2604,7 +2604,7 @@ export interface paths {
         get?: never;
         /**
          * Save my marks
-         * @description Replaces all marks of one reading part while it takes answers. A mock exam takes no words. Needs Origin and X-XSRF-TOKEN.
+         * @description Replaces all marks of one reading or writing part while it takes answers. A mock exam takes no words, and a writing part neither words nor ruled out options. Needs Origin and X-XSRF-TOKEN.
          */
         put: operations["saveMarks"];
         post?: never;
@@ -9356,7 +9356,7 @@ export interface components {
             /** Format: int32 */
             start: number;
         };
-        /** @description Places count in the text of the passage without its Markdown */
+        /** @description Places count in the text of the passage, or of the question of a writing part, without its Markdown */
         HighlightRequest: {
             /** @enum {string} */
             color: "YELLOW" | "GREEN" | "PINK";
@@ -11337,11 +11337,11 @@ export interface components {
              */
             revision: number;
             scratch?: string;
-            /** @description Option keys that were ruled out, by question id */
+            /** @description Option keys that were ruled out, by question id. Always empty for a writing part */
             struck?: {
                 [key: string]: string[];
             };
-            /** @description Always empty in a mock exam */
+            /** @description Always empty in a mock exam and for a writing part */
             words?: components["schemas"]["MarkedWordRequest"][];
         };
         SaveMatchRecordRequest: {
@@ -21926,7 +21926,7 @@ export interface operations {
                     "*/*": components["schemas"]["ApiResponseSectionMarksResponse"];
                 };
             };
-            /** @description Over a limit, not a reading part, or a question of another part */
+            /** @description Over a limit, not a reading or writing part, a question of another part, or something this part does not take */
             400: {
                 headers: {
                     [name: string]: unknown;
