@@ -9,7 +9,8 @@
             "~/*": ["./src/*"],
             // Only for the types that shared files of the site mention. Lint forbids it in this app.
             "@/*": ["../frontend/src/*"],
-            "axios": ["./node_modules/axios"]
+            "axios": ["./node_modules/axios"],
+            "zod": ["./node_modules/zod"]
         }
     },
     "include": ["**/*.ts", "**/*.tsx", "expo-env.d.ts"],
