@@ -8,6 +8,7 @@ import {
     useProfile,
     useSession,
 } from '~/features/identity/hooks';
+import { useQueueLive } from '~/features/speaking/queue';
 import { AnswerQueueProvider } from '~/features/vocabulary/queue-provider';
 import { colors, type } from '~/theme';
 
@@ -30,6 +31,7 @@ export default function AppLayout() {
             <Load query={useSession()}>
                 {({ id }) => (
                     <AnswerQueueProvider key={id} userId={id}>
+                        <SpeakingQueue />
                         <Stack
                             screenOptions={{
                                 title: '',
@@ -85,6 +87,18 @@ export default function AppLayout() {
                                 options={{ headerShown: false }}
                             />
                             <Stack.Screen
+                                name="speaking/index"
+                                options={{ title: t('speaking.title') }}
+                            />
+                            <Stack.Screen
+                                name="speaking/[id]/room"
+                                options={{ headerShown: false }}
+                            />
+                            <Stack.Screen
+                                name="speaking/[id]/index"
+                                options={{ title: t('speaking.result.title') }}
+                            />
+                            <Stack.Screen
                                 name="me/profile"
                                 options={{
                                     title: t('identity.personalDetails'),
@@ -114,6 +128,12 @@ export default function AppLayout() {
             </Load>
         </View>
     );
+}
+
+/** Keeps the place in the queue of the speaking room on every page. */
+function SpeakingQueue() {
+    useQueueLive();
+    return null;
 }
 
 const styles = StyleSheet.create({
