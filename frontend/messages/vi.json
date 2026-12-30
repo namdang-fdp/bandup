@@ -3042,7 +3042,7 @@
     "privacy": {
         "title": "Chính sách riêng tư",
         "description": "BandUp lưu dữ liệu gì, để làm gì, gửi cho bên nào, giữ bao lâu và cách yêu cầu xoá.",
-        "updated": "Cập nhật lần cuối: 29/12/2026",
+        "updated": "Cập nhật lần cuối: 30/12/2026",
         "summaryLabel": "Tóm tắt:",
         "summary": "BandUp chỉ lưu những gì cần để bạn đăng nhập, học và để cá nhân hoá việc học. Không quảng cáo, không bán dữ liệu, không cookie theo dõi. Muốn xem hay xoá dữ liệu, bạn gửi email cho chúng tôi.",
         "sections": [
@@ -3305,7 +3305,7 @@
                     "rows": [
                         [
                             "Cloudflare",
-                            "Mọi lượt truy cập đi qua Cloudflare, nên họ xử lý được địa chỉ IP và nội dung trao đổi. Bản sao lưu đã mã hoá cũng lưu ở Cloudflare. Lời của đề và bài nghe đã đăng được gửi tới AI của Cloudflare để dịch. Khi bạn gọi nhóm, tiếng, hình và màn hình bạn chia sẻ đi qua Cloudflare Realtime tới người trong phòng. Khi bạn bật mic trong hẻm chung, giọng bạn cũng đi qua đó tới người đứng gần. Chúng tôi không gửi tên, email hay mã tài khoản của bạn, và không nhờ họ ghi lại"
+                            "Mọi lượt truy cập đi qua Cloudflare, nên họ xử lý được địa chỉ IP và nội dung trao đổi. Bản sao lưu đã mã hoá cũng lưu ở Cloudflare. Lời của đề và bài nghe đã đăng được gửi tới AI của Cloudflare để dịch. Khi Groq không trả lời được câu bạn nói với Tom: chữ của câu đó. Khi bạn gọi nhóm, tiếng, hình và màn hình bạn chia sẻ đi qua Cloudflare Realtime tới người trong phòng. Khi bạn bật mic trong hẻm chung, giọng bạn cũng đi qua đó tới người đứng gần. Chúng tôi không gửi tên, email hay mã tài khoản của bạn, và không nhờ họ ghi lại"
                         ],
                         [
                             "Resend",
@@ -3317,15 +3317,15 @@
                         ],
                         [
                             "Microsoft Azure",
-                            "Khi bạn nhờ AI chấm hay góp ý: đề bài và phần bạn viết. Khi bạn luyện nói theo: câu mẫu và bản ghi giọng bạn. Khi người duyệt sinh đề bằng AI: chủ đề họ gõ và chữ của đề mẫu đã đăng. Khi người duyệt cho AI giải lại đề đang chờ duyệt trong một lô: chữ của đề, không kèm đáp án. Khi bạn nhờ BandUp đọc đề: chữ của đề và đáp án, cùng ảnh của những trang chỉ có hình. Khi bạn vào phòng nói: giọng bạn trong lượt trả lời, câu hỏi và lời bạn đã nói. Chúng tôi không gửi kèm tên, email hay mã tài khoản"
+                            "Khi bạn nhờ AI chấm hay góp ý: đề bài và phần bạn viết. Khi bạn luyện nói theo: câu mẫu và bản ghi giọng bạn. Khi người duyệt sinh đề bằng AI: chủ đề họ gõ và chữ của đề mẫu đã đăng. Khi người duyệt cho AI giải lại đề đang chờ duyệt trong một lô: chữ của đề, không kèm đáp án. Khi bạn nhờ BandUp đọc đề: chữ của đề và đáp án, cùng ảnh của những trang chỉ có hình. Khi bạn vào phòng nói: giọng bạn trong lượt trả lời, câu hỏi và lời bạn đã nói. Khi Groq và Cloudflare không trả lời được câu bạn nói với Tom: chữ của câu đó. Chúng tôi không gửi kèm tên, email hay mã tài khoản"
                         ],
                         [
                             "Amazon Web Services (Mumbai, Ấn Độ)",
-                            "Khi người soạn nhờ chép lời hoặc đăng bài nghe: file âm thanh của bài. Bản ghi khi bạn luyện nói không gửi tới đây"
+                            "Khi người soạn nhờ chép lời hoặc đăng bài nghe: file âm thanh của bài. Khi bạn nói với Tom trong hẻm cà phê: câu bạn nói, để chuyển thành chữ. Bản ghi khi bạn luyện nói không gửi tới đây"
                         ],
                         [
                             "Groq",
-                            "Khi Amazon Web Services không nghe được file âm thanh của bài nghe: chính file đó. Bản ghi khi bạn luyện nói không gửi tới đây"
+                            "Khi Amazon Web Services không nghe được file âm thanh của bài nghe: chính file đó. Khi bạn trò chuyện với Tom: chữ của câu bạn nói hoặc gõ để Tom trả lời, và giọng bạn nếu Amazon Web Services không nghe được. Bản ghi khi bạn luyện nói không gửi tới đây"
                         ],
                         [
                             "Avaturn (avaturn.me)",
@@ -3360,6 +3360,7 @@
                     "Thông báo trong web: 90 ngày.",
                     "Tin nhắn trong phòng học: 90 ngày. Tin bạn xoá biến khỏi phòng ngay.",
                     "Trong hẻm chung: tin nhắn và lượt vào hẻm giữ 7 ngày. Vị trí và cử chỉ không lưu, giọng nói không ghi âm.",
+                    "Trò chuyện với Tom: BandUp không giữ giọng của bạn. Chữ của câu bạn nói xoá sau khoảng một giờ. Số câu của mỗi ngày giữ đến khi bạn xoá tài khoản.",
                     "Lịch học một lần: 7 ngày sau buổi học. Điểm bạn chia sẻ: 30 ngày, hoặc tới khi bạn gỡ.",
                     "Thời điểm vào và rời cuộc gọi, số phút hình: 30 ngày. Không có bản ghi cuộc gọi nào.",
                     "Báo cáo về phòng học: 90 ngày sau khi được xử lý thì xoá người gửi, ghi chú và nội dung tin nhắn.",
