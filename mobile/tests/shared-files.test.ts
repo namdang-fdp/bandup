@@ -23,6 +23,10 @@ function check(file: string, seen: Set<string>) {
     expect(code, file).not.toMatch(
         /\b(window|document|localStorage|sessionStorage|navigator|location)\s*[.?[]/,
     );
+    // Not in Hermes, see src/lib/engine.ts.
+    expect(code, file).not.toMatch(
+        /\bIntl\.(Segmenter|DisplayNames|ListFormat|RelativeTimeFormat)\b/,
+    );
     for (const from of imports(text)) {
         if (packages.includes(from)) continue;
         expect(from, `${file} imports ${from}`).toMatch(/^\./);

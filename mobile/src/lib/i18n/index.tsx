@@ -1,4 +1,4 @@
-import './plural-rules';
+import '../engine';
 import type { ReactNode } from 'react';
 import { IntlProvider } from 'use-intl';
 import { useStore } from '~/lib/store';

@@ -2,6 +2,7 @@ import { expect, test, vi } from 'vitest';
 import { clozeOf } from '../../frontend/src/features/vocabulary/utils/cloze';
 import {
     isKnown,
+    pickRound,
     withPending,
 } from '../../frontend/src/features/vocabulary/utils/progress';
 import type { VocabCard } from '~/features/vocabulary/api';
@@ -36,6 +37,15 @@ const card = (id: string, more: Partial<VocabCard> = {}): VocabCard => ({
 const abandon = card('abandon', { meaningVi: 'từ bỏ' });
 const quit = card('quit', { meaningVi: 'từ bỏ' });
 const deck = [abandon, quit, card('harvest')];
+
+test('a round opens on the engine of the phone too', () => {
+    // tests/setup.ts took it away, as on Hermes. The app closed here.
+    expect(Array.prototype.toSorted.toString()).not.toContain('[native code]');
+    const before = [...deck];
+    expect(pickRound(deck, 'EN_VI', 2)).toEqual([abandon, quit]);
+    expect([3, 1, 2].toSorted((a, b) => a - b)).toEqual([1, 2, 3]);
+    expect(deck).toEqual(before);
+});
 
 test.each([
     ['abandon', 'GOOD'],
