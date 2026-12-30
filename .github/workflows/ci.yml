@@ -406,10 +406,7 @@ jobs:
           key: gradle-mobile-${{ runner.os }}-${{ hashFiles('mobile/bun.lock') }}
       # Signed with the public debug key of the template: nobody can publish it, everybody can install it.
       - name: Build the APK for phones
-        run: |
-          bunx expo prebuild --platform android --no-install
-          cd android
-          ./gradlew --no-daemon -Dorg.gradle.jvmargs="-Xmx5g -XX:MaxMetaspaceSize=1g" app:assembleRelease -PreactNativeArchitectures=arm64-v8a,armeabi-v7a
+        run: bash scripts/build-apk.sh arm64-v8a,armeabi-v7a
           cp app/build/outputs/apk/release/app-release.apk "$RUNNER_TEMP/bandup.apk"
       - name: Keep the APK
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -440,11 +437,22 @@ jobs:
       - run: bun install --frozen-lockfile
       - *mobile-java
       - *mobile-gradle
+      # The build takes ten minutes. Everything that goes into it is in the key.
+      - name: Look for the same APK from an earlier run
+        id: apk
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: mobile/android/app/build/outputs/apk/release/app-release.apk
+          key: bandup-emulator-apk-1-${{ hashFiles('mobile/src/**', 'mobile/assets/**', 'mobile/plugins/**', 'mobile/messages/**', 'mobile/scripts/**', 'mobile/*.ts', 'mobile/*.js', 'mobile/package.json', 'mobile/tsconfig.json', 'mobile/bun.lock', 'frontend/messages/*.json', 'frontend/src/**/*.ts') }}
       - name: Build the APK for the emulator
-        run: |
-          bunx expo prebuild --platform android --no-install
-          cd android
-          ./gradlew --no-daemon -Dorg.gradle.jvmargs="-Xmx5g -XX:MaxMetaspaceSize=1g" app:assembleRelease -PreactNativeArchitectures=x86_64
+        if: steps.apk.outputs.cache-hit != 'true'
+        run: bash scripts/build-apk.sh x86_64
+      - name: Keep the APK for the next run
+        if: steps.apk.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: mobile/android/app/build/outputs/apk/release/app-release.apk
+          key: ${{ steps.apk.outputs.cache-primary-key }}
       - name: Cache the Maestro archive
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
@@ -465,15 +473,19 @@ jobs:
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
+          sudo udevadm settle
       - name: Use the app on an emulator
-        uses: ReactiveCircus/android-emulator-runner@e93c997dcab69054e999e3924af3d21c4a736e13 # v2.9.0
+        uses: ReactiveCircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
         with:
           api-level: 35
           target: google_apis
           arch: x86_64
           profile: pixel_6
+          cores: 4
+          ram-size: 4096M
           disable-animations: true
-          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          disable-spellchecker: true
+          emulator-options: -no-window -no-snapshot -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
           working-directory: mobile
           script: bash e2e/run.sh "$RUNNER_TEMP/emulator"
       - name: Keep the screenshots
