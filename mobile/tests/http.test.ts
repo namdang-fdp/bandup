@@ -5,6 +5,18 @@ const signIn = { cookies: [`${session}=one; Path=/; Max-Age=2592000`] };
 const refused = (code: string) => ({ error: { code } });
 
 describe('requests', () => {
+    it('sends a recording as it is', async () => {
+        const { http, calls } = connect(() => ({ body: { data: {} } }));
+        const wav = Uint8Array.of(82, 73, 70, 70);
+        await http.write(
+            'POST',
+            '/listening/clips/a/sentences/0/shadowing',
+            wav,
+        );
+        const { body, headers } = calls.at(-1)!;
+        expect(headers['Content-Type']).toBe('audio/wav');
+        expect(body).toBe(wav);
+    });
     it('sends the origin, the session once and the CSRF pair on a write', async () => {
         const { http, calls } = connect(({ url }) =>
             url.includes('sign-in')

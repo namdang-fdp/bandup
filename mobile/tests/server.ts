@@ -44,7 +44,7 @@ export function connect(
             url,
             method: init.method,
             headers: init.headers,
-            body: init.body,
+            body: init.body as string,
             cookies: init.headers.Cookie.split('; '),
         };
         calls.push(call);
