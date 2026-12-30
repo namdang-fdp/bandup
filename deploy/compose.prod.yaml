@@ -98,6 +98,8 @@ services:
 
   bandup-frontend:
     logging: *logging
+    # One Node process renders about 19 pages a second. nginx spreads requests over the addresses.
+    scale: 3
     image: ghcr.io/namdang-fdp/bandup-frontend@sha256:7c2c97e586c7084704128d04a49bdf30e555a41d4cf1f883cb94f33e4410e617
     environment:
       AUTH_INTERNAL_URL: http://bandup-auth:3001
