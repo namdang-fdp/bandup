@@ -39779,12 +39779,17 @@
             "type" : "string",
             "format" : "date-time"
           },
+          "path" : {
+            "type" : "string",
+            "description" : "Where the room is",
+            "example" : "/ws/speaking/a"
+          },
           "ticket" : {
             "type" : "string",
-            "description" : "Send it in the first frame to /ws/speaking, never in an address. Works once"
+            "description" : "Send it in the first frame to the socket at path, never in an address. Works once"
           }
         },
-        "required" : [ "expiresAt", "ticket" ]
+        "required" : [ "expiresAt", "path", "ticket" ]
       },
       "RoomTotalsResponse" : {
         "type" : "object",

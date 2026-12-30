@@ -438,6 +438,7 @@
         "SPEAKING_RUNNING": "Bạn đang có một buổi nói chưa xong.",
         "SESSION_OVER": "Buổi nói này đã kết thúc.",
         "NOTHING_TO_GRADE": "Buổi nói này không có gì cần chấm lại.",
+        "WRONG_SIDE": "Phòng đang ở nơi khác. Hãy vào lại.",
         "TICKET_INVALID": "Vé vào phòng đã hết hạn. Hãy vào lại.",
         "EXAMINER_NOT_READY": "Giám khảo này chưa sẵn sàng. Hãy chọn người khác.",
         "EXAMINER_LIMIT": "Bạn đã có đủ 5 giám khảo. Xoá bớt một người rồi thử lại.",

@@ -42,6 +42,8 @@ public interface SpeakingSessionRepository extends JpaRepository<SpeakingSession
 
     long countByStatus(SpeakingStatus status);
 
+    boolean existsByStatusAndFreeKeyTrue(SpeakingStatus status);
+
     List<SpeakingSession> findByStatus(SpeakingStatus status);
 
     /** Who of these spoke to the end since then. */

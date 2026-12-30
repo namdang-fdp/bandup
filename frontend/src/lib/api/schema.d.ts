@@ -11253,7 +11253,12 @@ export interface components {
         RoomTicketResponse: {
             /** Format: date-time */
             expiresAt: string;
-            /** @description Send it in the first frame to /ws/speaking, never in an address. Works once */
+            /**
+             * @description Where the room is
+             * @example /ws/speaking/a
+             */
+            path: string;
+            /** @description Send it in the first frame to the socket at path, never in an address. Works once */
             ticket: string;
         };
         RoomTotalsResponse: {

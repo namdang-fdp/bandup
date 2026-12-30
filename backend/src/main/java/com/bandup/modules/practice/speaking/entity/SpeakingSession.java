@@ -75,6 +75,12 @@ public class SpeakingSession extends BaseEntity {
     /** See IdentityApi.loginId. */
     private String loginId;
 
+    /** The side whose ai-service holds the room, see Side. */
+    private String side;
+
+    /** Whether the room was given the free key of Azure Speech. */
+    private boolean freeKey;
+
     private Instant startedAt;
     private Instant endedAt;
 
@@ -88,6 +94,8 @@ public class SpeakingSession extends BaseEntity {
     public void comeBackLater() {
         status = SpeakingStatus.CREATED;
         startedAt = null;
+        side = null;
+        freeKey = false;
     }
 
     public void close(EndReason reason, Integer lasted, Instant now) {

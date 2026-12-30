@@ -16,6 +16,7 @@ public enum SpeakingError implements ErrorCode {
     SESSION_OVER(HttpStatus.CONFLICT, "The speaking session is over"),
     NOTHING_TO_GRADE(HttpStatus.CONFLICT, "The session has no grading that failed"),
     TICKET_INVALID(HttpStatus.FORBIDDEN, "The ticket is unknown, used or too old"),
+    WRONG_SIDE(HttpStatus.CONFLICT, "The room is on the other side; ask for a new ticket"),
     EXAMINER_NOT_READY(HttpStatus.CONFLICT, "The examiner is not ready"),
     EXAMINER_LIMIT(HttpStatus.CONFLICT, "No more examiners; delete one first"),
     EXAMINER_UNAVAILABLE(HttpStatus.SERVICE_UNAVAILABLE, "New examiners cannot be made now");

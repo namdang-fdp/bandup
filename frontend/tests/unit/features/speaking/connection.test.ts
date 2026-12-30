@@ -43,13 +43,14 @@ let messages: ServerMessage[];
 let troubles: (Trouble | null)[];
 let tickets: number;
 let refusal: Error | null;
+let path: string | undefined;
 
 function room() {
     return connect({
         ticket: async () => {
             tickets++;
             if (refusal) throw refusal;
-            return `ticket-${tickets}`;
+            return { ticket: `ticket-${tickets}`, path };
         },
         onMessage: (message) => messages.push(message),
         onTrouble: (trouble) => troubles.push(trouble),
@@ -63,6 +64,7 @@ beforeEach(() => {
     vi.useFakeTimers();
     Socket.all.length = 0;
     [messages, troubles, tickets, refusal] = [[], [], 0, null];
+    path = undefined;
 });
 afterEach(() => vi.useRealTimers());
 
@@ -96,6 +98,18 @@ describe('the connection to the room', () => {
         expect(last().sent[0]).toEqual({ type: 'join', ticket: 'ticket-2' });
         last().says(sync);
         expect(troubles.at(-1)).toBeNull();
+        connection.close();
+    });
+
+    it('goes where the ticket says, again on every try', async () => {
+        path = '/ws/speaking/a';
+        const connection = room();
+        await pass(0);
+        expect(last().url).toBe('ws://localhost:3000/ws/speaking/a');
+        path = '/ws/speaking/b';
+        last().drops();
+        await pass(500);
+        expect(last().url).toBe('ws://localhost:3000/ws/speaking/b');
         connection.close();
     });
 

@@ -2,7 +2,9 @@ package com.bandup.modules.practice.speaking.service.impl;
 
 import com.bandup.common.exception.ApiException;
 import com.bandup.common.exception.CommonError;
+import com.bandup.infrastructure.ai.SpeechAccount;
 import com.bandup.infrastructure.ai.SpeechGate;
+import com.bandup.infrastructure.side.Side;
 import com.bandup.infrastructure.storage.ObjectStorage;
 import com.bandup.modules.billing.api.BillingApi;
 import com.bandup.modules.billing.api.dto.FeatureAccess;
@@ -62,6 +64,7 @@ public class SpeakingRoomServiceImpl implements SpeakingRoomService {
     SpeakingQueueService queue;
     RoomScriptPolicy scripts;
     SpeechGate speech;
+    Side side;
     SpeakingMapper mapper;
     ContentApi content;
     IdentityApi identity;
@@ -72,23 +75,32 @@ public class SpeakingRoomServiceImpl implements SpeakingRoomService {
 
     @Override
     @Transactional
-    public RoomPlanResponse exchange(String ticket) {
+    public RoomPlanResponse exchange(String ticket, String at) {
         queue.lock();
         var session = sessions.findLockedByTicketHash(RoomTicketPolicy.hash(ticket)).orElse(null);
         if (session == null) throw new ApiException(SpeakingError.TICKET_INVALID, null);
+        boolean resumed = session.getStatus() == SpeakingStatus.LIVE;
+        // Before anything changes: the room goes on where it is, and a new ticket leads there.
+        if (at != null && !at.equals(resumed ? session.getSide() : side.serving()))
+            throw new ApiException(SpeakingError.WRONG_SIDE, null);
         boolean late = session.getTicketExpiresAt().isBefore(Instant.now());
         session.setTicketHash(null);
         session.setTicketExpiresAt(null);
         if (late) throw new ApiException(SpeakingError.TICKET_INVALID, null);
-        boolean resumed = session.getStatus() == SpeakingStatus.LIVE;
+        boolean trial = BillingApi.SPEAKING_TRIAL.equals(session.getFeatureCode());
+        var accounts = trial ? speech.trials() : speech.rooms();
         if (!resumed) {
+            // ai-service only knows its own rooms, and takes the free key whenever it may.
+            if (sessions.existsByStatusAndFreeKeyTrue(SpeakingStatus.LIVE))
+                accounts = accounts.stream().filter(key -> key != SpeechAccount.FREE).toList();
+            session.setFreeKey(accounts.contains(SpeechAccount.FREE));
+            session.setSide(at);
             session.setStatus(SpeakingStatus.LIVE);
             session.setStartedAt(Instant.now());
             queue.enter(session.getId(), session.getStartedAt());
         }
         var paper = content.paper(session.getTestId(), Set.copyOf(session.getSectionIds()));
-        boolean trial = BillingApi.SPEAKING_TRIAL.equals(session.getFeatureCode());
-        return scripts.plan(session, paper, resumed, trial ? speech.trials() : speech.rooms());
+        return scripts.plan(session, paper, resumed, accounts);
     }
 
     // Not @Transactional: asking the auth service must not hold a DB connection.

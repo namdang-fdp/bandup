@@ -9,8 +9,13 @@ import java.util.UUID;
 
 /** The speaking room as ai-service sees it. Every call may come twice. */
 public interface SpeakingRoomService {
-    /** Works once for each ticket. TICKET_INVALID otherwise. */
-    RoomPlanResponse exchange(String ticket);
+    /**
+     * Works once for each ticket. TICKET_INVALID otherwise.
+     *
+     * @param at the side of the ai-service that asks. WRONG_SIDE changes nothing: the session goes
+     *     on, and the next ticket leads to its room
+     */
+    RoomPlanResponse exchange(String ticket, String at);
 
     /** Whether the learner may stay. AUTH_UNAVAILABLE when nobody can tell. */
     boolean allowed(UUID sessionId);

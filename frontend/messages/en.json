@@ -438,6 +438,7 @@
         "SPEAKING_RUNNING": "You have a speaking session that is not finished.",
         "SESSION_OVER": "This speaking session is over.",
         "NOTHING_TO_GRADE": "This session has nothing to score again.",
+        "WRONG_SIDE": "The room is somewhere else. Please enter again.",
         "TICKET_INVALID": "The ticket for the room has expired. Please enter again.",
         "EXAMINER_NOT_READY": "This examiner is not ready. Please choose another one.",
         "EXAMINER_LIMIT": "You have 5 examiners already. Delete one and try again.",
