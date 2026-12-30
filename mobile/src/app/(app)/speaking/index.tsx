@@ -99,7 +99,7 @@ function Setup({ tests }: { tests: Tests }) {
     const [wanted, setWanted] = useState<string | null>();
     const { data: test, error: testError } = useSpeakingTest(testId);
     const { data: examiners = [] } = useExaminers();
-    const open = useRoomOpen();
+    const open = useRoomOpen('/speaking');
     const uses = useSpeakingUses();
     const start = useStartSession();
     const parts = test?.sections.filter(({ skill }) => skill === 'SPEAKING');

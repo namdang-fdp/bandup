@@ -179,7 +179,7 @@ function Tasks({ today }: { today: Today[] }) {
 /** The way into the speaking room, or back to the place in its queue. */
 function Speaking() {
     const t = useTranslations();
-    const open = useRoomOpen();
+    const open = useRoomOpen('/home');
     const { data: turn } = useTurn();
     if (!open) return null;
     return (

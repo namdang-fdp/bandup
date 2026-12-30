@@ -83,11 +83,14 @@ export const useExaminers = () =>
         staleTime: 30 * 60_000,
     });
 
-/** Whether the room is open to this person. Undefined until it is known. */
-export const useRoomOpen = () =>
+/**
+ * Whether the room is open to this person. Undefined until it is known. The server also counts who is
+ * on which page, by the names of the site.
+ */
+export const useRoomOpen = (page: '/home' | '/speaking') =>
     useQuery({
-        queryKey: ['pulse'],
-        queryFn: () => sendPulse('/speaking'),
+        queryKey: ['pulse', page],
+        queryFn: () => sendPulse(page),
         select: ({ features }) => features.includes('SPEAKING_ROOM'),
         retry: false,
     }).data;
