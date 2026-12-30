@@ -33,6 +33,9 @@ const submitted = (
     shared: false,
     title: 'Môi trường',
     description: null,
+    kind: null,
+    topic: null,
+    source: null,
     coverUrl: null,
     ownerName: 'An',
     own: false,
@@ -66,6 +69,20 @@ it('publishes the copy that was read, and goes on in its package', async () => {
     await click(t.review.publish);
     expect(api.publishDeck).toHaveBeenCalledWith('d-1', 's-1');
     expect(router.push).toHaveBeenCalledWith(reading.onward);
+});
+
+it('says what the deck is about and where its words come from', async () => {
+    vi.mocked(api.getSubmitted).mockResolvedValue(
+        submitted({
+            kind: 'READING',
+            topic: 'ENVIRONMENT',
+            source: 'Cambridge 18, Test 1',
+        }),
+    );
+    await screen.render(<DeckReview id="d-1" />, staff);
+    expect(text()).toContain(
+        `${t.discover.kind.READING} · ${messages.content.topic.ENVIRONMENT} · Cambridge 18, Test 1`,
+    );
 });
 
 it('reads again when the owner was faster', async () => {

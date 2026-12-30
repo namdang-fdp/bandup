@@ -15,7 +15,9 @@ import com.bandup.modules.vocabulary.entity.DeckCopy;
 import com.bandup.modules.vocabulary.entity.DeckReview;
 import com.bandup.modules.vocabulary.entity.DeckSubmission;
 import com.bandup.modules.vocabulary.entity.SubmittedCard;
+import com.bandup.modules.vocabulary.enumType.DeckKind;
 import com.bandup.modules.vocabulary.enumType.DeckReviewAction;
+import com.bandup.modules.vocabulary.enumType.DeckTopic;
 import com.bandup.modules.vocabulary.enumType.SubmissionStatus;
 import com.bandup.modules.vocabulary.enumType.WordLevel;
 import com.bandup.modules.vocabulary.exception.VocabularyError;
@@ -75,6 +77,9 @@ public class DeckIntakeServiceImpl implements IntakeEditor<CreateDeckRequest> {
         return new CreateDeckRequest(
                 "Travel by train",
                 "Từ hay gặp khi đi tàu",
+                DeckKind.READING,
+                DeckTopic.TRAVEL,
+                "Written for this example",
                 List.of(
                         new VocabItemRequest(
                                 "platform",

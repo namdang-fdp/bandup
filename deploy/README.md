@@ -5,11 +5,22 @@ Merging a release pull request is the only way to deploy. doco-cd on the server 
 ## Release
 
 1. Merge a code pull request into `main`.
-2. CI runs its checks, builds the four images and pushes them to GHCR with the tag `sha-<commit>`.
-3. The release bot opens or updates one pull request from `automation/release`. It changes only the digests in `compose.prod.yaml`.
-4. Review it and merge it. doco-cd picks it up at its next poll and starts migrate, auth, backend and frontend in that order. The AI service starts on its own and blocks nothing.
+2. CI runs its checks and gives all five images in GHCR the tag `sha-<commit>`. It builds only the images whose directory has changed, see [what CI does not repeat](#what-ci-does-not-repeat).
+3. The release bot opens or updates one pull request from `automation/release`. It changes only the digests in `compose.prod.yaml`, and its text names the services that change.
+4. Review it and merge it. doco-cd picks it up at its next poll and starts migrate, auth, backend and frontend in that order. The AI service starts on its own and blocks nothing. A service that keeps its digest keeps running.
 
 Changes to docs or to this directory build no images. The bot rewrites its branch on every release, so do not commit to it.
+
+## What CI does not repeat
+
+**Tests of the backend** run on four machines. `test-parts.sh` gives each about the same amount of work, and CI fails unless the four together hold every test class exactly once. A new class needs no entry anywhere. If one part takes much longer than the others, save the logs of the four `backend` jobs and refresh the times: `bash .github/scripts/test-parts.sh times <log>... > .github/scripts/test-times.txt`.
+
+**Tests that passed in the pull request** do not run again on `main` if the files are exactly the same, that is, if `main` did not move between the last run and the merge. The run of the pull request leaves an artifact named after its tree. The job `changes` on `main` looks for it, and says in a notice which run it trusts or why it tests again. Only a run of this workflow that passed in this repository counts, never one from a fork. If GitHub does not answer, every test runs. The scans, the check of this directory and the images are never skipped.
+
+**Images** whose directory is the same as in the last commit of `main` with an image keep that image. It only gets the new tag, so the digest and the label `org.opencontainers.image.revision` stay as they are. The summary of the run says `built` or `not changed` for each. Two things follow:
+
+- A newer base image reaches a service only with the next change in its directory.
+- To build one again without a change of code, change a comment in its `Dockerfile`.
 
 ## Roll back
 
@@ -84,6 +95,25 @@ If you were too late, run them and start the backend again. Nothing is lost.
 **Watch the backend from outside.** It sends every alert itself, so it cannot tell you that it is down. Let a free uptime service call `https://<site>/api/v1/sign-up` every few minutes and expect 200.
 
 **Read the logs in Dozzle.** Search for the `req` code of an error on `/admin/system` to see the same call in every service.
+
+## Tom
+
+Talking with Tom has its own module and schema. **Before you merge the release pull request that brings it,** create the schema as the database administrator, or the new backend does not start:
+
+```sql
+CREATE SCHEMA town AUTHORIZATION bandup_app;
+REVOKE ALL ON SCHEMA town FROM public;
+```
+
+If you were too late, run them and start the backend again. Nothing is lost.
+
+The switch `TOM` on `/admin/features` is off after the release. Before you turn it on:
+
+1. The new text on `/privacy` is live. Learners speak to Amazon Transcribe and, when that fails, to Groq.
+2. Zero Data Retention is on in the Groq console, under Data Controls.
+3. Run `ai-service/tests/live_tom.py` with the real keys. It says how fast and how well Tom answers. The goal is half of the lines under 4 seconds.
+
+`TOM_DAY_USD` on the same page is the most he may cost per day, 1 USD at first.
 
 ## Packages from scripts
 
@@ -255,4 +285,6 @@ Until then CI still publishes images, but opens no release pull request. After t
 | `check.sh` | CI rules for this directory. It decrypts nothing. |
 | `propose-release.sh` | Run by CI to open the release pull request |
 
-Run the script tests with `for t in deploy/test/*.test.sh; do bash "$t"; done`.
+The scripts that only CI uses are in `../.github/scripts/`.
+
+Run the script tests with `for t in deploy/test/*.test.sh .github/scripts/test/*.test.sh; do bash "$t"; done`.

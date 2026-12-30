@@ -1,6 +1,7 @@
 package com.bandup.modules.practice;
 
 import com.bandup.BandUpApplication;
+import com.bandup.FastJobPolling;
 import com.bandup.database.PostgresTestBase;
 import com.bandup.modules.practice.event.listener.FixtureTaskListener;
 import com.bandup.modules.practice.job.FixtureTaskJob;
@@ -46,7 +47,8 @@ final class FixtureApp {
                         .sources(
                                 FixtureTaskServiceImpl.class,
                                 FixtureTaskListener.class,
-                                FixtureTaskJob.class)
+                                FixtureTaskJob.class,
+                                FastJobPolling.class)
                         // Keep other test components (ApiContractTest's) out of the scan.
                         .initializers(c ->
                                 ((GenericApplicationContext) c)

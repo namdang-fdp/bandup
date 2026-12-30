@@ -17,6 +17,9 @@ export type Direction = Answer['direction'];
 export type DeckFilter = NonNullable<
     paths['/api/v1/decks']['get']['parameters']['query']
 >;
+export type SharedDeckFilter = NonNullable<
+    paths['/api/v1/shared-decks']['get']['parameters']['query']
+>;
 
 const unwrap = <T>({ data }: AxiosResponse<{ data: T }>) => data.data;
 const at = (deck: string, item?: string) =>
@@ -36,7 +39,7 @@ export const getDeck = (id: string) =>
 export const createDeck = (body: SaveDeck) =>
     apiClient.post<{ data: Deck }>('/decks', body).then(unwrap);
 
-/** Replaces both: a description left out is erased. */
+/** Replaces them all: a description or topic left out is erased. */
 export const updateDeck = (id: string, body: SaveDeck) =>
     apiClient.put<{ data: Deck }>(at(id), body).then(unwrap);
 
@@ -87,7 +90,7 @@ export const saveMatchRecord = (id: string, ms: number) =>
 const shared = (id: string) => `/shared-decks/${encodeURIComponent(id)}`;
 
 /** Newest first. */
-export const listSharedDecks = (params: DeckFilter) =>
+export const listSharedDecks = (params: SharedDeckFilter) =>
     apiClient
         .get<{ data: SharedDeckSummary[]; meta: { total: number } }>(
             '/shared-decks',

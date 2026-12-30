@@ -60,6 +60,8 @@ class SessionTest {
                                 // An auth service from before BAND-19 sends no mfa flag.
                                 case "bandup.session_token=outdated" ->
                                         "{\"user\":{\"id\":\"x\",\"emailVerified\":true,\"email\":\"x@example.test\"},\"session\":{\"userId\":\"x\",\"createdAt\":\"2026-01-01T00:00:00Z\",\"expiresAt\":\"2099-01-01T00:00:00Z\"}}";
+                                case "bandup.session_token=unverified" ->
+                                        "{\"user\":{\"id\":\"y\",\"emailVerified\":false,\"email\":\"y@example.test\",\"name\":\"Y\"},\"session\":{\"userId\":\"y\",\"createdAt\":\"2026-01-01T00:00:00Z\",\"expiresAt\":\"2099-01-01T00:00:00Z\"},\"mfa\":false}";
                                 case "bandup.session_token=invalid" -> "null";
                                 default -> "{}";
                             };
@@ -165,6 +167,11 @@ class SessionTest {
         jdbc.update("update identity.app_user set status='DELETED' where auth_user_id=?", user);
         assertThat(client.send(request("valid"), body).statusCode()).isEqualTo(403);
         assertThat(client.send(request("invalid"), body).statusCode()).isEqualTo(401);
+        // Nothing opens without a confirmed email, Tom included.
+        for (String path : new String[] {"/api/v1/auth/me", "/api/v1/town/visit"})
+            assertThat(client.send(request("unverified", path), body).statusCode())
+                    .as(path)
+                    .isEqualTo(401);
         assertThat(client.send(request("down"), body).statusCode()).isEqualTo(503);
         assertThat(client.send(request("malformed"), body).statusCode()).isEqualTo(503);
         assertThat(client.send(request("outdated"), body).statusCode()).isEqualTo(503);

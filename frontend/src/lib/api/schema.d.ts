@@ -2604,7 +2604,7 @@ export interface paths {
         get?: never;
         /**
          * Save my marks
-         * @description Replaces all marks of one reading part while it takes answers. A mock exam takes no words. Needs Origin and X-XSRF-TOKEN.
+         * @description Replaces all marks of one reading or writing part while it takes answers. A mock exam takes no words, and a writing part neither words nor ruled out options. Needs Origin and X-XSRF-TOKEN.
          */
         put: operations["saveMarks"];
         post?: never;
@@ -3172,7 +3172,7 @@ export interface paths {
         get: operations["read_5"];
         /**
          * Rename my deck
-         * @description Replaces title and description and keeps the cards. Needs Origin and X-XSRF-TOKEN.
+         * @description Replaces title, description and topic, and keeps the cards. kind and source change only when they are sent. Needs Origin and X-XSRF-TOKEN.
          */
         put: operations["update_5"];
         post?: never;
@@ -6709,6 +6709,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/town/turns": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Say one line to Tom
+         * @description Answers within about 12 seconds. Neither the recording nor the words are stored here. The first line takes the visit of today and gives it back when AI fails. Send the same requestId to repeat a line. At most 15 a minute and 60 a day. Needs Origin and X-XSRF-TOKEN.
+         */
+        post: operations["turn"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/town/visit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Can I talk with Tom
+         * @description One visit for each Vietnamese day, of at most 12 lines. The game goes on with written lines when he does not talk.
+         */
+        get: operations["visit"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -8150,6 +8190,18 @@ export interface components {
             meta?: unknown;
             success?: boolean;
         };
+        ApiResponseTomTurnResponse: {
+            data?: components["schemas"]["TomTurnResponse"];
+            error?: components["schemas"]["ApiError"];
+            meta?: unknown;
+            success?: boolean;
+        };
+        ApiResponseTomVisitResponse: {
+            data?: components["schemas"]["TomVisitResponse"];
+            error?: components["schemas"]["ApiError"];
+            meta?: unknown;
+            success?: boolean;
+        };
         ApiResponseUnreadCountResponse: {
             data?: components["schemas"]["UnreadCountResponse"];
             error?: components["schemas"]["ApiError"];
@@ -8771,7 +8823,22 @@ export interface components {
         CreateDeckRequest: {
             description?: string;
             items?: components["schemas"]["VocabItemRequest"][];
+            /**
+             * @description What the words were gathered for: READING for the words of a passage, COLLOCATION for phrases to use in Writing and Speaking, PARAPHRASE for pairs that say the same, SPELLING for words that are often misspelt. Leave it out when none fits
+             * @enum {string}
+             */
+            kind?: "READING" | "COLLOCATION" | "PARAPHRASE" | "SPELLING";
+            /**
+             * @description The book and part the words come from. Learners never see it, so keep it out of the title: the title says what the words are about
+             * @example Cambridge 18 Test 1 – P1
+             */
+            source?: string;
             title: string;
+            /**
+             * @description What most of the words are about. Leave it out when they are about several things
+             * @enum {string}
+             */
+            topic?: "EDUCATION" | "ENVIRONMENT" | "TECHNOLOGY" | "HEALTH" | "TRAVEL" | "FAMILY" | "WORK" | "SOCIETY" | "CULTURE" | "SCIENCE" | "HISTORY" | "NATURE" | "OTHER";
         };
         CreateExaminerRequest: {
             name: string;
@@ -8924,6 +8991,8 @@ export interface components {
              */
             matchBestMs: number | null;
             title: string;
+            /** @enum {string|null} */
+            topic: "EDUCATION" | "ENVIRONMENT" | "TECHNOLOGY" | "HEALTH" | "TRAVEL" | "FAMILY" | "WORK" | "SOCIETY" | "CULTURE" | "SCIENCE" | "HISTORY" | "NATURE" | "OTHER" | null;
             /**
              * @description PUBLIC: everybody can read and copy what was approved
              * @enum {string}
@@ -8956,12 +9025,21 @@ export interface components {
             inReview: boolean;
             /** Format: int64 */
             itemCount: number;
+            /** @enum {string|null} */
+            kind: "READING" | "COLLOCATION" | "PARAPHRASE" | "SPELLING" | null;
             /**
              * Format: int64
              * @description Cards answered right the last time, in every direction reviewed
              */
             knownCount: number;
+            /**
+             * Format: date-time
+             * @description The last answer to any of its cards; null before the first
+             */
+            lastStudiedAt: string | null;
             title: string;
+            /** @enum {string|null} */
+            topic: "EDUCATION" | "ENVIRONMENT" | "TECHNOLOGY" | "HEALTH" | "TRAVEL" | "FAMILY" | "WORK" | "SOCIETY" | "CULTURE" | "SCIENCE" | "HISTORY" | "NATURE" | "OTHER" | null;
             /**
              * @description PUBLIC: everybody can read and copy what was approved
              * @enum {string}
@@ -9132,18 +9210,18 @@ export interface components {
             /** Format: date-time */
             endsAt: string | null;
             /** @enum {string} */
-            feature: "ROOMS" | "CALLS" | "ALLEY" | "AI" | "SPEAKING_ROOM" | "WRITING_GRADING" | "IDEA_FEEDBACK" | "SHADOWING" | "TEST_IMPORT" | "TEST_GENERATION" | "TRANSCRIPT_DRAFT" | "MOCK_EXAM" | "SIGN_UP";
+            feature: "ROOMS" | "CALLS" | "ALLEY" | "AI" | "SPEAKING_ROOM" | "WRITING_GRADING" | "IDEA_FEEDBACK" | "SHADOWING" | "TEST_IMPORT" | "TEST_GENERATION" | "TRANSCRIPT_DRAFT" | "TOM" | "MOCK_EXAM" | "SIGN_UP";
             note: string | null;
             /** Format: uuid */
             userId: string;
         };
         FeatureResponse: {
             /** @enum {string} */
-            code: "ROOMS" | "CALLS" | "ALLEY" | "AI" | "SPEAKING_ROOM" | "WRITING_GRADING" | "IDEA_FEEDBACK" | "SHADOWING" | "TEST_IMPORT" | "TEST_GENERATION" | "TRANSCRIPT_DRAFT" | "MOCK_EXAM" | "SIGN_UP";
+            code: "ROOMS" | "CALLS" | "ALLEY" | "AI" | "SPEAKING_ROOM" | "WRITING_GRADING" | "IDEA_FEEDBACK" | "SHADOWING" | "TEST_IMPORT" | "TEST_GENERATION" | "TRANSCRIPT_DRAFT" | "TOM" | "MOCK_EXAM" | "SIGN_UP";
             /** @enum {string} */
             level: "OFF" | "CHOSEN" | "EVERYONE";
             /** @enum {string|null} */
-            parent: "ROOMS" | "CALLS" | "ALLEY" | "AI" | "SPEAKING_ROOM" | "WRITING_GRADING" | "IDEA_FEEDBACK" | "SHADOWING" | "TEST_IMPORT" | "TEST_GENERATION" | "TRANSCRIPT_DRAFT" | "MOCK_EXAM" | "SIGN_UP" | null;
+            parent: "ROOMS" | "CALLS" | "ALLEY" | "AI" | "SPEAKING_ROOM" | "WRITING_GRADING" | "IDEA_FEEDBACK" | "SHADOWING" | "TEST_IMPORT" | "TEST_GENERATION" | "TRANSCRIPT_DRAFT" | "TOM" | "MOCK_EXAM" | "SIGN_UP" | null;
             /** Format: int64 */
             people: number;
             personal: boolean;
@@ -9464,7 +9542,7 @@ export interface components {
             /** Format: int32 */
             start: number;
         };
-        /** @description Places count in the text of the passage without its Markdown */
+        /** @description Places count in the text of the passage, or of the question of a writing part, without its Markdown */
         HighlightRequest: {
             /** @enum {string} */
             color: "YELLOW" | "GREEN" | "PINK";
@@ -11445,11 +11523,11 @@ export interface components {
              */
             revision: number;
             scratch?: string;
-            /** @description Option keys that were ruled out, by question id */
+            /** @description Option keys that were ruled out, by question id. Always empty for a writing part */
             struck?: {
                 [key: string]: string[];
             };
-            /** @description Always empty in a mock exam */
+            /** @description Always empty in a mock exam and for a writing part */
             words?: components["schemas"]["MarkedWordRequest"][];
         };
         SaveMatchRecordRequest: {
@@ -11747,7 +11825,7 @@ export interface components {
         SettingResponse: {
             amount: number | null;
             /** @enum {string} */
-            code: "AI_BUDGET_USD" | "AI_CAP_USD" | "AI_DAY_USD" | "AI_DAY_PACKAGES_USD" | "FREE_WRITING_DAY" | "FREE_SPEAKING_DAY" | "FREE_IMPORT_DAY" | "CALL_VIDEO_GB" | "CALL_AUDIO_GB" | "USD_VND" | "ALERT_CALL_PERCENT" | "SPEECH_HOURS" | "SPEECH_PAID_USD" | "SPEECH_PAID_SHADOWING_USD" | "SPEECH_PAID_FREE_USD" | "ALERT_SPEECH_PERCENT" | "ALERT_ERRORS" | "ALERT_SLOW_MS" | "ALERT_SIGN_INS" | "ALERT_JOBS";
+            code: "AI_BUDGET_USD" | "AI_CAP_USD" | "AI_DAY_USD" | "AI_DAY_PACKAGES_USD" | "TOM_DAY_USD" | "FREE_WRITING_DAY" | "FREE_SPEAKING_DAY" | "FREE_IMPORT_DAY" | "CALL_VIDEO_GB" | "CALL_AUDIO_GB" | "USD_VND" | "ALERT_CALL_PERCENT" | "SPEECH_HOURS" | "SPEECH_PAID_USD" | "SPEECH_PAID_SHADOWING_USD" | "SPEECH_PAID_FREE_USD" | "ALERT_SPEECH_PERCENT" | "ALERT_ERRORS" | "ALERT_SLOW_MS" | "ALERT_SIGN_INS" | "ALERT_JOBS";
             /** Format: int32 */
             max: number;
             /** Format: int32 */
@@ -11803,7 +11881,16 @@ export interface components {
             id: string;
             /** Format: int64 */
             itemCount: number;
+            /** @enum {string|null} */
+            kind: "READING" | "COLLOCATION" | "PARAPHRASE" | "SPELLING" | null;
+            /**
+             * Format: uuid
+             * @description The newest deck I saved from it
+             */
+            savedDeckId: string | null;
             title: string;
+            /** @enum {string|null} */
+            topic: "EDUCATION" | "ENVIRONMENT" | "TECHNOLOGY" | "HEALTH" | "TRAVEL" | "FAMILY" | "WORK" | "SOCIETY" | "CULTURE" | "SCIENCE" | "HISTORY" | "NATURE" | "OTHER" | null;
         };
         SharedTaskResponse: {
             displayName: string;
@@ -12399,11 +12486,15 @@ export interface components {
             /** Format: uuid */
             id: string;
             items: components["schemas"]["SharedCard"][];
+            /** @enum {string|null} */
+            kind: "READING" | "COLLOCATION" | "PARAPHRASE" | "SPELLING" | null;
             /** @description You made it */
             own: boolean;
             ownerName: string | null;
             /** @description Learners see a copy now, maybe an older one */
             shared: boolean;
+            /** @description Where the words come from. Learners never see it */
+            source: string | null;
             /** @enum {string} */
             status: "IN_REVIEW" | "PUBLISHED" | "ARCHIVED";
             /**
@@ -12414,6 +12505,8 @@ export interface components {
             /** Format: date-time */
             submittedAt: string;
             title: string;
+            /** @enum {string|null} */
+            topic: "EDUCATION" | "ENVIRONMENT" | "TECHNOLOGY" | "HEALTH" | "TRAVEL" | "FAMILY" | "WORK" | "SOCIETY" | "CULTURE" | "SCIENCE" | "HISTORY" | "NATURE" | "OTHER" | null;
         };
         SubscribeRequest: {
             tracks: components["schemas"]["WantedTrackRequest"][];
@@ -12910,6 +13003,65 @@ export interface components {
             lastUsedAt: string | null;
             name: string;
         };
+        TomLineRequest: {
+            /** @enum {string} */
+            speaker: "TOM" | "PLAYER";
+            text: string;
+        };
+        TomTurnRequest: {
+            /**
+             * Format: byte
+             * @description PCM: 16 kHz, 16-bit, mono, at most 15 seconds. Either this or text
+             */
+            audio?: string | null;
+            /**
+             * @description What is on his mind while he hesitates
+             * @enum {string|null}
+             */
+            doubt?: "STRONG" | "SWEET" | "COLD" | "OTHER" | null;
+            /**
+             * @description The drink he leans towards
+             * @enum {string}
+             */
+            drink: "ICED" | "BAC_XIU" | "TEA";
+            /** @description What the two said before, the newest last */
+            recent: components["schemas"]["TomLineRequest"][];
+            /**
+             * Format: uuid
+             * @description The same one when the same line is sent again: it counts once
+             */
+            requestId: string;
+            /** @enum {string} */
+            step: "ASK" | "WAVER" | "WAIT" | "TASTE";
+            text?: string | null;
+        };
+        TomTurnResponse: {
+            /** @description Whether it answers what he asked */
+            answered: boolean;
+            /** @description What was said. Empty when nobody was heard; that counts as no line */
+            heard: string;
+            /** Format: int32 */
+            linesLeft: number;
+            /** @description What Tom says, at most 200 characters */
+            say: string;
+            /**
+             * @description The drink that was recommended to him
+             * @enum {string|null}
+             */
+            suggested: "ICED" | "BAC_XIU" | "TEA" | null;
+        };
+        TomVisitResponse: {
+            /**
+             * @description Why Tom does not talk now. Null: he does
+             * @enum {string|null}
+             */
+            absence: "TOM_OFF" | "TOM_AI_OFF" | "TOM_VISIT_USED" | "TOM_DAY_SPENT" | null;
+            /**
+             * Format: int32
+             * @description Of the visit of today
+             */
+            linesLeft: number;
+        };
         TrackStateRequest: {
             muted: boolean;
         };
@@ -12939,7 +13091,22 @@ export interface components {
         };
         UpdateDeckRequest: {
             description?: string;
+            /**
+             * @description Left out, it stays as it is
+             * @enum {string}
+             */
+            kind?: "READING" | "COLLOCATION" | "PARAPHRASE" | "SPELLING";
+            /**
+             * @description Where the words come from, for reviewers. Left out, it stays as it is
+             * @example Cambridge 18 Test 1 – P1
+             */
+            source?: string;
             title: string;
+            /**
+             * @description Leave it out for a deck without one
+             * @enum {string}
+             */
+            topic?: "EDUCATION" | "ENVIRONMENT" | "TECHNOLOGY" | "HEALTH" | "TRAVEL" | "FAMILY" | "WORK" | "SOCIETY" | "CULTURE" | "SCIENCE" | "HISTORY" | "NATURE" | "OTHER";
         };
         UpdateHabitRequest: {
             /**
@@ -22120,7 +22287,7 @@ export interface operations {
                     "*/*": components["schemas"]["ApiResponseSectionMarksResponse"];
                 };
             };
-            /** @description Over a limit, not a reading part, or a question of another part */
+            /** @description Over a limit, not a reading or writing part, a question of another part, or something this part does not take */
             400: {
                 headers: {
                     [name: string]: unknown;
@@ -34928,6 +35095,8 @@ export interface operations {
             query?: {
                 /** @description Part of the title, in any case */
                 query?: string;
+                /** @description Only decks of this kind */
+                kind?: "READING" | "COLLOCATION" | "PARAPHRASE" | "SPELLING";
                 /** @description First page is 0; default 0 */
                 page?: number;
                 /** @description Default 20 */
@@ -34948,7 +35117,7 @@ export interface operations {
                     "*/*": components["schemas"]["ApiResponseListSharedDeckSummaryResponse"];
                 };
             };
-            /** @description Invalid query, page or size */
+            /** @description Invalid query, kind, page or size */
             400: {
                 headers: {
                     [name: string]: unknown;
@@ -37361,6 +37530,122 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["ApiResponseCommentResponse"];
+                };
+            };
+        };
+    };
+    turn: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TomTurnRequest"];
+            };
+        };
+        responses: {
+            /** @description What was heard and what Tom says */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseTomTurnResponse"];
+                };
+            };
+            /** @description Invalid body, or not exactly one of audio and text */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseTomTurnResponse"];
+                };
+            };
+            /** @description Invalid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseTomTurnResponse"];
+                };
+            };
+            /** @description Wrong Origin or CSRF token */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseTomTurnResponse"];
+                };
+            };
+            /** @description TOM_VISIT_USED: no line is left today. TOM_DAY_SPENT: all visits together cost enough today */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseTomTurnResponse"];
+                };
+            };
+            /** @description RATE_LIMITED with details.retryAfterSeconds */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseTomTurnResponse"];
+                };
+            };
+            /** @description TOM_OFF: turned off. TOM_AI_OFF: no AI at the moment. TOM_BUSY: this line got no answer */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseTomTurnResponse"];
+                };
+            };
+        };
+    };
+    visit: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Whether he talks now, and how many lines are left */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseTomVisitResponse"];
+                };
+            };
+            /** @description Invalid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseTomVisitResponse"];
+                };
+            };
+            /** @description RATE_LIMITED with details.retryAfterSeconds */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseTomVisitResponse"];
                 };
             };
         };

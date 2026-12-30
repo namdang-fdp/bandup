@@ -34,6 +34,7 @@ from bandup_ai.ledger import (
 )
 from bandup_ai.media import MediaStore
 from bandup_ai.providers import (
+    CONTENT_FILTER,
     PCM_BYTES_PER_SECOND,
     Assessment,
     Effort,
@@ -61,6 +62,7 @@ log = logging.getLogger(__name__)
 LEDGER_LOST = (OperationalError, InterfaceError, PoolTimeout)
 LEDGER_DOWN = (*LEDGER_LOST, LedgerTimeout)
 LEASE_MARGIN = 30.0
+RESULT_LIFETIME = timedelta(days=7)
 WRITE_PAUSES = (0.2, 0.6)
 RETRY_AFTER = 30
 # Tokens the provider adds around the messages and the schema.
@@ -89,6 +91,8 @@ class UseCase[I: BaseModel, O: BaseModel]:
     deadline: float
     routes: Mapping[str, Route]
     run: Callable[[Steps, I], Awaitable[O]]
+    # How long a request that comes again gets the stored result. Never longer than the default.
+    lifetime: timedelta = RESULT_LIFETIME
 
     def targets(self) -> set[str]:
         return {target for route in self.routes.values() for target in route.targets}
@@ -244,6 +248,8 @@ class Steps:
         # Step and number of the calls that run now, with their start. Some steps run side by side.
         self._open: dict[tuple[str, int], float] = {}
         self.last_target = ""
+        # The last target whose filter refused the content, if any did.
+        self.filtered_by = ""
         # A provider was taken, used up or gone. Another account may do better.
         self.refused = False
 
@@ -480,6 +486,8 @@ class Steps:
         except ProviderRejected as error:
             # Azure charges for a prompt its content filter refuses, without saying how much.
             await self._close(call_id, "UNKNOWN", target, error_code=error.code)
+            if error.code == CONTENT_FILTER:
+                self.filtered_by = target
             raise
         except ProviderUnavailable as error:
             await self._close(call_id, "FAILED", target, FREE, error_code=error.code)
@@ -501,6 +509,8 @@ class Steps:
         except Exception as error:  # Whatever accept trips over, this output is unusable.
             code = error.code if isinstance(error, Unusable) else None
             await self._close(call_id, "INVALID_OUTPUT", target, charged, error_code=code)
+            if code == CONTENT_FILTER:
+                self.filtered_by = target
             return None
         await self._close(call_id, "SUCCEEDED", target, charged)
         self.last_target = target

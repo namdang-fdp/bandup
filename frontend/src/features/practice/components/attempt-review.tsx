@@ -24,7 +24,7 @@ import { findingsOf } from '../utils/findings';
 import { essaysOf, stateOf } from '../utils/gradings';
 import { marksOf, plain, totalOf, type Mark } from '../utils/marks';
 import { questionsOf } from '../utils/questions';
-import { noMarks } from '../utils/reader';
+import { noMarks, takesMarks } from '../utils/reader';
 import { AnswerReview, BlankReview, type Locale } from './answer-review';
 import { EssayFeedback, MarkedEssay, type Graded } from './essay-feedback';
 import { EssayGrading, GradingNews, GradingUses } from './essay-grading';
@@ -107,7 +107,7 @@ function Reviewing({
 
     const scribbles = useSavedMarks(
         result.attemptId,
-        sections.some(({ skill }) => skill === 'READING'),
+        sections.some(takesMarks),
     ).data;
     const content =
         scribbles?.find((one) => one.sectionId === section.id) ?? noMarks;
@@ -245,7 +245,7 @@ function Reviewing({
                         )
                     }
                     reader={
-                        section.skill === 'READING'
+                        takesMarks(section)
                             ? { content, show: looked }
                             : undefined
                     }

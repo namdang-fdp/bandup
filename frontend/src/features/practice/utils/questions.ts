@@ -1,4 +1,4 @@
-import { slotsOf } from '@/lib/exam/exam-structure';
+import { minWords, slotsOf } from '@/lib/exam/exam-structure';
 import type { PaperGroup, PaperQuestion, PaperSection } from '../api/attempts';
 import type { Answer } from './pending-answers';
 
@@ -46,3 +46,20 @@ export function sameAnswer(one?: Given, other?: Given) {
 
 export const countWords = (text: string) =>
     text.split(/\s+/).filter(Boolean).length;
+
+/** Letters and essays that were begun and are shorter than the task asks for. */
+export const shortEssays = (
+    sections: PaperSection[],
+    answers: ReadonlyMap<string, Pick<Answer, 'text'>>,
+) =>
+    sections.flatMap((section) =>
+        section.skill === 'WRITING'
+            ? questionsOf(section).flatMap(({ id, group }) => {
+                  const count = countWords(answers.get(id)?.text ?? '');
+                  const least = minWords(group.questionType) ?? 0;
+                  return count > 0 && count < least
+                      ? [{ id, partCode: section.partCode, count, least }]
+                      : [];
+              })
+            : [],
+    );

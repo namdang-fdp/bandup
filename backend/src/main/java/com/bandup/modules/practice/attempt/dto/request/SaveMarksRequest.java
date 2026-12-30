@@ -24,13 +24,16 @@ public record SaveMarksRequest(
                 Integer revision,
         @Size(max = 200) List<@NotNull @Valid HighlightItem> highlights,
         @Size(max = 5000) @Pattern(regexp = TEXT) String scratch,
-        @Size(max = 100) @Schema(description = "Option keys that were ruled out, by question id")
+        @Size(max = 100)
+                @Schema(
+                        description =
+                                "Option keys that were ruled out, by question id. Always empty for a writing part")
                 Map<
                                 @NotNull UUID,
                                 @NotNull @Size(max = 12) List<
                                         @NotNull @Size(max = 20) @Pattern(regexp = TEXT) String>>
                         struck,
-        @Size(max = 100) @Schema(description = "Always empty in a mock exam")
+        @Size(max = 100) @Schema(description = "Always empty in a mock exam and for a writing part")
                 List<@NotNull @Valid WordItem> words) {
     /** Postgres stores neither NUL nor half a surrogate pair. */
     private static final String TEXT = "[^\\x00\\p{Cs}]*";
@@ -44,7 +47,8 @@ public record SaveMarksRequest(
 
     @Schema(
             name = "HighlightRequest",
-            description = "Places count in the text of the passage without its Markdown")
+            description =
+                    "Places count in the text of the passage, or of the question of a writing part, without its Markdown")
     public record HighlightItem(
             @NotNull @PositiveOrZero Integer start,
             @NotNull @Positive @Schema(description = "The first place behind it") Integer end,

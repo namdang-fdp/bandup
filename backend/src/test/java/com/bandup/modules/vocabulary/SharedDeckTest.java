@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import org.junit.jupiter.api.Test;
 
 import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.node.ObjectNode;
 
 import java.util.List;
 import java.util.Map;
@@ -132,5 +133,116 @@ class SharedDeckTest extends DeckApiTestBase {
         assertThat(titles("")).isEmpty();
         assertThat(call("DELETE", "learner", SHARED + "/" + shared, null).status()).isEqualTo(409);
         assertThat(terms(opened("learner", shared))).containsExactly("a");
+    }
+
+    private static ObjectNode about(ObjectNode deck, String kind, String topic) {
+        return deck.put("kind", kind).put("topic", topic).put("source", "Book X, test 1");
+    }
+
+    private JsonNode listed(String user, String query) {
+        var reply = call("GET", user, SHARED + query, null);
+        assertThat(reply.status()).as(reply.body().toString()).isEqualTo(200);
+        assertThat(reply.body().toString()).doesNotContain("source", "Book X", "copiedFrom");
+        return reply.data();
+    }
+
+    @Test
+    void aSavedDeckKnowsWhereItCameFromAndOnlyItsOwnerSeesThat() {
+        String shared =
+                id(created("reviewer", about(deck("Trees", "oak", "sồi"), "READING", "NATURE")));
+        share("reviewer", shared);
+        var before = listed("stranger", "").path(0);
+        assertThat(before.path("kind").asString()).isEqualTo("READING");
+        assertThat(before.path("topic").asString()).isEqualTo("NATURE");
+        assertThat(before.path("savedDeckId").isNull()).isTrue();
+        assertThat(call("GET", "stranger", SHARED + "/" + shared, null).body().toString())
+                .doesNotContain("Book X");
+
+        String copy = SHARED + "/" + shared + "/copy";
+        var first = call("POST", "stranger", copy, null);
+        assertThat(first.body().toString()).doesNotContain("Book X");
+        assertThat(first.data().path("topic").asString()).isEqualTo("NATURE");
+        assertThat(listed("stranger", "").at("/0/savedDeckId").asString())
+                .isEqualTo(id(first.data()));
+        String second = id(call("POST", "stranger", copy, null).data());
+        assertThat(listed("stranger", "").at("/0/savedDeckId").asString())
+                .as("the newest one")
+                .isEqualTo(second);
+        assertThat(listed("learner", "").at("/0/savedDeckId").isNull()).isTrue();
+        assertThat(
+                        jdbc.queryForMap(
+                                "SELECT kind, topic, source, copied_from::text"
+                                        + " FROM vocabulary.deck WHERE id = ?::uuid",
+                                second))
+                .containsEntry("kind", "READING")
+                .containsEntry("topic", "NATURE")
+                .containsEntry("source", "Book X, test 1")
+                .containsEntry("copied_from", shared);
+
+        assertThat(call("DELETE", "stranger", DECKS + "/" + second, null).status()).isEqualTo(200);
+        assertThat(listed("stranger", "").at("/0/savedDeckId").asString())
+                .isEqualTo(id(first.data()));
+        assertThat(call("DELETE", "reviewer", DECKS + "/" + shared, null).status()).isEqualTo(200);
+        assertThat(terms(opened("stranger", id(first.data())))).containsExactly("oak");
+    }
+
+    @Test
+    void theLibraryCanBeReadByKind() {
+        for (var kind : List.of("READING", "PARAPHRASE")) {
+            var deck = about(deck("Trees " + kind, "oak " + kind, "sồi"), kind, null);
+            share("reviewer", id(created("reviewer", deck)));
+        }
+        assertThat(titles("?kind=PARAPHRASE")).containsExactly("Trees PARAPHRASE");
+        assertThat(titles("?kind=PARAPHRASE&query=reading")).isEmpty();
+        assertThat(titles("")).hasSize(2);
+        assertThat(call("GET", "stranger", SHARED + "?kind=SPORT", null).status()).isEqualTo(400);
+    }
+
+    @Test
+    void reviewersSeeWhereTheWordsComeFrom() {
+        String deck =
+                id(created("learner", about(deck("Trees", "oak", "sồi"), "READING", "NATURE")));
+        submit("learner", deck);
+        var read = submitted("boss", deck);
+        assertThat(read.path("source").asString()).isEqualTo("Book X, test 1");
+        assertThat(read.path("kind").asString()).isEqualTo("READING");
+        assertThat(read.path("topic").asString()).isEqualTo("NATURE");
+    }
+
+    @Test
+    void myDecksSayWhenIStudiedThem() {
+        var studied = created("learner", deck("Studied", "oak", "sồi", "elm", "du"));
+        created("learner", deck("New", "ash", "tần bì"));
+        answer("learner", studied);
+        var list = call("GET", "learner", DECKS, null).data();
+        assertThat(list.at("/0/title").asString()).isEqualTo("New");
+        assertThat(list.at("/0/lastStudiedAt").isNull()).isTrue();
+        assertThat(list.at("/1/lastStudiedAt").asString()).startsWith("20");
+    }
+
+    @Test
+    void renamingKeepsWhatTheWebDoesNotShow() {
+        String deck =
+                id(created("learner", about(deck("Trees", "oak", "sồi"), "READING", "NATURE")));
+        var change = JSON.createObjectNode().put("title", "Wood").put("topic", "SCIENCE");
+        var saved = call("PUT", "learner", DECKS + "/" + deck, change).data();
+        assertThat(saved.path("topic").asString()).isEqualTo("SCIENCE");
+        assertThat(kindAndSource(deck)).isEqualTo("READING Book X, test 1");
+        change.remove("topic");
+        change.put("kind", "SPELLING").put("source", "Book Y");
+        assertThat(call("PUT", "learner", DECKS + "/" + deck, change).data().path("topic").isNull())
+                .isTrue();
+        assertThat(kindAndSource(deck)).isEqualTo("SPELLING Book Y");
+        change.put("topic", "SPORT");
+        assertThat(call("PUT", "learner", DECKS + "/" + deck, change).status()).isEqualTo(400);
+        change.put("topic", "NATURE").put("source", "x".repeat(201));
+        assertThat(call("PUT", "learner", DECKS + "/" + deck, change).status()).isEqualTo(400);
+    }
+
+    private String kindAndSource(String deck) {
+        return jdbc.queryForObject(
+                "SELECT kind || ' ' || source FROM vocabulary.deck WHERE id = ?::uuid",
+                String.class,
+                deck);
     }
 }

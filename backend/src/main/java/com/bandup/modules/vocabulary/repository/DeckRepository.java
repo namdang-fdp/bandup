@@ -1,6 +1,7 @@
 package com.bandup.modules.vocabulary.repository;
 
 import com.bandup.modules.vocabulary.entity.Deck;
+import com.bandup.modules.vocabulary.entity.SavedDeck;
 import com.bandup.modules.vocabulary.enumType.DeckVisibility;
 
 import jakarta.persistence.LockModeType;
@@ -9,6 +10,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Lock;
+import org.springframework.data.jpa.repository.Query;
 
 import java.util.Collection;
 import java.util.List;
@@ -36,6 +38,16 @@ public interface DeckRepository extends JpaRepository<Deck, UUID> {
     /** For decisions about sharing, whoever owns the deck. */
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     Optional<Deck> findLockedById(UUID id);
+
+    /** The newest one this person saved from each of these shared decks. */
+    @Query(
+            """
+            SELECT d.copiedFrom, MAX(d.id)
+            FROM Deck d
+            WHERE d.ownerId = :ownerId AND d.copiedFrom IN :sharedIds
+            GROUP BY d.copiedFrom
+            """)
+    List<SavedDeck> findSaved(UUID ownerId, Collection<UUID> sharedIds);
 
     boolean existsByIntakeItemId(UUID intakeItemId);
 

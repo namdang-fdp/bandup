@@ -56,7 +56,7 @@ export function WelcomeTask({
                 name: 'READING',
                 href: '/practice?skill=READING',
             } as const;
-        return { name: 'DECKS', href: '/decks/shared' } as const;
+        return { name: 'DECKS', href: '/decks' } as const;
     };
     // A list that fails counts as an empty one.
     const waiting = papers.isPending || whole.isPending;

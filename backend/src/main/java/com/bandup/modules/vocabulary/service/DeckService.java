@@ -4,6 +4,7 @@ import com.bandup.modules.vocabulary.dto.request.AddVocabItemsRequest;
 import com.bandup.modules.vocabulary.dto.request.CreateDeckCoverUploadRequest;
 import com.bandup.modules.vocabulary.dto.request.CreateDeckRequest;
 import com.bandup.modules.vocabulary.dto.request.ListDecksRequest;
+import com.bandup.modules.vocabulary.dto.request.ListSharedDecksRequest;
 import com.bandup.modules.vocabulary.dto.request.ReviewItemsRequest;
 import com.bandup.modules.vocabulary.dto.request.SaveDeckCoverRequest;
 import com.bandup.modules.vocabulary.dto.request.SaveMatchRecordRequest;
@@ -62,7 +63,7 @@ public interface DeckService {
     DeckResponse deleteCover(UUID actorId, UUID deckId);
 
     /** Newest first. */
-    Page<SharedDeckSummaryResponse> listShared(ListDecksRequest request);
+    Page<SharedDeckSummaryResponse> listShared(UUID actorId, ListSharedDecksRequest request);
 
     SharedDeckResponse getShared(UUID deckId);
 

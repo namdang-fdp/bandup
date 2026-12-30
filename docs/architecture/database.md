@@ -19,7 +19,7 @@
 - Bảng "trỏ tới đúng một trong nhiều cha" dùng các cột FK nullable + `CHECK (num_nonnulls(...) = 1)` (`content.media_asset`, `practice.ai_grading`).
 - `room` và `community` theo cùng quy ước. `room` đã phát triển ở BAND-28, `community` có bạn bè từ BAND-94 và blog từ BAND-29.
 
-## Tổng quan: 12 module, 151 bảng
+## Tổng quan: 13 module, 152 bảng
 
 | Module | Số bảng | Bảng |
 |---|---|---|
@@ -35,8 +35,9 @@
 | room | 24 | room, alley_gate, alley_choice, room_member, room_ban, room_invite, room_message, message_reaction, study_timer, study_session, study_interval, study_task, call_seat, call_track, call_view, call_hidden, call_lock, call_usage, call_measure, call_minutes, study_plan, plan_reminder, plan_score, room_report |
 | community | 16 | post, post_publication, post_slug, post_review, post_image, tag, post_tag, post_reaction, saved_post, post_view_key, post_view, post_day_view, comment, report, friendship, block |
 | monitor | 6 | visit, user_day, day_total, route_hour, failure, alert |
+| town | 1 | visit |
 
-Không tính trong 151 bảng:
+Không tính trong 152 bảng:
 
 - Schema `auth` của Better Auth (`user`, `session`, `account`, `verification` + bảng plugin), do service auth quản lý.
 - Schema `ai_cost` của ai-service (BAND-16): `price`, `operation`, `attempt`, cùng bảng `migration_history`.
@@ -114,6 +115,7 @@ Không tính trong 151 bảng:
 - V7 của vocabulary (BAND-102) thêm chia sẻ có duyệt. `deck_submission` và `deck_submission_card` là bản chụp lúc gửi duyệt; người học chỉ đọc bản `PUBLISHED`, không đọc `vocab_item` của chủ bộ. Hai unique index một phần giữ mỗi bộ một bản chờ và một bản đã quyết định. `deck_review` là lịch sử, `deck_flag` là báo lỗi, `DeckReporterForgetJob` xoá người báo 90 ngày sau khi đóng. Bộ đang chia sẻ được chép thành bản đã duyệt, giữ nguyên id thẻ.
 - V8 của vocabulary (BAND-102) thêm `idea_question.status` và `intake_item_id`. Câu đang có thành `PUBLISHED`. Gỡ câu là `ARCHIVED`, không xoá, vì bài viết của người học trỏ tới nó.
 - V9 của vocabulary (BAND-105) thêm vào `vocab_item` và `deck_submission_card`: họ từ, đồng nghĩa, trái nghĩa, bậc A1 đến C2, chủ đề, câu gốc. `source_ref` là chữ, ví dụ tên sách và trang: không có liên kết thật từ thẻ tới bài đọc.
+- V10 của vocabulary (BAND-129) thêm `kind`, `topic`, `source` vào `deck` và `deck_submission`, và `deck.copied_from` trỏ tới bộ trong kho mà bản này được lưu từ đó, `ON DELETE SET NULL`. `topic` dùng cùng mã với `content.test.topic`. `source` chỉ người gửi, người duyệt và admin thấy. Tên bộ lấy từ sách được đổi, tên sách chuyển sang `source`. Bản lưu trước V10 không biết mình từ đâu ra.
 - `deck.visibility = PUBLIC` là bộ trong kho chung (BAND-69); nội dung mọi người thấy nằm ở `deck_submission` từ V7. Người học chép về thành bộ riêng, nên mỗi bộ vẫn chỉ có một người ôn và lịch sử không dùng chung. Câu mới của `idea_question` được thêm qua API: người thêm khoá dòng đầu tiên để `position` không trùng, và FK từ `idea_exercise` chặn xoá câu đã có người trả lời.
 - V9 của engagement (BAND-102) thêm `notification.deck_id` và ba loại `DECK_PUBLISHED`, `DECK_RETURNED`, `DECK_ARCHIVED`.
 - V2 của analytics (BAND-26) thêm bảng `attempt_analysis`, một dòng mỗi bài làm: khoá dòng này thì mọi lần tính của bài chạy lần lượt. `attempt_event` thêm `schema_version`, `session_id`, `seq`, `elapsed_ms`, đổi `attempt_section_id` thành `section_id` và thay danh sách loại sự kiện; `id` do trình duyệt đặt nên gửi lại không tính hai lần. `question_signal` thêm `part_code`, `reasons`; `inferred_confidence` được phép trống khi thiếu dữ liệu. `question_type` ở đây là dạng trả lời (`ONE`, `MANY`, `TEXT`, `OPEN`), thứ duy nhất `ContentApi` cho biết.
@@ -124,11 +126,12 @@ Không tính trong 151 bảng:
 - V6 của practice và V3 của analytics (BAND-95) thêm điểm xuất phát. `attempt.mode` nhận thêm `PLACEMENT`, `score_result.scoring_policy` nhận thêm `VSTEP_PLACEMENT_V1`. Unique index một phần giữ mỗi người chỉ có một bài đầu vào chưa bỏ cho mỗi đề. `placement_paper` giữ đề đang dùng cho mỗi kỹ năng. `reported_score` giữ điểm thi cũ do người học nhập và chỉ thêm dòng: bộ có `reported_at` mới nhất của một kỳ thi được dùng.
 - V11 của practice (BAND-53) thêm thi thử. `mock_exam_run` giữ đồng hồ của một bài thi, mọi thứ khác nằm ở `attempt` có `mode = MOCK_EXAM`. Khoá dòng `attempt` cũng khoá luôn dòng này. `section_started_at` ở tương lai là đang nghỉ. V11 xoá cột `current_section_id`: chưa có code nào từng ghi bảng này. Index duy nhất một phần giữ mỗi người chỉ có một bài thi đang chạy. Dòng `score_result` có `skill` trống là điểm chung, chỉ có khi đủ bốn kỹ năng.
 - V12 của practice (BAND-109) thêm `clip.translation_tries`: số lượt dịch đã xong mà bài còn thiếu câu, đủ 5 thì thôi hỏi AI, lời bài đổi thì về 0. Bài đang mở mà `timing = NONE` được đưa về `WAITING` để tìm lại mốc giờ. Bản dịch chỉ được ghi vào câu đang trống, và tìm lại mốc giờ không đụng tới bản dịch.
-- V13 của practice (BAND-117) thêm `section_marks`: đoạn tô, ghi chú, giấy nháp, phương án đã gạch và từ chờ lưu của một phần đọc. Mỗi dòng `attempt_section` có nhiều nhất một dòng, `ON DELETE CASCADE` nên đánh dấu mất cùng bài làm. `content` là một khối JSON đọc và ghi trọn, `revision` tăng mỗi lần ghi để không đè bản của máy khác. Vị trí tô tính theo chữ của bài đọc do `PassagePolicy` và `passage-text.ts` cùng dựng ra, đổi cách dựng là lệch mọi chỗ tô cũ.
+- V13 của practice (BAND-117) thêm `section_marks`: đoạn tô, ghi chú, giấy nháp, phương án đã gạch và từ chờ lưu của một phần đọc. Mỗi dòng `attempt_section` có nhiều nhất một dòng, `ON DELETE CASCADE` nên đánh dấu mất cùng bài làm. `content` là một khối JSON đọc và ghi trọn, `revision` tăng mỗi lần ghi để không đè bản của máy khác. Vị trí tô tính theo chữ của bài đọc do `PassagePolicy` và `passage-text.ts` cùng dựng ra, đổi cách dựng là lệch mọi chỗ tô cũ. Phần Viết dùng cùng bảng (BAND-130): vị trí tính theo chữ của câu hỏi, `scratch` là dàn ý, không có phương án gạch hay từ chờ lưu.
 - Seed dev ở `db/dev/<module>/`, ghi vào `flyway_seed_history` (có hàng baseline version 0), chỉ chạy khi profile `dev`. Bật `dev` cùng `prod` thì ứng dụng từ chối khởi động.
 - Ràng buộc thêm so với thiết kế: `CHECK` cho mọi cột có tập giá trị đóng (không gồm cột do adapter kiểm: `part_code`, `question_type`, `difficulty`, `target_level`), `UNIQUE` cho idempotency, một gói ACTIVE mỗi người, `community.comment` và `community.report` thuộc đúng một đối tượng, `friendship` một dòng cho mỗi cặp. Mọi FK trong module có index. Chi tiết trong [spec BAND-12](../superpowers/specs/2026-12-21-band-12-flyway-v1-design.md).
 - Chưa có index cho truy vấn nghiệp vụ (ví dụ theo `user_id`); thêm bằng migration mới khi module được port và có truy vấn đo được.
 - Sau V1 chỉ thêm migration mới, không sửa V1.
+- V1 của town (BAND-72) tạo `visit`: một dòng cho mỗi người mỗi ngày giờ Việt Nam, giữ mã của các câu đã nói với Tom, tối đa 12. Số câu là độ dài của mảng, nên gửi lại một câu không bị tính hai lần. Không lưu lời nào.
 
 ## Khi migration lỗi
 

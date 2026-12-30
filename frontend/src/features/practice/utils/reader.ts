@@ -1,5 +1,9 @@
 import type { Span } from '@/lib/exam/passage-text';
-import type { SectionMarks } from '../api/attempts';
+import type { PaperSection, SectionMarks } from '../api/attempts';
+
+/** Parts whose text can be marked. */
+export const takesMarks = ({ skill }: Pick<PaperSection, 'skill'>) =>
+    skill === 'READING' || skill === 'WRITING';
 
 /** What a learner leaves on one passage. */
 export type MarkContent = Pick<

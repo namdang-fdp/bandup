@@ -31,7 +31,9 @@ class ExamMarksTest extends MockExamTestBase {
     void onlyTheOpenPartTakesMarks() {
         String test = fullTest();
         var reading = parts(test, "READING");
+        var writing = parts(test, "WRITING");
         String exam = begun("learner", test);
+        refused(mark(exam, writing.getFirst(), 0), "EXAM_PART_CLOSED");
         refused(mark(exam, reading.getFirst(), 0), "EXAM_PART_CLOSED");
         refused(mark(exam, parts(test, "LISTENING").getFirst(), 0), "INVALID_REQUEST");
 
@@ -52,8 +54,10 @@ class ExamMarksTest extends MockExamTestBase {
         handIn("learner", exam, "READING");
         act("learner", exam, "continue");
         refused(mark(exam, reading.getFirst(), 1), "EXAM_PART_CLOSED");
+        for (String part : writing) assertThat(mark(exam, part, 0).status()).isEqualTo(200);
         handIn("learner", exam, "WRITING");
         refused(mark(exam, reading.getFirst(), 1), "EXAM_CLOSED");
+        refused(mark(exam, writing.getFirst(), 1), "EXAM_CLOSED");
         assertThat(read("learner", exam, "/marks").body().toString()).contains("nháp");
     }
 

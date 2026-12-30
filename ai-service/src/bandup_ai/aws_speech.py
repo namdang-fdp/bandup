@@ -1,6 +1,7 @@
-"""Amazon Transcribe, for recordings that no learner waits for, and Amazon Polly, which reads aloud.
+"""Amazon Transcribe and Amazon Polly.
 
-Nothing that a learner said is sent to either of them as sound.
+Transcribe hears listening clips and what a learner says to Tom. Polly reads text aloud and never
+gets a recording.
 """
 
 import asyncio
@@ -26,6 +27,7 @@ from bandup_ai.providers import (
     Segment,
     SpeechText,
     Word,
+    audio_seconds,
     flac,
     one_segment,
 )
@@ -34,6 +36,9 @@ from bandup_ai.providers import (
 READ_SECONDS = 100
 # Under that of the routes that read aloud.
 POLLY_SECONDS = 15
+# For sound as short as a line to Tom. His route gives up after 4 seconds, and threads are few.
+SHORT_SOUND = 15
+SHORT_READ_SECONDS = 10
 # AWS refuses a wrong key with status 400, like a wrong request, so the names decide.
 REFUSED = {
     "AccessDeniedException",
@@ -93,9 +98,11 @@ def _call[T](ask: Callable[[], T]) -> T:
 class AwsSpeech:
     def __init__(self, region: str, key_id: str, secret: str, *, url: str | None = None) -> None:
         self._client = _client("transcribe", region, key_id, secret, url, READ_SECONDS)
+        self._short = _client("transcribe", region, key_id, secret, url, SHORT_READ_SECONDS)
 
     async def close(self) -> None:
         await asyncio.to_thread(self._client.close)
+        await asyncio.to_thread(self._short.close)
 
     async def transcribe(
         self, pcm: bytes, example: Callable[[], tuple[Segment, ...]] | None = None
@@ -103,8 +110,9 @@ class AwsSpeech:
         return await asyncio.to_thread(self._transcribe, pcm)
 
     def _transcribe(self, pcm: bytes) -> tuple[Segment, ...]:
+        client = self._short if audio_seconds(pcm) <= SHORT_SOUND else self._client
         answer = _call(
-            lambda: self._client.transcribe_audio(Media={"MediaBytes": flac(pcm)}, Language="en")
+            lambda: client.transcribe_audio(Media={"MediaBytes": flac(pcm)}, Language="en")
         )
         try:
             results = answer["TranscriptResponse"]["Results"]

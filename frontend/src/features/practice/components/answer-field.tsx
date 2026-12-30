@@ -1,6 +1,6 @@
-import { Strikethrough, X } from 'lucide-react';
+import { Check, Strikethrough, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { Markdown } from '@/components/markdown';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -105,10 +105,7 @@ export function AnswerField({
                     className="min-h-80 flex-1 resize-none px-5 py-4 text-[1.0625rem] leading-[1.75] font-medium"
                 />
                 <p className="text-muted-foreground flex flex-wrap gap-x-3 text-sm font-semibold">
-                    <span className="text-foreground font-mono font-bold tabular-nums">
-                        {t('words', { count: countWords(text) })}
-                    </span>
-                    {least && t('wordsAsked', { count: least })}
+                    <WordCount count={countWords(text)} least={least} />
                     {text.length >= maxText && (
                         <span role="status" className="text-warning font-bold">
                             {t('full')}
@@ -297,5 +294,37 @@ export function AnswerField({
                 ),
             )}
         </div>
+    );
+}
+
+/** How far an essay is. Reaching what the task asks for is said aloud, and only the first time. */
+function WordCount({ count, least }: { count: number; least: number | null }) {
+    const t = useTranslations('practice.attempt');
+    const enough = least !== null && count >= least;
+    const [before, setBefore] = useState(enough);
+    const [reached, setReached] = useState<'no' | 'now' | 'before'>('no');
+    if (enough !== before) {
+        setBefore(enough);
+        if (enough && reached === 'no') setReached('now');
+        // Without the text nobody comes across it later, when it may no longer be true.
+        if (!enough && reached === 'now') setReached('before');
+    }
+    return (
+        <>
+            <span
+                className={cn(
+                    'text-foreground flex items-center gap-1 font-mono font-bold tabular-nums',
+                    enough && 'text-success',
+                )}
+            >
+                {least === null
+                    ? t('words', { count })
+                    : t('wordsOf', { count, least })}
+                {enough && <Check aria-hidden="true" className="size-4" />}
+            </span>
+            <span role="status" className="sr-only">
+                {reached === 'now' && t('wordsReached', { least: least! })}
+            </span>
+        </>
     );
 }

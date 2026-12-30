@@ -112,6 +112,7 @@ class AccountErasureTest {
                     Map.entry("vocabulary", "vocabulary.vocab_item"),
                     Map.entry("content", "content.question"),
                     Map.entry("intake", "intake.package"),
+                    Map.entry("town", "town.visit"),
                     Map.entry("monitor", "monitor.user_day"),
                     Map.entry("control", "control.announcement"),
                     Map.entry("billing", "billing.subscription"),

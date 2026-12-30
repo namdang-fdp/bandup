@@ -6,6 +6,7 @@ import static org.mockito.Mockito.when;
 
 import com.bandup.ApiClient;
 import com.bandup.ApiClient.Reply;
+import com.bandup.FastJobPolling;
 import com.bandup.database.PostgresTestBase;
 import com.bandup.infrastructure.ai.AiServer;
 import com.bandup.infrastructure.auth.BetterAuthAdapter;
@@ -18,6 +19,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.context.annotation.Import;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
@@ -43,6 +45,7 @@ import java.util.UUID;
  * and "reviewer2" may review content, everyone else is a learner.
  */
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
+@Import(FastJobPolling.class)
 public abstract class CatalogApiTestBase {
     protected static final JsonMapper JSON = JsonMapper.shared();
     protected static final String TESTS = "/my/tests";

@@ -15,7 +15,7 @@ export function WordCount() {
                 if (!total)
                     return (
                         <StatTile
-                            href="/decks"
+                            href="/decks?tab=mine"
                             icon={Layers}
                             text={t('first')}
                         />
@@ -27,13 +27,13 @@ export function WordCount() {
                 return (
                     <>
                         <StatTile
-                            href="/decks"
+                            href="/decks?tab=mine"
                             icon={Brain}
                             value={known}
                             text={t('known')}
                         />
                         <StatTile
-                            href="/decks"
+                            href="/decks?tab=mine"
                             icon={Layers}
                             value={total}
                             text={t('decks')}

@@ -1,0 +1,32 @@
+meta {
+  name: Say one line to Tom
+  type: http
+  seq: 724
+}
+
+post {
+  url: http://localhost:3000/api/v1/town/turns
+  body: json
+  auth: none
+}
+
+headers {
+  Origin: http://localhost:3000
+  Content-Type: application/json
+  X-XSRF-TOKEN: {{xsrf}}
+}
+
+body:json {
+  {
+    "requestId": "{{$guid}}",
+    "step": "WAVER",
+    "drink": "ICED",
+    "doubt": "STRONG",
+    "recent": [{"speaker": "TOM", "text": "Hmm, is the iced coffee very strong?"}],
+    "text": "You can try bac xiu. It has more milk."
+  }
+}
+
+docs {
+  Needs a session, Origin and X-XSRF-TOKEN. Send audio in place of text for a spoken line: base64 of raw PCM, 16 kHz, 16-bit, mono, at most 15 seconds. Neither is stored. The same requestId counts as one line.
+}

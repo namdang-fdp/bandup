@@ -1,7 +1,9 @@
 import type {
     Answer,
     Deck,
+    DeckSummary,
     Direction,
+    SharedDeckSummary,
     VocabCard,
 } from '@/features/vocabulary/api/decks';
 import { ApiError } from '@/lib/api/errors';
@@ -60,12 +62,46 @@ export const deck = (items = words(), changes: Partial<Deck> = {}): Deck => ({
     id: 'd-1',
     title: 'Môi trường',
     description: 'Tuần 1',
+    topic: null,
     visibility: 'PRIVATE',
     inReview: false,
     createdAt: '2026-12-24T01:00:00Z',
     matchBestMs: null,
     coverUrl: null,
     items,
+    ...changes,
+});
+
+export const summary = (changes: Partial<DeckSummary> = {}): DeckSummary => ({
+    id: 'd-1',
+    title: 'Môi trường',
+    description: 'Tuần 1',
+    kind: null,
+    topic: null,
+    visibility: 'PRIVATE',
+    inReview: false,
+    createdAt: '2026-12-24T01:00:00Z',
+    itemCount: 42,
+    knownCount: 18,
+    lastStudiedAt: null,
+    coverTerm: 'commute',
+    coverUrl: null,
+    ...changes,
+});
+
+export const sharedSummary = (
+    id: string,
+    changes: Partial<SharedDeckSummary> = {},
+): SharedDeckSummary => ({
+    id,
+    title: `Bộ ${id}`,
+    description: null,
+    kind: 'READING',
+    topic: null,
+    itemCount: 13,
+    coverTerm: 'crop',
+    coverUrl: null,
+    savedDeckId: null,
     ...changes,
 });
 

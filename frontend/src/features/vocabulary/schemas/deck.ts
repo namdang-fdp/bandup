@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { topics } from '@/lib/exam/exam-structure';
 import type { SaveCard, SaveDeck, VocabCard } from '../api/decks';
 import { clean } from '../utils/text';
 
@@ -16,6 +17,7 @@ const lines = (value: string) => value.split('\n').map(tidy).filter(Boolean);
 export const deckSchema = z.object({
     title: needed(200),
     description: text(1000),
+    topic: z.enum(topics).nullable(),
 });
 
 export const maxLength = {
@@ -152,4 +154,5 @@ export const toCard = (form: CardForm): SaveCard => ({
 export const toDeck = (form: z.infer<typeof deckSchema>): SaveDeck => ({
     title: tidy(form.title),
     description: tidy(form.description),
+    topic: form.topic ?? undefined,
 });

@@ -1,4 +1,4 @@
-# release: run-322 sha-6622e29aa026049e613495bf58268c2100b032f5
+# release: run-342 sha-2398837d717fa83164af0ca249747482d4090f8b
 # The release bot rewrites the line above and every image digest. See README.md.
 
 # One line per call: the oldest go when 100 MB are full.
@@ -48,7 +48,7 @@ services:
 
   bandup-backend:
     logging: *logging
-    image: ghcr.io/namdang-fdp/bandup-backend@sha256:151c37ba455064703dc4227a0415f7438cab6cf0f6631e0099f297654e479740
+    image: ghcr.io/namdang-fdp/bandup-backend@sha256:ad98e903bf653dd4253de33aa3fc6aa5972a28f291e1659ce32df3d6f9803cf7
     environment:
       APP_URL: "${APP_URL:?Required}"
       AUTH_UPSTREAM_URL: http://bandup-auth:3001
@@ -98,7 +98,7 @@ services:
 
   bandup-frontend:
     logging: *logging
-    image: ghcr.io/namdang-fdp/bandup-frontend@sha256:80ff1e8b324e787556faea604f491b11dd042b64fd88320f00ae657c4a9d8d03
+    image: ghcr.io/namdang-fdp/bandup-frontend@sha256:6cda322b4630c3b0ef5326d8438322d472364bb3e902c952f26d6bf63aa5e6d3
     environment:
       AUTH_INTERNAL_URL: http://bandup-auth:3001
       SPRING_INTERNAL_URL: http://bandup-backend:8080

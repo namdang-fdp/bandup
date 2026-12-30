@@ -179,6 +179,21 @@ better version, without a score.
 the expensive ones. `POST /internal/v1/voice-samples` reads the same sentence with one of them
 (`voices.py`). Spring keeps that file for everybody.
 
+## Tom in the alley
+
+`POST /internal/v1/town-turns` (`town.py`) hears one line to Tom, the guest of the café, and answers it
+([design](../docs/superpowers/specs/2026-12-30-band-72-tom-talk-design.md), in Vietnamese). It gives up after
+11 seconds.
+
+- **A line** is text of at most 300 characters or raw PCM (16 kHz, 16-bit, mono) of at most 15 seconds. The
+  sound goes to Amazon Transcribe, then to Whisper on Groq, never to Azure. It is neither stored nor logged.
+- **Nobody heard**: `heard` is empty, `say` asks again, and no language model is called.
+- **Written lines** answer swearing, a refusal by the filter of a provider, and Vietnamese.
+- **Tom only talks.** The game decides what happens and what he orders, and nothing is scored.
+- **Results are deleted after an hour**, not after 7 days, as they hold what was said.
+
+`uv run python tests/live_tom.py` shows the answers, the time and the cost of real models.
+
 ## Choose a model
 
 | Work | `targets` of the `Route` | Order |
@@ -232,6 +247,7 @@ uv run python tests/live_screening.py  # finds messages to the examiner, about 0
 uv run python tests/live_writing.py    # grades sample essays, about 0.15 USD
 uv run python tests/live_speaking.py   # old and new feedback on the same session, about 0.05 USD
 uv run python tests/live_ideas.py      # feedback on sample ideas, about 0.03 USD
+uv run python tests/live_tom.py        # Tom answers sample lines. The cost is not measured yet
 uv run python tests/live_import.py     # reads one test from a photo, about 0.05 USD
 uv run python tests/live_generation.py # writes and solves one reading part, about 0.07 USD
 ```
@@ -256,7 +272,8 @@ others. The rules are in [ADR-005](../docs/adr/005-ai.md).
 - Send the same `requestId` on every retry of the same work. Use a new one to run it again on purpose.
 - Retry on 401 and 503. Stop on 400, 409, 410 and 422.
 - Set the client timeout above the deadline of the use case.
-- Results are kept for 7 days, costs forever.
+- Results are kept for 7 days, costs forever. A use case can set a shorter `lifetime`. Old results are
+  deleted every 5 minutes.
 
 ## Add a use case
 
@@ -288,4 +305,5 @@ applied migration or an existing price: recorded calls point to the price they u
 ## Resources
 
 Idle after a few calls the container uses about 87 MiB (measured 2026-12-23 with the fake providers).
-A transcription that hangs holds one worker thread for 10 seconds after its caller has gone.
+A transcription that hangs holds one worker thread for 10 seconds after its caller has gone. One at AWS
+does so for up to 10 seconds when the sound is short.
