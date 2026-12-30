@@ -1,7 +1,6 @@
 package com.bandup.modules.practice.speaking;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.awaitility.Awaitility.await;
 
 import com.bandup.infrastructure.side.Side;
 
@@ -9,20 +8,25 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.test.context.TestPropertySource;
+import org.springframework.test.util.ReflectionTestUtils;
 
 import java.util.Collections;
 
 /** A session stays on the side where it began, whichever side serves by then. */
-@TestPropertySource(properties = "bandup.side=a")
 class SpeakingSideTest extends SpeakingTestBase {
     @Autowired Side side;
 
+    // Not a property: that starts another application, which takes the jobs of the shared one.
     @BeforeEach
-    @AfterEach
-    void serveA() {
+    void beSideA() {
+        ReflectionTestUtils.setField(side, "mine", "a");
         serve("a");
-        await().until(side::working);
+    }
+
+    @AfterEach
+    void beAloneAgain() {
+        ReflectionTestUtils.setField(side, "mine", "");
+        serve(null);
     }
 
     private void serve(String name) {

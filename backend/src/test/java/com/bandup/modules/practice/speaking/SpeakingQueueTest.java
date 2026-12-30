@@ -262,7 +262,7 @@ class SpeakingQueueTest extends SpeakingTestBase {
         joined("binh", "PRO");
         assertThat(place("binh")).isEqualTo("CALLED 0");
         String chi = joined("chi", "PRO");
-        assertThat(accounts("chi")).isEqualTo("[\"FREE\",\"PAID\"]");
+        assertThat(accounts("chi")).as("the first room has the free key").isEqualTo("[\"PAID\"]");
 
         end(first, "COMPLETED");
         end(chi, "COMPLETED");
