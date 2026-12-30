@@ -74,8 +74,8 @@ services:
       AI_ALERT_WEBHOOK_URL: "${AI_ALERT_WEBHOOK_URL:?Required}"
       # Speaking rooms at once. Must be the number that bandup-ai gets below.
       SPEAKING_ROOMS: "5"
-      # Better speaking answers can be heard. README.md says what comes before "true".
-      SPEAKING_READ_ALOUD: "false"
+      # Better speaking answers can be heard. README.md says what this needs.
+      SPEAKING_READ_ALOUD: "true"
       # Study rooms, and calls inside them. README.md says how to turn them off.
       ROOM_ENABLED: "true"
       ROOM_VIDEO_ENABLED: "true"
@@ -136,6 +136,9 @@ services:
       AZURE_SPEECH_REGION_S0: "${AZURE_SPEECH_REGION_S0:?Required}"
       AZURE_SPEECH_KEY_S0: "${AZURE_SPEECH_KEY_S0:?Required}"
       AWS_TRANSCRIBE_REGION: ap-south-1
+      # The voice of better speaking answers. /privacy names Mumbai.
+      AWS_POLLY_REGION: ap-south-1
+      AWS_POLLY_VOICE: Stephen
       AWS_ACCESS_KEY_ID: "${AWS_ACCESS_KEY_ID:?Required}"
       AWS_SECRET_ACCESS_KEY: "${AWS_SECRET_ACCESS_KEY:?Required}"
       GROQ_API_KEY: "${GROQ_API_KEY:?Required}"
