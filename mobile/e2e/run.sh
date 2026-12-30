@@ -9,7 +9,11 @@ mkdir -p "$out/screens"
 export EXPECTED=sign-in,sign-out,renewed,redirect,write,token,"refused sign-in","answer counted","answer sent twice","deck copied","card added"
 bun e2e/server.ts >"$out/server.log" 2>&1 &
 server=$!
-trap 'kill "$server"; adb logcat -d >"$out/logcat.log" || true' EXIT
+# From the start and into a file: the phone itself keeps only the last minutes.
+adb logcat -c
+adb logcat >"$out/logcat.log" 2>/dev/null &
+logcat=$!
+trap 'kill "$server" "$logcat" || true' EXIT
 
 # The app talks to localhost, as on the machine of a developer. 4011 must never be called.
 adb reverse tcp:4010 tcp:4010
@@ -42,12 +46,14 @@ find "$out/maestro" -name '*.png' -exec cp {} "$out/screens/" \;
 curl -fsS http://localhost:4010/__report | tee "$out/report.json"
 echo
 # Secrets must not reach the log of the phone.
-if adb logcat -d | grep -E 'mat-khau-cua-lan|session_token=|XSRF-TOKEN='; then
+if grep -E 'mat-khau-cua-lan|session_token=|XSRF-TOKEN=' "$out/logcat.log"; then
   echo "A password or a cookie is in the log of the phone" >&2
   status=1
 fi
-if adb logcat -d | grep -E 'ANR in com\.dorriss\.bandup|Process: com\.dorriss\.bandup'; then
+trouble='ANR in com\.dorriss\.bandup|Process: com\.dorriss\.bandup|E ReactNativeJS'
+if grep -qE "$trouble" "$out/logcat.log"; then
   echo "The app crashed or stopped answering" >&2
+  grep -A 25 -E "$trouble" "$out/logcat.log" | cut -c1-300 | head -120 || true
   status=1
 fi
 [[ "$(jq .ok "$out/report.json")" == true ]] || status=1
