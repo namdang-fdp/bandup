@@ -7,7 +7,7 @@ name: Sign in, write, close the app and still be signed in
       visible:
           id: 'email'
       timeout: 60000
-- takeScreenshot: ${SHOTS}/01-sign-in
+- takeScreenshot: 01-sign-in
 # A wrong password is refused and keeps the learner here.
 - tapOn:
       id: 'email'
@@ -21,7 +21,7 @@ name: Sign in, write, close the app and still be signed in
 - extendedWaitUntil:
       visible: '.*chưa đúng.*'
       timeout: 20000
-- takeScreenshot: ${SHOTS}/02-wrong-password
+- takeScreenshot: 02-wrong-password
 - tapOn:
       id: 'password'
 - eraseText: 20
@@ -32,7 +32,7 @@ name: Sign in, write, close the app and still be signed in
 - extendedWaitUntil:
       visible: 'Lan'
       timeout: 30000
-- takeScreenshot: ${SHOTS}/03-signed-in
+- takeScreenshot: 03-signed-in
 # A write, which needs the CSRF token.
 - tapOn:
       id: 'language-en'
@@ -46,7 +46,7 @@ name: Sign in, write, close the app and still be signed in
       visible: 'Sign out'
       timeout: 60000
 - assertVisible: 'Lan'
-- takeScreenshot: ${SHOTS}/04-opened-again
+- takeScreenshot: 04-opened-again
 # The first write after a restart has no token yet and has to fetch one.
 - tapOn:
       id: 'language-vi'
@@ -60,7 +60,7 @@ name: Sign in, write, close the app and still be signed in
       visible:
           id: 'email'
       timeout: 20000
-- takeScreenshot: ${SHOTS}/05-signed-out
+- takeScreenshot: 05-signed-out
 - stopApp
 - launchApp
 - extendedWaitUntil:

@@ -4,7 +4,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 out="$1"
-mkdir -p "$out"
+mkdir -p "$out/screens"
 
 export EXPECTED=sign-in,sign-out,renewed,redirect,write,token,"refused sign-in"
 bun e2e/server.ts >"$out/server.log" 2>&1 &
@@ -18,8 +18,10 @@ adb install -r android/app/build/outputs/apk/release/app-release.apk
 
 status=0
 for flow in e2e/flows/*.yaml; do
-  maestro test --env "SHOTS=$out" --debug-output "$out/maestro" "$flow" || status=1
+  maestro test --debug-output "$out/maestro" "$flow" || status=1
 done
+# Maestro keeps them deep in a folder of its own, with one of the moment when something failed.
+find "$out/maestro" -name '*.png' -exec cp {} "$out/screens/" \;
 curl -fsS http://localhost:4010/__report | tee "$out/report.json"
 echo
 # Secrets must not reach the log of the phone.
@@ -28,4 +30,10 @@ if adb logcat -d | grep -E 'mat-khau-cua-lan|session_token=|XSRF-TOKEN='; then
   status=1
 fi
 [[ "$(jq .ok "$out/report.json")" == true ]] || status=1
+echo "::group::Small copies of the screenshots"
+java e2e/Preview.java "$out/screens" || true
+echo "::endgroup::"
+echo "::group::What the app asked for"
+cat "$out/server.log"
+echo "::endgroup::"
 exit "$status"
