@@ -35,8 +35,8 @@ SESSION = {
             "turn": 2,
             "part": 1,
             "question": "What do you usually do in your free time?",
-            "answer": "In my free time I usually listen music and I play football with my friend. I"
-            " like football because it make me healthy.",
+            "answer": "In my free time I usually listen music and I play football with my friend."
+            " I like football because it make me healthy.",
         },
         {
             "turn": 3,
@@ -49,17 +49,17 @@ SESSION = {
             "part": 2,
             "question": "Which of the options on your card do you think is the best, and why?",
             "answer": "I think the train is the best choice for the trip. First it is cheaper than"
-            " the plane and student don't have many money. Second we can see many beautiful place on"
-            " the way. The bus is cheap too but it very tired. The plane is fast but expensive so I"
-            " don't choose it.",
+            " the plane and student don't have many money. Second we can see many beautiful place"
+            " on the way. The bus is cheap too but it very tired. The plane is fast but expensive"
+            " so I don't choose it.",
         },
         {
             "turn": 7,
             "part": 3,
             "question": "Please talk about this topic: reading books brings many benefits.",
-            "answer": "Reading book is good for people. It help we relax after work. It also give us"
-            " knowledge about history and other country. For example I read a book about Japan and I"
-            " know they very polite. But now young people like phone more than book.",
+            "answer": "Reading book is good for people. It help we relax after work. It also give"
+            " us knowledge about history and other country. For example I read a book about Japan"
+            " and I know they very polite. But now young people like phone more than book.",
         },
         {"turn": 8, "part": 3, "question": "Will paper books disappear one day?", "answer": ""},
     ],
@@ -82,7 +82,7 @@ async def compare(engine: AsyncEngine, llm: ChatLlm, name: str, session: Speakin
     async with engine.connect() as db:
         found = await db.execute(
             text(
-                "SELECT step, status, error_code, output_quantity, coalesce(cost, max_cost) AS cost,"
+                "SELECT step, status, output_quantity, coalesce(cost, max_cost) AS cost,"
                 " extract(epoch FROM finished_at - started_at) AS seconds"
                 " FROM ai_cost.attempt WHERE request_id = :request ORDER BY started_at"
             ),
