@@ -4,5 +4,13 @@
  */
 module.exports.shared = [
     'lib/api/errors',
+    'lib/dates',
     'features/identity/schemas/identity',
+    'features/identity/utils/profile',
+    'features/vocabulary/utils/choices',
+    'features/vocabulary/utils/cloze',
+    'features/vocabulary/utils/match',
+    'features/vocabulary/utils/playable',
+    'features/vocabulary/utils/progress',
+    'features/vocabulary/utils/text',
 ];
