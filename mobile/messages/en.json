@@ -1,0 +1,13 @@
+{
+    "tabs": {
+        "today": "Today",
+        "decks": "Decks",
+        "me": "Me"
+    },
+    "language": {
+        "vi": "Tiếng Việt",
+        "en": "English"
+    },
+    "thenSignIn": "After opening the link in the email, come back here to sign in.",
+    "setUpOnSite": "Open the website"
+}
