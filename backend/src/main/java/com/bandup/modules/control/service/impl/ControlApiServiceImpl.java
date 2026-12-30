@@ -26,6 +26,7 @@ import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.Arrays;
 import java.util.EnumSet;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
@@ -77,7 +78,8 @@ public class ControlApiServiceImpl implements ControlApi, AiLimit, SpeechLimit {
     }
 
     private Map<Feature, FeatureLevel> levels() {
-        return switches.findAll().stream()
+        // Only what this version knows: during a release the other one may have added a row.
+        return switches.findAllById(List.of(Feature.values())).stream()
                 .collect(Collectors.toMap(FeatureSwitch::getCode, FeatureSwitch::getLevel));
     }
 
