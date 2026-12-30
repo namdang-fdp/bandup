@@ -1,5 +1,6 @@
 import type { components } from '~/lib/api/schema';
 import { study } from './study';
+import { takeTests } from './tests';
 
 type Schemas = components['schemas'];
 export type Answer = {
@@ -74,5 +75,5 @@ export function routes(
             };
             return data(profile);
     }
-    return study(method, path, request);
+    return takeTests(method, path, request) ?? study(method, path, request);
 }

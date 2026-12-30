@@ -81,6 +81,22 @@ export default function AppLayout() {
                                 options={{ headerShown: false }}
                             />
                             <Stack.Screen
+                                name="attempt/[id]/index"
+                                options={{ headerShown: false }}
+                            />
+                            <Stack.Screen
+                                name="attempt/[id]/review"
+                                options={{ headerShown: false }}
+                            />
+                            <Stack.Screen
+                                name="attempt/[id]/result"
+                                options={{ title: t('practice.result.title') }}
+                            />
+                            <Stack.Screen
+                                name="attempts"
+                                options={{ title: t('app.tests.history') }}
+                            />
+                            <Stack.Screen
                                 name="me/profile"
                                 options={{
                                     title: t('identity.personalDetails'),

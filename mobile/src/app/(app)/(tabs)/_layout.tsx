@@ -1,19 +1,22 @@
 import { Tabs } from 'expo-router';
-import { useWindowDimensions } from 'react-native';
+import { StyleSheet, Text } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslations } from 'use-intl';
-import { House, Layers, User } from '~/components/icons';
+import { ClipboardList, House, Layers, User } from '~/components/icons';
 import { colors, type } from '~/theme';
 
 const tabs = [
     { name: 'index', title: 'today', Icon: House },
     { name: 'decks', title: 'decks', Icon: Layers },
+    { name: 'tests', title: 'tests', Icon: ClipboardList },
     { name: 'me', title: 'me', Icon: User },
 ] as const;
 
+/** Larger, the longest label is cut when five tabs share a phone of 360dp. */
+const maxScale = 1.1;
+
 export default function TabsLayout() {
     const t = useTranslations('app.tabs');
-    const { fontScale } = useWindowDimensions();
     const { bottom } = useSafeAreaInsets();
     return (
         <Tabs
@@ -21,10 +24,18 @@ export default function TabsLayout() {
                 headerShown: false,
                 tabBarActiveTintColor: colors.brandText,
                 tabBarInactiveTintColor: colors.mutedForeground,
-                tabBarLabelStyle: { ...type.caption, fontSize: 12 },
+                tabBarItemStyle: styles.tab,
+                tabBarLabel: ({ color, children }) => (
+                    <Text
+                        numberOfLines={1}
+                        maxFontSizeMultiplier={maxScale}
+                        style={[styles.label, { color }]}
+                    >
+                        {children}
+                    </Text>
+                ),
                 tabBarStyle: {
-                    // The labels grow with the text size of the phone.
-                    height: 36 + 20 * Math.max(1, fontScale) + bottom,
+                    height: 58 + bottom,
                     backgroundColor: colors.card,
                     borderTopColor: colors.border,
                 },
@@ -47,3 +58,8 @@ export default function TabsLayout() {
         </Tabs>
     );
 }
+
+const styles = StyleSheet.create({
+    tab: { paddingHorizontal: 0 },
+    label: { ...type.caption, fontSize: 12, textAlign: 'center' },
+});

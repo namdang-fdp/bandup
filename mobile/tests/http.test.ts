@@ -39,6 +39,25 @@ describe('requests', () => {
         expect(calls[0].headers).not.toHaveProperty('Origin');
         expect(calls[0].headers).not.toHaveProperty('X-XSRF-TOKEN');
     });
+    it('repeats the name of a filter that has several values', async () => {
+        const { http, calls } = connect(() => ({
+            body: { data: [], meta: { total: 0 } },
+        }));
+        await http.list('/attempts', { status: ['A', 'B'], page: 0 });
+        expect(calls[0].url).toBe(
+            `${origin}/api/v1/attempts?status=A&status=B&page=0`,
+        );
+    });
+    it('passes the time of the server on, also with a refusal', async () => {
+        const date = 'Wed, 30 Dec 2026 08:00:00 GMT';
+        const { http, dates } = connect(() => ({
+            status: 409,
+            body: refused('ATTEMPT_EXPIRED'),
+            headers: { date },
+        }));
+        await expect(http.get('/attempts/1')).rejects.toThrow();
+        expect(dates).toEqual([date]);
+    });
     it('tries a write again when the token was replaced on the way', async () => {
         const writes: Call[] = [];
         const { http } = connect((call) => {

@@ -4,6 +4,7 @@ import * as SecureStore from 'expo-secure-store';
 import { Platform } from 'react-native';
 import { serverUrl } from '~/lib/config';
 import { localeStore } from '~/lib/i18n/locale';
+import { followServer } from '~/lib/server-clock';
 import { createStore } from '~/lib/store';
 import { createJar } from './cookies';
 import { createHttp } from './http';
@@ -37,4 +38,5 @@ export const http = createHttp({
         ),
     locale: localeStore.get,
     onSessionEnd: syncSignedIn,
+    onDate: followServer,
 });

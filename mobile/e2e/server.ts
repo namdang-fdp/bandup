@@ -9,6 +9,7 @@ import {
     type ServerResponse,
 } from 'node:http';
 import { routes, type Answer } from './routes';
+import { file } from './tests';
 
 const port = Number(process.env.PORT ?? 4010);
 const origin = `http://localhost:${port}`;
@@ -175,6 +176,27 @@ function reply(
     response.end(body === undefined ? '' : JSON.stringify(body));
 }
 
+/** Stands in for the store of files, which belongs to somebody else and must see no cookie. */
+function sendFile(request: IncomingMessage, response: ServerResponse) {
+    const found = file(request.url!.split('/').at(-1)!);
+    if (request.headers.cookie)
+        violations.push(`${request.url}: sent cookies to the store of files`);
+    if (!found) return void response.writeHead(404).end();
+    count('file of a test');
+    const { type, bytes } = found;
+    const from = request.headers.range?.match(/^bytes=(\d+)-/)?.[1];
+    const start = Number(from ?? 0);
+    response.writeHead(from ? 206 : 200, {
+        'Content-Type': type,
+        'Accept-Ranges': 'bytes',
+        'Content-Length': bytes.length - start,
+        ...(from && {
+            'Content-Range': `bytes ${start}-${bytes.length - 1}/${bytes.length}`,
+        }),
+    });
+    response.end(bytes.subarray(start));
+}
+
 /** What went wrong, and what has to have happened for the run to prove anything. */
 function report() {
     const expected = (process.env.EXPECTED ?? '').split(',').filter(Boolean);
@@ -195,6 +217,7 @@ createServer(async (request, response) => {
         return reply(response, {});
     }
     if (offline) return void request.socket.destroy();
+    if (request.url?.startsWith('/files/')) return sendFile(request, response);
     try {
         const result = await answer(request);
         // Never a cookie or a password.
