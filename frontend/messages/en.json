@@ -1894,10 +1894,7 @@
             "another": "Another one",
             "reasonWeak": "You got {right}/{total} right in Part {part}",
             "reasonNever": "You have not practised {skill} yet",
-            "reasonLongAgo": "You last practised {skill} on {date}",
-            "seeAll": "See all",
-            "back": "{skill}: back",
-            "forward": "{skill}: more"
+            "reasonLongAgo": "You last practised {skill} on {date}"
         },
         "marks": "{marks} correct",
         "estimate": "estimate",
@@ -6453,5 +6450,10 @@
                 "essay": "Submit an essay"
             }
         }
+    },
+    "shelf": {
+        "seeAll": "See all",
+        "back": "{name}: back",
+        "forward": "{name}: more"
     }
 }

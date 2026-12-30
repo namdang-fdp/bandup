@@ -1894,10 +1894,7 @@
             "another": "Đổi bài khác",
             "reasonWeak": "Bạn đúng {right}/{total} câu ở Phần {part}",
             "reasonNever": "Bạn chưa luyện {skill}",
-            "reasonLongAgo": "Lần gần nhất bạn luyện {skill} là {date}",
-            "seeAll": "Xem tất cả",
-            "back": "{skill}: lùi lại",
-            "forward": "{skill}: xem thêm"
+            "reasonLongAgo": "Lần gần nhất bạn luyện {skill} là {date}"
         },
         "marks": "{marks} câu",
         "estimate": "ước tính",
@@ -6453,5 +6450,10 @@
                 "essay": "Nộp một bài Viết"
             }
         }
+    },
+    "shelf": {
+        "seeAll": "Xem tất cả",
+        "back": "{name}: lùi lại",
+        "forward": "{name}: xem thêm"
     }
 }

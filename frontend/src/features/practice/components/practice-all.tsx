@@ -1,8 +1,8 @@
-import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
-import { useRef, useState } from 'react';
+import { useState } from 'react';
 import { useExamText } from '@/components/exam/exam-labels';
+import { Shelf, ShelfItem, shelfSize } from '@/components/shelf';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { useProgress } from '@/features/analytics/hooks/use-analytics';
@@ -23,7 +23,6 @@ import { OpenAttempt } from './open-attempt';
 import { PartCard, UnitCover } from './part-card';
 
 const shelves = ['READING', 'LISTENING', 'WRITING'] satisfies Skill[];
-const shelfSize = 8;
 
 /** Nothing while it loads or fails: the tests below matter more. */
 export function Unfinished() {
@@ -168,7 +167,7 @@ export function Shelves({
             (unit) => !unit.done,
         );
         return units.length ? (
-            <Shelf
+            <SkillShelf
                 key={skill}
                 skill={skill}
                 units={units}
@@ -180,7 +179,7 @@ export function Shelves({
     });
 }
 
-function Shelf({
+function SkillShelf({
     skill,
     units,
     examCode,
@@ -194,64 +193,32 @@ function Shelf({
     onSeeAll: () => void;
 }) {
     const t = useTranslations('practice.list');
+    const seeAll = useTranslations('shelf')('seeAll');
     const name = useTranslations('content.skill')(skill);
-    const list = useRef<HTMLUListElement>(null);
-    const scroll = (direction: 1 | -1) =>
-        list.current?.scrollBy({
-            left: direction * list.current.clientWidth * 0.9,
-            behavior: matchMedia('(prefers-reduced-motion: reduce)').matches
-                ? 'auto'
-                : 'smooth',
-        });
     return (
-        <section className="grid min-w-0 gap-3">
-            <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-                <h2 className="text-2xl">{name}</h2>
-                <span className="text-muted-foreground text-sm font-semibold">
-                    {t('count', { count: units.length })}
-                </span>
+        <Shelf
+            name={name}
+            count={t('count', { count: units.length })}
+            action={
                 <Button
                     variant="link"
-                    className="ml-auto px-2"
-                    aria-label={`${t('seeAll')}: ${name}`}
+                    className="px-2"
+                    aria-label={`${seeAll}: ${name}`}
                     onClick={onSeeAll}
                 >
-                    {t('seeAll')}
+                    {seeAll}
                 </Button>
-                <Button
-                    variant="outline"
-                    size="icon"
-                    aria-label={t('back', { skill: name })}
-                    onClick={() => scroll(-1)}
-                >
-                    <ChevronLeft />
-                </Button>
-                <Button
-                    variant="outline"
-                    size="icon"
-                    aria-label={t('forward', { skill: name })}
-                    onClick={() => scroll(1)}
-                >
-                    <ChevronRight />
-                </Button>
-            </div>
-            <ul
-                ref={list}
-                className="-mx-1 flex snap-x snap-mandatory [scrollbar-width:none] gap-4 overflow-x-auto px-1 pt-1 pb-5"
-            >
-                {units.slice(0, shelfSize).map((unit) => (
-                    <li
-                        key={unitKey(unit)}
-                        className="w-[min(17rem,82%)] shrink-0 snap-start"
-                    >
-                        <PartCard
-                            unit={unit}
-                            examCode={examCode}
-                            onOpen={() => onOpen(unit)}
-                        />
-                    </li>
-                ))}
-            </ul>
-        </section>
+            }
+        >
+            {units.slice(0, shelfSize).map((unit) => (
+                <ShelfItem key={unitKey(unit)}>
+                    <PartCard
+                        unit={unit}
+                        examCode={examCode}
+                        onOpen={() => onOpen(unit)}
+                    />
+                </ShelfItem>
+            ))}
+        </Shelf>
     );
 }
