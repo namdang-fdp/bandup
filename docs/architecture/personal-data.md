@@ -281,6 +281,7 @@ Xoá đề, bài viết, phòng của một người thì những gì người k
 
 | Cột hoặc bảng | Cách | Lý do |
 |---|---|---|
+| `room.alley_choice.user_id` | xoá | cả dòng |
 | `room.call_hidden.hidden_id` | xoá | cả dòng |
 | `room.call_hidden.user_id` | xoá | cả dòng |
 | `room.call_lock.user_id` | xoá | cả dòng |
@@ -291,7 +292,7 @@ Xoá đề, bài viết, phòng của một người thì những gì người k
 | `room.message_reaction.user_id` | xoá | cả dòng |
 | `room.plan_reminder.user_id` | xoá | cả dòng |
 | `room.plan_score.user_id` | xoá | cả dòng |
-| `room.room.host_id` | xoá | phòng còn người thì giao cho người khác theo luật rời phòng, không còn ai thì xoá phòng |
+| `room.room.host_id` | xoá | phòng còn người thì giao cho người khác theo luật rời phòng, không còn ai thì xoá phòng. Hẻm không có chủ |
 | `room.room_ban.user_id` | xoá | cả dòng |
 | `room.room_invite.invited_by` | xoá | cả dòng |
 | `room.room_invite.user_id` | xoá | cả dòng |
@@ -302,7 +303,7 @@ Xoá đề, bài viết, phòng của một người thì những gì người k
 | `room.study_session.user_id` | xoá | cả dòng |
 | `room.study_task.user_id` | xoá | cả dòng |
 | `room.study_timer.user_id` | xoá | cả dòng |
-| `room.call_lock.locked_by` | bỏ mã | người bị khoá gọi vẫn bị khoá |
+| `room.call_lock.locked_by` | bỏ mã | người bị khoá gọi vẫn bị khoá. Trống khi khoá tự động |
 | `room.room_report.handled_by` | bỏ mã | cách xử lý báo cáo ở lại |
 | `room.room_report.reporter_id` | bỏ mã | báo cáo đã đóng ở lại và mất lời nhắn, báo cáo đang mở thì xoá |
 | `room.study_plan.created_by` | bỏ mã | lịch của phòng còn người vẫn ở lại |
@@ -312,6 +313,7 @@ Xoá đề, bài viết, phòng của một người thì những gì người k
 | `room.call_view.mid` | không phải người | số của luồng |
 | `room.plan_score.attempt_id` | không phải người | mã bài làm |
 | `room.room_member.last_read_id` | không phải người | mã tin nhắn |
+| `room.alley_gate` | không phải người | một dòng để khoá |
 | `room.room_message.client_id` | không phải người | mã kỹ thuật |
 | `room.room_report.message_id` | không phải người | mã tin nhắn |
 | `room.study_plan.test_id` | không phải người | mã đề |

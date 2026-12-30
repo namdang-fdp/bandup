@@ -58,6 +58,10 @@ public class RealtimeHub {
     static final CloseStatus SILENT = new CloseStatus(4408, "no answer");
 
     private static final RateLimit FRAMES = new RateLimit("socket-frame", 120, 100_000);
+
+    /** Where somebody walks. It has a limit of its own, and one too many is only dropped. */
+    private static final String MOVE = "move";
+
     private static final int TOPICS = 5;
     private static final Duration SWEEP = Duration.ofSeconds(1);
 
@@ -183,12 +187,6 @@ public class RealtimeHub {
     void received(WebSocketSession session, String text) {
         var connection = connections.get(session.getId());
         if (connection == null) return;
-        try {
-            limiter.check(FRAMES, connection.userId());
-        } catch (ApiException e) {
-            close(connection, TOO_FAST);
-            return;
-        }
         connection.heard();
         JsonNode frame;
         try {
@@ -198,6 +196,14 @@ public class RealtimeHub {
             return;
         }
         String type = frame.path("type").asString("");
+        boolean move = type.equals(MOVE);
+        if (move && !connection.mayMove()) return;
+        try {
+            if (!move) limiter.check(FRAMES, connection.userId());
+        } catch (ApiException e) {
+            close(connection, TOO_FAST);
+            return;
+        }
         if (type.equals("beat")) {
             alive(connection, frame.path("active").asBoolean(false));
             return;

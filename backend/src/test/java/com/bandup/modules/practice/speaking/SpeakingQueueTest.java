@@ -4,6 +4,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.awaitility.Awaitility.await;
 
 import com.bandup.SocketClient;
+import com.bandup.modules.practice.api.PracticeApi;
+import com.bandup.modules.practice.api.dto.SpeakingTurn;
 import com.bandup.modules.practice.speaking.job.SpeakingUpkeepJob;
 import com.bandup.modules.practice.speaking.service.SpeakingQueueService;
 import com.bandup.modules.practice.speaking.service.SpeakingRoomService;
@@ -22,6 +24,7 @@ import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 import java.util.concurrent.Callable;
 import java.util.concurrent.CyclicBarrier;
 import java.util.concurrent.Executors;
@@ -35,6 +38,7 @@ class SpeakingQueueTest extends SpeakingTestBase {
     @Autowired SpeakingRoomService rooms;
     @Autowired SpeakingQueueService queue;
     @Autowired SpeakingUpkeepJob upkeep;
+    @Autowired PracticeApi practice;
     private final List<SocketClient> sockets = new ArrayList<>();
     private String test;
 
@@ -602,5 +606,34 @@ class SpeakingQueueTest extends SpeakingTestBase {
                                 .asString())
                 .isEqualTo("CLOSED");
         assertThat(ended(inside)).isEqualTo("LIVE ");
+    }
+
+    // What others may know
+
+    @Test
+    void othersCanSeeWhoWaitsIsCalledAndJustCameOut() {
+        String first = inside();
+        String second = joined("binh", "PRO");
+        joined("chi", "PRO");
+        assertThat(seen("learner")).as("inside").isNull();
+        assertThat(seen("binh")).isEqualTo(new SpeakingTurn("WAITING", 1));
+        assertThat(seen("chi")).isEqualTo(new SpeakingTurn("WAITING", 2));
+        assertThat(seen("dung")).isNull();
+        end(first, "COMPLETED");
+        assertThat(seen("learner")).isEqualTo(new SpeakingTurn("DONE", 0));
+        assertThat(seen("binh")).isEqualTo(new SpeakingTurn("CALLED", 0));
+        assertThat(seen("chi")).isEqualTo(new SpeakingTurn("WAITING", 1));
+        jdbc.update(
+                "UPDATE practice.speaking_session SET ended_at = now() - interval '11 minutes'"
+                        + " WHERE id = ?::uuid",
+                first);
+        assertThat(seen("learner")).as("long ago").isNull();
+        assertThat(of("binh", "POST", second, "/cancel").status()).isLessThan(300);
+        assertThat(seen("binh")).as("never spoke").isNull();
+    }
+
+    private SpeakingTurn seen(String user) {
+        var id = UUID.fromString(userId(user));
+        return practice.speakingTurns(List.of(id)).get(id);
     }
 }

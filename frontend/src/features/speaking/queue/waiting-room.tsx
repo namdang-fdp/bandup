@@ -10,6 +10,7 @@ import { useMyPlan } from '@/lib/billing/use-my-plan';
 import { useErrorMessage } from '@/lib/hooks/use-error-message';
 import type { Session, Turn } from '../api/speaking';
 import { clockText } from '../hooks/use-seconds';
+import { AlleyLink } from '../components/alley-link';
 import { useCancelSession } from '../hooks/use-sessions';
 import { usePreferences } from '../utils/preferences';
 import { folderOf } from '../utils/rooms';
@@ -135,6 +136,7 @@ function Waiting({ turn, place }: { turn: Turn; place: Place }) {
                     </Button>
                 )}
                 <Alerts />
+                <AlleyLink size="lg">{t('alley')}</AlleyLink>
             </div>
             <p className="text-muted-foreground text-sm font-semibold text-pretty">
                 {t('goOn')}

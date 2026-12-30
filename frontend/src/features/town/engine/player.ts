@@ -74,6 +74,13 @@ export function arrive(player: PlayerState, place: Place) {
 /** How much of the way to cover in `dt`, whatever the frame rate. */
 export const ease = (rate: number, dt: number) => 1 - Math.exp(-rate * dt);
 
+/** How high somebody is who sits on a seat of this height. */
+export const seated = (ground: number, height: number) =>
+    ground + height - HIP + 0.05;
+
+/** How fast legs go for every metre: long steps when you run. */
+export const cadence = (run: boolean) => (run ? 4.6 : 6.2);
+
 export function stepPlayer(
     player: PlayerState,
     input: Input,
@@ -105,7 +112,7 @@ export function stepPlayer(
         if (use?.kind === 'door') door = use.to;
         if (use?.kind === 'seat') {
             const { x, z, face, height } = use;
-            const y = place.groundAt(x, z) + height - HIP + 0.05;
+            const y = seated(place.groundAt(x, z), height);
             player.seat = { x: player.x, z: player.z, y, settled: !going };
             Object.assign(player, { x, z, face, speed: 0, pace: 0 });
         }
@@ -143,7 +150,7 @@ export function stepPlayer(
 
     // Feet follow the real distance, so they never slide or march against a wall.
     const steps = Math.floor(player.stride / Math.PI);
-    player.stride += moved * (input.run ? 4.6 : 6.2);
+    player.stride += moved * cadence(input.run);
     const stepped =
         player.air === 0 &&
         moved > 0.001 &&

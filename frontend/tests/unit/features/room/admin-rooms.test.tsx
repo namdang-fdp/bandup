@@ -10,6 +10,8 @@ const api = vi.hoisted(() => ({
     listAdminRooms: vi.fn(),
     listReports: vi.fn(),
     listLocks: vi.fn(),
+    listAlleys: vi.fn(),
+    showOut: vi.fn(),
     closeAnyRoom: vi.fn(),
     handleReport: vi.fn(),
     deleteReported: vi.fn(),
@@ -32,6 +34,8 @@ const totals = (calls = {}) => ({
     calling: 3,
     focusSeconds: 7_200,
     openReports: 1,
+    openAlleys: 2,
+    strolling: 7,
     calls: {
         month: '2026-12-01',
         mode: 'FULL',
@@ -47,8 +51,14 @@ const report = (change: Partial<AdminReport> = {}): AdminReport => ({
     kind: 'MESSAGE',
     roomId: 'room-1',
     roomName: 'Tối thứ Năm',
+    alley: false,
     roomOpen: true,
-    person: { userId: 'b', displayName: 'Bình', callLocked: false },
+    person: {
+        userId: 'b',
+        displayName: 'Bình',
+        callLocked: false,
+        alleyLocked: false,
+    },
     messageText: '<b>Mua hàng</b>',
     messageShown: true,
     reason: 'SPAM',
@@ -90,6 +100,7 @@ beforeEach(() => {
     api.listReports.mockResolvedValue(page([report()]));
     api.listAdminRooms.mockResolvedValue(page([room]));
     api.listLocks.mockResolvedValue([]);
+    api.listAlleys.mockResolvedValue([]);
 });
 
 it('shows this month against both caps', async () => {
@@ -191,6 +202,7 @@ it('lets somebody call again', async () => {
             userId: 'b',
             displayName: 'Bình',
             lockedByName: 'Dũng',
+            automatic: false,
             createdAt: '2026-12-26T02:00:00Z',
         },
     ]);
@@ -198,4 +210,62 @@ it('lets somebody call again', async () => {
     await render(<AdminRooms />);
     await click('Mở khoá gọi: Bình');
     expect(api.lockCalls).toHaveBeenCalledWith('b', false);
+});
+
+it('says when reports silenced somebody in the alley', async () => {
+    api.listReports.mockResolvedValue(
+        page([
+            report({
+                kind: 'USER',
+                alley: true,
+                roomName: 'Alley',
+                person: {
+                    userId: 'b',
+                    displayName: 'Bình',
+                    callLocked: false,
+                    alleyLocked: true,
+                },
+            }),
+        ]),
+    );
+    api.listLocks.mockResolvedValue([
+        {
+            userId: 'b',
+            displayName: 'Bình',
+            lockedByName: null,
+            automatic: true,
+            createdAt: '2026-12-26T02:00:00Z',
+        },
+    ]);
+    await render(<AdminRooms />);
+    expect(text()).toContain('Bình ở phòng Hẻm');
+    expect(text()).toContain('mic và chat trong hẻm đang tự khoá');
+    // Nobody runs an alley, and it closes by itself.
+    expect(button('Đóng phòng')).toBeUndefined();
+    await click('Khoá gọi');
+    expect(text()).toContain('vì 3 người báo cáo');
+});
+
+it('shows somebody out of an alley', async () => {
+    api.listAlleys.mockResolvedValue([
+        {
+            id: 'alley-1',
+            createdAt: '2026-12-26T02:00:00Z',
+            people: [
+                {
+                    userId: 'b',
+                    displayName: 'Bình',
+                    joinedAt: '2026-12-26T02:00:00Z',
+                },
+            ],
+        },
+    ]);
+    history.replaceState(null, '', '/admin/rooms?view=alleys');
+    await render(<AdminRooms />);
+    expect(text()).toContain('đang trong hẻm7');
+    expect(text()).toContain('1 người trong hẻm');
+    await click('Mời ra');
+    expect(api.showOut).not.toHaveBeenCalled();
+    await answer('Mời ra');
+    expect(api.showOut).toHaveBeenCalledWith('alley-1', 'b');
 });

@@ -15,12 +15,30 @@ const Scene = dynamic(
         ),
     { ssr: false, loading: () => <Notice text="loading" /> },
 );
+const Bench = dynamic(() => import('./bench').then(({ Bench }) => Bench), {
+    ssr: false,
+    loading: () => <Notice text="loading" />,
+});
 
-function Notice({ text }: { text: 'loading' | 'needMouse' | 'needWebgl' }) {
+type NoticeProps = {
+    text: 'loading' | 'needMouse' | 'needWebgl';
+    /** There is something else to do here after signing in. */
+    visitor?: boolean;
+};
+
+function Notice({ text, visitor }: NoticeProps) {
     const t = useTranslations('town');
     return (
         <div className="flex h-full flex-col items-center justify-center gap-5 p-6 text-center text-xl font-semibold text-balance">
             <p role="status">{t(text)}</p>
+            {visitor && (
+                <Link
+                    href="/auth/login"
+                    className="underline underline-offset-4"
+                >
+                    {t('bench.signIn')}
+                </Link>
+            )}
             {text !== 'loading' && (
                 <Link href="/" className="underline underline-offset-4">
                     {t('leave')}
@@ -30,7 +48,16 @@ function Notice({ text }: { text: 'loading' | 'needMouse' | 'needWebgl' }) {
     );
 }
 
-export function Town() {
+/** What there is without a mouse or 3D. */
+function Without({ text, signedIn }: NoticeProps & { signedIn: boolean }) {
+    return signedIn ? (
+        <Bench fallback={<Notice text={text} />} />
+    ) : (
+        <Notice text={text} visitor />
+    );
+}
+
+export function Town({ signedIn = false }: { signedIn?: boolean }) {
     const support = useSyncExternalStore<Support>(
         subscribeSupport,
         readSupport,
@@ -40,10 +67,14 @@ export function Town() {
         <main
             className={`${headingFont} fixed inset-0 overflow-hidden bg-[#f9d3de] text-[#351d2d]`}
         >
-            {support === 'ok' && <Scene />}
+            {support === 'ok' && <Scene signedIn={signedIn} />}
             {support === 'checking' && <Notice text="loading" />}
-            {support === 'no-mouse' && <Notice text="needMouse" />}
-            {support === 'no-webgl' && <Notice text="needWebgl" />}
+            {support === 'no-mouse' && (
+                <Without text="needMouse" signedIn={signedIn} />
+            )}
+            {support === 'no-webgl' && (
+                <Without text="needWebgl" signedIn={signedIn} />
+            )}
         </main>
     );
 }

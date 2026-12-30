@@ -3,6 +3,8 @@ import { between, createNoises } from './noises';
 import type { Mood } from './sky';
 
 const VOLUME = 0.8;
+/** What is left of it while somebody talks to you. */
+const DUCKED = 0.35;
 /** Five notes that always go together, then the first again an octave up. */
 const SCALE = [523.25, 587.33, 659.25, 783.99, 880, 1046.5];
 
@@ -75,6 +77,8 @@ export function createSound() {
     let playing: ReturnType<typeof open> | undefined;
     let leave = () => {};
     let muted = false;
+    let ducked = false;
+    const volume = () => (muted ? 0 : ducked ? VOLUME * DUCKED : VOLUME);
     let mood: Mood = 'morning';
 
     /** The cicadas never stop, so the time of day turns them up and down. */
@@ -92,7 +96,7 @@ export function createSound() {
                 void playing.context.resume();
                 return;
             }
-            const here = (playing = open(muted ? 0 : VOLUME));
+            const here = (playing = open(volume()));
             const { context, noises, outdoors, inside, sources } = here;
             tune();
 
@@ -194,8 +198,18 @@ export function createSound() {
         },
         toggleMute() {
             muted = !muted;
-            if (playing) playing.out.gain.value = muted ? 0 : VOLUME;
+            if (playing) playing.out.gain.value = volume();
             return muted;
+        },
+        /** Makes room for a voice. */
+        duck(value: boolean) {
+            if (ducked === value) return;
+            ducked = value;
+            playing?.out.gain.setTargetAtTime(
+                volume(),
+                playing.context.currentTime,
+                0.15,
+            );
         },
         /** One square of the hopscotch, like a struck bell. */
         note(index: number) {

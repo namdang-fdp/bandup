@@ -44,6 +44,15 @@ public interface SpeakingSessionRepository extends JpaRepository<SpeakingSession
 
     List<SpeakingSession> findByStatus(SpeakingStatus status);
 
+    /** Who of these spoke to the end since then. */
+    @Query(
+            """
+            SELECT DISTINCT s.userId FROM SpeakingSession s
+            WHERE s.userId IN :userIds AND s.endedAt > :since
+                AND s.endReason IN (COMPLETED, TIME_UP)
+            """)
+    List<UUID> findFinished(Collection<UUID> userIds, Instant since);
+
     /**
      * Created but never entered and not waiting for a place, or live for longer than any session
      * may be.

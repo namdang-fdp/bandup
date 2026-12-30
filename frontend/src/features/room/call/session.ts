@@ -46,6 +46,8 @@ export class CallSession {
         private readonly store: Store = useCall,
         private readonly connect: Connect = connectCloudflare,
         private readonly open: typeof openDevice = openDevice,
+        /** What this page gets. In the alley that is not everybody. */
+        private readonly choose: typeof wantedTracks = wantedTracks,
     ) {}
 
     private get place(): Place | null {
@@ -224,7 +226,7 @@ export class CallSession {
         const { shown, weakness } = this.store.getState();
         const hidden = document.visibilityState === 'hidden';
         this.connection.want(
-            wantedTracks(this.call, {
+            this.choose(this.call, {
                 shown: hidden ? {} : shown,
                 audioOnly: useCallPreferences.getState().audioOnly,
                 weakness,

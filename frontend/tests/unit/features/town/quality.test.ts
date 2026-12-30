@@ -85,3 +85,15 @@ it('ignores a hitch, the opening and a hidden tab', () => {
     };
     expect(run((_, t) => back(t), 640).changes).toHaveLength(1);
 });
+
+it('draws only the nearest others below 30 a second, and keeps to it', () => {
+    const quality = createQuality();
+    const watch = (fps: number, seconds: number) => {
+        for (let i = 0; i < fps * seconds; i++) quality.next(1 / fps);
+        return quality.people();
+    };
+    expect(watch(40, 20)).toBe(Infinity);
+    expect(watch(20, 6)).toBe(Infinity);
+    expect(watch(20, 10)).toBe(6);
+    expect(watch(60, 60)).toBe(6);
+});

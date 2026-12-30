@@ -6,6 +6,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
 public record RoomFeaturesResponse(
         boolean rooms,
         boolean calls,
+        @Schema(description = "Whether other people walk in the alley") boolean alley,
         @Schema(
                         description =
                                 "Whether the reader is reminded of a study time within a day, so an open page should listen")

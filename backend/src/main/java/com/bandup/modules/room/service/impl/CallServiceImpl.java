@@ -38,6 +38,7 @@ import com.bandup.modules.room.enumType.CallSource;
 import com.bandup.modules.room.enumType.RoomPart;
 import com.bandup.modules.room.exception.RoomError;
 import com.bandup.modules.room.mapper.CallMapper;
+import com.bandup.modules.room.policy.AlleyPolicy;
 import com.bandup.modules.room.policy.CallPolicy;
 import com.bandup.modules.room.repository.CallHiddenRepository;
 import com.bandup.modules.room.repository.CallLockRepository;
@@ -46,6 +47,8 @@ import com.bandup.modules.room.repository.CallTrackRepository;
 import com.bandup.modules.room.repository.CallViewRepository;
 import com.bandup.modules.room.repository.RoomMemberRepository;
 import com.bandup.modules.room.repository.StudyTimerRepository;
+import com.bandup.modules.room.service.AlleyLockService;
+import com.bandup.modules.room.service.AlleyWalkService;
 import com.bandup.modules.room.service.CallBudgetService;
 import com.bandup.modules.room.service.CallExitService;
 import com.bandup.modules.room.service.CallService;
@@ -97,6 +100,9 @@ public class CallServiceImpl implements CallService {
     CommunityApi community;
     CallMapper mapper;
     CallPolicy policy;
+    AlleyPolicy alleys;
+    AlleyWalkService walks;
+    AlleyLockService silenced;
     VideoProvider video;
     RateLimiter limiter;
     TransactionTemplate transaction;
@@ -104,7 +110,7 @@ public class CallServiceImpl implements CallService {
     @Override
     @Transactional(readOnly = true)
     public CallResponse get(UUID actorId, UUID roomId) {
-        access.joined(actorId, roomId);
+        access.inside(actorId, roomId);
         var now = Instant.now();
         var blocked = community.blocked(actorId);
         var out = hidden.findHidden(actorId);
@@ -174,8 +180,10 @@ public class CallServiceImpl implements CallService {
     }
 
     private UUID takeSeat(UUID actorId, UUID roomId, String cookie) {
-        access.joinedLocked(actorId, roomId);
-        if (locks.existsById(actorId)) throw new ApiException(RoomError.CALL_LOCKED, null);
+        access.insideLocked(actorId, roomId);
+        // Reports alone leave the ears open.
+        if (locks.findById(actorId).filter(lock -> !lock.isAutomatic()).isPresent())
+            throw new ApiException(RoomError.CALL_LOCKED, null);
         var now = Instant.now();
         requireOn(now);
         long others =
@@ -249,7 +257,9 @@ public class CallServiceImpl implements CallService {
     private record Started(String line, List<CallTrack> tracks) {}
 
     private Started startTracks(SeatRequest at, PublishRequest request) {
-        var seat = seat(at, true);
+        var room = access.insideLocked(at.userId(), at.roomId());
+        if (!room.isStudy()) silenced.requireOpen(at.userId());
+        var seat = seat(at);
         limiter.check(MEDIA_LIMIT, at.userId());
         var now = Instant.now();
         var sources =
@@ -259,7 +269,10 @@ public class CallServiceImpl implements CallService {
         if (sources.size() < request.tracks().size())
             throw new ApiException(CommonError.INVALID_REQUEST, null);
         requireOn(now);
-        if (sources.stream().anyMatch(CallSource::isVideo)) requirePictures(at.userId(), now);
+        if (sources.stream().anyMatch(CallSource::isVideo)) {
+            if (!room.isStudy()) throw new ApiException(RoomError.CALL_AUDIO_ONLY, null);
+            requirePictures(at.userId(), now);
+        }
         var open = tracks.findOpenIn(at.roomId());
         requireRoom(open, seat, sources);
         exits.stop(
@@ -311,7 +324,7 @@ public class CallServiceImpl implements CallService {
     @Override
     @Transactional
     public void setMuted(SeatRequest at, UUID trackId, boolean muted) {
-        var seat = seat(at, false);
+        var seat = seat(at);
         tracks.findById(trackId)
                 .filter(track -> track.getSeatId().equals(seat.getId()) && track.isOpen())
                 .orElseThrow(CallServiceImpl::notFound)
@@ -355,7 +368,8 @@ public class CallServiceImpl implements CallService {
     private record Opened(String line, Map<UUID, Incoming> wanted) {}
 
     private Opened openViews(SeatRequest at, SubscribeRequest request) {
-        var seat = seat(at, true);
+        var room = access.insideLocked(at.userId(), at.roomId());
+        var seat = seat(at);
         limiter.check(MEDIA_LIMIT, at.userId());
         var now = Instant.now();
         requireOn(now);
@@ -370,6 +384,7 @@ public class CallServiceImpl implements CallService {
         var offers =
                 tracks.findOffers(at.roomId(), qualities.keySet()).stream()
                         .filter(offer -> !out.contains(offer.userId()))
+                        .filter(offer -> room.isStudy() || hears(at, offer.userId()))
                         .collect(Collectors.toMap(CallOffer::trackId, Function.identity()));
         if (offers.values().stream().anyMatch(offer -> offer.source().isVideo()))
             requirePictures(at.userId(), now);
@@ -398,6 +413,12 @@ public class CallServiceImpl implements CallService {
         return out;
     }
 
+    /** Asked again by the page a moment later, when one of them has only just come. */
+    private boolean hears(SeatRequest at, UUID userId) {
+        var apart = walks.apart(at.roomId(), at.userId(), userId);
+        return apart != null && apart <= alleys.earshot();
+    }
+
     private static Incoming incoming(CallOffer offer, CallQuality quality) {
         return new Incoming(
                 offer.line(),
@@ -414,7 +435,7 @@ public class CallServiceImpl implements CallService {
     public void answer(SeatRequest at, SdpRequest request) {
         String line =
                 transaction.execute(status -> {
-                    var seat = seat(at, false);
+                    var seat = seat(at);
                     limiter.check(MEDIA_LIMIT, at.userId());
                     return seat.getLine();
                 });
@@ -431,7 +452,7 @@ public class CallServiceImpl implements CallService {
         Map<CallView, CallOffer> changing = new HashMap<>();
         String line =
                 transaction.execute(status -> {
-                    var seat = seat(at, false);
+                    var seat = seat(at);
                     limiter.check(MEDIA_LIMIT, at.userId());
                     var mine =
                             views.findOpen(seat.getId()).stream()
@@ -466,7 +487,7 @@ public class CallServiceImpl implements CallService {
         var ownViews = new ArrayList<UUID>();
         String line =
                 transaction.execute(status -> {
-                    var seat = seat(at, false);
+                    var seat = seat(at);
                     limiter.check(MEDIA_LIMIT, at.userId());
                     var now = Instant.now();
                     tracks.findAllById(request.trackIds()).stream()
@@ -523,7 +544,7 @@ public class CallServiceImpl implements CallService {
     @Override
     @Transactional
     public void hide(UUID actorId, UUID roomId, UUID userId) {
-        access.joinedLocked(actorId, roomId);
+        access.insideLocked(actorId, roomId);
         if (actorId.equals(userId) || members.firstJoined(roomId, userId) == null) throw notFound();
         if (!hidden.existsById(new CallHidden.Key(actorId, userId)))
             hidden.save(new CallHidden(actorId, userId, Instant.now()));
@@ -533,14 +554,13 @@ public class CallServiceImpl implements CallService {
     @Override
     @Transactional
     public void show(UUID actorId, UUID roomId, UUID userId) {
-        access.joined(actorId, roomId);
+        access.inside(actorId, roomId);
         hidden.findById(new CallHidden.Key(actorId, userId)).ifPresent(hidden::delete);
     }
 
     /** Whoever left, was removed or opened another page has none. */
-    private CallSeat seat(SeatRequest at, boolean locked) {
-        if (locked) access.joinedLocked(at.userId(), at.roomId());
-        else access.joined(at.userId(), at.roomId());
+    private CallSeat seat(SeatRequest at) {
+        access.inside(at.userId(), at.roomId());
         return seats.findById(at.seatId())
                 .filter(CallSeat::isTaken)
                 .filter(seat -> seat.getRoomId().equals(at.roomId()))

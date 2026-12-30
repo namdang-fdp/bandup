@@ -14,6 +14,7 @@ public record AdminReportResponse(
         ReportKind kind,
         UUID roomId,
         String roomName,
+        @Schema(description = "It happened in the alley, which has no name") boolean alley,
         boolean roomOpen,
         @Schema(
                         description = "Whom it is about; null for a room",
@@ -37,5 +38,9 @@ public record AdminReportResponse(
     public record Person(
             UUID userId,
             @Schema(types = {"string", "null"}) String displayName,
-            @Schema(description = "Kept out of all calls") boolean callLocked) {}
+            @Schema(description = "Kept out of all calls") boolean callLocked,
+            @Schema(
+                            description =
+                                    "No microphone and no chat in the alley until the open reports are handled")
+                    boolean alleyLocked) {}
 }

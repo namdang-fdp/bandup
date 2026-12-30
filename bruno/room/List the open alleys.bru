@@ -1,0 +1,15 @@
+meta {
+  name: List the open alleys
+  type: http
+  seq: 721
+}
+
+get {
+  url: http://localhost:3000/api/v1/admin/rooms/alleys
+  body: none
+  auth: none
+}
+
+docs {
+  Needs room:moderate. Who is in them now, never where they stand.
+}
