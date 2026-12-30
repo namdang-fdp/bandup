@@ -65,7 +65,13 @@ public class DeckToolServiceImpl implements DeckToolService {
                     result.set(
                             new AppendedCardsResponse(
                                     added, request.items().size() - added, all.size()));
-                    return new CreateDeckRequest(deck.title(), deck.description(), all);
+                    return new CreateDeckRequest(
+                            deck.title(),
+                            deck.description(),
+                            deck.kind(),
+                            deck.topic(),
+                            deck.source(),
+                            all);
                 });
         return result.get();
     }

@@ -10,6 +10,7 @@ import com.bandup.modules.vocabulary.dto.request.AddVocabItemsRequest;
 import com.bandup.modules.vocabulary.dto.request.CreateDeckCoverUploadRequest;
 import com.bandup.modules.vocabulary.dto.request.CreateDeckRequest;
 import com.bandup.modules.vocabulary.dto.request.ListDecksRequest;
+import com.bandup.modules.vocabulary.dto.request.ListSharedDecksRequest;
 import com.bandup.modules.vocabulary.dto.request.ReviewItemsRequest;
 import com.bandup.modules.vocabulary.dto.request.SaveDeckCoverRequest;
 import com.bandup.modules.vocabulary.dto.request.SaveMatchRecordRequest;
@@ -27,6 +28,7 @@ import com.bandup.modules.vocabulary.entity.DeckCount;
 import com.bandup.modules.vocabulary.entity.DeckCover;
 import com.bandup.modules.vocabulary.entity.DeckSubmission;
 import com.bandup.modules.vocabulary.entity.ReviewLog;
+import com.bandup.modules.vocabulary.entity.SavedDeck;
 import com.bandup.modules.vocabulary.entity.VocabItem;
 import com.bandup.modules.vocabulary.enumType.DeckVisibility;
 import com.bandup.modules.vocabulary.enumType.ReviewActivity;
@@ -118,11 +120,12 @@ public class DeckServiceImpl implements DeckService {
                         .map(copy -> copy.getDeck().getId())
                         .collect(Collectors.toSet());
         return found.map(deck -> {
-            var count = counts.getOrDefault(deck.getId(), new DeckCount(deck.getId(), 0, 0));
+            var count = counts.getOrDefault(deck.getId(), new DeckCount(deck.getId(), 0, 0, null));
             return mapper.toSummary(
                     deck,
                     count.items(),
                     count.known(),
+                    count.studiedAt(),
                     covers.get(deck.getId()),
                     waiting.contains(deck.getId()),
                     coverUrl(deck.getCoverObjectKey()));
@@ -132,13 +135,15 @@ public class DeckServiceImpl implements DeckService {
     @Override
     @Transactional
     public DeckResponse create(UUID actorId, CreateDeckRequest request) {
-        return create(actorId, request, null);
+        return create(actorId, request, null, null);
     }
 
-    private DeckResponse create(UUID actorId, CreateDeckRequest request, String coverKey) {
+    private DeckResponse create(
+            UUID actorId, CreateDeckRequest request, UUID copiedFrom, String coverKey) {
         limiter.check(WRITE_LIMIT, actorId);
         requireRoom(actorId);
         var deck = deck(actorId, request);
+        deck.setCopiedFrom(copiedFrom);
         deck.setCoverObjectKey(coverKey);
         // Flushed, so the reply has its creation time.
         decks.saveAndFlush(deck);
@@ -158,6 +163,9 @@ public class DeckServiceImpl implements DeckService {
         deck.setOwnerId(ownerId);
         deck.setTitle(request.title());
         deck.setDescription(request.description());
+        deck.setKind(request.kind());
+        deck.setTopic(request.topic());
+        deck.setSource(request.source());
         return deck;
     }
 
@@ -192,6 +200,9 @@ public class DeckServiceImpl implements DeckService {
         if (!toRequest(deck).equals(before)) return false;
         deck.setTitle(data.title());
         deck.setDescription(data.description());
+        deck.setKind(data.kind());
+        deck.setTopic(data.topic());
+        deck.setSource(data.source());
         Map<String, Deque<VocabItem>> old =
                 items.findByDeckIdOrderById(deckId).stream()
                         .collect(
@@ -226,6 +237,10 @@ public class DeckServiceImpl implements DeckService {
         var deck = locked(actorId, deckId);
         deck.setTitle(request.title());
         deck.setDescription(request.description());
+        deck.setTopic(request.topic());
+        // The web form shows neither, so saving it must not lose them.
+        if (request.kind() != null) deck.setKind(request.kind());
+        if (request.source() != null) deck.setSource(request.source());
         return response(deck);
     }
 
@@ -423,14 +438,30 @@ public class DeckServiceImpl implements DeckService {
 
     @Override
     @Transactional(readOnly = true)
-    public Page<SharedDeckSummaryResponse> listShared(ListDecksRequest request) {
-        return submissions
-                .findByStatusAndTitleContainingIgnoreCaseOrderByPublishedAtDescIdDesc(
-                        SubmissionStatus.PUBLISHED,
-                        request.query(),
-                        PageRequest.of(request.page(), request.size()))
-                .map(shared ->
-                        mapper.toSharedSummary(shared, coverUrl(shared.getCoverObjectKey())));
+    public Page<SharedDeckSummaryResponse> listShared(
+            UUID actorId, ListSharedDecksRequest request) {
+        var page = PageRequest.of(request.page(), request.size());
+        var found =
+                request.kind() == null
+                        ? submissions
+                                .findByStatusAndTitleContainingIgnoreCaseOrderByPublishedAtDescIdDesc(
+                                        SubmissionStatus.PUBLISHED, request.query(), page)
+                        : submissions
+                                .findByStatusAndKindAndTitleContainingIgnoreCaseOrderByPublishedAtDescIdDesc(
+                                        SubmissionStatus.PUBLISHED,
+                                        request.kind(),
+                                        request.query(),
+                                        page);
+        var saved =
+                decks
+                        .findSaved(actorId, found.map(shared -> shared.getDeck().getId()).toList())
+                        .stream()
+                        .collect(Collectors.toMap(SavedDeck::sharedId, SavedDeck::deckId));
+        return found.map(shared ->
+                mapper.toSharedSummary(
+                        shared,
+                        coverUrl(shared.getCoverObjectKey()),
+                        saved.get(shared.getDeck().getId())));
     }
 
     @Override
@@ -452,9 +483,13 @@ public class DeckServiceImpl implements DeckService {
                 new CreateDeckRequest(
                         shared.getTitle(),
                         shared.getDescription(),
+                        shared.getKind(),
+                        shared.getTopic(),
+                        shared.getSource(),
                         cards.findBySubmissionIdOrderById(shared.getId()).stream()
                                 .map(mapper::toRequest)
                                 .toList()),
+                deckId,
                 shared.getCoverObjectKey());
     }
 

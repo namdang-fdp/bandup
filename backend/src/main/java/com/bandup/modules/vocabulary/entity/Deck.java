@@ -1,6 +1,8 @@
 package com.bandup.modules.vocabulary.entity;
 
 import com.bandup.infrastructure.persistence.BaseEntity;
+import com.bandup.modules.vocabulary.enumType.DeckKind;
+import com.bandup.modules.vocabulary.enumType.DeckTopic;
 import com.bandup.modules.vocabulary.enumType.DeckVisibility;
 
 import jakarta.persistence.Entity;
@@ -22,6 +24,19 @@ public class Deck extends BaseEntity {
     private UUID ownerId;
     private String title;
     private String description;
+
+    /** What the author says of it; each may be null. */
+    @Enumerated(EnumType.STRING)
+    private DeckKind kind;
+
+    @Enumerated(EnumType.STRING)
+    private DeckTopic topic;
+
+    /** Where the words come from. Only for the sender and reviewers. */
+    private String source;
+
+    /** The shared deck it was saved from; null for any other, and once that one is deleted. */
+    private UUID copiedFrom;
 
     /** The item of a package it came in; null for a deck made on the web. */
     private UUID intakeItemId;
