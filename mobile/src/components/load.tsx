@@ -92,7 +92,9 @@ export function Load<T>({
     query,
     children,
 }: {
-    query: Pick<UseQueryResult<T>, 'data' | 'error' | 'refetch' | 'isFetching'>;
+    query: Pick<UseQueryResult<T>, 'data' | 'error' | 'isFetching'> & {
+        refetch: () => unknown;
+    };
     children: (data: T) => ReactNode;
 }) {
     const { data, error, refetch, isFetching } = query;
