@@ -1,30 +1,66 @@
 'use client';
 
-import { Library, Plus } from 'lucide-react';
+import { Plus } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import Image from 'next/image';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { useState } from 'react';
-import { Pager, useListFilters } from '@/components/list-filters';
+import { known, Pager, useListFilters } from '@/components/list-filters';
 import { ListState } from '@/components/list-state';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
-import { Progress } from '@/components/ui/progress';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Workspace } from '@/components/workspace';
-import { cn } from '@/lib/utils';
-import type { DeckSummary } from '../api/decks';
-import { useAnswerQueue, type AnswerQueue } from '../hooks/use-answer-queue';
+import { useAnswerQueue } from '../hooks/use-answer-queue';
 import { useDecks } from '../hooks/use-decks';
-import { DeckCover } from './deck-cover';
+import { shelves } from '../utils/shelves';
 import { DeckDialog } from './deck-dialog';
 import { DeckMenu } from './deck-menu';
 import { DeckSearch } from './deck-search';
+import { DeckProgress, DeckTile } from './deck-tile';
+import { Discover, WholeShelf } from './discover';
 
 const pageSize = 20;
 
-/** The learner's own decks. */
+/** What to study next, or one whole shelf of the library, or my own decks. */
 export function Decks() {
+    const t = useTranslations('vocabulary');
+    const router = useRouter();
+    const params = useSearchParams();
+    const shelf = known(params.get('kind'), shelves);
+    if (shelf) return <WholeShelf key={shelf} shelf={shelf} />;
+    return (
+        <Workspace title={t('title')} intro="DECKS">
+            <Tabs
+                value={params.get('tab') === 'mine' ? 'mine' : 'discover'}
+                onValueChange={(next) =>
+                    router.replace(
+                        next === 'mine' ? '/decks?tab=mine' : '/decks',
+                        { scroll: false },
+                    )
+                }
+                className="min-w-0 gap-6"
+            >
+                <TabsList aria-label={t('title')}>
+                    <TabsTrigger value="discover">
+                        {t('discover.tab')}
+                    </TabsTrigger>
+                    <TabsTrigger value="mine">{t('discover.mine')}</TabsTrigger>
+                </TabsList>
+                <TabsContent value="discover" className="grid min-w-0 gap-6">
+                    <Discover />
+                </TabsContent>
+                <TabsContent value="mine" className="grid min-w-0 gap-6">
+                    <Mine />
+                </TabsContent>
+            </Tabs>
+        </Workspace>
+    );
+}
+
+/** The learner's own decks. */
+function Mine() {
     const t = useTranslations('vocabulary');
     const router = useRouter();
     const queue = useAnswerQueue();
@@ -39,28 +75,14 @@ export function Decks() {
             {t('list.create')}
         </Button>
     );
-    const library = (
-        <Button variant="secondary" asChild>
-            <Link href="/decks/shared">
-                <Library />
-                {t('shared.title')}
-            </Link>
-        </Button>
-    );
     return (
-        <Workspace
-            title={t('title')}
-            intro="DECKS"
-            actions={
-                !none && (
-                    <>
-                        {library}
-                        {start}
-                    </>
-                )
-            }
-        >
-            {!none && <DeckSearch filters={filters} />}
+        <>
+            {!none && (
+                <div className="flex flex-wrap items-center gap-3">
+                    <DeckSearch filters={filters} />
+                    <div className="md:ml-auto">{start}</div>
+                </div>
+            )}
             <ListState query={list}>
                 {({ data: decks }) =>
                     decks.length ? (
@@ -69,11 +91,29 @@ export function Decks() {
                             className="grid gap-5 transition-opacity aria-busy:opacity-60 sm:grid-cols-2 lg:grid-cols-3"
                         >
                             {decks.map((deck) => (
-                                <DeckTile
-                                    key={deck.id}
-                                    deck={deck}
-                                    queue={queue}
-                                />
+                                <li key={deck.id} className="min-w-0">
+                                    <DeckTile
+                                        deck={deck}
+                                        open={`/decks/${deck.id}`}
+                                        menu={
+                                            <DeckMenu
+                                                deck={deck}
+                                                count={deck.itemCount}
+                                                queue={queue}
+                                            />
+                                        }
+                                    >
+                                        {t('counts', {
+                                            count: deck.itemCount,
+                                            known: deck.knownCount,
+                                        })}
+                                        {deck.visibility === 'PUBLIC' &&
+                                            ` · ${t('share.on')}`}
+                                        {deck.inReview &&
+                                            ` · ${t('share.waits')}`}
+                                        <DeckProgress deck={deck} />
+                                    </DeckTile>
+                                </li>
                             ))}
                         </ul>
                     ) : none ? (
@@ -85,12 +125,13 @@ export function Decks() {
                                 alt=""
                             />
                             <h2 className="text-2xl">{t('list.emptyTitle')}</h2>
-                            <p className="text-muted-foreground max-w-[52ch] text-pretty">
-                                {t('list.emptyText')}
-                            </p>
                             <div className="flex flex-wrap justify-center gap-3">
                                 {start}
-                                {library}
+                                <Button variant="secondary" asChild>
+                                    <Link href="/decks">
+                                        {t('discover.tab')}
+                                    </Link>
+                                </Button>
                             </div>
                         </Card>
                     ) : (
@@ -98,7 +139,10 @@ export function Decks() {
                             <p className="text-lg font-bold">
                                 {t('list.noMatch')}
                             </p>
-                            <Button variant="outline" onClick={() => clear()}>
+                            <Button
+                                variant="outline"
+                                onClick={() => clear({ tab: 'mine' })}
+                            >
                                 {t('list.clear')}
                             </Button>
                         </Card>
@@ -116,45 +160,6 @@ export function Decks() {
                     onSaved={({ id }) => router.push(`/decks/${id}/add`)}
                 />
             )}
-        </Workspace>
-    );
-}
-
-function DeckTile({ deck, queue }: { deck: DeckSummary; queue: AnswerQueue }) {
-    const t = useTranslations('vocabulary');
-    const { id, title, itemCount: count, knownCount: known } = deck;
-    return (
-        <li className="group bg-card has-[h2_a:focus-visible]:ring-ring/50 relative overflow-hidden rounded-3xl shadow-sm transition-shadow hover:shadow-lg has-[h2_a:focus-visible]:ring-[3px]">
-            <DeckCover id={id} term={deck.coverTerm} url={deck.coverUrl} />
-            <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-2 px-5 pt-3 pb-5">
-                <h2 className="truncate font-sans text-lg leading-snug font-extrabold">
-                    {/* Covers the whole tile, under the menu. */}
-                    <Link
-                        href={`/decks/${id}`}
-                        className="outline-none after:absolute after:inset-0"
-                    >
-                        {title}
-                    </Link>
-                </h2>
-                <div className="relative z-10 -mr-2">
-                    <DeckMenu deck={deck} count={count} queue={queue} />
-                </div>
-                <p className="text-muted-foreground col-span-2 text-sm font-semibold tabular-nums">
-                    {t('counts', { count, known })}
-                    {deck.visibility === 'PUBLIC' && ` · ${t('share.on')}`}
-                    {deck.inReview && ` · ${t('share.waits')}`}
-                </p>
-                <Progress
-                    value={count ? (known / count) * 100 : 0}
-                    aria-label={t('known', { known, count })}
-                    className={cn(
-                        'bg-muted col-span-2 mt-2',
-                        count > 0 &&
-                            known === count &&
-                            '[&>[data-slot=progress-indicator]]:bg-success',
-                    )}
-                />
-            </div>
-        </li>
+        </>
     );
 }

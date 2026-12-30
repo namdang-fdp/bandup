@@ -3315,7 +3315,6 @@
             "noMatch": "Không có bộ nào khớp với từ khoá này.",
             "clear": "Bỏ tìm kiếm",
             "emptyTitle": "Chưa có bộ thẻ nào",
-            "emptyText": "Gom những từ bạn hay quên vào một bộ, rồi ôn bằng cách lật thẻ, trắc nghiệm hoặc gõ từ.",
             "actions": "Thao tác với bộ {title}",
             "edit": "Sửa bộ thẻ",
             "delete": "Xoá bộ"
@@ -3617,7 +3616,6 @@
         },
         "shared": {
             "title": "Kho bộ thẻ",
-            "intro": "Chọn một bộ rồi lưu về, bạn sẽ có bản của riêng mình để ôn và sửa thoải mái.",
             "count": "{count} thẻ",
             "empty": "Kho chưa có bộ nào.",
             "copy": "Lưu về bộ của tôi",
@@ -3699,6 +3697,29 @@
             "note": "Nói thêm, ví dụ thẻ nào sai",
             "send": "Gửi báo lỗi",
             "sending": "Đang gửi"
+        },
+        "discover": {
+            "tab": "Khám phá",
+            "mine": "Của tôi",
+            "today": "Học bộ này",
+            "study": "Học",
+            "another": "Đổi bộ khác",
+            "known": "Bạn thuộc {known}/{count} từ",
+            "sameTopic": "Cùng chủ đề {topic}",
+            "studying": "Đang học",
+            "words": "{count} từ",
+            "count": "{count} bộ",
+            "saved": "Đã lưu",
+            "opening": "Đang mở…",
+            "all": "Xem hết",
+            "topics": "Chủ đề",
+            "kind": {
+                "READING": "Từ trong bài đọc",
+                "COLLOCATION": "Cụm từ cho Viết và Nói",
+                "PARAPHRASE": "Paraphrase",
+                "SPELLING": "Chính tả",
+                "OTHER": "Khác"
+            }
         }
     },
     "engagement": {
