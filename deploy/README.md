@@ -77,7 +77,7 @@ Once, by the owner. Step 3 takes every site behind `core_nginx` away for a few s
 4. **Make the pull request.** On a new branch from `main` run `bash deploy/cutover.sh`. It puts `compose.deployer.yaml` in the place of `compose.prod.yaml`, with the digests that are live now, and tells doco-cd to wait longer and to leave the old containers to the tool.
 5. **Merge it** and watch `docker logs -f bandup-prod-bandup-deployer-1`. It ends with `Done`. Side `a` serves the same images as before, and the single stack is gone.
 
-**Back to the single stack.** Revert the pull request of step 5 and wait until doco-cd has started `bandup-prod-bandup-backend-1` again and it is healthy. Then run the second command of step 2, and:
+**Back to the single stack.** Revert the pull request of step 4 and wait until doco-cd has started the single stack again and `bandup-prod-bandup-frontend-1`, the last one to start, is healthy. Then run the second command of step 2, and:
 
 ```sh
 docker exec core_nginx nginx -t && docker exec core_nginx nginx -s reload

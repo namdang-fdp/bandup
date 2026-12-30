@@ -25,3 +25,20 @@ Theo [thiết kế](../specs/2026-12-30-band-133-zero-downtime-design.md). Số 
 
 - `compose.prod.yaml` **không** đổi trong PR này. Image của công cụ chưa có digest trước khi `main` build nó, và merge là doco-cd deploy ngay. `deploy/cutover.sh` tạo commit chuyển đổi sau đó.
 - Bên đầu tiên thay stack hiện nay. Stack đó không phải A hay B, nên cột `serving` trống cho tới lần chuyển đầu.
+
+## Kết quả diễn tập
+
+Chạy ở máy local với dữ liệu mẫu, AI giả, nginx 1.30.6 và doco-cd 0.140.1 như trên VPS. Trong lúc chuyển luôn có người dùng giả gửi khoảng 400 yêu cầu mỗi giây.
+
+| Thử | Kết quả |
+|---|---|
+| Từ một stack sang A, qua doco-cd | 0 lỗi trên 33.919 yêu cầu. A phục vụ sau 33 giây, xong sau 45 giây |
+| A sang B rồi về A, có người đang nói | 0 lỗi trên khoảng 69.700 yêu cầu. Người đó rớt mạng sau khi chuyển, vào lại đúng bên cũ, nói hết bài và có điểm |
+| RAM của các container BandUp | 1.082 MiB lúc thường, cao nhất 2.305 MiB trong lúc chuyển |
+| Quay về một stack theo README | 0 lỗi trên 35.710 yêu cầu |
+| Bản mới hỏng: backend, migration của AI, thiếu image, nginx từ chối file | Bên cũ phục vụ tiếp, Discord nhận lý do |
+| Giết công cụ ở 8 bước khác nhau | Lần deploy sau luôn tự sửa và chạy xong |
+| Bài Viết mở từ trước, vẫn gõ trong lúc chuyển sang bản có file JS khác | Nộp được, đủ 108 trên 108 từ. 196 file chỉ có ở bản cũ vẫn tải được |
+| Phòng học và con hẻm | Socket đóng bằng mã 1012, nối lại sau 0,7 đến 1,1 giây |
+| Việc nền | 280 việc, không việc nào chạy hai lần, không việc nào hỏng |
+| Tab cũ chỉ biết `/ws/speaking` | Bên mới từ chối bằng mã 4003, buổi nói vẫn còn. Tải lại trang thì vào tiếp được |
