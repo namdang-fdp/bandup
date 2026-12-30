@@ -150,7 +150,7 @@ export function Shadowing({
         note = t('silent');
 
     let error: string | undefined;
-    if (problem) error = t(`mic.${problem}`);
+    if (problem) error = t(`mic.${problem === 'lost' ? 'failed' : problem}`);
     else if (take?.error)
         error =
             take.error instanceof ApiError && take.error.code === 'SPEECH_BUSY'

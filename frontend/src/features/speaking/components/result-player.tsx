@@ -21,6 +21,8 @@ type Player = {
     /** Plays from a moment, and only for so long when `length` is there. */
     play: (url: string, from?: number, length?: number) => void;
     pause: () => void;
+    /** For a link that comes later: Safari only starts what was touched in the click itself. */
+    touch: () => void;
 };
 const Context = createContext<Player | null>(null);
 export const usePlayer = () => useContext(Context)!;
@@ -46,6 +48,13 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
         until.current = length ? (from ?? 0) + length : Infinity;
         void sound.play().catch(() => setPlaying(false));
     }, []);
+    const touch = useCallback(() => {
+        const sound = audio.current!;
+        sound.pause();
+        sound.removeAttribute('src');
+        sound.load();
+        setUrl(null);
+    }, []);
     useEffect(() => {
         if (!playing) return;
         let frame = 0;
@@ -60,8 +69,8 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
         return () => cancelAnimationFrame(frame);
     }, [playing]);
     const player = useMemo(
-        () => ({ url, playing, at, play, pause }),
-        [url, playing, at, play, pause],
+        () => ({ url, playing, at, play, pause, touch }),
+        [url, playing, at, play, pause, touch],
     );
     return (
         <Context.Provider value={player}>

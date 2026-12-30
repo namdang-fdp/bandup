@@ -24,6 +24,7 @@ import com.bandup.modules.practice.speaking.dto.response.RoomTicketResponse;
 import com.bandup.modules.practice.speaking.dto.response.SpeakingQueueResponse;
 import com.bandup.modules.practice.speaking.dto.response.SpeakingSessionResponse;
 import com.bandup.modules.practice.speaking.dto.response.SpeakingSummaryResponse;
+import com.bandup.modules.practice.speaking.entity.AnswerFeedback;
 import com.bandup.modules.practice.speaking.entity.Examiner;
 import com.bandup.modules.practice.speaking.entity.SpeakingAnswer;
 import com.bandup.modules.practice.speaking.entity.SpeakingOrder;
@@ -40,6 +41,7 @@ import com.bandup.modules.practice.speaking.policy.VoicePolicy;
 import com.bandup.modules.practice.speaking.repository.SpeakingAnswerRepository;
 import com.bandup.modules.practice.speaking.repository.SpeakingSessionRepository;
 import com.bandup.modules.practice.speaking.service.ExaminerService;
+import com.bandup.modules.practice.speaking.service.SpeakingAnswerService;
 import com.bandup.modules.practice.speaking.service.SpeakingGradingService;
 import com.bandup.modules.practice.speaking.service.SpeakingQueueService;
 import com.bandup.modules.practice.speaking.service.SpeakingRoomService;
@@ -59,11 +61,14 @@ import org.springframework.transaction.support.TransactionTemplate;
 
 import java.time.Duration;
 import java.time.Instant;
+import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -84,6 +89,7 @@ public class SpeakingServiceImpl implements SpeakingService {
     SpeakingSessionRepository sessions;
     SpeakingAnswerRepository answers;
     SpeakingGradingService gradings;
+    SpeakingAnswerService single;
     ExaminerService examiners;
     SpeakingRoomService room;
     SpeakingQueueService queue;
@@ -313,6 +319,11 @@ public class SpeakingServiceImpl implements SpeakingService {
                         : List.<TestOutline.Section>of();
         var given = answers.findBySessionIdOrderByTurn(session.getId());
         var grading = gradings.latest(List.of(session.getId())).get(session.getId());
+        var feedback =
+                grading == null || grading.getAnswers() == null
+                        ? Map.<Integer, AnswerFeedback>of()
+                        : grading.getAnswers().stream()
+                                .collect(Collectors.toMap(AnswerFeedback::turn, item -> item));
         return mapper.toResponse(
                 session,
                 content.titles(List.of(session.getTestId())).get(session.getTestId()),
@@ -322,23 +333,44 @@ public class SpeakingServiceImpl implements SpeakingService {
                         .toList(),
                 session.getSectionIds().size() == speaking.size(),
                 examiner(session),
-                given.stream().map(this::answer).toList(),
+                described(session, given, feedback),
                 grading == null ? null : SpeechMeasurePolicy.measure(given),
-                grading == null ? null : gradings.toResponse(session, grading));
+                grading == null ? null : gradings.toResponse(session, grading, given));
+    }
+
+    private List<SpeakingSessionResponse.Answer> described(
+            SpeakingSession session,
+            List<SpeakingAnswer> given,
+            Map<Integer, AnswerFeedback> feedback) {
+        var asked = new HashMap<String, Integer>();
+        var described = new ArrayList<SpeakingSessionResponse.Answer>();
+        for (var answer : given) {
+            // A question that the examiner made up has the time of the one before.
+            int number =
+                    asked.merge(answer.getPartCode(), answer.isFollowUp() ? 0 : 1, Integer::sum);
+            described.add(
+                    mapper.toResponse(
+                            answer,
+                            answer.getRecordingKey() == null
+                                    ? null
+                                    : storage.presignRead(answer.getRecordingKey(), LINK_TTL),
+                            RoomScriptPolicy.answerSeconds(
+                                    session.getExamCode(),
+                                    session.getMode(),
+                                    answer.getPartCode(),
+                                    number <= 1),
+                            answer.getPhrases() == null
+                                    ? null
+                                    : SpeechMeasurePolicy.measure(answer.getPhrases()),
+                            feedback.get(answer.getTurn())));
+        }
+        return described;
     }
 
     private ExaminerResponse examiner(SpeakingSession session) {
         return session.getExaminerId() == null
                 ? null
                 : examiners.describe(session.getUserId(), session.getExaminerId()).orElse(null);
-    }
-
-    private SpeakingSessionResponse.Answer answer(SpeakingAnswer answer) {
-        return mapper.toResponse(
-                answer,
-                answer.getRecordingKey() == null
-                        ? null
-                        : storage.presignRead(answer.getRecordingKey(), LINK_TTL));
     }
 
     @Override
@@ -370,6 +402,9 @@ public class SpeakingServiceImpl implements SpeakingService {
         if (last.getStatus() == GradingStatus.FAILED) {
             limiter.check(SESSIONS, actorId);
             gradings.request(session);
+        } else if (gradings.lacksAnswers(last)) {
+            limiter.check(SESSIONS, actorId);
+            gradings.requestAnswers(last);
         }
         return describe(session);
     }
@@ -385,6 +420,7 @@ public class SpeakingServiceImpl implements SpeakingService {
             answer.forgetRecording();
             answers.save(answer);
         }
+        single.deleteRecordings(sessionId);
     }
 
     private static void requireOver(SpeakingSession session) {

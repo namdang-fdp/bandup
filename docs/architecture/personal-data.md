@@ -178,12 +178,16 @@ Xoá đề, bài viết, phòng của một người thì những gì người k
 | `practice.section_marks` | xoá | theo bài làm: đoạn tô, ghi chú, giấy nháp, dàn ý và từ đã lưu. Chỉ từ đã lưu của bài đọc và câu chứa nó được gửi cho AI, để điền nghĩa (BAND-131) |
 | `practice.sentence_practice.user_id` | xoá | cả dòng và mọi thứ bên trong |
 | `practice.sentence_try.user_id` | xoá | cả dòng và mọi thứ bên trong |
+| `practice.speaking_answer.better_voice_key` | xoá | file |
 | `practice.speaking_answer.recording_key` | xoá | file |
 | `practice.speaking_queue.user_id` | xoá | cả dòng |
 | `practice.speaking_session.user_id` | xoá | cả dòng và mọi thứ bên trong |
+| `practice.speaking_try` | xoá | theo buổi nói |
+| `practice.speaking_try.recording_key` | xoá | file |
 | `practice.clip` | bỏ mã | bản chép từ đề và bài nghe: nguồn bị xoá thì mất tên và lời, dòng ở lại vì kết quả luyện của người khác trỏ tới |
 | `practice.placement_paper.chosen_by` | bỏ mã | đề xếp trình độ vẫn dùng |
 | `practice.ai_grading.background_job_id` | không phải người | mã việc nền |
+| `practice.ai_grading.answers_request_id` | không phải người | mã kỹ thuật |
 | `practice.answer.question_id` | không phải người | mã câu hỏi |
 | `practice.attempt.test_id` | không phải người | mã đề |
 | `practice.attempt_section.section_id` | không phải người | mã phần |
@@ -195,6 +199,7 @@ Xoá đề, bài viết, phòng của một người thì những gì người k
 | `practice.speaking_queue_gate` | không phải người | một dòng để khoá |
 | `practice.speaking_session.login_id` | không phải người | mã phiên đăng nhập, đi theo buổi nói |
 | `practice.speaking_session.test_id` | không phải người | mã đề |
+| `practice.speaking_try.upload_id` | không phải người | mã file tải lên |
 | `practice.voice_sample` | không phải người | dữ liệu tham chiếu |
 | `practice.voice_sample.object_key` | không phải người | giọng đọc mẫu dùng chung |
 
@@ -397,6 +402,8 @@ JobRunr tự tạo bảng `platform.jobrunr_*`. Việc nào có mã của ngư�
 | `media/examiner/` | xoá | practice |
 | `media/examiner-portrait/` | xoá | practice |
 | `media/speaking-recording/` | xoá | practice |
+| `media/speaking-try/` | xoá | practice, một câu nói lại |
+| `media/speaking-better/` | xoá | practice, câu nói hay hơn đọc thành tiếng |
 | `media/speaking-voice/` | không phải người | giọng đọc mẫu dùng chung |
 
 ## Ngoài database và kho file

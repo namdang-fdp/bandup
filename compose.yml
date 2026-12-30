@@ -157,6 +157,8 @@ services:
       AVATAR_SERVICE_URL: ${AVATAR_SERVICE_URL:-}
       # Speaking rooms at once. ai-service gets the same number.
       SPEAKING_ROOMS: ${SPEAKING_ROOMS:-5}
+      # Better speaking answers can be heard. Needs AWS_POLLY_REGION and AWS_POLLY_VOICE of ai-service.
+      SPEAKING_READ_ALOUD: ${SPEAKING_READ_ALOUD:-false}
       ROOM_ENABLED: ${ROOM_ENABLED:-false}
       ROOM_VIDEO_ENABLED: ${ROOM_VIDEO_ENABLED:-false}
       ROOM_VIDEO_CAP_GB: ${ROOM_VIDEO_CAP_GB:-900}
@@ -206,6 +208,8 @@ services:
       AZURE_SPEECH_REGION_S0: ${AZURE_SPEECH_REGION_S0:-}
       AZURE_SPEECH_KEY_S0: ${AZURE_SPEECH_KEY_S0:-}
       AWS_TRANSCRIBE_REGION: ${AWS_TRANSCRIBE_REGION:-}
+      AWS_POLLY_REGION: ${AWS_POLLY_REGION:-}
+      AWS_POLLY_VOICE: ${AWS_POLLY_VOICE:-}
       AWS_ACCESS_KEY_ID: ${AWS_ACCESS_KEY_ID:-}
       AWS_SECRET_ACCESS_KEY: ${AWS_SECRET_ACCESS_KEY:-}
       GROQ_API_KEY: ${GROQ_API_KEY:-}

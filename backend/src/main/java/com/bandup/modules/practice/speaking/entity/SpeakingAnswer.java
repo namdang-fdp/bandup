@@ -46,6 +46,9 @@ public class SpeakingAnswer extends BaseEntity {
     private String recordingKey;
     private Instant recordingExpiresAt;
 
+    /** The better version read aloud. Null until somebody wanted to hear it. */
+    private String betterVoiceKey;
+
     public boolean spoken() {
         return phrases != null && !phrases.isEmpty();
     }

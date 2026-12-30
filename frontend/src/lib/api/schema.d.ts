@@ -3711,7 +3711,7 @@ export interface paths {
          * Send a package
          * @description Works in the background: read the package again until processing is false. A bad item does not stop the others. The same senderRef with the same content gives the package that is already there. An ordinary token sends 20 items and 2 MB a package and 20 packages a day; a bulk token 200 items, 10 MB and 500.
          */
-        post: operations["send_1"];
+        post: operations["send_2"];
         delete?: never;
         options?: never;
         head?: never;
@@ -3791,7 +3791,7 @@ export interface paths {
          * Prepare the upload of a file
          * @description Returns a form, valid for 10 minutes, that posts one file straight to storage. An unused file is deleted after a day. An ordinary token shares 20 a minute and 30 a day with the web; a bulk token has 100 and 1000.
          */
-        post: operations["upload_1"];
+        post: operations["upload_2"];
         delete?: never;
         options?: never;
         head?: never;
@@ -5786,7 +5786,7 @@ export interface paths {
          * Send a message
          * @description Plain text. The same clientId again returns the first message, so a lost answer is safe to repeat.
          */
-        post: operations["send"];
+        post: operations["send_1"];
         delete?: never;
         options?: never;
         head?: never;
@@ -6262,7 +6262,7 @@ export interface paths {
          * Prepare an upload
          * @description A form for one GLB file of at most 50 MB, for 10 minutes. Needs Origin and X-XSRF-TOKEN.
          */
-        post: operations["upload"];
+        post: operations["upload_1"];
         delete?: never;
         options?: never;
         head?: never;
@@ -6366,11 +6366,71 @@ export interface paths {
         };
         /**
          * Read a session
-         * @description What was asked and said, with the scores once the grading has SUCCEEDED. Read it again while the session is LIVE or the grading QUEUED.
+         * @description What was asked and said, with the scores once the grading has SUCCEEDED. Read it again while the session is LIVE, or the grading or its answers QUEUED.
          */
         get: operations["read_9"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/speaking/sessions/{sessionId}/answers/{turn}/tries": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Send one more try
+         * @description It is heard and compared with the first answer in the background, and changes no score. Sending an upload twice, or while another try waits, answers with the try there is. One that FAILED does not count. Needs Origin and X-XSRF-TOKEN.
+         */
+        post: operations["send"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/speaking/sessions/{sessionId}/answers/{turn}/tries/upload": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Get a form to upload one more try
+         * @description Asked before the learner speaks. A question of a graded session can be said again three times, for free. WAV up to 8 MB, and no longer than answerSeconds. Needs Origin and X-XSRF-TOKEN.
+         */
+        post: operations["upload"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/speaking/sessions/{sessionId}/answers/{turn}/voice": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Hear the better version
+         * @description Made the first time somebody asks, which takes some seconds, and kept. Only when readAloud is true. Needs Origin and X-XSRF-TOKEN.
+         */
+        post: operations["voice"];
         delete?: never;
         options?: never;
         head?: never;
@@ -6408,7 +6468,7 @@ export interface paths {
         put?: never;
         /**
          * Grade a session again
-         * @description Only after the grading FAILED, and free. Otherwise it answers with the session as it is. Needs Origin and X-XSRF-TOKEN.
+         * @description Only after the grading or its answers FAILED, and free. The score of a graded session stays. Otherwise it answers with the session as it is. Needs Origin and X-XSRF-TOKEN.
          */
         post: operations["grade"];
         delete?: never;
@@ -6449,7 +6509,7 @@ export interface paths {
         post?: never;
         /**
          * Delete the recordings of a session
-         * @description The words and the scores stay. Recordings are deleted after 30 days in any case. Needs Origin and X-XSRF-TOKEN.
+         * @description Those of questions said again too. The words and the scores stay. Recordings are deleted after 30 days in any case. Needs Origin and X-XSRF-TOKEN.
          */
         delete: operations["deleteRecordings"];
         options?: never;
@@ -6471,6 +6531,26 @@ export interface paths {
          * @description Works once, for 30 seconds. Only for a learner the queue has called. Coming back after a lost connection needs a new one. Needs Origin and X-XSRF-TOKEN.
          */
         post: operations["ticket"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/speaking/sessions/{sessionId}/tries": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List what I said again
+         * @description Read it again while one is QUEUED.
+         */
+        get: operations["tries"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -7183,6 +7263,12 @@ export interface components {
         };
         ApiResponseAttemptWordsResponse: {
             data?: components["schemas"]["AttemptWordsResponse"];
+            error?: components["schemas"]["ApiError"];
+            meta?: unknown;
+            success?: boolean;
+        };
+        ApiResponseBetterVoiceResponse: {
+            data?: components["schemas"]["BetterVoiceResponse"];
             error?: components["schemas"]["ApiError"];
             meta?: unknown;
             success?: boolean;
@@ -8111,6 +8197,24 @@ export interface components {
             meta?: unknown;
             success?: boolean;
         };
+        ApiResponseSpeakingTriesResponse: {
+            data?: components["schemas"]["SpeakingTriesResponse"];
+            error?: components["schemas"]["ApiError"];
+            meta?: unknown;
+            success?: boolean;
+        };
+        ApiResponseSpeakingTry: {
+            data?: components["schemas"]["SpeakingTry"];
+            error?: components["schemas"]["ApiError"];
+            meta?: unknown;
+            success?: boolean;
+        };
+        ApiResponseSpeakingTryUploadResponse: {
+            data?: components["schemas"]["SpeakingTryUploadResponse"];
+            error?: components["schemas"]["ApiError"];
+            meta?: unknown;
+            success?: boolean;
+        };
         ApiResponseSpeakingVoiceSample: {
             data?: components["schemas"]["SpeakingVoiceSample"];
             error?: components["schemas"]["ApiError"];
@@ -8532,6 +8636,10 @@ export interface components {
             speaking: boolean;
             /** Format: int32 */
             target: number;
+        };
+        BetterVoiceResponse: {
+            /** @description MP3. Signed; works for one hour */
+            url: string;
         };
         BlogReportRequest: {
             /** @description For the reviewers */
@@ -11875,6 +11983,10 @@ export interface components {
             /** @example TEST */
             type: string;
         };
+        SendTryRequest: {
+            /** @description The key of the upload */
+            uploadKey: string;
+        };
         SentPackageResponse: {
             /** Format: date-time */
             createdAt: string;
@@ -12133,8 +12245,17 @@ export interface components {
             wordIndex: number;
         };
         SpeakingAnswer: {
+            /**
+             * Format: int32
+             * @description How long an answer to this question may take
+             */
+            answerSeconds: number;
+            /** @description Null when there is none */
+            feedback: components["schemas"]["SpeakingAnswerFeedback"] | null;
             /** @description The examiner asked it because of the answer before */
             followUp: boolean;
+            /** @description Null when it could not be understood */
+            measures: components["schemas"]["SpeakingMeasures"] | null;
             partCode: string;
             /** @description Empty: silence. Null: it could not be understood */
             phrases: components["schemas"]["SpokenPhrase"][] | null;
@@ -12146,6 +12267,16 @@ export interface components {
             seconds: number;
             /** Format: int32 */
             turn: number;
+        };
+        /** @description Without a score of its own */
+        SpeakingAnswerFeedback: {
+            /** @description The same ideas about one level better. Null when there was nothing to build on */
+            better: string | null;
+            corrections: components["schemas"]["GradingCorrection"][];
+            /** @description What to do to reach the next level */
+            next: string[];
+            /** @description Why this level. Empty for silence */
+            reasons: components["schemas"]["SpeakingReason"][];
         };
         SpeakingCriterionScore: {
             /** @enum {string} */
@@ -12164,12 +12295,19 @@ export interface components {
         };
         /** @description Scores are estimates */
         SpeakingGrading: {
+            /**
+             * @description The feedback on single answers. Null for sessions graded before there was any. FAILED means that some is missing and can be asked for again, for free
+             * @enum {string|null}
+             */
+            answers: "QUEUED" | "SUCCEEDED" | "FAILED" | null;
             /** @description Empty until SUCCEEDED */
             criteria: components["schemas"]["SpeakingCriterionScore"][];
             /** @description Null until SUCCEEDED */
             feedback: components["schemas"]["GradingFeedback"] | null;
             /** @description 10 for VSTEP, 9 for IELTS */
             maxScore: number;
+            /** @description Better versions can be read aloud */
+            readAloud: boolean;
             /** @description The mean of the criteria, null until SUCCEEDED */
             score: number | null;
             /**
@@ -12177,6 +12315,11 @@ export interface components {
              * @enum {string}
              */
             status: "QUEUED" | "SUCCEEDED" | "FAILED";
+            /**
+             * Format: int32
+             * @description The turn of the answer to look at first
+             */
+            weakestTurn: number | null;
         };
         SpeakingMeasures: {
             /** Format: int32 */
@@ -12238,6 +12381,11 @@ export interface components {
              * @enum {string}
              */
             state: "WAITING" | "CALLED";
+        };
+        SpeakingReason: {
+            comment: string;
+            /** @description An exact piece of the answer */
+            quote: string;
         };
         SpeakingSessionResponse: {
             answers: components["schemas"]["SpeakingAnswer"][];
@@ -12305,6 +12453,52 @@ export interface components {
             testId: string;
             /** @description Null when the test no longer exists */
             testTitle: string | null;
+        };
+        SpeakingTriesResponse: {
+            /** @description False while the room is closed or its money is used up */
+            available: boolean;
+            /**
+             * Format: int32
+             * @description For one question. FAILED tries do not count
+             */
+            maxTries: number;
+            /** @description Oldest first */
+            tries: components["schemas"]["SpeakingTry"][];
+        };
+        /** @description One question said again. It changes no score */
+        SpeakingTry: {
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: uuid */
+            id: string;
+            /** @description What is better than the first time. Null after silence */
+            improved: string | null;
+            /** @description Null until SUCCEEDED */
+            measures: components["schemas"]["SpeakingMeasures"] | null;
+            /** @description What would help most now. Null after silence */
+            missing: string | null;
+            /** @description Empty: silence. Null until SUCCEEDED */
+            phrases: components["schemas"]["SpokenPhrase"][] | null;
+            /** @description Signed; works for one hour. Null once it is deleted */
+            recordingUrl: string | null;
+            seconds: number | null;
+            /** @enum {string} */
+            status: "QUEUED" | "SUCCEEDED" | "FAILED";
+            /**
+             * Format: int32
+             * @description Of the answer
+             */
+            turn: number;
+        };
+        SpeakingTryUploadResponse: {
+            /** Format: date-time */
+            expiresAt: string;
+            fields: {
+                [key: string]: string;
+            };
+            /** @description Send it back as uploadKey */
+            key: string;
+            url: string;
         };
         SpeakingVoice: {
             /** @example en-GB-SoniaNeural */
@@ -26371,7 +26565,7 @@ export interface operations {
             };
         };
     };
-    send_1: {
+    send_2: {
         parameters: {
             query?: never;
             header?: never;
@@ -26594,7 +26788,7 @@ export interface operations {
             };
         };
     };
-    upload_1: {
+    upload_2: {
         parameters: {
             query?: never;
             header?: never;
@@ -34013,7 +34207,7 @@ export interface operations {
             };
         };
     };
-    send: {
+    send_1: {
         parameters: {
             query?: never;
             header?: never;
@@ -35983,7 +36177,7 @@ export interface operations {
             };
         };
     };
-    upload: {
+    upload_1: {
         parameters: {
             query?: never;
             header?: never;
@@ -36439,6 +36633,232 @@ export interface operations {
             };
         };
     };
+    send: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                sessionId: string;
+                turn: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SendTryRequest"];
+            };
+        };
+        responses: {
+            /** @description The try */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseSpeakingTry"];
+                };
+            };
+            /** @description Malformed body, or not such a file */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseSpeakingTry"];
+                };
+            };
+            /** @description Invalid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseSpeakingTry"];
+                };
+            };
+            /** @description The upload of somebody else */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseSpeakingTry"];
+                };
+            };
+            /** @description Unknown, or not mine */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseSpeakingTry"];
+                };
+            };
+            /** @description NOT_GRADED or NO_TRIES_LEFT */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseSpeakingTry"];
+                };
+            };
+            /** @description RATE_LIMITED with details.retryAfterSeconds */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseSpeakingTry"];
+                };
+            };
+            /** @description SPEAKING_UNAVAILABLE or STORAGE_UNAVAILABLE */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseSpeakingTry"];
+                };
+            };
+        };
+    };
+    upload: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                sessionId: string;
+                turn: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The form */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseSpeakingTryUploadResponse"];
+                };
+            };
+            /** @description Invalid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseSpeakingTryUploadResponse"];
+                };
+            };
+            /** @description Unknown, or not mine */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseSpeakingTryUploadResponse"];
+                };
+            };
+            /** @description NOT_GRADED or NO_TRIES_LEFT */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseSpeakingTryUploadResponse"];
+                };
+            };
+            /** @description RATE_LIMITED */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseSpeakingTryUploadResponse"];
+                };
+            };
+            /** @description SPEAKING_UNAVAILABLE or STORAGE_UNAVAILABLE */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseSpeakingTryUploadResponse"];
+                };
+            };
+        };
+    };
+    voice: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                sessionId: string;
+                turn: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description A link to the file */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseBetterVoiceResponse"];
+                };
+            };
+            /** @description Invalid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseBetterVoiceResponse"];
+                };
+            };
+            /** @description Unknown, not mine, or without a better version */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseBetterVoiceResponse"];
+                };
+            };
+            /** @description NOT_GRADED */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseBetterVoiceResponse"];
+                };
+            };
+            /** @description RATE_LIMITED */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseBetterVoiceResponse"];
+                };
+            };
+            /** @description SPEAKING_UNAVAILABLE or STORAGE_UNAVAILABLE */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseBetterVoiceResponse"];
+                };
+            };
+        };
+    };
     cancel: {
         parameters: {
             query?: never;
@@ -36736,6 +37156,64 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["ApiResponseRoomTicketResponse"];
+                };
+            };
+        };
+    };
+    tries: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                sessionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Every try of the session */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseSpeakingTriesResponse"];
+                };
+            };
+            /** @description Invalid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseSpeakingTriesResponse"];
+                };
+            };
+            /** @description Unknown, or not mine */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseSpeakingTriesResponse"];
+                };
+            };
+            /** @description RATE_LIMITED with details.retryAfterSeconds */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseSpeakingTriesResponse"];
+                };
+            };
+            /** @description STORAGE_UNAVAILABLE */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseSpeakingTriesResponse"];
                 };
             };
         };

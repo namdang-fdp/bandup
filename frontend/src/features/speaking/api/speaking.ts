@@ -7,6 +7,8 @@ export type Session = Schemas['SpeakingSessionResponse'];
 export type SessionSummary = Schemas['SpeakingSummaryResponse'];
 export type StartSession = Schemas['StartSpeakingRequest'];
 export type Answer = Session['answers'][number];
+export type Tries = Schemas['SpeakingTriesResponse'];
+export type Try = Tries['tries'][number];
 export type Grading = NonNullable<Session['grading']>;
 export type ExaminerList = Schemas['ExaminerListResponse'];
 export type ExaminerInfo = Schemas['ExaminerResponse'];
@@ -68,6 +70,34 @@ export const gradeAgain = (id: string) =>
 
 export const deleteRecordings = (id: string) =>
     apiClient.delete(`${at(id)}/recordings`);
+
+/** The questions of a session that were said again. */
+export const listTries = (id: string) =>
+    apiClient.get<{ data: Tries }>(`${at(id)}/tries`).then(unwrap);
+
+export const prepareTry = (id: string, turn: number) =>
+    apiClient
+        .post<{ data: Schemas['SpeakingTryUploadResponse'] }>(
+            `${at(id)}/answers/${turn}/tries/upload`,
+        )
+        .then(unwrap);
+
+/** The same upload twice makes one try. */
+export const sendTry = (id: string, turn: number, uploadKey: string) =>
+    apiClient
+        .post<{ data: Try }>(`${at(id)}/answers/${turn}/tries`, { uploadKey })
+        .then(unwrap);
+
+/** The better version of an answer. The first request waits until it was read. */
+export const getBetterVoice = (id: string, turn: number) =>
+    apiClient
+        .post<{ data: Schemas['BetterVoiceResponse'] }>(
+            `${at(id)}/answers/${turn}/voice`,
+            undefined,
+            { timeout: 60_000 },
+        )
+        .then(unwrap)
+        .then(({ url }) => url);
 
 /** Published tests with a speaking part. */
 export const listSpeakingTests = (examCode?: string) =>

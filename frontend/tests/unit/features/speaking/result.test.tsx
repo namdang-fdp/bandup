@@ -115,6 +115,9 @@ it('waits for the grading and then shows it by itself', async () => {
                     maxScore: 10,
                     criteria: [],
                     feedback: null,
+                    answers: null,
+                    weakestTurn: null,
+                    readAloud: false,
                 },
             }),
         ).mockResolvedValue(session());
@@ -137,6 +140,9 @@ it('grades again after a failure, for free', async () => {
         maxScore: 10,
         criteria: [],
         feedback: null,
+        answers: null,
+        weakestTurn: null,
+        readAloud: false,
     };
     await open({ grading: failed });
     expect(text()).toContain(t.failedTitle);

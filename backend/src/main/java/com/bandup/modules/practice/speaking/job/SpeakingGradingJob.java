@@ -22,8 +22,8 @@ import java.util.UUID;
 public class SpeakingGradingJob {
     public static final String KIND = "practice.speaking-grading";
 
-    /** The service gives up after 110 seconds and may need more to store its answer. */
-    private static final Duration TIMEOUT = Duration.ofSeconds(130);
+    /** The service gives up after 235 seconds and may need more to store its answer. */
+    static final Duration TIMEOUT = Duration.ofSeconds(255);
 
     SpeakingGradingService gradings;
     AiServiceAdapter ai;

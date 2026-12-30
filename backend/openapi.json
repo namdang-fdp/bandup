@@ -16064,7 +16064,7 @@
       },
       "post" : {
         "description" : "Works in the background: read the package again until processing is false. A bad item does not stop the others. The same senderRef with the same content gives the package that is already there. An ordinary token sends 20 items and 2 MB a package and 20 packages a day; a bulk token 200 items, 10 MB and 500.",
-        "operationId" : "send_1",
+        "operationId" : "send_2",
         "requestBody" : {
           "content" : {
             "application/json" : {
@@ -16321,7 +16321,7 @@
     "/api/v1/intake/uploads" : {
       "post" : {
         "description" : "Returns a form, valid for 10 minutes, that posts one file straight to storage. An unused file is deleted after a day. An ordinary token shares 20 a minute and 30 a day with the web; a bulk token has 100 and 1000.",
-        "operationId" : "upload_1",
+        "operationId" : "upload_2",
         "requestBody" : {
           "content" : {
             "application/json" : {
@@ -25267,7 +25267,7 @@
       },
       "post" : {
         "description" : "Plain text. The same clientId again returns the first message, so a lost answer is safe to repeat.",
-        "operationId" : "send",
+        "operationId" : "send_1",
         "parameters" : [ {
           "in" : "path",
           "name" : "roomId",
@@ -27734,7 +27734,7 @@
     "/api/v1/speaking/examiners/uploads" : {
       "post" : {
         "description" : "A form for one GLB file of at most 50 MB, for 10 minutes. Needs Origin and X-XSRF-TOKEN.",
-        "operationId" : "upload",
+        "operationId" : "upload_1",
         "responses" : {
           "200" : {
             "content" : {
@@ -28191,7 +28191,7 @@
     },
     "/api/v1/speaking/sessions/{sessionId}" : {
       "get" : {
-        "description" : "What was asked and said, with the scores once the grading has SUCCEEDED. Read it again while the session is LIVE or the grading QUEUED.",
+        "description" : "What was asked and said, with the scores once the grading has SUCCEEDED. Read it again while the session is LIVE, or the grading or its answers QUEUED.",
         "operationId" : "read_9",
         "parameters" : [ {
           "in" : "path",
@@ -28258,6 +28258,297 @@
         "tags" : [ "Speaking room" ]
       }
     },
+    "/api/v1/speaking/sessions/{sessionId}/answers/{turn}/tries" : {
+      "post" : {
+        "description" : "It is heard and compared with the first answer in the background, and changes no score. Sending an upload twice, or while another try waits, answers with the try there is. One that FAILED does not count. Needs Origin and X-XSRF-TOKEN.",
+        "operationId" : "send",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "sessionId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "turn",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/SendTryRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseSpeakingTry"
+                }
+              }
+            },
+            "description" : "The try"
+          },
+          "400" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseSpeakingTry"
+                }
+              }
+            },
+            "description" : "Malformed body, or not such a file"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseSpeakingTry"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseSpeakingTry"
+                }
+              }
+            },
+            "description" : "The upload of somebody else"
+          },
+          "404" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseSpeakingTry"
+                }
+              }
+            },
+            "description" : "Unknown, or not mine"
+          },
+          "409" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseSpeakingTry"
+                }
+              }
+            },
+            "description" : "NOT_GRADED or NO_TRIES_LEFT"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseSpeakingTry"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
+          },
+          "503" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseSpeakingTry"
+                }
+              }
+            },
+            "description" : "SPEAKING_UNAVAILABLE or STORAGE_UNAVAILABLE"
+          }
+        },
+        "summary" : "Send one more try",
+        "tags" : [ "Speaking room" ]
+      }
+    },
+    "/api/v1/speaking/sessions/{sessionId}/answers/{turn}/tries/upload" : {
+      "post" : {
+        "description" : "Asked before the learner speaks. A question of a graded session can be said again three times, for free. WAV up to 8 MB, and no longer than answerSeconds. Needs Origin and X-XSRF-TOKEN.",
+        "operationId" : "upload",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "sessionId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "turn",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseSpeakingTryUploadResponse"
+                }
+              }
+            },
+            "description" : "The form"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseSpeakingTryUploadResponse"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "404" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseSpeakingTryUploadResponse"
+                }
+              }
+            },
+            "description" : "Unknown, or not mine"
+          },
+          "409" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseSpeakingTryUploadResponse"
+                }
+              }
+            },
+            "description" : "NOT_GRADED or NO_TRIES_LEFT"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseSpeakingTryUploadResponse"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED"
+          },
+          "503" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseSpeakingTryUploadResponse"
+                }
+              }
+            },
+            "description" : "SPEAKING_UNAVAILABLE or STORAGE_UNAVAILABLE"
+          }
+        },
+        "summary" : "Get a form to upload one more try",
+        "tags" : [ "Speaking room" ]
+      }
+    },
+    "/api/v1/speaking/sessions/{sessionId}/answers/{turn}/voice" : {
+      "post" : {
+        "description" : "Made the first time somebody asks, which takes some seconds, and kept. Only when readAloud is true. Needs Origin and X-XSRF-TOKEN.",
+        "operationId" : "voice",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "sessionId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "turn",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseBetterVoiceResponse"
+                }
+              }
+            },
+            "description" : "A link to the file"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseBetterVoiceResponse"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "404" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseBetterVoiceResponse"
+                }
+              }
+            },
+            "description" : "Unknown, not mine, or without a better version"
+          },
+          "409" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseBetterVoiceResponse"
+                }
+              }
+            },
+            "description" : "NOT_GRADED"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseBetterVoiceResponse"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED"
+          },
+          "503" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseBetterVoiceResponse"
+                }
+              }
+            },
+            "description" : "SPEAKING_UNAVAILABLE or STORAGE_UNAVAILABLE"
+          }
+        },
+        "summary" : "Hear the better version",
+        "tags" : [ "Speaking room" ]
+      }
+    },
     "/api/v1/speaking/sessions/{sessionId}/cancel" : {
       "post" : {
         "description" : "Leaves the queue, and gives the use and the fast pass back. Changes nothing once the room was entered. Needs Origin and X-XSRF-TOKEN.",
@@ -28291,7 +28582,7 @@
     },
     "/api/v1/speaking/sessions/{sessionId}/grading" : {
       "post" : {
-        "description" : "Only after the grading FAILED, and free. Otherwise it answers with the session as it is. Needs Origin and X-XSRF-TOKEN.",
+        "description" : "Only after the grading or its answers FAILED, and free. The score of a graded session stays. Otherwise it answers with the session as it is. Needs Origin and X-XSRF-TOKEN.",
         "operationId" : "grade",
         "parameters" : [ {
           "in" : "path",
@@ -28459,7 +28750,7 @@
     },
     "/api/v1/speaking/sessions/{sessionId}/recordings" : {
       "delete" : {
-        "description" : "The words and the scores stay. Recordings are deleted after 30 days in any case. Needs Origin and X-XSRF-TOKEN.",
+        "description" : "Those of questions said again too. The words and the scores stay. Recordings are deleted after 30 days in any case. Needs Origin and X-XSRF-TOKEN.",
         "operationId" : "deleteRecordings",
         "parameters" : [ {
           "in" : "path",
@@ -28570,6 +28861,75 @@
           }
         },
         "summary" : "Get a ticket for the room",
+        "tags" : [ "Speaking room" ]
+      }
+    },
+    "/api/v1/speaking/sessions/{sessionId}/tries" : {
+      "get" : {
+        "description" : "Read it again while one is QUEUED.",
+        "operationId" : "tries",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "sessionId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseSpeakingTriesResponse"
+                }
+              }
+            },
+            "description" : "Every try of the session"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseSpeakingTriesResponse"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "404" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseSpeakingTriesResponse"
+                }
+              }
+            },
+            "description" : "Unknown, or not mine"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseSpeakingTriesResponse"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
+          },
+          "503" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseSpeakingTriesResponse"
+                }
+              }
+            },
+            "description" : "STORAGE_UNAVAILABLE"
+          }
+        },
+        "summary" : "List what I said again",
         "tags" : [ "Speaking room" ]
       }
     },
@@ -30819,6 +31179,21 @@
         "properties" : {
           "data" : {
             "$ref" : "#/components/schemas/AttemptWordsResponse"
+          },
+          "error" : {
+            "$ref" : "#/components/schemas/ApiError"
+          },
+          "meta" : { },
+          "success" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "ApiResponseBetterVoiceResponse" : {
+        "type" : "object",
+        "properties" : {
+          "data" : {
+            "$ref" : "#/components/schemas/BetterVoiceResponse"
           },
           "error" : {
             "$ref" : "#/components/schemas/ApiError"
@@ -33358,6 +33733,51 @@
           }
         }
       },
+      "ApiResponseSpeakingTriesResponse" : {
+        "type" : "object",
+        "properties" : {
+          "data" : {
+            "$ref" : "#/components/schemas/SpeakingTriesResponse"
+          },
+          "error" : {
+            "$ref" : "#/components/schemas/ApiError"
+          },
+          "meta" : { },
+          "success" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "ApiResponseSpeakingTry" : {
+        "type" : "object",
+        "properties" : {
+          "data" : {
+            "$ref" : "#/components/schemas/SpeakingTry"
+          },
+          "error" : {
+            "$ref" : "#/components/schemas/ApiError"
+          },
+          "meta" : { },
+          "success" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "ApiResponseSpeakingTryUploadResponse" : {
+        "type" : "object",
+        "properties" : {
+          "data" : {
+            "$ref" : "#/components/schemas/SpeakingTryUploadResponse"
+          },
+          "error" : {
+            "$ref" : "#/components/schemas/ApiError"
+          },
+          "meta" : { },
+          "success" : {
+            "type" : "boolean"
+          }
+        }
+      },
       "ApiResponseSpeakingVoiceSample" : {
         "type" : "object",
         "properties" : {
@@ -34332,6 +34752,16 @@
           }
         },
         "required" : [ "code", "earnedOn", "kind", "progress", "speaking", "target" ]
+      },
+      "BetterVoiceResponse" : {
+        "type" : "object",
+        "properties" : {
+          "url" : {
+            "type" : "string",
+            "description" : "MP3. Signed; works for one hour"
+          }
+        },
+        "required" : [ "url" ]
       },
       "BlogReportRequest" : {
         "type" : "object",
@@ -41357,6 +41787,18 @@
         },
         "required" : [ "items", "senderRef", "title", "type" ]
       },
+      "SendTryRequest" : {
+        "type" : "object",
+        "properties" : {
+          "uploadKey" : {
+            "type" : "string",
+            "description" : "The key of the upload",
+            "maxLength" : 200,
+            "minLength" : 0
+          }
+        },
+        "required" : [ "uploadKey" ]
+      },
       "SentPackageResponse" : {
         "type" : "object",
         "properties" : {
@@ -41947,9 +42389,30 @@
       "SpeakingAnswer" : {
         "type" : "object",
         "properties" : {
+          "answerSeconds" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "How long an answer to this question may take"
+          },
+          "feedback" : {
+            "anyOf" : [ {
+              "$ref" : "#/components/schemas/SpeakingAnswerFeedback"
+            }, {
+              "type" : "null"
+            } ],
+            "description" : "Null when there is none"
+          },
           "followUp" : {
             "type" : "boolean",
             "description" : "The examiner asked it because of the answer before"
+          },
+          "measures" : {
+            "anyOf" : [ {
+              "$ref" : "#/components/schemas/SpeakingMeasures"
+            }, {
+              "type" : "null"
+            } ],
+            "description" : "Null when it could not be understood"
           },
           "partCode" : {
             "type" : "string"
@@ -41980,7 +42443,38 @@
             "format" : "int32"
           }
         },
-        "required" : [ "followUp", "partCode", "phrases", "question", "recordingExpiresAt", "recordingUrl", "seconds", "turn" ]
+        "required" : [ "answerSeconds", "feedback", "followUp", "measures", "partCode", "phrases", "question", "recordingExpiresAt", "recordingUrl", "seconds", "turn" ]
+      },
+      "SpeakingAnswerFeedback" : {
+        "type" : "object",
+        "description" : "Without a score of its own",
+        "properties" : {
+          "better" : {
+            "type" : [ "string", "null" ],
+            "description" : "The same ideas about one level better. Null when there was nothing to build on"
+          },
+          "corrections" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/GradingCorrection"
+            }
+          },
+          "next" : {
+            "type" : "array",
+            "description" : "What to do to reach the next level",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "reasons" : {
+            "type" : "array",
+            "description" : "Why this level. Empty for silence",
+            "items" : {
+              "$ref" : "#/components/schemas/SpeakingReason"
+            }
+          }
+        },
+        "required" : [ "better", "corrections", "next", "reasons" ]
       },
       "SpeakingCriterionScore" : {
         "type" : "object",
@@ -42021,6 +42515,11 @@
         "type" : "object",
         "description" : "Scores are estimates",
         "properties" : {
+          "answers" : {
+            "type" : [ "string", "null" ],
+            "description" : "The feedback on single answers. Null for sessions graded before there was any. FAILED means that some is missing and can be asked for again, for free",
+            "enum" : [ "QUEUED", "SUCCEEDED", "FAILED" ]
+          },
           "criteria" : {
             "type" : "array",
             "description" : "Empty until SUCCEEDED",
@@ -42040,6 +42539,10 @@
             "type" : "number",
             "description" : "10 for VSTEP, 9 for IELTS"
           },
+          "readAloud" : {
+            "type" : "boolean",
+            "description" : "Better versions can be read aloud"
+          },
           "score" : {
             "type" : [ "number", "null" ],
             "description" : "The mean of the criteria, null until SUCCEEDED"
@@ -42048,9 +42551,14 @@
             "type" : "string",
             "description" : "FAILED can be asked for again, for free",
             "enum" : [ "QUEUED", "SUCCEEDED", "FAILED" ]
+          },
+          "weakestTurn" : {
+            "type" : [ "integer", "null" ],
+            "format" : "int32",
+            "description" : "The turn of the answer to look at first"
           }
         },
-        "required" : [ "criteria", "feedback", "maxScore", "score", "status" ]
+        "required" : [ "answers", "criteria", "feedback", "maxScore", "readAloud", "score", "status", "weakestTurn" ]
       },
       "SpeakingMeasures" : {
         "type" : "object",
@@ -42135,6 +42643,19 @@
           }
         },
         "required" : [ "calledUntil", "examId", "headStartMinutes", "minutes", "missed", "passUsed", "passesLeft", "place", "sessionId", "state" ]
+      },
+      "SpeakingReason" : {
+        "type" : "object",
+        "properties" : {
+          "comment" : {
+            "type" : "string"
+          },
+          "quote" : {
+            "type" : "string",
+            "description" : "An exact piece of the answer"
+          }
+        },
+        "required" : [ "comment", "quote" ]
       },
       "SpeakingSessionResponse" : {
         "type" : "object",
@@ -42290,6 +42811,105 @@
           }
         },
         "required" : [ "createdAt", "endReason", "examCode", "grading", "id", "maxScore", "mode", "parts", "score", "seconds", "status", "testId", "testTitle" ]
+      },
+      "SpeakingTriesResponse" : {
+        "type" : "object",
+        "properties" : {
+          "available" : {
+            "type" : "boolean",
+            "description" : "False while the room is closed or its money is used up"
+          },
+          "maxTries" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "For one question. FAILED tries do not count"
+          },
+          "tries" : {
+            "type" : "array",
+            "description" : "Oldest first",
+            "items" : {
+              "$ref" : "#/components/schemas/SpeakingTry"
+            }
+          }
+        },
+        "required" : [ "available", "maxTries", "tries" ]
+      },
+      "SpeakingTry" : {
+        "type" : "object",
+        "description" : "One question said again. It changes no score",
+        "properties" : {
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "improved" : {
+            "type" : [ "string", "null" ],
+            "description" : "What is better than the first time. Null after silence"
+          },
+          "measures" : {
+            "anyOf" : [ {
+              "$ref" : "#/components/schemas/SpeakingMeasures"
+            }, {
+              "type" : "null"
+            } ],
+            "description" : "Null until SUCCEEDED"
+          },
+          "missing" : {
+            "type" : [ "string", "null" ],
+            "description" : "What would help most now. Null after silence"
+          },
+          "phrases" : {
+            "type" : [ "array", "null" ],
+            "description" : "Empty: silence. Null until SUCCEEDED",
+            "items" : {
+              "$ref" : "#/components/schemas/SpokenPhrase"
+            }
+          },
+          "recordingUrl" : {
+            "type" : [ "string", "null" ],
+            "description" : "Signed; works for one hour. Null once it is deleted"
+          },
+          "seconds" : {
+            "type" : [ "number", "null" ]
+          },
+          "status" : {
+            "type" : "string",
+            "enum" : [ "QUEUED", "SUCCEEDED", "FAILED" ]
+          },
+          "turn" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Of the answer"
+          }
+        },
+        "required" : [ "createdAt", "id", "improved", "measures", "missing", "phrases", "recordingUrl", "seconds", "status", "turn" ]
+      },
+      "SpeakingTryUploadResponse" : {
+        "type" : "object",
+        "properties" : {
+          "expiresAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "fields" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "string"
+            }
+          },
+          "key" : {
+            "type" : "string",
+            "description" : "Send it back as uploadKey"
+          },
+          "url" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "expiresAt", "fields", "key", "url" ]
       },
       "SpeakingVoice" : {
         "type" : "object",

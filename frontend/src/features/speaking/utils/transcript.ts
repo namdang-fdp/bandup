@@ -68,6 +68,42 @@ export function tokensOf(phrases: Phrase[]): Token[] {
     return tokens;
 }
 
+export type Segment = {
+    tokens: Token[];
+    /** Which of the quotes this is. */
+    quote?: number;
+};
+
+/** The same words with the quotes marked in them. A quote that is not found, or lies over another, is left out. */
+export function segmentsOf(tokens: Token[], quotes: string[]): Segment[] {
+    const said = tokens.flatMap((token, i) =>
+        token.kind === 'pause' ? [] : [{ i, text: bare(token.text) }],
+    );
+    const found: { from: number; to: number; quote: number }[] = [];
+    quotes.forEach((quote, index) => {
+        const words = quote.split(/\s+/).map(bare).filter(Boolean);
+        if (!words.length) return;
+        for (let at = 0; at + words.length <= said.length; at++) {
+            if (!words.every((word, i) => said[at + i].text === word)) continue;
+            const from = said[at].i;
+            const to = said[at + words.length - 1].i + 1;
+            if (found.some((other) => from < other.to && other.from < to))
+                continue;
+            found.push({ from, to, quote: index });
+            return;
+        }
+    });
+    const segments: Segment[] = [];
+    let end = 0;
+    for (const { from, to, quote } of found.sort((a, b) => a.from - b.from)) {
+        if (from > end) segments.push({ tokens: tokens.slice(end, from) });
+        segments.push({ tokens: tokens.slice(from, to), quote });
+        end = to;
+    }
+    if (end < tokens.length) segments.push({ tokens: tokens.slice(end) });
+    return segments;
+}
+
 /** Where a word was said the least clearly, to hear it again. */
 export function clearlyNot(answers: Answer[], wanted: string) {
     let found: { url: string; at: number; length: number } | undefined;

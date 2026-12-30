@@ -48,7 +48,7 @@ public interface SpeakingService {
     /** Newest first, without those of attempts. */
     Page<SpeakingSummaryResponse> list(UUID actorId, ListSpeakingRequest request);
 
-    /** Asks for the grading again after it failed. Free. */
+    /** Asks again for a grading that failed, or for feedback on answers that is missing. Free. */
     SpeakingSessionResponse grade(UUID actorId, UUID sessionId);
 
     /** The words and scores stay. */

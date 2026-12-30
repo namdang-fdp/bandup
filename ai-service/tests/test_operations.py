@@ -29,7 +29,7 @@ from bandup_ai.providers import (
     Segment,
     SpeechText,
 )
-from bandup_ai.routes import ApiModel
+from bandup_ai.routes import STT, STT_S0, ApiModel
 
 USER = uuid4()
 TARGETS = ("fake:primary", "fake:fallback")
@@ -232,6 +232,34 @@ async def test_deadline_ends_the_run(ledger: Ledger, engine: AsyncEngine) -> Non
     assert fake.calls == ["primary"]
     assert await rows(engine) == [("UNKNOWN", None)]
     assert await status(engine) == "RETRYABLE"
+
+
+async def test_the_deadline_closes_every_call_that_runs_side_by_side(
+    ledger: Ledger, engine: AsyncEngine
+) -> None:
+    async def twice(steps: Steps, essay: Essay) -> Mark:
+        asked = (steps.llm("grade", "", {"essay": Untrusted(essay.text)}, parse) for _ in range(2))
+        return (await asyncio.gather(*asked))[0]
+
+    runner, fake = await build(ledger, {"primary": [30.0, 30.0]})
+    case = UseCase("grading", 2, {"grade": Route({"fake:primary": 5}, 10)}, twice)
+    assert (await failure(runner, uuid4(), case))[0] == 503
+    assert fake.calls == ["primary"] * 2
+    assert await rows(engine) == [("UNKNOWN", None)] * 2
+
+
+async def test_only_the_keys_that_are_allowed_hear_a_learner(ledger: Ledger) -> None:
+    async def hear(steps: Steps, essay: Essay) -> Mark:
+        heard = await steps.transcribe("hear", b"\0\0", tuple, providers={essay.text})
+        return Mark(score_total=len(heard))
+
+    free, paid = FakeSpeech({"stt": [()]}), FakeSpeech({"stt": [()]})
+    runner = OperationRunner(ledger, {}, {"azure-speech": free, "azure-speech-s0": paid})
+    case = UseCase("hearing", 10, {"hear": Route({STT: 5, STT_S0: 5})}, hear)
+    answer = await runner.run(case, uuid4(), USER, Essay(text="azure-speech-s0"))
+    assert answer["provider"] == "azure-speech-s0"
+    with pytest.raises(ApiError):
+        await runner.run(case, uuid4(), USER, Essay(text="nobody"))
 
 
 def down() -> Never:
