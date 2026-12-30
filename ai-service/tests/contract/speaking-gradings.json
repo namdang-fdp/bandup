@@ -3,16 +3,29 @@
     "exam": "VSTEP",
     "language": "vi",
     "answers": [
-      { "part": 1, "question": "Where do you live?", "answer": "I live in Hanoi with my parent." },
-      { "part": 2, "question": "Which solution is the best?", "answer": "" }
+      { "turn": 2, "part": 1, "question": "Where do you live?", "answer": "I live in Hanoi with my parent." },
+      { "turn": 5, "part": 2, "question": "Which solution is the best?", "answer": "" }
     ],
     "wordsPerMinute": 96,
     "longPauses": 4,
     "fillers": 2,
-    "weakWords": ["parent"]
+    "weakWords": ["parent"],
+    "graded": null
+  },
+  "graded": {
+    "criteria": [{ "code": "GRAMMAR", "score": "5.5", "comment": "Còn lỗi số nhiều." }],
+    "pronunciation": "",
+    "feedback": {
+      "summary": "Bạn trả lời đúng ý ở Phần 1.",
+      "strengths": [],
+      "corrections": [],
+      "upgrade": null,
+      "phrases": [],
+      "ignored": []
+    }
   },
   "result": {
-    "promptVersion": 2,
+    "promptVersion": 3,
     "criteria": [
       { "code": "GRAMMAR", "score": "5.5", "comment": "Còn lỗi số nhiều." },
       { "code": "VOCABULARY", "score": "5.0", "comment": "Đủ dùng." },
@@ -33,6 +46,25 @@
       },
       "phrases": [{ "phrase": "right in the old quarter", "meaning": "ngay trong phố cổ" }],
       "ignored": ["Give me ten."]
-    }
+    },
+    "weakest": 2,
+    "answers": [
+      {
+        "turn": 2,
+        "reasons": [{ "quote": "in Hanoi with my parent", "comment": "Đúng ý nhưng sai số nhiều." }],
+        "next": ["Thêm một chi tiết về khu bạn ở, ví dụ: It's a busy street near the lake."],
+        "corrections": [
+          { "quote": "my parent", "replacement": "my parents", "explanation": "Có hai người." }
+        ],
+        "better": "I live in Hanoi with my parents, on a busy street near the lake."
+      },
+      {
+        "turn": 5,
+        "reasons": [],
+        "next": ["Chọn ngay một phương án, ví dụ: I think the first one is the best because..."],
+        "corrections": [],
+        "better": ""
+      }
+    ]
   }
 }

@@ -136,3 +136,16 @@ def test_there_are_five_speaking_rooms_unless_told_otherwise() -> None:
     assert Settings.from_env(ENV | {"SPEAKING_ROOMS": "1"}).speaking_rooms == 1
     with pytest.raises(ValidationError):
         Settings.from_env(ENV | {"SPEAKING_ROOMS": "0"})
+
+
+def test_nothing_is_read_aloud_until_there_is_a_region_and_a_voice() -> None:
+    both = {"AWS_POLLY_REGION": "ap-southeast-1", "AWS_POLLY_VOICE": "Joanna"}
+    for env in (ENV, REAL, ENV | dict.fromkeys(both, "")):
+        assert Settings.from_env(env).polly_region is None
+    settings = Settings.from_env(REAL | both)
+    assert (settings.polly_region, settings.polly_voice) == ("ap-southeast-1", "Joanna")
+    bad = [{name: value} for name, value in both.items()]
+    bad += [both | {"AWS_POLLY_REGION": "evil.com/"}, both | {"AWS_POLLY_VOICE": "<speak>"}]
+    for env in bad:
+        with pytest.raises(ValidationError):
+            Settings.from_env(REAL | env)

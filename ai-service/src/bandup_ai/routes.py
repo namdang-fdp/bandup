@@ -27,6 +27,8 @@ STT_S0 = "azure-speech-s0:stt"
 PRONUNCIATION_S0 = "azure-speech-s0:pronunciation"
 # For recordings that nobody waits for.
 AWS_STT = "aws:transcribe"
+# Reads aloud for learners. Off until the owner has chosen a region and a voice.
+POLLY = "aws:polly-neural"
 GROQ_STT = "groq:whisper-large-v3"
 
 # The two keys of Azure Speech, as the backend calls them. It alone knows what may still be spent,

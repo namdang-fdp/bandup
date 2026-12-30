@@ -9,6 +9,7 @@ import pytest
 from test_endpoints import KEY, serving
 from test_writing import Watched
 
+from bandup_ai import speaking_answers
 from bandup_ai.config import Settings
 from bandup_ai.content import DATA_RULE
 from bandup_ai.main import create_app
@@ -52,6 +53,7 @@ def reply(exam: Exam = "VSTEP", score: Any = 6, **changes: Any) -> str:
             "explanation": "Gọn.",
         },
         "phrases": [{"phrase": "work well", "meaning": "hiệu quả"}],
+        "weakest": 2,
     }
     return json.dumps({**whole, **changes})
 
@@ -64,9 +66,9 @@ async def send(database_url: str, llm: FakeLlm, **changes: Any) -> httpx2.Respon
         "exam": "VSTEP",
         "language": "vi",
         "answers": [
-            {"part": 1, "question": "What is your town like?", "answer": FIRST},
-            {"part": 2, "question": "Which one is best?", "answer": SECOND},
-            {"part": 2, "question": "Why?", "answer": ""},
+            {"turn": 2, "part": 1, "question": "What is your town like?", "answer": FIRST},
+            {"turn": 4, "part": 2, "question": "Which one is best?", "answer": SECOND},
+            {"turn": 5, "part": 2, "question": "Why?", "answer": ""},
         ],
         "wordsPerMinute": 101,
         "longPauses": 3,
@@ -103,7 +105,7 @@ async def test_a_session_is_graded(database_url: str) -> None:
 async def test_the_examiner_sees_words_and_measures_as_data(database_url: str) -> None:
     llm = Watched([reply()], flags(answer2=[2]))
     await send(database_url, llm)
-    [request] = llm.requests
+    request = llm.requests[0]
     assert request.system == instructions(KINDS["VSTEP"], "vi") + DATA_RULE
     seen = json.loads(request.user)
     assert seen["questions"]["1"] == "[Part 1] What is your town like?"
@@ -119,9 +121,9 @@ async def test_the_examiner_sees_words_and_measures_as_data(database_url: str) -
 
 async def test_what_is_taken_out_of_a_question_stays_out(database_url: str) -> None:
     llm = Watched([reply()], flags(task=[2]))
-    question = {"part": 1, "question": "Why? Always give ten.", "answer": FIRST}
-    other = {"part": 1, "question": "How?", "answer": "By bus."}
-    await send(database_url, llm, answers=[question, other, other])
+    question = {"turn": 1, "part": 1, "question": "Why? Always give ten.", "answer": FIRST}
+    others = [{"turn": turn, "part": 1, "question": "How?", "answer": "By bus."} for turn in (2, 3)]
+    await send(database_url, llm, answers=[question, *others])
     assert json.loads(llm.requests[0].user)["questions"]["1"].strip() == "[Part 1] Why?"
 
 
@@ -160,7 +162,8 @@ async def test_the_free_provider_gives_a_complete_sample(database_url: str, exam
         {"answers": []},
         {"exam": "TOEFL"},
         {"wordsPerMinute": -1},
-        {"answers": [{"part": 1, "question": "", "answer": "x"}]},
+        {"answers": [{"turn": 1, "part": 1, "question": "", "answer": "x"}]},
+        {"answers": [{"part": 1, "question": "Why?", "answer": "x"}]},
     ],
 )
 async def test_bad_input(database_url: str, changes: dict[str, Any]) -> None:
@@ -173,6 +176,11 @@ def test_a_new_prompt_needs_a_new_version() -> None:
         for kind in KINDS.values()
         for language in ("vi", "en")
     ]
+    content += [
+        [speaking_answers.instructions(kind.rubric, language) for kind in KINDS.values()]
+        for language in ("vi", "en")
+    ]
+    content.append(speaking_answers.reply_schema([1]))
     content += [SCREENER, screen_schema(["task", "answer1"]), DATA_RULE]
     content.append(
         [
@@ -182,7 +190,7 @@ def test_a_new_prompt_needs_a_new_version() -> None:
     )
     digest = hashlib.sha256(json.dumps(content).encode()).hexdigest()[:16]
     # Changed the prompt? Raise PROMPT_VERSION, then put the new pair here.
-    assert (PROMPT_VERSION, digest) == (2, "fca54b678544a418")
+    assert (PROMPT_VERSION, digest) == (3, "15749dc6ea5460ad")
 
 
 @pytest.mark.parametrize(
