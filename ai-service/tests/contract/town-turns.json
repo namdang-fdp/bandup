@@ -1,0 +1,34 @@
+{
+  "path": "/internal/v1/town-turns",
+  "input": {
+    "step": "WAVER",
+    "drink": "ICED",
+    "doubt": "STRONG",
+    "recent": [
+      { "speaker": "TOM", "text": "Hmm, is the iced coffee very strong?" },
+      { "speaker": "PLAYER", "text": "A little, but it is sweet." }
+    ],
+    "audio": null,
+    "text": "You can try bac xiu. It has more milk."
+  },
+  "spoken": {
+    "step": "WAIT",
+    "drink": "TEA",
+    "doubt": null,
+    "recent": [],
+    "audio": "AQACAAMABAA=",
+    "text": null
+  },
+  "result": {
+    "heard": "You can try bac xiu. It has more milk.",
+    "say": "More milk? Now you have my attention!",
+    "answered": true,
+    "suggested": "BAC_XIU"
+  },
+  "silence": {
+    "heard": "",
+    "say": "Sorry, I didn't catch that.",
+    "answered": false,
+    "suggested": null
+  }
+}

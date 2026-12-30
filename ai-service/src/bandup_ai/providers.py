@@ -16,6 +16,9 @@ from bandup_ai.content import Picture
 
 Effort = Literal["low", "medium", "high"]
 
+# The code of a refusal because of what the text says.
+CONTENT_FILTER = "CONTENT_FILTER"
+
 
 @dataclass(frozen=True)
 class LlmRequest:

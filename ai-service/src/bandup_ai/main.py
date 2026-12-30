@@ -39,6 +39,7 @@ from bandup_ai.room.speech import LedgerSpeech
 from bandup_ai.routes import SMOKE, costs_router, smoke_router, usage_router, users_router
 from bandup_ai.speaking import PACE, SPEECH_PIECE, speaking_router
 from bandup_ai.speaking_grading import SPEAKING_GRADING, speaking_grading_router
+from bandup_ai.town import TOM_TURN, town_router
 from bandup_ai.voices import VOICE_SAMPLE, VoiceList, voices_router
 from bandup_ai.writing import WRITING_GRADING, writing_router
 
@@ -96,6 +97,7 @@ def create_app(settings: Settings, providers: Mapping[str, LlmProvider] | None =
         SPEECH_PIECE,
         SPEAKING_GRADING,
         VOICE_SAMPLE,
+        TOM_TURN,
         *ROOM_CASES,
     )
     targets = {target for case in cases for target in case.targets()}
@@ -192,6 +194,7 @@ def create_app(settings: Settings, providers: Mapping[str, LlmProvider] | None =
     app.include_router(speaking_router())
     app.include_router(speaking_grading_router())
     app.include_router(voices_router())
+    app.include_router(town_router())
     if settings.provider == "fake":
         app.include_router(smoke_router())
 

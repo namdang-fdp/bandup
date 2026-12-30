@@ -34,6 +34,7 @@ from bandup_ai.ledger import (
 )
 from bandup_ai.media import MediaStore
 from bandup_ai.providers import (
+    CONTENT_FILTER,
     PCM_BYTES_PER_SECOND,
     Assessment,
     Effort,
@@ -244,6 +245,8 @@ class Steps:
         self._open: tuple[str, int] | None = None
         self._started = 0.0
         self.last_target = ""
+        # The last target whose filter refused the content, if any did.
+        self.filtered_by = ""
         # A provider was taken, used up or gone. Another account may do better.
         self.refused = False
 
@@ -473,6 +476,8 @@ class Steps:
         except ProviderRejected as error:
             # Azure charges for a prompt its content filter refuses, without saying how much.
             await self._close("UNKNOWN", target, error_code=error.code)
+            if error.code == CONTENT_FILTER:
+                self.filtered_by = target
             raise
         except ProviderUnavailable as error:
             await self._close("FAILED", target, FREE, error_code=error.code)
@@ -494,6 +499,8 @@ class Steps:
         except Exception as error:  # Whatever accept trips over, this output is unusable.
             code = error.code if isinstance(error, Unusable) else None
             await self._close("INVALID_OUTPUT", target, charged, error_code=code)
+            if code == CONTENT_FILTER:
+                self.filtered_by = target
             return None
         await self._close("SUCCEEDED", target, charged)
         self.last_target = target
