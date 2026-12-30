@@ -34,6 +34,7 @@ from bandup_ai.routes import SMOKE, costs_router, smoke_router, usage_router, us
 from bandup_ai.speaking import PACE, SPEECH_PIECE, speaking_router
 from bandup_ai.speaking_grading import SPEAKING_GRADING, speaking_grading_router
 from bandup_ai.voices import VOICE_SAMPLE, VoiceList, voices_router
+from bandup_ai.words import WORD_MEANINGS, words_router
 from bandup_ai.writing import WRITING_GRADING, writing_router
 
 log = logging.getLogger(__name__)
@@ -76,6 +77,7 @@ def create_app(settings: Settings, providers: Mapping[str, LlmProvider] | None =
         CLIP_PREPARATION,
         CLIP_TRANSLATION,
         TRANSCRIPT_DRAFT,
+        WORD_MEANINGS,
         SPEECH_ASSESSMENT,
         TEST_PAGE,
         TEST_OUTLINE,
@@ -176,6 +178,7 @@ def create_app(settings: Settings, providers: Mapping[str, LlmProvider] | None =
     app.include_router(writing_router())
     app.include_router(ideas_router())
     app.include_router(clips_router())
+    app.include_router(words_router())
     app.include_router(assessment_router())
     app.include_router(importing_router())
     app.include_router(generating_router())
