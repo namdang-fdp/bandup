@@ -22,6 +22,8 @@ adb shell settings put global hide_error_dialogs 1
 
 status=0
 flow() {
+  # Also takes away a dialog about it that was there before the setting above.
+  adb shell am force-stop com.google.android.apps.nexuslauncher
   maestro test --debug-output "$out/maestro" "e2e/flows/$1.yaml" || status=1
 }
 flow sign-in
