@@ -14,7 +14,9 @@ import io.swagger.v3.oas.annotations.media.Schema;
 /** Without an end the uses wait until they are taken. */
 public record GiveUsesRequest(
         @NotNull
-                @Pattern(regexp = "AI_WRITING_GRADING|AI_SPEAKING_LIVE|AI_TEST_IMPORT")
+                @Pattern(
+                        regexp =
+                                "AI_WRITING_GRADING|AI_SPEAKING_LIVE|SPEAKING_FAST_PASS|AI_TEST_IMPORT")
                 @Schema(example = "AI_WRITING_GRADING")
                 String feature,
         @NotNull @Min(1) @Max(1000) Integer uses,

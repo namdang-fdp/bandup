@@ -359,6 +359,11 @@ function Shelf({
                         <span className="sr-only">
                             {`${t('target', { target: badge.target })}: ${badge.earnedOn ? t('earned', { date: day(badge.earnedOn) }) : t('open')}`}
                         </span>
+                        {badge.speaking && (
+                            <span className="bg-accent text-brand-text rounded-full px-2 py-0.5 text-xs font-bold">
+                                {t('speaking')}
+                            </span>
+                        )}
                         {badge.earnedOn && (
                             <span
                                 aria-hidden

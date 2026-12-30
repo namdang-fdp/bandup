@@ -275,7 +275,6 @@ class SpeakingSessionTest extends SpeakingTestBase {
         "COMPLETED, false, ENDED, RELEASED 0",
         "LEFT, false, ENDED, RELEASED 0",
         "FAILED, true, FAILED, RELEASED 0",
-        "BUSY, false, FAILED, RELEASED 0",
     })
     void whatEachEndCosts(String reason, boolean spoke, String status, String use) {
         String id = id(begun());
@@ -323,7 +322,7 @@ class SpeakingSessionTest extends SpeakingTestBase {
     }
 
     @Test
-    void aFreeLearnerTriesOnePartOnce() {
+    void aFreeLearnerTriesOnePartTwice() {
         String testId = published(vstepSpeaking());
         var parts = parts(testId, "SPEAKING");
         assertThat(begin("guest", testId, "EXAM", null).error()).isEqualTo("TRIAL_ONE_PART");
@@ -342,12 +341,17 @@ class SpeakingSessionTest extends SpeakingTestBase {
         entered(exchangeable("guest", id));
         said(id, 2, "yes");
         end(id, "COMPLETED");
+        String second = id(begin("guest", testId, "EXAM", parts.subList(0, 1)).data());
+        entered(exchangeable("guest", second));
+        said(second, 2, "yes");
+        end(second, "COMPLETED");
         assertThat(begin("guest", testId, "EXAM", parts.subList(0, 1)).error())
                 .isEqualTo("QUOTA_EXCEEDED");
     }
 
     /** The ticket of somebody else than the learner. */
     private String exchangeable(String user, String session) {
+        assertThat(queue(user, session, false).status()).isEqualTo(200);
         var reply = of(user, "POST", session, "/ticket");
         assertThat(exchange(reply.data().path("ticket").asString()).status()).isEqualTo(200);
         jdbc.update(

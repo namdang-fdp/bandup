@@ -29,8 +29,10 @@ public enum Setting {
     SPEECH_HOURS(1, 1_000, false, false),
     /** What a month may cost on the paid key. Zero: it is never used. */
     SPEECH_PAID_USD(0, 10_000, false, false),
-    /** From here on only the speaking room may use the paid key. */
+    /** From here on repeated sentences may not use the paid key. */
     SPEECH_PAID_SHADOWING_USD(0, 10_000, false, false),
+    /** From here on new sessions of the free plan may not use the paid key. */
+    SPEECH_PAID_FREE_USD(0, 10_000, false, false),
     ALERT_SPEECH_PERCENT(1, 100, true, false),
     ALERT_ERRORS(1, 100_000, true, false),
     ALERT_SLOW_MS(100, 60_000, true, false),

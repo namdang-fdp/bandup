@@ -78,6 +78,7 @@ function Dock({
             {/* Room below the page, so its last button can come out from under the dock. */}
             <div aria-hidden className="h-16 shrink-0" />
             <aside
+                data-room-dock
                 aria-label={t('label')}
                 className="bg-card animate-in slide-in-from-bottom-4 fade-in fixed right-4 bottom-4 z-40 flex max-w-[calc(100vw-2rem)] items-center rounded-full border shadow-lg"
             >

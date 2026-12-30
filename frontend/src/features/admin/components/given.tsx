@@ -47,6 +47,7 @@ import { Nothing, Panel } from './panel';
 const uses = [
     'AI_WRITING_GRADING',
     'AI_SPEAKING_LIVE',
+    'SPEAKING_FAST_PASS',
     'AI_TEST_IMPORT',
 ] as const;
 

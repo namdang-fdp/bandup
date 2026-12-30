@@ -19,5 +19,7 @@ public enum NotificationType {
     /** Somebody answered the learner's comment, below an article or a test. */
     COMMENT_ANSWERED,
     ROOM_INVITATION,
-    STUDY_REMINDER
+    STUDY_REMINDER,
+    /** One more free speaking session, earned by studying. */
+    SPEAKING_EARNED
 }

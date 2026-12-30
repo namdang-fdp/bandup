@@ -15,6 +15,8 @@ import java.util.UUID;
 class BonusTest extends BillingTestBase {
     private static final String WRITING = BillingApi.WRITING_GRADING;
 
+    private static final String TRIAL = BillingApi.SPEAKING_TRIAL;
+
     @Autowired BillingApi billing;
     UUID learner;
 
@@ -136,5 +138,122 @@ class BonusTest extends BillingTestBase {
             assertThat(api.send(call[0], call[1], null, null).status()).isEqualTo(401);
             assertThat(api.send(call[0], call[1], "learner", null).status()).isIn(400, 403);
         }
+    }
+
+    // Earned
+
+    private boolean pass(String source) {
+        return billing.grant(learner, BillingApi.SPEAKING_FAST_PASS, 1, source);
+    }
+
+    @Test
+    void areEarnedOnceForEachMilestone() {
+        assertThat(pass("STREAK:2026-12-29:3")).isTrue();
+        assertThat(pass("STREAK:2026-12-29:3")).isFalse();
+        assertThat(billing.access(learner, BillingApi.SPEAKING_FAST_PASS).bonus()).isOne();
+        var other = signUp("binh");
+        assertThat(billing.grant(other, BillingApi.SPEAKING_FAST_PASS, 1, "STREAK:2026-12-29:3"))
+                .isTrue();
+    }
+
+    @Test
+    void aLearnerKeepsNoMoreThanThreeEarnedPasses() {
+        for (int day = 3; day <= 9; day += 3) assertThat(pass("STREAK:x:" + day)).isTrue();
+        assertThat(pass("STREAK:x:12")).isFalse();
+        var held = hold(BillingApi.SPEAKING_FAST_PASS);
+        assertThat(pass("STREAK:x:12")).as("one was used").isTrue();
+        billing.release(held);
+        assertThat(billing.access(learner, BillingApi.SPEAKING_FAST_PASS).bonus()).isEqualTo(4);
+    }
+
+    private boolean trial(String source) {
+        return billing.grant(learner, TRIAL, 1, source);
+    }
+
+    /** The two of the free plan. */
+    private void usedPlan() {
+        use(learner, TRIAL, 2);
+    }
+
+    private int today() {
+        return jdbc.queryForObject(
+                "SELECT coalesce(sum(used_count), 0) FROM billing.free_ai_day WHERE feature_code = ?",
+                Integer.class,
+                TRIAL);
+    }
+
+    @Test
+    void trialsAreOnlyEarnedOnTheFreePlanWithAGoogleAccount() {
+        assertThat(billing.mayEarn(learner, TRIAL, "BADGE:XP_500")).isFalse();
+        assertThat(trial("BADGE:XP_500")).isFalse();
+        claimFreeAi(learner);
+        subscribe(learner, "PRO", "now() - interval '1 day'", "now() + interval '20 days'");
+        assertThat(trial("BADGE:XP_500")).isFalse();
+        jdbc.update("DELETE FROM billing.subscription");
+        assertThat(billing.mayEarn(learner, TRIAL, "BADGE:XP_500")).isTrue();
+        assertThat(trial("BADGE:XP_500")).isTrue();
+        assertThat(billing.mayEarn(learner, TRIAL, "BADGE:XP_500")).isFalse();
+        assertThat(trial("BADGE:XP_500")).isFalse();
+        assertThat(billing.access(learner, TRIAL).bonus()).isOne();
+    }
+
+    @Test
+    void streaksEarnTwoTrialsAMonthAndBadgesDoNotCount() {
+        claimFreeAi(learner);
+        assertThat(trial("BADGE:STREAK_7")).isTrue();
+        assertThat(trial("STREAK:x:14")).isTrue();
+        assertThat(trial("STREAK:x:21")).isTrue();
+        assertThat(trial("STREAK:x:28")).isFalse();
+        assertThat(trial("BADGE:TESTS_10")).isTrue();
+        // The last second of the month before, in Vietnam.
+        jdbc.update(
+                "UPDATE billing.bonus_use SET created_at = date_trunc('month', now(), 'Asia/Ho_Chi_Minh')"
+                        + " - interval '1 second' WHERE source = 'STREAK:x:14'");
+        assertThat(trial("STREAK:x:28")).isTrue();
+        assertThat(trial("STREAK:x:35")).isFalse();
+    }
+
+    @Test
+    void anEarnedTrialCountsForTheDayAndOneOfAnAdministratorDoesNot() {
+        claimFreeAi(learner);
+        usedPlan();
+        trial("BADGE:XP_500");
+        var held = hold(TRIAL);
+        assertThat(today()).isOne();
+        billing.release(held);
+        assertThat(today()).as("as for uses of the plan").isOne();
+        jdbc.update("UPDATE billing.free_ai_day SET used_count = 30");
+
+        assertThatThrownBy(() -> hold(TRIAL)).hasMessageContaining("tomorrow");
+        assertThat(usedOfGifts()).as("nothing is lost").isZero();
+        jdbc.update(
+                "INSERT INTO billing.bonus_use (id, user_id, feature_code, granted_count, used_count, granted_by, created_at, updated_at)"
+                        + " VALUES (gen_random_uuid(), ?, ?, 1, 0, gen_random_uuid(), now(), now())",
+                learner,
+                TRIAL);
+        hold(TRIAL);
+        assertThat(usedOfGifts()).isOne();
+        assertThat(today()).isEqualTo(30);
+    }
+
+    @Test
+    void theThirtyFirstOfADayIsRefused() {
+        claimFreeAi(learner);
+        jdbc.update(
+                "INSERT INTO billing.free_ai_day (day, feature_code, used_count)"
+                        + " VALUES ((now() AT TIME ZONE 'Asia/Ho_Chi_Minh')::date, ?, 29)",
+                TRIAL);
+        hold(TRIAL);
+        assertThatThrownBy(() -> hold(TRIAL)).hasMessageContaining("tomorrow");
+        assertThat(billing.access(learner, TRIAL).used()).isOne();
+    }
+
+    @Test
+    void passesOfThePlanAreNotCountedAsEarned() {
+        subscribe(learner, "PRO_MAX", "now() - interval '1 day'", "now() + interval '20 days'");
+        assertThat(billing.access(learner, BillingApi.SPEAKING_FAST_PASS).quota()).isEqualTo(4);
+        assertThat(pass("STREAK:x:3")).isTrue();
+        hold(BillingApi.SPEAKING_FAST_PASS);
+        assertThat(usedOfGifts()).as("the plan goes first").isZero();
     }
 }

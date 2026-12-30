@@ -20,7 +20,7 @@ class PlanTest extends BillingTestBase {
         assertThat(writing.path("used").asInt()).isZero();
         assertThat(Instant.parse(writing.path("resetsAt").asString())).isAfter(Instant.now());
         var trial = feature(plan, "AI_SPEAKING_TRIAL");
-        assertThat(trial.path("quota").asInt()).isEqualTo(1);
+        assertThat(trial.path("quota").asInt()).isEqualTo(2);
         assertThat(trial.path("resetsAt").isNull()).isTrue();
         assertThat(plan.path("features").size()).isEqualTo(3);
         assertThat(feature(plan, "AI_TEST_IMPORT").path("quota").asInt()).isEqualTo(1);

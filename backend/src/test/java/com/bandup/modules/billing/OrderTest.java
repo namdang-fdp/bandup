@@ -147,9 +147,15 @@ class OrderTest extends BillingTestBase {
         assertThat(up.path("priceVnd").asLong()).isEqualTo(129_000);
         // 220 hours x 99 / 129
         assertThat(up.path("daysKept").asInt()).isEqualTo(7);
-        assertThat(up.path("lostUses").size()).as("the used up quota is no loss").isEqualTo(1);
-        assertThat(up.at("/lostUses/0/feature").asString()).isEqualTo("AI_WRITING_GRADING");
-        assertThat(up.at("/lostUses/0/left").asInt()).isEqualTo(23);
+        assertThat(
+                        up.path("lostUses")
+                                .valueStream()
+                                .map(lost ->
+                                        lost.path("feature").asString()
+                                                + " "
+                                                + lost.path("left").asInt()))
+                .as("the used up quota is no loss")
+                .containsExactlyInAnyOrder("AI_WRITING_GRADING 23", "SPEAKING_FAST_PASS 2");
         assertThat(count("payment_order")).isZero();
 
         var order = UUID.fromString(buy("PRO_MAX").data().path("id").asString());

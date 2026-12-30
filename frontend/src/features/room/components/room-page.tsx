@@ -40,6 +40,7 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { ApiError } from '@/lib/api/errors';
 import { useErrorMessage } from '@/lib/hooks/use-error-message';
+import { live, useLive } from '@/lib/live/live';
 import { cn } from '@/lib/utils';
 import type { Room, RoomPerson } from '../api/rooms';
 import { useRoomCall } from '../hooks/use-call';
@@ -48,7 +49,7 @@ import { useLeaveRoom } from '../hooks/use-leave-room';
 import { usePeople, useRoom, useRoomList } from '../hooks/use-rooms';
 import { useRoomTimer } from '../hooks/use-timer';
 import { useCall } from '../stores/call';
-import { useLive, useRoomSession } from '../stores/room-session';
+import { useRoomSession } from '../stores/room-session';
 import { CallDoor } from './call-door';
 import { CallControls, CallNotice, CallStage, StageNotice } from './call-stage';
 import { ChatPanel } from './chat-panel';
@@ -341,7 +342,6 @@ function Faces({ people }: { people: RoomPerson[] }) {
 function ConnectionNotice() {
     const t = useTranslations('room.page');
     const state = useLive((live) => live.state);
-    const reconnect = useLive((live) => live.reconnect);
     if (state !== 'waiting' && state !== 'replaced') return null;
     return (
         <StageNotice icon={<WifiOff aria-hidden />}>
@@ -353,7 +353,7 @@ function ConnectionNotice() {
                     look="solid"
                     size="sm"
                     className="-my-1"
-                    onClick={reconnect}
+                    onClick={live.reconnect}
                 >
                     {t('useHere')}
                 </SceneButton>

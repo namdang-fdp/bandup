@@ -39,6 +39,8 @@ import { isOpen, useRefreshSession, useSession } from '../hooks/use-sessions';
 import type { Card as CardState } from '../room/protocol';
 import { canDraw } from '../stage/support';
 import type { StageHandle } from '../stage/stage';
+import { usePlace } from '../queue/use-place';
+import { WaitingRoom } from '../queue/waiting-room';
 import { usePreferences } from '../utils/preferences';
 import { folderOf } from '../utils/rooms';
 import { topicOf } from '../utils/topic';
@@ -78,8 +80,10 @@ export function Room({
         >
             {(data) =>
                 over && !entered ? null : (
-                    <OpenRoom
+                    <Place
+                        key={id}
                         session={data}
+                        exam={next}
                         next={result}
                         exit={next ?? '/speaking'}
                         onEnter={() => setEntered(true)}
@@ -90,22 +94,43 @@ export function Room({
     );
 }
 
+/** The queue comes first, unless there is a place. */
+function Place({
+    exam,
+    ...room
+}: Omit<Parameters<typeof OpenRoom>[0], 'onTurnedAway'> & { exam?: string }) {
+    const place = usePlace(room.session);
+    return place.inside ? (
+        <OpenRoom {...room} onTurnedAway={place.turnAway} />
+    ) : (
+        <WaitingRoom
+            session={room.session}
+            place={place}
+            exit={room.exit}
+            exam={exam}
+        />
+    );
+}
+
 function OpenRoom({
     session,
     next,
     exit,
     onEnter,
+    onTurnedAway,
 }: {
     session: Session;
     next: string;
     /** For who leaves without a result: too early, or without a connection. */
     exit: string;
     onEnter: () => void;
+    /** There was no place after all. True when the room itself said so. */
+    onTurnedAway: (busy: boolean) => void;
 }) {
     const t = useTranslations('speaking.room');
     const text = useExamText();
     const router = useRouter();
-    const room = useRoom(session.id);
+    const room = useRoom(session.id, onTurnedAway);
     const { state, started } = room;
     const { captions, close } = usePreferences();
     const folder = folderOf(session.room);

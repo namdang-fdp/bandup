@@ -1,6 +1,5 @@
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
-import type { LiveState } from '../live/live-socket';
 
 type RoomSession = {
     /** The room this tab is in, also while the learner is on another page. */
@@ -30,22 +29,5 @@ export const useRoomSession = create<RoomSession>()(
     ),
 );
 
-type Live = {
-    state: LiveState;
-    /** Milliseconds the server's clock is ahead of this one. */
-    offset: number;
-    /** When each person was last seen typing. */
-    typing: Record<string, number>;
-    send: (frame: Record<string, unknown>) => void;
-    /** Takes the connection back from the page that got it. */
-    reconnect: () => void;
-};
-
-/** What the connection knows. Only `room-live.tsx` writes it. */
-export const useLive = create<Live>()(() => ({
-    state: 'connecting',
-    offset: 0,
-    typing: {},
-    send: () => {},
-    reconnect: () => {},
-}));
+/** When each person in the room was last seen typing. Only `room-live.tsx` writes it. */
+export const useTyping = create<Record<string, number>>()(() => ({}));

@@ -9,6 +9,7 @@ import {
     CheckCheck,
     CircleCheck,
     MessageCircle,
+    Mic,
     Reply,
     Undo2,
 } from 'lucide-react';
@@ -56,6 +57,7 @@ const kinds = {
     COMMENT_ANSWERED: { icon: Reply, tone: 'bg-info-soft text-info' },
     ROOM_INVITATION: { icon: Armchair, tone: 'bg-accent text-brand-text' },
     STUDY_REMINDER: { icon: AlarmClock, tone: 'bg-info-soft text-info' },
+    SPEAKING_EARNED: { icon: Mic, tone: 'bg-success-soft text-success' },
 };
 
 /** Where it happened. */
@@ -79,6 +81,8 @@ function placeOf({
         case 'POST_COMMENTED':
         case 'COMMENT_ANSWERED':
             return `${testId ? `/practice/${testId}` : `/blog/${postSlug}`}#comments`;
+        case 'SPEAKING_EARNED':
+            return '/speaking';
         case 'ROOM_INVITATION':
             return '/rooms';
         case 'STUDY_REMINDER':
@@ -301,7 +305,8 @@ function Row({
                     >
                         {t(`type.${type}`, {
                             title: notification.title ?? '',
-                            count: notification.itemCount ?? notification.amount,
+                            count:
+                                notification.itemCount ?? notification.amount,
                             plan: notification.planName ?? '',
                             room: notification.roomName ?? '',
                             person: notification.personName ?? '',

@@ -362,7 +362,8 @@
         "ERASURE_PENDING": "Tài khoản này đang chờ xoá. Huỷ lệnh xoá trước đã nhé.",
         "ERASURE_STARTED": "Đã bắt đầu xoá nên không huỷ được nữa.",
         "ERASURE_NOT_FAILED": "Lệnh xoá này không bị lỗi nên không cần chạy lại.",
-        "MARKS_CHANGED": "Đánh dấu của bài này vừa đổi ở nơi khác."
+        "MARKS_CHANGED": "Đánh dấu của bài này vừa đổi ở nơi khác.",
+        "NOT_YOUR_TURN": "Chưa tới lượt bạn vào phòng nói."
     },
     "status": {
         "notFoundTitle": "Ối, trang này lạc mất rồi",
@@ -2573,10 +2574,17 @@
             "runningTitle": "Bạn đang có một buổi nói chưa xong",
             "runningBack": "Quay lại buổi đó",
             "claimTitle": "Nhận một phần Nói thử miễn phí",
-            "claimText": "Tài khoản liên kết Google được thử một phần Nói 4 phút, có chấm điểm.",
+            "claimText": "Tài khoản liên kết Google được thử hai phần Nói, mỗi phần 4 phút, có chấm điểm.",
             "usedTitle": "Bạn đã dùng hết lượt Nói",
             "usedText": "Lượt mới có từ {date}.",
             "lockedText": "Gói hiện tại không có buổi Nói.",
+            "left": "Còn {count} lượt",
+            "soldOut": "Hôm nay đã hết lượt nói miễn phí, mai mở lại lúc 0 giờ. Bạn chưa bị trừ lượt.",
+            "goal": {
+                "STREAK": "thêm 1 lượt khi học đủ {target, number} ngày liên tục · đã {progress, number}/{target, number}",
+                "TESTS": "thêm 1 lượt khi làm đủ {target, number} đề · đã {progress, number}/{target, number}",
+                "XP": "thêm 1 lượt khi đủ {target, number} XP · đã {progress, number}/{target, number}"
+            },
             "plan": "Xem gói của tôi",
             "entering": "Đang mở phòng",
             "privacy": "Buổi nói được ghi âm và gửi tới Microsoft Azure để nhận giọng và chấm điểm. BandUp giữ bản ghi 30 ngày, bạn xoá lúc nào cũng được. <link>Xem chính sách riêng tư</link>",
@@ -2762,6 +2770,41 @@
                     "text": "Rời phòng"
                 }
             }
+        },
+        "queue": {
+            "label": "Hàng đợi phòng nói",
+            "asking": "Đang tìm chỗ",
+            "retry": "Thử lại",
+            "place": "Bạn thứ {place}",
+            "wait": "khoảng {minutes} phút",
+            "placeAndWait": "Bạn thứ {place} trong hàng, chờ khoảng {minutes} phút",
+            "bar": "Phòng nói · thứ {place} · ~{minutes} phút",
+            "ahead": "{plan} · cộng {minutes} phút",
+            "aheadWithPass": "{plan} và vé nhanh · cộng {minutes} phút",
+            "plansFirst": "Gói Pro được vào sớm hơn",
+            "usePass": "Dùng vé nhanh · còn {count}",
+            "alert": "Báo cho tôi",
+            "alertsOn": "Tới lượt sẽ báo cho bạn",
+            "alertsRefused": "Trình duyệt đang chặn thông báo. Bạn vẫn nghe chuông khi tới lượt.",
+            "goOn": "Bạn cứ học ở trang khác, chỗ của bạn vẫn giữ. Đừng đóng BandUp.",
+            "missed": "Bạn vừa lỡ một lượt gọi. Lỡ lần nữa là ra khỏi hàng.",
+            "calledTitle": "Tới lượt bạn",
+            "calledAlert": "Vào phòng nói trong 60 giây nhé.",
+            "enter": "Vào phòng",
+            "firstCall": "Hết giờ thì người kế tiếp vào trước bạn.",
+            "lastCall": "Đây là lần gọi cuối. Hết giờ là ra khỏi hàng.",
+            "leave": "Rời hàng",
+            "outTitle": "Bạn đã ra khỏi hàng",
+            "out": {
+                "MISSED": "Bạn lỡ hai lượt gọi. Lượt nói vẫn còn nguyên.",
+                "ABSENT": "Bạn mất kết nối quá 3 phút. Lượt nói vẫn còn nguyên.",
+                "BUSY": "Phòng nói kín chỗ ngoài dự tính. Lượt nói vẫn còn nguyên.",
+                "CLOSED": "Phòng nói vừa đóng. Lượt nói vẫn còn nguyên.",
+                "LOST": "Chỗ trong hàng không còn. Lượt nói vẫn còn nguyên."
+            },
+            "again": "Xếp hàng lại",
+            "back": "Quay lại",
+            "close": "Đóng"
         },
         "history": {
             "title": "Các buổi trước",
@@ -3758,6 +3801,7 @@
             "target": "{target, number}",
             "earned": "đạt ngày {date}",
             "open": "chưa đạt",
+            "speaking": "+1 lượt nói",
             "all": "Bạn đã đạt mọi huy hiệu ở đây.",
             "kind": {
                 "STREAK": "Chuỗi ngày học",
@@ -4185,6 +4229,7 @@
             "COMMENT_ANSWERED": "{count, plural, other {# câu trả lời mới}} cho bình luận của bạn dưới “{title}”",
             "ROOM_INVITATION": "{person} mời bạn vào phòng {room}",
             "STUDY_REMINDER": "{title} ở phòng {room} bắt đầu lúc {when}",
+            "SPEAKING_EARNED": "Bạn được thêm 1 lượt nói miễn phí nhờ học đều",
             "PACKAGE_PUBLISHED": "{count} mục của lô “{title}” đã được xuất bản",
             "PACKAGE_RETURNED": "{count} mục của lô “{title}” được trả về để sửa",
             "PACKAGE_RETRACTED": "{count} mục của lô “{title}” đã bị gỡ"
@@ -4263,6 +4308,11 @@
                 "name": "Nhập đề bằng AI",
                 "count": "{count} lượt nhập đề bằng AI",
                 "claim": "{count} lượt nhập đề bằng AI mỗi tháng"
+            },
+            "SPEAKING_FAST_PASS": {
+                "name": "Vé nhanh phòng nói",
+                "count": "{count} vé nhanh vào phòng nói",
+                "claim": "{count} vé nhanh mỗi tháng"
             }
         },
         "claim": {
@@ -5741,6 +5791,7 @@
             "rate": "Tỷ giá",
             "speechLimits": "Azure Speech",
             "speechLimitsHint": "Người học dùng key miễn phí trước, key đó bận hoặc hết giờ thì sang key trả tiền. Điền 0 USD để tắt key trả tiền.",
+            "speechSpent": "Tháng này key trả tiền đã dùng {usd} USD.",
             "rateHint": "Dùng để đổi tiền AI ra đồng ở trang Thu chi.",
             "people": "{count, plural, =0 {Chọn người} other {# người}}",
             "peopleHint": "Người trong danh sách dùng được khi mức là \"Chọn người\". Quản trị viên luôn dùng được.",
@@ -5831,6 +5882,7 @@
                 "SPEECH_HOURS": "Key miễn phí: dùng tối đa mỗi tháng",
                 "SPEECH_PAID_USD": "Key trả tiền: dừng khi tháng tới",
                 "SPEECH_PAID_SHADOWING_USD": "Key trả tiền: thôi chấm nói theo khi tới",
+                "SPEECH_PAID_FREE_USD": "Key trả tiền: người Free thôi dùng khi tới",
                 "ALERT_SPEECH_PERCENT": "Giờ Azure Speech miễn phí dùng hết",
                 "ALERT_ERRORS": "Lỗi trong 5 phút",
                 "ALERT_SLOW_MS": "Route chậm hơn",
@@ -5852,6 +5904,7 @@
                 "SPEECH_HOURS": "giờ",
                 "SPEECH_PAID_USD": "USD",
                 "SPEECH_PAID_SHADOWING_USD": "USD",
+                "SPEECH_PAID_FREE_USD": "USD",
                 "ALERT_SPEECH_PERCENT": "%",
                 "ALERT_ERRORS": "lỗi",
                 "ALERT_SLOW_MS": "ms",

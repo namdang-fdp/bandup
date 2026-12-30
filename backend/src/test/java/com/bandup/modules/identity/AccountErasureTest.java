@@ -132,6 +132,8 @@ class AccountErasureTest {
     @DynamicPropertySource
     static void database(DynamicPropertyRegistry registry) throws Exception {
         PostgresTestBase.registerFresh(registry, "account_erasure");
+        // It would take out whoever waits, as there is no speaking room here.
+        registry.add("bandup.speaking.queue.tick", () -> "P1D");
     }
 
     @BeforeEach

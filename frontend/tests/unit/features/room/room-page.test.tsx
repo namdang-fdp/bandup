@@ -4,7 +4,7 @@ import { beforeEach, expect, it, vi } from 'vitest';
 import { RoomDock } from '@/features/room/components/room-dock';
 import { RoomLive } from '@/features/room/components/room-live';
 import { RoomPage } from '@/features/room/components/room-page';
-import { useLive, useRoomSession } from '@/features/room/stores/room-session';
+import { useRoomSession } from '@/features/room/stores/room-session';
 import { ApiError } from '@/lib/api/errors';
 import { router } from '../../navigation';
 import { button, click, settle, setup, text, write } from '../../render';
@@ -67,7 +67,7 @@ vi.mock(
     '@/features/room/api/reports',
     async () => (await import('./fakes')).reports,
 );
-vi.mock('@/features/room/live/live-socket', () => ({
+vi.mock('@/lib/live/live-socket', () => ({
     LiveSocket: class {
         constructor(options: never) {
             line.options = options;
@@ -131,7 +131,6 @@ beforeEach(() => {
     Object.assign(line, { sent: [], joined: [], stopped: 0 });
     useRoomSession.setState({ roomId: null, alone: false });
     features.reminded = false;
-    useLive.setState({ typing: {}, offset: 0 });
 });
 
 it('joins the live topic of the room and says what the learner does', async () => {

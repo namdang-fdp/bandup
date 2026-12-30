@@ -1,6 +1,6 @@
 'use client';
 
-import { useTranslations } from 'next-intl';
+import { useFormatter, useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { ListState } from '@/components/list-state';
 import { Segments } from '@/components/segments';
@@ -10,7 +10,12 @@ import { gooeyToast } from '@/components/ui/goey-toaster';
 import { Workspace } from '@/components/workspace';
 import { useErrorMessage } from '@/lib/hooks/use-error-message';
 import type { FeatureCode, FeatureLevel, FeatureRow } from '../api/admin';
-import { said, useFeatures, useSetLevel } from '../hooks/use-admin-data';
+import {
+    said,
+    useFeatures,
+    useFreeTier,
+    useSetLevel,
+} from '../hooks/use-admin-data';
 import { FeaturePeople } from './feature-people';
 import { Limits } from './limits';
 import { Bento, Panel } from './panel';
@@ -92,8 +97,10 @@ export function FeaturesPage() {
                                     'SPEECH_HOURS',
                                     'SPEECH_PAID_USD',
                                     'SPEECH_PAID_SHADOWING_USD',
+                                    'SPEECH_PAID_FREE_USD',
                                 ]}
                             />
+                            <PaidSpeech />
                         </Panel>
                         <Panel title={t('rate')} hint={t('rateHint')} span={3}>
                             <Limits codes={['USD_VND']} />
@@ -110,6 +117,21 @@ export function FeaturesPage() {
                 </DialogContent>
             </Dialog>
         </Workspace>
+    );
+}
+
+/** What the paid key has cost, beside the numbers where it stops. */
+function PaidSpeech() {
+    const t = useTranslations('admin.features');
+    const format = useFormatter();
+    const spent = useFreeTier().data?.speechPaidUsd;
+    if (spent === undefined || spent === null) return null;
+    return (
+        <p className="text-muted-foreground mt-4 font-semibold">
+            {t('speechSpent', {
+                usd: format.number(spent, { maximumFractionDigits: 2 }),
+            })}
+        </p>
     );
 }
 
