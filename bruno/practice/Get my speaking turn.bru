@@ -1,0 +1,15 @@
+meta {
+  name: Get my speaking turn
+  type: http
+  seq: 716
+}
+
+get {
+  url: http://localhost:3000/api/v1/speaking/queue
+  body: none
+  auth: none
+}
+
+docs {
+  Needs a session. No data when you do not wait for a place in the speaking room.
+}

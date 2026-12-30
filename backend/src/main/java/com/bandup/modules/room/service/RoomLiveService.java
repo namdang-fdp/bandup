@@ -32,7 +32,11 @@ public interface RoomLiveService {
 
     Set<UUID> present(UUID roomId);
 
+    /** By study room. */
     Map<UUID, Set<UUID>> present();
+
+    /** By alley. */
+    Map<UUID, Set<UUID>> strolling();
 
     /** Null when unknown or hidden. */
     RoomActivity activity(UUID userId);

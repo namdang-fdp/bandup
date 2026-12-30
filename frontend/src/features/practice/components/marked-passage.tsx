@@ -132,8 +132,7 @@ export function MarkedPassage({
                 id: evidence,
                 start,
                 end,
-                className:
-                    'border-success bg-success-soft border-y-2 outline-none',
+                className: 'bg-success-soft rounded-[3px] outline-none',
                 target: true,
             })),
         ],

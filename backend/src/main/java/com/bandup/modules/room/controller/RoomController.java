@@ -61,10 +61,11 @@ public class RoomController {
     @PreAuthorize("isAuthenticated()")
     @Operation(
             summary = "Read what is switched on",
-            description = "Always answers, so the web knows whether to show rooms and calls.")
+            description =
+                    "Always answers, so the web knows whether to show rooms, calls and others in the alley.")
     @io.swagger.v3.oas.annotations.responses.ApiResponse(
             responseCode = "200",
-            description = "Both switches, and whether to listen for reminders")
+            description = "The switches, and whether to listen for reminders")
     public ApiResponse<RoomFeaturesResponse> features(
             @Parameter(hidden = true) @AuthenticationPrincipal Principal actor) {
         return ApiResponse.ok(rooms.features(actor.id()));
@@ -237,9 +238,12 @@ public class RoomController {
     }
 
     @DeleteMapping("/connections")
+    @PreAuthorize("isAuthenticated()")
     @Operation(
             summary = "Close the sockets of this session",
-            description = "Called right before signing out, which the auth service handles alone.")
+            description =
+                    "Called right before signing out, which the auth service handles alone. Works"
+                            + " while rooms are off, because sockets serve more than rooms.")
     @io.swagger.v3.oas.annotations.responses.ApiResponse(
             responseCode = "200",
             description = "Closed")

@@ -12,7 +12,10 @@ import lombok.NoArgsConstructor;
 import java.time.Instant;
 import java.util.UUID;
 
-/** A learner an administrator keeps out of calls. */
+/**
+ * A learner an administrator keeps out of calls. Set by the reports of others, it only takes away
+ * the microphone and the chat of the alley.
+ */
 @Entity
 @Table(schema = "room", name = "call_lock")
 @Getter
@@ -20,6 +23,13 @@ import java.util.UUID;
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class CallLock {
     @Id private UUID userId;
+
+    /** Null when reports did it. */
     private UUID lockedBy;
+
     private Instant createdAt;
+
+    public boolean isAutomatic() {
+        return lockedBy == null;
+    }
 }

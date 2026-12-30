@@ -4,6 +4,7 @@ INSERT INTO room.room (id, code, name, privacy, host_id, max_members, status, cr
 INSERT INTO room.room_member (id, room_id, user_id, role, joined_at, last_seen_at, left_at) VALUES
   ('{id:host}', '{id:room}', '{me}', 'HOST', now(), now(), NULL),
   ('{id:old-host}', '{id:closed-room}', '{me}', 'HOST', now(), now(), now());
+INSERT INTO room.alley_choice (user_id, name_only) VALUES ('{me}', true);
 INSERT INTO room.room_message (id, room_id, user_id, content, created_at, client_id) VALUES
   ('{id:message}', '{id:room}', '{me}', 'Hello from {key}', now(), '{id:message}'),
   ('{id:old-message}', '{id:closed-room}', '{me}', 'Bye from {key}', now(), '{id:old-message}');

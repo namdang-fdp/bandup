@@ -45,7 +45,7 @@ Nghe `SpeakingFinishedEvent(sessionId, userId, attemptSectionId, graded)`:
 
 - Event phát **mỗi lần chấm**: người học bấm "Chấm lại" thì có thêm một event. Hãy xử lý sao cho nhận hai lần vẫn đúng.
 - Điểm trên thang của đề: VSTEP 10, IELTS 9. Luôn là điểm ước tính.
-- Buổi không ai kết thúc sẽ tự đóng: chưa vào sau 30 phút, đang nói sau 25 phút.
+- Buổi không ai kết thúc sẽ tự đóng: chưa vào sau 30 phút mà không đứng trong hàng đợi, đang nói sau 25 phút.
 
 Các lý do kết thúc: `COMPLETED`, `TIME_UP`, `LEFT`, `DISCONNECTED`, `REVOKED` (đăng xuất hoặc mất gói), `EXPIRED`, `BUSY`, `FAILED`. Hai cái cuối là lỗi phía BandUp, nên trả lượt.
 
@@ -64,7 +64,9 @@ import { Room } from '@/features/speaking/components/room';
 
 ## Giới hạn phải biết
 
-- **Tối đa 5 người nói cùng lúc** (`ROOMS` trong `ai-service/src/bandup_ai/room/lobby.py`). Người đầu dùng key miễn phí của Azure Speech, những người sau dùng key trả tiền. Người thứ sáu nhận `BUSY` và không mất lượt.
+- **Tối đa 5 người nói cùng lúc** (`SPEAKING_ROOMS`, đặt giống nhau cho backend và ai-service). Người đầu dùng key miễn phí của Azure Speech, những người sau dùng key trả tiền. Người thứ sáu đứng trong [hàng đợi](../superpowers/specs/2026-12-29-speaking-queue-design.md), không bị từ chối.
+- **Hàng đợi nằm trong phòng nói.** Bên gọi `open` không phải làm gì thêm: `Room` tự xin chỗ, hiện màn chờ rồi vào khi được gọi. Buổi đang chờ vẫn là `CREATED` và không bị đóng sau 30 phút. Người học rời hàng, lỡ hai lượt gọi hoặc mất kết nối quá 3 phút thì buổi đóng với `EXPIRED` và bên gọi trả lượt như thường.
+- **`BUSY` chỉ còn khi hai bên lệch nhau.** Backend đưa buổi về `CREATED` ở đầu hàng, lần thứ ba mới đóng buổi.
 - **Hết phần Azure của tháng** thì `open` báo như khi phòng nói đang tắt. Buổi đang nói vẫn đi tiếp.
 - Một buổi dài tối đa 15 phút (`MAX_SECONDS`), đủ cho cả VSTEP (12 phút) và IELTS (14 phút).
 - `AI_SERVICE_URL` trống thì `open` báo `SPEAKING_UNAVAILABLE`.
@@ -75,6 +77,6 @@ Phòng nói dùng tới `practice/V10`. Thi thử dùng **V11**.
 
 ## Test
 
-- Backend: kế thừa `SpeakingTestBase`, có sẵn các hàm đóng vai ai-service (`exchange`, `said`, `end`).
+- Backend: kế thừa `SpeakingTestBase`, có sẵn hàm `ticket` tự xin chỗ rồi lấy vé, và các hàm đóng vai ai-service (`exchange`, `said`, `end`).
 - Chạy thật với AI giả: `docker compose up`, đặt `AI_PROVIDER=fake`. Giọng đọc là file mẫu, máy nghe trả về câu mẫu theo độ dài âm thanh.
 - Chrome có micro giả: `--use-fake-device-for-media-stream --use-file-for-fake-audio-capture=<file.wav>`.

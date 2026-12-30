@@ -102,6 +102,17 @@ class ControlTest {
     }
 
     @Test
+    void theAlleyWaitsForAnAdministrator() {
+        jdbc.update("DELETE FROM control.feature WHERE code = 'ALLEY'");
+        context.getBean(FeatureServiceImpl.class).seed();
+        assertThat(control.open(ControlApi.ALLEY, learner)).isFalse();
+        level("ALLEY", "EVERYONE");
+        assertThat(control.open(ControlApi.ALLEY, learner)).isTrue();
+        level("ROOMS", "OFF");
+        assertThat(control.open(ControlApi.ALLEY, learner)).isFalse();
+    }
+
+    @Test
     void threeLevelsAndNobodyIsChosenByRole() {
         var administrator = me("admin");
         for (var user : new UUID[] {learner, administrator, null})
@@ -138,7 +149,7 @@ class ControlTest {
     void aParentClosesWhatIsBelowIt() {
         level("AI", "OFF");
         assertThat(control.openTo(learner))
-                .containsExactlyInAnyOrder("ROOMS", "CALLS", "MOCK_EXAM", "SIGN_UP");
+                .containsExactlyInAnyOrder("ROOMS", "CALLS", "ALLEY", "MOCK_EXAM", "SIGN_UP");
         assertThat(control.running(ControlApi.SHADOWING)).isFalse();
         level("AI", "EVERYONE");
         level("ROOMS", "CHOSEN");

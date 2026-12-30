@@ -17,9 +17,6 @@ from bandup_ai.routes import Account
 
 log = logging.getLogger(__name__)
 
-# About 15 MB of memory each. The free tier of Azure Speech listens to one person at a time, so at
-# most one of them uses it.
-ROOMS = 5
 CLOSING_SECONDS = 20
 
 
@@ -38,12 +35,14 @@ class Lobby:
         backend: Backend,
         speech: Callable[[Plan, Account], RoomSpeech],
         media: MediaStore,
-        rooms: int = ROOMS,
+        rooms: int,
         pace: Pace | None = None,
     ) -> None:
         self._backend = backend
         self._speech = speech
         self._media = media
+        # The free tier of Azure Speech listens to one person at a time, so at most one of them
+        # uses it.
         self._capacity = rooms
         self._pace = pace
         self._rooms: dict[UUID, Room] = {}

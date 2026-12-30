@@ -11,11 +11,18 @@ import { answer, session } from './fixtures';
 vi.mock('next/navigation', () => import('../../navigation'));
 vi.mock('@/features/speaking/api/speaking');
 
+const pulse = vi.hoisted(() => ({ open: undefined as string[] | undefined }));
+vi.mock('@/lib/control/use-pulse', async (original) => ({
+    ...(await original<object>()),
+    useFeatures: () => pulse.open,
+}));
+
 const t = messages.speaking.result;
 const screen = setup();
 const get = vi.mocked(api.getSession);
 beforeEach(() => {
     vi.resetAllMocks();
+    pulse.open = undefined;
     HTMLMediaElement.prototype.play = async () => {};
     HTMLMediaElement.prototype.pause = () => {};
 });
@@ -238,4 +245,19 @@ it('keeps the grade when the test is gone', async () => {
     expect(text()).toContain('6.5/10');
     expect(text()).toContain(messages.speaking.history.testRemoved);
     expect(button(t.again)).toBeUndefined();
+});
+
+it('leads back to the alley when it is open', async () => {
+    pulse.open = ['ALLEY'];
+    await open();
+    expect(button(t.alley)?.getAttribute('href')).toBe('/alley');
+});
+
+it('stays where the session is until that is over, or while the alley is closed', async () => {
+    pulse.open = ['ALLEY'];
+    await open({ status: 'LIVE', endReason: null, grading: null });
+    expect(button(t.alley)).toBeUndefined();
+    pulse.open = ['ROOMS'];
+    await screen.render(<Result id="s-2" />);
+    expect(button(t.alley)).toBeUndefined();
 });

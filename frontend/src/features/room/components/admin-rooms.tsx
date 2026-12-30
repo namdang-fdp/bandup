@@ -24,13 +24,14 @@ import {
     useCallLocks,
     useModeration,
 } from '../hooks/use-admin-rooms';
+import { AdminAlleys } from './admin-alleys';
 import { Confirmed } from './admin-confirm';
 import { Nothing } from './admin-nothing';
 import { AdminReports } from './admin-reports';
 import { AdminTotals } from './admin-totals';
 
-type View = 'reports' | 'handled' | 'rooms' | 'locks';
-const views: View[] = ['reports', 'handled', 'rooms', 'locks'];
+type View = 'reports' | 'handled' | 'rooms' | 'alleys' | 'locks';
+const views: View[] = ['reports', 'handled', 'rooms', 'alleys', 'locks'];
 const pageSize = 20;
 
 /** Reports, rooms and calls. Nobody reads a chat here, only messages somebody reported. */
@@ -55,6 +56,8 @@ export function AdminRooms() {
             />
             {view === 'rooms' ? (
                 <Rooms filters={filters} />
+            ) : view === 'alleys' ? (
+                <AdminAlleys />
             ) : view === 'locks' ? (
                 <Locks />
             ) : (
@@ -238,16 +241,21 @@ function Locks() {
                                                     {name}
                                                 </p>
                                                 <p className="text-muted-foreground text-sm">
-                                                    {t('lockedBy', {
-                                                        name:
-                                                            lock.lockedByName ??
-                                                            t('nobody'),
-                                                        date: new Date(
-                                                            lock.createdAt,
-                                                        ).toLocaleDateString(
-                                                            locale,
-                                                        ),
-                                                    })}
+                                                    {t(
+                                                        lock.automatic
+                                                            ? 'lockedByReports'
+                                                            : 'lockedBy',
+                                                        {
+                                                            name:
+                                                                lock.lockedByName ??
+                                                                t('nobody'),
+                                                            date: new Date(
+                                                                lock.createdAt,
+                                                            ).toLocaleDateString(
+                                                                locale,
+                                                            ),
+                                                        },
+                                                    )}
                                                 </p>
                                             </div>
                                             <Button

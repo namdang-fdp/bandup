@@ -162,6 +162,15 @@ public interface NotificationRepository extends JpaRepository<Notification, UUID
             Instant startsAt,
             Instant occurredAt);
 
+    @Modifying
+    @Query(
+            """
+            INSERT INTO Notification (id, userId, type, occurredAt)
+            VALUES (:id, :userId, SPEAKING_EARNED, :occurredAt)
+            ON CONFLICT DO NOTHING
+            """)
+    int insertAboutSpeaking(UUID id, UUID userId, Instant occurredAt);
+
     Page<Notification> findByUserIdOrderByOccurredAtDescIdDesc(UUID userId, Pageable page);
 
     long countByUserIdAndReadAtIsNull(UUID userId);

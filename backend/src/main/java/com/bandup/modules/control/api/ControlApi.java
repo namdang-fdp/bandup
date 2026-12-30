@@ -15,6 +15,7 @@ import java.util.UUID;
 public interface ControlApi {
     String ROOMS = "ROOMS";
     String CALLS = "CALLS";
+    String ALLEY = "ALLEY";
     String SPEAKING_ROOM = "SPEAKING_ROOM";
     String WRITING_GRADING = "WRITING_GRADING";
     String IDEA_FEEDBACK = "IDEA_FEEDBACK";
@@ -44,6 +45,7 @@ public interface ControlApi {
     String SPEECH_HOURS = "SPEECH_HOURS";
     String SPEECH_PAID_USD = "SPEECH_PAID_USD";
     String SPEECH_PAID_SHADOWING_USD = "SPEECH_PAID_SHADOWING_USD";
+    String SPEECH_PAID_FREE_USD = "SPEECH_PAID_FREE_USD";
     String ALERT_SPEECH_PERCENT = "ALERT_SPEECH_PERCENT";
     String ALERT_ERRORS = "ALERT_ERRORS";
     String ALERT_SLOW_MS = "ALERT_SLOW_MS";

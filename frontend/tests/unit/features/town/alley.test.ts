@@ -10,7 +10,12 @@ import {
     Vector3,
 } from 'three';
 import { describe, expect, it, vi } from 'vitest';
-import { buildBody, MAGGIE } from '@/features/town/engine/body';
+import {
+    buildBody,
+    COMPANY,
+    MAGGIE,
+    type Look,
+} from '@/features/town/engine/body';
 import { buildCat } from '@/features/town/engine/cat';
 import { createPlayer, stepPlayer } from '@/features/town/engine/player';
 import {
@@ -363,6 +368,25 @@ it('stays light enough with everyone in it', () => {
     expect(trianglesOf(alleyMap) + people + cat).toBeLessThan(150_000);
 });
 
+it('stays light enough with eleven others in it', () => {
+    const size = (parts: object) =>
+        (Object.values(parts) as BufferGeometry[]).reduce(
+            (sum, { attributes }) =>
+                sum + (attributes.position?.count ?? 0) / 3,
+            0,
+        );
+    const whole = (look: Look) => {
+        const body = buildBody(look);
+        return size(body) + size({ a: body.leg, b: body.arm });
+    };
+    const heaviest = Math.max(...COMPANY.map(whole));
+    // Twenty in the shadow under them
+    expect(heaviest + 20).toBeLessThanOrEqual(1_800);
+    const neighbours = whole(MAGGIE) + size(buildCat());
+    const all = trianglesOf(alleyMap) + neighbours + 11 * (heaviest + 20);
+    expect(all).toBeLessThan(172_000);
+});
+
 it('keeps the flowers over the yard out of your picture, on every seat there', () => {
     const [{ inked }] = toZones(
         alleyMap.filter(({ piece }) => piece === 'trellis'),
@@ -507,5 +531,33 @@ describe('the cat', () => {
     it('greets you in the morning, and is out of sight elsewhere', () => {
         const { x, z, yaw } = alley.spawn;
         expect(seen([x, z], yaw)).toEqual(['morning']);
+    });
+});
+
+/** The places the server gives who comes without the scene: AlleyWalkPolicy.WELL. */
+describe('the well', () => {
+    const seats: Spot[] = [
+        [-10.35, -51.1],
+        [-9.65, -51.1],
+    ];
+    const around = Array.from({ length: 10 }, (_, index): Spot => {
+        const turn = (2 * Math.PI * index) / 10;
+        return [-14.3 + 1.9 * Math.cos(turn), -46.2 + 1.9 * Math.sin(turn)];
+    });
+
+    it('has a bench where the server seats people', () => {
+        for (const [x, z] of seats)
+            expect(
+                alley.uses.some(
+                    (use) =>
+                        use.kind === 'seat' &&
+                        Math.hypot(use.x - x, use.z - z) < 0.01,
+                ),
+            ).toBe(true);
+    });
+
+    it('leaves room around it for the others', () => {
+        for (const [x, z] of around)
+            expect(collide(alley, x, z)).toEqual([x, z]);
     });
 });

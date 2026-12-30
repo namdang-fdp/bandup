@@ -10,6 +10,7 @@ import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 
 import java.time.Instant;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -21,6 +22,9 @@ public interface XpTotalRepository extends JpaRepository<XpTotal, UUID> {
             ON CONFLICT DO NOTHING
             """)
     int insertIfAbsent(UUID userId, Instant now);
+
+    @Query("SELECT x.userId FROM XpTotal x ORDER BY x.userId")
+    List<UUID> findUserIds();
 
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     Optional<XpTotal> findLockedByUserId(UUID userId);

@@ -5,10 +5,12 @@ import com.bandup.common.exception.CommonError;
 import com.bandup.modules.content.api.ExamWatch;
 import com.bandup.modules.practice.api.PracticeApi;
 import com.bandup.modules.practice.api.dto.AttemptReport;
+import com.bandup.modules.practice.api.dto.SpeakingTurn;
 import com.bandup.modules.practice.attempt.mapper.AttemptMapper;
 import com.bandup.modules.practice.attempt.repository.AttemptRepository;
 import com.bandup.modules.practice.enumType.Skill;
 import com.bandup.modules.practice.scoring.service.ScoringService;
+import com.bandup.modules.practice.speaking.service.SpeakingQueueService;
 
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
@@ -21,6 +23,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 
@@ -32,6 +35,7 @@ public class PracticeApiServiceImpl implements PracticeApi {
     ScoringService scoring;
     AttemptMapper mapper;
     ExamWatch exams;
+    SpeakingQueueService queue;
 
     @Override
     @Transactional(readOnly = true)
@@ -55,6 +59,11 @@ public class PracticeApiServiceImpl implements PracticeApi {
         // Comments under a test talk about its answers.
         if (!Collections.disjoint(exams.running(userId), testIds)) return Set.of();
         return attempts.findSubmittedParts(userId, testIds);
+    }
+
+    @Override
+    public Map<UUID, SpeakingTurn> speakingTurns(Collection<UUID> userIds) {
+        return queue.turns(userIds);
     }
 
     @Override

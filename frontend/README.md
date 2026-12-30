@@ -164,6 +164,25 @@ http://localhost:3000/alley.
   `townProbe.frames()`, `townProbe.left()`, `townProbe.go(seconds, ...codes)` or
   `townProbe.turn(degrees)`. `townProbe.slow(8)` draws everything eight times, to pretend the
   graphics card is weak. Measure the production build, on an idle computer.
+- `live/` walks the alley with others: `stroll.ts` enters, leaves and tells where you are,
+  `crowd.ts` keeps where the others are and is read every frame, 250 ms late. Neither renders
+  the page. Only who is there does.
+- Everybody else is drawn by `components/others.tsx` with at most 1,800 triangles; the test counts
+  the whole alley with eleven of them, which stays under 172,000. Below 30 fps only the nearest
+  six are drawn.
+- `live/voice.ts` is a call like those of study rooms, in its own `CallSession`: it asks for the
+  five nearest within 10 m and lets go at 13 m. The server refuses from 15 m on, whatever is asked.
+- `live/sayings.ts` keeps what people just said or showed, for the bubbles over their heads. The
+  chat itself is the one of a study room, read again on the topic of the alley.
+- Without a mouse or WebGL 2 there is `components/bench.tsx`: the same alley as a page, without
+  `three`. The server finds its learner a place by the well (`AlleyWalkPolicy.WELL`), so walkers can
+  come and talk to them. Move the well or its bench and that list has to move too.
+- `components/board.tsx` names who is called into the speaking room, over the well and on the bench.
+  It reads the same people as the signs. The queue itself, its bar and its chime belong to
+  `features/speaking/queue`.
+- `tests/town-crowd.js` fills the alley with people who walk about, without a server. Load it
+  before the page like the probe, with the cookie `bandup.session_token=any`, and open
+  `/alley?crowd=11`.
 
 ## The privacy policy
 

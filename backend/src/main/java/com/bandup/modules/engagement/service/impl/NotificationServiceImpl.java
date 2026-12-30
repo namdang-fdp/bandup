@@ -159,6 +159,12 @@ public class NotificationServiceImpl implements NotificationService {
     }
 
     @Override
+    @Transactional
+    public void addSpeakingEarned(UUID id, UUID userId, Instant occurredAt) {
+        notifications.insertAboutSpeaking(id, userId, occurredAt);
+    }
+
+    @Override
     @Transactional(readOnly = true)
     public Page<NotificationResponse> list(UUID userId, ListNotificationsRequest request) {
         return notifications

@@ -26,11 +26,11 @@ class BaselineSchemaTest {
                     Map.entry("intake", 4),
                     Map.entry("billing", 11),
                     Map.entry("content", 22),
-                    Map.entry("practice", 16),
+                    Map.entry("practice", 18),
                     Map.entry("vocabulary", 12),
                     Map.entry("analytics", 7),
                     Map.entry("engagement", 14),
-                    Map.entry("room", 22),
+                    Map.entry("room", 24),
                     Map.entry("community", 16),
                     Map.entry("monitor", 6));
 
@@ -59,7 +59,7 @@ class BaselineSchemaTest {
                                         r -> (String) r.get("s"),
                                         r -> ((Number) r.get("n")).intValue()));
         assertThat(perSchema).isEqualTo(TABLES);
-        assertThat(perSchema.values().stream().mapToInt(Integer::intValue).sum()).isEqualTo(146);
+        assertThat(perSchema.values().stream().mapToInt(Integer::intValue).sum()).isEqualTo(150);
     }
 
     @Test
@@ -109,14 +109,17 @@ class BaselineSchemaTest {
                                 case "practice" ->
                                         List.of(
                                                 "1", "2", "3", "4", "5", "6", "7", "8", "9", "10",
-                                                "11", "12", "13");
+                                                "11", "12", "13", "14");
                                 case "community" -> List.of("1", "2", "3", "4", "5", "6", "7");
                                 case "vocabulary" ->
                                         List.of("1", "2", "3", "4", "5", "6", "7", "8", "9");
                                 case "engagement" ->
-                                        List.of("1", "2", "3", "4", "5", "6", "7", "8", "9", "10");
-                                case "billing" -> List.of("1", "2", "3", "4", "5", "6", "7");
-                                case "room" -> List.of("1", "2", "3", "4", "5");
+                                        List.of(
+                                                "1", "2", "3", "4", "5", "6", "7", "8", "9", "10",
+                                                "11");
+                                case "billing" ->
+                                        List.of("1", "2", "3", "4", "5", "6", "7", "8", "9");
+                                case "room" -> List.of("1", "2", "3", "4", "5", "6");
                                 case "content" ->
                                         List.of(
                                                 "1", "2", "3", "4", "5", "6", "7", "8", "9", "10",

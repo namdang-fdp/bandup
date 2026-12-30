@@ -3,6 +3,7 @@ package com.bandup.modules.room.service.impl;
 import com.bandup.infrastructure.realtime.RealtimeScheduler;
 import com.bandup.infrastructure.video.VideoProvider;
 import com.bandup.infrastructure.video.VideoUnavailableException;
+import com.bandup.modules.room.entity.CallHearing;
 import com.bandup.modules.room.entity.CallPlace;
 import com.bandup.modules.room.entity.CallSeat;
 import com.bandup.modules.room.entity.CallTrack;
@@ -10,12 +11,14 @@ import com.bandup.modules.room.entity.CallView;
 import com.bandup.modules.room.enumType.CallCut;
 import com.bandup.modules.room.enumType.CallEnd;
 import com.bandup.modules.room.enumType.RoomPart;
+import com.bandup.modules.room.policy.AlleyPolicy;
 import com.bandup.modules.room.policy.CallPolicy;
 import com.bandup.modules.room.policy.RoomSwitchPolicy;
 import com.bandup.modules.room.repository.CallSeatRepository;
 import com.bandup.modules.room.repository.CallTrackRepository;
 import com.bandup.modules.room.repository.CallViewRepository;
 import com.bandup.modules.room.repository.RoomRepository;
+import com.bandup.modules.room.service.AlleyWalkService;
 import com.bandup.modules.room.service.CallExitService;
 import com.bandup.modules.room.service.RoomLiveService;
 
@@ -55,6 +58,8 @@ public class CallExitServiceImpl implements CallExitService {
     CallViewRepository views;
     RoomRepository rooms;
     CallPolicy policy;
+    AlleyPolicy alleys;
+    AlleyWalkService walks;
     RoomSwitchPolicy switches;
     RoomLiveService live;
     VideoProvider video;
@@ -117,6 +122,18 @@ public class CallExitServiceImpl implements CallExitService {
                 .ifPresent(seat -> {
                     rooms.findLockedById(seat.getRoomId());
                     stopViews(views.findOpenBetween(viewerId, senderId));
+                    live.changed(seat.getRoomId(), RoomPart.CALL);
+                });
+    }
+
+    @Override
+    @Transactional
+    public void silence(UUID userId) {
+        seats.findTaken(userId)
+                .ifPresent(seat -> {
+                    var room = rooms.findLockedById(seat.getRoomId());
+                    if (room.filter(found -> !found.isStudy()).isEmpty()) return;
+                    stop(tracks.findOpen(seat.getId()));
                     live.changed(seat.getRoomId(), RoomPart.CALL);
                 });
     }
@@ -200,6 +217,25 @@ public class CallExitServiceImpl implements CallExitService {
             if (places.stream().anyMatch(sent::contains)) tracks.markCut(ids);
             if (!sent.containsAll(places)) views.markCut(ids);
         });
+    }
+
+    /** Whoever is about to open one meanwhile is found the next time. */
+    @Override
+    @Transactional
+    public void leaveBehind() {
+        var far =
+                views.findStrolling().stream()
+                        .filter(hearing -> {
+                            var apart =
+                                    walks.apart(
+                                            hearing.roomId(),
+                                            hearing.viewerId(),
+                                            hearing.senderId());
+                            return apart != null && apart > alleys.earshot();
+                        })
+                        .map(CallHearing::viewId)
+                        .toList();
+        if (!far.isEmpty()) stopViews(views.findAllById(far));
     }
 
     @Override

@@ -78,7 +78,15 @@ public abstract class SpeakingTestBase extends PracticeApiTestBase {
         return api.send(method, SESSIONS + "/" + session + step, user, null);
     }
 
+    protected Reply queue(String user, String session, boolean usePass) {
+        return api.send(
+                "POST", SESSIONS + "/" + session + "/queue", user, "{\"usePass\":" + usePass + "}");
+    }
+
+    /** Asks for a place first, unless the session is LIVE. */
     protected String ticket(String session) {
+        var turn = queue("learner", session, false);
+        if (turn.status() != 200) assertThat(turn.error()).isEqualTo("SPEAKING_RUNNING");
         var reply = of("learner", "POST", session, "/ticket");
         assertThat(reply.status()).as(reply.body().toString()).isEqualTo(200);
         return reply.data().path("ticket").asString();

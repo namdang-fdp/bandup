@@ -6,6 +6,7 @@ import com.bandup.common.response.PageResponse;
 import com.bandup.common.security.SessionAuthenticator.Principal;
 import com.bandup.modules.room.dto.request.HandleReportRequest;
 import com.bandup.modules.room.dto.request.ListAdminRoomsRequest;
+import com.bandup.modules.room.dto.response.AdminAlleyResponse;
 import com.bandup.modules.room.dto.response.AdminReportResponse;
 import com.bandup.modules.room.dto.response.AdminRoomResponse;
 import com.bandup.modules.room.dto.response.CallLockResponse;
@@ -99,6 +100,33 @@ public class AdminRoomController {
             @Parameter(hidden = true) @AuthenticationPrincipal Principal actor,
             @PathVariable UUID roomId) {
         moderation.close(actor.id(), roomId);
+        return ApiResponse.ok(null);
+    }
+
+    @GetMapping("/alleys")
+    @Operation(
+            summary = "List the open alleys",
+            description = "Who is in them now, never where they stand or what they say.")
+    @io.swagger.v3.oas.annotations.responses.ApiResponse(
+            responseCode = "200",
+            description = "The open alleys")
+    public ApiResponse<List<AdminAlleyResponse>> alleys() {
+        return ApiResponse.ok(moderation.alleys());
+    }
+
+    @DeleteMapping("/alleys/{alleyId}/people/{userId}")
+    @Operation(
+            summary = "Show somebody out of an alley",
+            description = "They cannot come back to this one, but may enter another.")
+    @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "Out")
+    @io.swagger.v3.oas.annotations.responses.ApiResponse(
+            responseCode = "404",
+            description = "They are not in this alley")
+    public ApiResponse<Void> showOut(
+            @Parameter(hidden = true) @AuthenticationPrincipal Principal actor,
+            @PathVariable UUID alleyId,
+            @PathVariable UUID userId) {
+        moderation.showOut(actor.id(), alleyId, userId);
         return ApiResponse.ok(null);
     }
 

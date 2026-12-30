@@ -10,9 +10,9 @@ import {
     AlertDialogHeader,
     AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
+import { live, useLive } from '@/lib/live/live';
 import { studyKeys } from '../hooks/keys';
 import { useStudy } from '../hooks/use-timer';
-import { useLive } from '../stores/room-session';
 
 const warning = 5 * 60_000;
 
@@ -50,9 +50,7 @@ export function StillThere() {
                 <AlertDialogFooter>
                     <AlertDialogAction
                         onClick={() => {
-                            useLive
-                                .getState()
-                                .send({ type: 'beat', active: true });
+                            live.send({ type: 'beat', active: true });
                             // The next warning counts from here.
                             setTimeout(
                                 () =>

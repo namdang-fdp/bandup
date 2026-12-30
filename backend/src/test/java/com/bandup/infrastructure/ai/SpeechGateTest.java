@@ -29,6 +29,7 @@ class SpeechGateTest {
         when(limit.freeHours()).thenReturn(BigDecimal.TWO);
         when(limit.paidUsd()).thenReturn(BigDecimal.TEN);
         when(limit.paidShadowingUsd()).thenReturn(BigDecimal.valueOf(7));
+        when(limit.paidFreeUsd()).thenReturn(BigDecimal.valueOf(8));
     }
 
     private static AiServiceAdapter.Usage row(
@@ -80,6 +81,22 @@ class SpeechGateTest {
         return names.isEmpty()
                 ? List.of()
                 : List.of(names.split(" ")).stream().map(SpeechAccount::valueOf).toList();
+    }
+
+    @Test
+    void theFreePlanStopsBeforeThosePaying() {
+        used(10, "7.4");
+        assertThat(gate.trials()).containsExactly(FREE, PAID);
+        used(10, "7.5");
+        assertThat(new SpeechGate(ai, limit).trials()).containsExactly(FREE);
+        used(TWO_HOURS, "7.5");
+        var late = new SpeechGate(ai, limit);
+        assertThat(late.trials()).isEmpty();
+        assertThat(late.rooms()).containsExactly(PAID);
+        // The limit of everything holds for its part too.
+        when(limit.paidUsd()).thenReturn(BigDecimal.ZERO);
+        used(10, "0");
+        assertThat(new SpeechGate(ai, limit).trials()).containsExactly(FREE);
     }
 
     @Test

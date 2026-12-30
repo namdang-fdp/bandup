@@ -26,6 +26,7 @@ import {
     TableRow,
 } from '@/components/ui/table';
 import { Workspace } from '@/components/workspace';
+import { planNames } from '@/lib/billing/plan-names';
 import type { PersonRow } from '../api/admin';
 import { usePeople } from '../hooks/use-admin-data';
 import { useFormats } from '../utils/format';
@@ -217,14 +218,6 @@ function People({ people }: { people: PersonRow[] }) {
         </Table>
     );
 }
-
-/** Names of products, the same in every language. */
-const planNames: Record<string, string> = {
-    PRO_LITE: 'Pro Lite',
-    PRO: 'Pro',
-    PRO_MAX: 'Pro Max',
-    PRO_LIFETIME: 'Pro Lifetime',
-};
 
 /** What sets an account apart. An ordinary one has nothing. */
 export function PersonBadges({ person }: { person: PersonRow }) {

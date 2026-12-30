@@ -12,6 +12,7 @@ public enum SpeakingError implements ErrorCode {
     NO_SPEAKING_PART(HttpStatus.CONFLICT, "The test has no such speaking part"),
     TRIAL_ONE_PART(HttpStatus.CONFLICT, "The free trial covers one part"),
     SPEAKING_RUNNING(HttpStatus.CONFLICT, "Another speaking session is still running"),
+    NOT_YOUR_TURN(HttpStatus.CONFLICT, "Wait in the queue until you are called"),
     SESSION_OVER(HttpStatus.CONFLICT, "The speaking session is over"),
     NOTHING_TO_GRADE(HttpStatus.CONFLICT, "The session has no grading that failed"),
     TICKET_INVALID(HttpStatus.FORBIDDEN, "The ticket is unknown, used or too old"),

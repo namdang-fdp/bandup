@@ -175,15 +175,21 @@ public class AlertServiceImpl implements AlertService {
                         "%s / %s h".formatted(hours, plain(free))));
     }
 
-    /** Both limits of the paid key: for repeated sentences, and for everything. */
+    /** The limits of the paid key: for repeated sentences, for the free plan, for everything. */
     private List<Finding> speechMoney() {
         var most = setting(ControlApi.SPEECH_PAID_USD);
         var shadowing = setting(ControlApi.SPEECH_PAID_SHADOWING_USD);
-        if (!ai.configured() || most == null || shadowing == null || most.signum() <= 0)
-            return List.of();
+        var trials = setting(ControlApi.SPEECH_PAID_FREE_USD);
+        if (!ai.configured()
+                || most == null
+                || shadowing == null
+                || trials == null
+                || most.signum() <= 0) return List.of();
         var now = Instant.now();
         var spent = SpeechUse.of(ai, now).paidUsd();
-        return Stream.of(shadowing.min(most), most)
+        return Stream.of(shadowing.min(most), trials.min(most), most)
+                .map(BigDecimal::stripTrailingZeros)
+                .distinct()
                 .filter(cap -> cap.signum() > 0 && spent.compareTo(cap) >= 0)
                 .map(cap ->
                         new Finding(

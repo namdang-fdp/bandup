@@ -88,6 +88,9 @@ public interface NotificationService {
             Instant occurredAt);
 
     /** What happened last comes first. */
+    /** One more free speaking session. */
+    void addSpeakingEarned(UUID id, UUID userId, Instant occurredAt);
+
     Page<NotificationResponse> list(UUID userId, ListNotificationsRequest request);
 
     long unread(UUID userId);

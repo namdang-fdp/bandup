@@ -72,15 +72,16 @@ bandup:
       ai-day-usd: 2 # For all test imports and generations together, one day in Vietnam.
       ai-day-packages-usd: 1 # The part of it that solving packages again may take.
       free-writing-day: 20 # For all free users together, so extra accounts cannot raise the bill.
-      free-speaking-day: 3
+      free-speaking-day: 30
       free-import-day: 3
       call-video-gb: ${ROOM_VIDEO_CAP_GB:900} # Per month. From here on every room only hears each other.
       call-audio-gb: ${ROOM_AUDIO_CAP_GB:980} # From here on there are no calls until next month.
       usd-vnd: 26000
       alert-call-percent: 80
       speech-hours: 2 # Of the 5 free ones of Azure Speech. Other projects share them.
-      speech-paid-usd: 10 # Per month on the paid key. New speaking sessions stop here.
+      speech-paid-usd: 25 # Per month on the paid key. New speaking sessions stop here.
       speech-paid-shadowing-usd: 7 # Repeated sentences stop here and leave the rest to the room.
+      speech-paid-free-usd: 15 # New sessions of the free plan stop here. The rest is for those who pay.
       alert-speech-percent: 80
       alert-errors: 10 # In ten minutes, like the two below.
       alert-slow-ms: 3000
@@ -109,6 +110,22 @@ bandup:
     silence: PT70S
     grace: PT30S
     recheck: PT60S
+  speaking:
+    queue:
+      rooms: ${SPEAKING_ROOMS:5} # ai-service opens as many and has to be given the same number.
+      tick: PT1S
+      called: PT60S
+      absent: PT3M
+      rest: PT10S
+      exam-soon: PT30M
+      session: PT8M
+      trial: PT4M
+      pass: PT8M
+      head-start: # By plan. Free has none.
+        PRO_LITE: PT4M
+        PRO: PT8M
+        PRO_MAX: PT12M
+        PRO_LIFETIME: PT12M
   room:
     keep-interval: PT5M
     hosted: 5
@@ -131,6 +148,20 @@ bandup:
       meter: PT60S
       measure: PT10M
       kept: P30D
+    alley:
+      people: 12
+      empty: PT10M
+      lost: PT1M
+      messages-kept: P7D
+      stays-kept: P7D
+      sweep: PT10S
+      tick: PT0.2S
+      earshot: 15 # Metres.
+      listen: PT1S
+      turns: PT2S
+      reporters: 3
+      reported: PT24H
+      gesture: PT1S
   video:
     cloudflare: # Without the app's two values rooms work without calls.
       base-url: https://rtc.live.cloudflare.com/v1

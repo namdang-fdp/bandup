@@ -30,6 +30,9 @@ public enum RoomError implements ErrorCode {
     CALL_AUDIO_ONLY(HttpStatus.CONFLICT, "Calls carry no pictures for now"),
     CALL_MINUTES_USED(HttpStatus.CONFLICT, "No video minutes left today"),
     CALL_LOCKED(HttpStatus.FORBIDDEN, "This learner may not take part in calls"),
+    ALLEY_LOCKED(
+            HttpStatus.FORBIDDEN,
+            "Several people reported this learner; an administrator looks at it"),
     CALL_PAUSED(HttpStatus.SERVICE_UNAVAILABLE, "No calls until next month"),
     CALL_UNAVAILABLE(HttpStatus.SERVICE_UNAVAILABLE, "The call could not be connected");
 

@@ -1,6 +1,7 @@
 package com.bandup.modules.room.service;
 
 import com.bandup.modules.room.dto.request.ListAdminRoomsRequest;
+import com.bandup.modules.room.dto.response.AdminAlleyResponse;
 import com.bandup.modules.room.dto.response.AdminReportResponse;
 import com.bandup.modules.room.dto.response.AdminRoomResponse;
 import com.bandup.modules.room.dto.response.CallLockResponse;
@@ -17,6 +18,11 @@ public interface ModerationService {
     RoomTotalsResponse totals();
 
     Page<AdminRoomResponse> rooms(ListAdminRoomsRequest request);
+
+    /** The open alleys and who is in them now. */
+    List<AdminAlleyResponse> alleys();
+
+    void showOut(UUID actorId, UUID roomId, UUID userId);
 
     void close(UUID actorId, UUID roomId);
 
