@@ -4,7 +4,7 @@ Expo SDK 58 and React Native. The app is a second client of the API the site use
 
 ## Get the APK
 
-Open the latest CI run of the pull request, download the artifact `bandup-apk` and install `app-release.apk` on the phone. Android asks to allow installs from this source. The artifact is kept for 7 days. It is signed with a debug key, so it cannot go to Google Play.
+Open the latest CI run of the pull request, download the artifact `bandup-apk` and install `bandup.apk` on the phone. Android asks to allow installs from this source. The artifact is kept for 7 days. It is signed with a debug key, so it cannot go to Google Play.
 
 ## Work on it
 

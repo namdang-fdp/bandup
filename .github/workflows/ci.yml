@@ -406,13 +406,15 @@ jobs:
           key: gradle-mobile-${{ runner.os }}-${{ hashFiles('mobile/bun.lock') }}
       # Signed with the public debug key of the template: nobody can publish it, everybody can install it.
       - name: Build the APK for phones
-        run: bash scripts/build-apk.sh arm64-v8a,armeabi-v7a
-          cp app/build/outputs/apk/release/app-release.apk "$RUNNER_TEMP/bandup.apk"
+        run: |
+          bash scripts/build-apk.sh arm64-v8a,armeabi-v7a
+          cp android/app/build/outputs/apk/release/app-release.apk "$RUNNER_TEMP/bandup.apk"
       - name: Keep the APK
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: bandup-apk
           path: ${{ runner.temp }}/bandup.apk
+          if-no-files-found: error
           retention-days: 7
           overwrite: true
 
