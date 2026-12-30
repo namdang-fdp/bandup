@@ -16,6 +16,7 @@ import {
 } from '~/features/analytics/api';
 import type { Profile } from '~/features/identity/api';
 import { useProfile } from '~/features/identity/hooks';
+import { usePartName } from '~/lib/use-part-name';
 import { useRefresh } from '~/lib/use-refresh';
 import { colors, radius, space } from '~/theme';
 
@@ -219,11 +220,9 @@ function Skill({ exam, progress }: { exam: Exam; progress: SkillProgress }) {
 
 function WeakPart({ weak }: { weak: NonNullable<SkillProgress['weak']> }) {
     const t = useTranslations('analytics.weak');
-    const parts = useTranslations('content.part');
+    const partName = usePartName();
     const { status, right, total, moreQuestions, moreAttempts } = weak;
-    const code = weak.partCode ?? '';
-    const [, kind, number] = code.match(/_(PART|PASSAGE|TASK)_(\d+)$/) ?? [];
-    const part = kind ? parts(kind as 'PART', { number }) : code;
+    const part = weak.partCode ? partName(weak.partCode) : '';
     if (status === 'FOUND') return t('found', { part, right, total });
     if (status === 'NONE') return t('none');
     return moreQuestions

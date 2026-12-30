@@ -1,20 +1,12 @@
-import { router } from 'expo-router';
 import type { ReactNode } from 'react';
-import {
-    KeyboardAvoidingView,
-    Pressable,
-    ScrollView,
-    StyleSheet,
-    View,
-} from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { StyleSheet, View } from 'react-native';
 import { useTranslations } from 'use-intl';
 import { Button } from '~/components/button';
-import { CloudCheck, CloudOff, CloudUpload, X } from '~/components/icons';
-import { ProgressBar } from '~/components/progress-bar';
+import { FocusFrame } from '~/components/focus-frame';
+import { CloudCheck, CloudOff, CloudUpload } from '~/components/icons';
 import { Text } from '~/components/text';
 import { useErrorMessage } from '~/lib/api/use-error-message';
-import { colors, radius, space, touch } from '~/theme';
+import { colors, radius, space } from '~/theme';
 import { useAnswerQueue, type AnswerQueue } from './queue-provider';
 
 /** What is around the questions: the way out, how far it is, and whether the answers are saved. */
@@ -36,54 +28,21 @@ export function StudyFrame({
 }) {
     const t = useTranslations('vocabulary.study');
     const queue = useAnswerQueue();
-    const { top, bottom } = useSafeAreaInsets();
     return (
-        <KeyboardAvoidingView behavior="padding" style={styles.page}>
-            <View style={[styles.bar, { paddingTop: top + space(1) }]}>
-                <Pressable
-                    accessibilityRole="button"
-                    accessibilityLabel={exit}
-                    onPress={() => router.back()}
-                    testID="exit"
-                    style={styles.exit}
-                >
-                    <X size={26} color={colors.foreground} />
-                </Pressable>
-                {progress ? (
-                    <View
-                        accessible
-                        accessibilityRole="progressbar"
-                        accessibilityLabel={t('progress')}
-                        accessibilityValue={{
-                            min: 0,
-                            max: progress.total,
-                            now: progress.done,
-                        }}
-                        style={styles.progress}
-                    >
-                        <ProgressBar share={progress.done / progress.total} />
-                    </View>
-                ) : (
-                    <View style={styles.progress} />
-                )}
-                {aside}
-                <Saved queue={queue} />
-            </View>
-            <ScrollView
-                keyboardShouldPersistTaps="handled"
-                contentContainerStyle={styles.content}
-            >
-                <Notice queue={queue} />
-                {children}
-            </ScrollView>
-            {foot && (
-                <View
-                    style={[styles.foot, { paddingBottom: bottom + space(3) }]}
-                >
-                    {foot}
-                </View>
-            )}
-        </KeyboardAvoidingView>
+        <FocusFrame
+            exit={exit}
+            progress={progress && { label: t('progress'), ...progress }}
+            aside={
+                <>
+                    {aside}
+                    <Saved queue={queue} />
+                </>
+            }
+            foot={foot}
+        >
+            <Notice queue={queue} />
+            {children}
+        </FocusFrame>
     );
 }
 
@@ -141,29 +100,7 @@ function Notice({
 }
 
 const styles = StyleSheet.create({
-    page: { flex: 1, backgroundColor: colors.background },
-    bar: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        gap: space(2),
-        paddingHorizontal: space(3),
-        paddingBottom: space(1),
-    },
-    exit: {
-        width: touch,
-        height: touch,
-        alignItems: 'center',
-        justifyContent: 'center',
-    },
-    progress: { flex: 1 },
     saved: { width: 36, alignItems: 'center' },
-    content: { flexGrow: 1, gap: space(5), padding: space(5) },
-    foot: {
-        gap: space(3),
-        paddingHorizontal: space(5),
-        paddingTop: space(3),
-        backgroundColor: colors.background,
-    },
     notice: {
         gap: space(3),
         padding: space(4),
