@@ -3333,7 +3333,9 @@
             "save": "Save",
             "saving": "Saving…",
             "picture": "Cover (BandUp draws one if you skip it)",
-            "choosePicture": "Choose a cover"
+            "choosePicture": "Choose a cover",
+            "topic": "Topic (optional)",
+            "noTopic": "None"
         },
         "errors": {
             "required": "Fill this in.",

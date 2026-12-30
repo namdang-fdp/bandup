@@ -3333,7 +3333,9 @@
             "save": "Lưu",
             "saving": "Đang lưu…",
             "picture": "Ảnh bìa (không có thì BandUp tự vẽ)",
-            "choosePicture": "Chọn ảnh bìa"
+            "choosePicture": "Chọn ảnh bìa",
+            "topic": "Chủ đề (không bắt buộc)",
+            "noTopic": "Không chọn"
         },
         "errors": {
             "required": "Hãy điền ô này.",
