@@ -31,6 +31,9 @@ public record SpeakingQueuePolicy(
         Duration trial,
         Duration pass,
         Map<String, Duration> headStart) {
+    /** How long others can see that somebody came out of the room. */
+    public static final Duration JUST_DONE = Duration.ofMinutes(10);
+
     /** Called this often without an answer, a learner is out. */
     public static final int MISSES = 2;
 

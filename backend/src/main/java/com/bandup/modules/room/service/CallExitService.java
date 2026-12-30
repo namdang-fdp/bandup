@@ -32,6 +32,9 @@ public interface CallExitService {
     /** This viewer gets nothing from that person any more. */
     void hide(UUID viewerId, UUID senderId);
 
+    /** Their microphone in an alley ends. They go on hearing the others. */
+    void silence(UUID userId);
+
     void stop(Collection<CallTrack> tracks);
 
     void stopViews(Collection<CallView> views);
@@ -41,6 +44,9 @@ public interface CallExitService {
 
     /** Seats of people who may no longer call: switched off, or taken off the list. */
     void leaveClosed();
+
+    /** Voices in an alley of people who walked away from each other. */
+    void leaveBehind();
 
     /** Seats of pages that vanished. */
     void leaveSilent(Instant now);

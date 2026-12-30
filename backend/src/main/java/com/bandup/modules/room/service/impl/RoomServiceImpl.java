@@ -21,6 +21,7 @@ import com.bandup.modules.room.entity.RoomNextPlan;
 import com.bandup.modules.room.entity.RoomSeats;
 import com.bandup.modules.room.entity.StudyTimer;
 import com.bandup.modules.room.enumType.CallEnd;
+import com.bandup.modules.room.enumType.RoomKind;
 import com.bandup.modules.room.enumType.RoomPart;
 import com.bandup.modules.room.enumType.RoomPrivacy;
 import com.bandup.modules.room.enumType.RoomRole;
@@ -114,6 +115,7 @@ public class RoomServiceImpl implements RoomService {
         return new RoomFeaturesResponse(
                 open,
                 switches.calling(actorId),
+                switches.alley(actorId),
                 open && reminders.isDue(actorId, Instant.now().plus(Duration.ofDays(1))));
     }
 
@@ -158,7 +160,7 @@ public class RoomServiceImpl implements RoomService {
         limiter.check(CREATE_LIMIT, actorId);
         var now = Instant.now();
         var room = new Room();
-        room.setCode(freeCode());
+        room.setCode(RoomCodePolicy.free(rooms::existsByCode));
         room.setHostId(actorId);
         room.setLastActiveAt(now);
         write(room, request);
@@ -197,7 +199,8 @@ public class RoomServiceImpl implements RoomService {
     public RoomCardResponse preview(UUID actorId, String code) {
         limiter.check(CODE_LIMIT, actorId);
         var room =
-                rooms.findByCodeAndStatus(RoomCodePolicy.clean(code), RoomStatus.OPEN)
+                rooms.findByCodeAndStatusAndKind(
+                                RoomCodePolicy.clean(code), RoomStatus.OPEN, RoomKind.STUDY)
                         .filter(found -> !hidden(actorId).contains(found.getHostId()))
                         .orElseThrow(RoomServiceImpl::notFound);
         return cards(List.of(room), members.findActive(room.getId(), actorId).isPresent(), Map.of())
@@ -211,6 +214,7 @@ public class RoomServiceImpl implements RoomService {
         var room =
                 rooms.findLockedById(roomId)
                         .filter(Room::isOpen)
+                        .filter(Room::isStudy)
                         .orElseThrow(RoomServiceImpl::notFound);
         if (members.findActive(roomId, actorId).isPresent())
             return mapper.toResponse(room, room.getHostId().equals(actorId));
@@ -262,7 +266,7 @@ public class RoomServiceImpl implements RoomService {
     @Transactional
     public RoomResponse changeCode(UUID actorId, UUID roomId) {
         var room = access.hosted(actorId, roomId);
-        room.setCode(freeCode());
+        room.setCode(RoomCodePolicy.free(rooms::existsByCode));
         live.changed(roomId, RoomPart.ROOM);
         return mapper.toResponse(room, true);
     }
@@ -365,6 +369,7 @@ public class RoomServiceImpl implements RoomService {
         close(
                 rooms.findLockedById(roomId)
                         .filter(Room::isOpen)
+                        .filter(Room::isStudy)
                         .orElseThrow(RoomServiceImpl::notFound),
                 "MODERATED");
     }
@@ -511,13 +516,6 @@ public class RoomServiceImpl implements RoomService {
         if (members.countActiveOf(userId) >= policy.joined())
             throw new ApiException(
                     RoomError.TOO_MANY_MEMBERSHIPS, Map.of("limit", policy.joined()));
-    }
-
-    /** The unique index decides if two rooms ever draw the same one. */
-    private String freeCode() {
-        String code = RoomCodePolicy.next();
-        while (rooms.existsByCode(code)) code = RoomCodePolicy.next();
-        return code;
     }
 
     /** Hosts whose rooms do not exist for this learner. Never empty, as queries need. */

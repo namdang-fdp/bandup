@@ -101,10 +101,18 @@ public class MarksServiceImpl implements MarksService {
                 section.getAnswers().stream()
                         .map(Answer::getQuestionId)
                         .collect(Collectors.toSet());
-        if (section.getSkill() != Skill.READING
+        if (!takesMarks(section.getSkill(), request)
                 || !questions.containsAll(request.struck().keySet())
                 || request.highlights().stream().anyMatch(one -> one.start() >= one.end()))
             throw new ApiException(CommonError.INVALID_REQUEST, null);
+    }
+
+    /** A writing task has no options to rule out, and its words are not for a deck. */
+    private static boolean takesMarks(Skill skill, SaveMarksRequest request) {
+        return skill == Skill.READING
+                || skill == Skill.WRITING
+                        && request.struck().isEmpty()
+                        && request.words().isEmpty();
     }
 
     private SectionMarksResponse toResponse(AttemptSection section, SectionMarks own) {

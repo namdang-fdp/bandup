@@ -1,3 +1,4 @@
+import { toSpot } from '../live/crowd';
 import { createControls } from './controls';
 import { createInk } from './ink';
 import { createMaterials } from './materials';
@@ -38,6 +39,8 @@ export function createTown(
         get place() {
             return place;
         },
+        /** What the others see of you. */
+        spot: () => toSpot(place === places.cafe ? 'cafe' : 'alley', player),
         /** Goes through a door. */
         enter(to: PlaceName) {
             place = places[to];

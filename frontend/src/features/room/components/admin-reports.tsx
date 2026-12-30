@@ -82,9 +82,14 @@ function Row({ report }: { report: AdminReport }) {
                         <h2 className="text-lg break-words">
                             {t(`about.${kind}`, {
                                 name,
-                                room: report.roomName,
+                                room: report.alley
+                                    ? t('theAlley')
+                                    : report.roomName,
                             })}
                         </h2>
+                        {person?.alleyLocked && (
+                            <p className="text-sm font-bold">{t('silenced')}</p>
+                        )}
                         <p className="text-muted-foreground text-sm">
                             {t('sentBy', {
                                 name: report.reporterName ?? t('forgotten'),
@@ -158,7 +163,7 @@ function Row({ report }: { report: AdminReport }) {
                                 {t('lock')}
                             </Confirmed>
                         ))}
-                    {report.roomOpen && (
+                    {report.roomOpen && !report.alley && (
                         <Confirmed
                             title={t('closeTitle', { name: report.roomName })}
                             text={t('closeText')}

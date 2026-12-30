@@ -1,6 +1,5 @@
 package com.bandup;
 
-import org.springframework.context.ApplicationEvent;
 import org.springframework.context.ConfigurableApplicationContext;
 import org.springframework.context.PayloadApplicationEvent;
 import org.springframework.transaction.event.TransactionalApplicationListenerAdapter;
@@ -16,16 +15,18 @@ import java.util.List;
 public final class CommittedEvents<T> implements AutoCloseable {
     private final List<T> events = Collections.synchronizedList(new ArrayList<>());
     private final ConfigurableApplicationContext context;
-    private final TransactionalApplicationListenerAdapter<ApplicationEvent> listener;
+    private final TransactionalApplicationListenerAdapter<PayloadApplicationEvent<?>> listener;
 
     public CommittedEvents(ConfigurableApplicationContext context, Class<T> type) {
         this.context = context;
+        // A subclass, so that Spring can read which events it takes. Taking all of them includes
+        // the ones about a rollback, and Modulith fails when it has to store the first of those.
         listener =
-                new TransactionalApplicationListenerAdapter<>(event -> {
-                    if (event instanceof PayloadApplicationEvent<?> payload
-                            && type.isInstance(payload.getPayload()))
-                        events.add(type.cast(payload.getPayload()));
-                });
+                new TransactionalApplicationListenerAdapter<PayloadApplicationEvent<?>>(
+                        event -> {
+                            if (type.isInstance(event.getPayload()))
+                                events.add(type.cast(event.getPayload()));
+                        }) {};
         // Modulith records who listens when it first sees an event, and refuses a listener without
         // id.
         listener.setListenerId(CommittedEvents.class.getName());

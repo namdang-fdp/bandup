@@ -1,16 +1,27 @@
--- Module room — schema "room", as it is after V5 (BAND-28, ADR-014).
+-- Module room — schema "room", as it is after V6 (ADR-014).
 CREATE TABLE room.room (
   id              uuid PRIMARY KEY,
+  kind            text NOT NULL DEFAULT 'STUDY', -- STUDY | ALLEY
   code            text NOT NULL UNIQUE,
   name            text NOT NULL,
   description     text,
   privacy         text NOT NULL,         -- PUBLIC | FRIENDS | PRIVATE
-  host_id         uuid NOT NULL,
+  host_id         uuid,                  -- null in an alley, and only there
   max_members     int NOT NULL,          -- 2 to 50
   status          text NOT NULL,         -- OPEN | CLOSED
   created_at      timestamptz NOT NULL,
   updated_at      timestamptz NOT NULL,
   last_active_at  timestamptz NOT NULL   -- 60 quiet days close a room
+);
+
+-- One row, locked by everybody who enters or leaves an alley, before any room.
+CREATE TABLE room.alley_gate (
+  id  int PRIMARY KEY CHECK (id = 1)
+);
+
+CREATE TABLE room.alley_choice (
+  user_id    uuid PRIMARY KEY,
+  name_only  boolean NOT NULL       -- the others see no streak, division, plan or link
 );
 
 CREATE TABLE room.room_member (
@@ -155,7 +166,7 @@ CREATE TABLE room.call_hidden (
 
 CREATE TABLE room.call_lock (
   user_id     uuid PRIMARY KEY,
-  locked_by   uuid NOT NULL,
+  locked_by   uuid,           -- null: three people reported them, only the alley is silent
   created_at  timestamptz NOT NULL
 );
 

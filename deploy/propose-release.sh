@@ -66,6 +66,7 @@ skip_if_stale "$main_content" main
 # Every digest is known and every line is found before anything is pushed.
 updated="$(sed -E "s/^# release: .*/# release: run-$RUN_NUMBER sha-$SOURCE_SHA/" <<<"$main_content")"
 digests=""
+changed=""
 for component in "${components[@]}"; do
   name="$image-$component"
   pinned="image: $name@sha256:[0-9a-f]{64}\$"
@@ -77,8 +78,14 @@ for component in "${components[@]}"; do
     die "$name:sha-$SOURCE_SHA is not published"
   [[ "$digest" =~ ^sha256:[0-9a-f]{64}$ ]] || die "invalid digest for $name"
   grep -qE "$pinned" <<<"$updated" || die "main: no pinned $name in $file"
+  # An image whose code did not change keeps its digest, so its container keeps running.
+  replaced=no
+  if grep -E "$pinned" <<<"$main_content" | grep -vF "$name@$digest" >/dev/null; then
+    replaced="**yes**"
+    changed+="${changed:+, }$component"
+  fi
   updated="$(sed -E "s|$pinned|image: $name@$digest|" <<<"$updated")"
-  digests+="| \`$name\` | \`$digest\` |"$'\n'
+  digests+="| \`$name\` | $replaced | \`$digest\` |"$'\n'
 done
 
 [[ "$updated" != "$main_content" ]] || skip "main already pins this release"
@@ -106,8 +113,10 @@ fi
   echo
   echo "Source: $SOURCE_SHA, published by $RUN_URL"
   echo
-  echo "| Image | Digest |"
-  echo "|---|---|"
+  echo "Services that change: **${changed:-none}**. The others keep running."
+  echo
+  echo "| Image | Changes | Digest |"
+  echo "|---|---|---|"
   echo "$digests"
   if [[ -n "$migrations" ]]; then
     echo "**Database migrations in this release. Back up the database before merging.**"

@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { NextIntlClientProvider } from 'next-intl';
-import { act } from 'react';
+import { act, type ReactNode } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import messages from '../../../../messages/vi.json';
@@ -11,6 +11,11 @@ vi.mock('@/features/town/fonts', () => ({
 }));
 vi.mock('@/features/town/components/scene', () => ({
     Scene: () => <p>the scene</p>,
+}));
+vi.mock('@/features/town/components/bench', () => ({
+    Bench: ({ fallback }: { fallback: ReactNode }) => (
+        <div>the bench, or {fallback}</div>
+    ),
 }));
 
 /** The device under test. */
@@ -25,14 +30,14 @@ const loseContext = vi.fn();
 const settle = () =>
     act(() => new Promise<void>((resolve) => setTimeout(resolve, 20)));
 
-async function open() {
+async function open(signedIn = false) {
     // The WebGL answer is kept for the life of the page, so each test is a new page.
     vi.resetModules();
     const { Town } = await import('@/features/town/components/town');
     await act(async () => {
         root.render(
             <NextIntlClientProvider locale="vi" messages={messages}>
-                <Town />
+                <Town signedIn={signedIn} />
             </NextIntlClientProvider>,
         );
     });
@@ -113,4 +118,21 @@ it('opens the scene and frees the test context', async () => {
     expect(container.textContent).toContain('the scene');
     expect(getContext).toHaveBeenCalledTimes(1);
     expect(loseContext).toHaveBeenCalledTimes(1);
+});
+
+it('has a bench for who is signed in and cannot see the scene', async () => {
+    mouse = false;
+    await open(true);
+    expect(container.textContent).toContain('the bench');
+    act(() => root.unmount());
+    root = createRoot(container);
+    mouse = true;
+    extensions = null;
+    await open(true);
+    expect(container.textContent).toContain('the bench');
+    act(() => root.unmount());
+    root = createRoot(container);
+    await open();
+    expect(container.textContent).not.toContain('the bench');
+    expect(container.querySelector('a[href="/auth/login"]')).not.toBeNull();
 });

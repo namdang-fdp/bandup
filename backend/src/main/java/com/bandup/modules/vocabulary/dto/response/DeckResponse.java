@@ -1,5 +1,6 @@
 package com.bandup.modules.vocabulary.dto.response;
 
+import com.bandup.modules.vocabulary.enumType.DeckTopic;
 import com.bandup.modules.vocabulary.enumType.DeckVisibility;
 
 import java.time.Instant;
@@ -12,6 +13,7 @@ public record DeckResponse(
         UUID id,
         String title,
         @Schema(types = {"string", "null"}) String description,
+        @Schema(types = {"string", "null"}) DeckTopic topic,
         @Schema(description = "PUBLIC: everybody can read and copy what was approved")
                 DeckVisibility visibility,
         @Schema(description = "A copy of it waits for a reviewer") boolean inReview,

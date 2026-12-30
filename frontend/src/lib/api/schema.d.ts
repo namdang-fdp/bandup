@@ -859,7 +859,7 @@ export interface paths {
          * List the people chosen for a feature
          * @description The latest first, those whose time ran out included.
          */
-        get: operations["people_1"];
+        get: operations["people_2"];
         put?: never;
         post?: never;
         delete?: never;
@@ -880,7 +880,7 @@ export interface paths {
          * Choose a person for a feature
          * @description Or change the end and the note. The user id is not checked.
          */
-        put: operations["choose_1"];
+        put: operations["choose_2"];
         post?: never;
         /**
          * Take a person off the list
@@ -1375,6 +1375,46 @@ export interface paths {
         put?: never;
         post?: never;
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/rooms/alleys": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List the open alleys
+         * @description Who is in them now, never where they stand or what they say.
+         */
+        get: operations["alleys"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/rooms/alleys/{alleyId}/people/{userId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Show somebody out of an alley
+         * @description They cannot come back to this one, but may enter another.
+         */
+        delete: operations["showOut"];
         options?: never;
         head?: never;
         patch?: never;
@@ -2170,6 +2210,86 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/alleys/choice": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Show the name only, or everything again
+         * @description Kept for the next time, too.
+         */
+        put: operations["choose_1"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/alleys/enter": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Enter an alley
+         * @description One with a friend in it, else the fullest with a place left, else a new one. Never one with somebody a block stands between. Whoever is in one stays there; the page that entered last has the learner, and older ones hear alley-visit.
+         */
+        post: operations["enter_1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/alleys/{alleyId}/people": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List the people in the alley
+         * @description For who is in it, the reader included. People a block stands between are left out. Ask again when alley:{alleyId} says that people changed.
+         */
+        get: operations["people_1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/alleys/{alleyId}/visits/{visitId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Leave the alley
+         * @description Fine to repeat. Nothing happens when another page has the learner.
+         */
+        delete: operations["leave_2"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/analytics/attempts/{attemptId}": {
         parameters: {
             query?: never;
@@ -2484,7 +2604,7 @@ export interface paths {
         get?: never;
         /**
          * Save my marks
-         * @description Replaces all marks of one reading part while it takes answers. A mock exam takes no words. Needs Origin and X-XSRF-TOKEN.
+         * @description Replaces all marks of one reading or writing part while it takes answers. A mock exam takes no words, and a writing part neither words nor ruled out options. Needs Origin and X-XSRF-TOKEN.
          */
         put: operations["saveMarks"];
         post?: never;
@@ -3052,7 +3172,7 @@ export interface paths {
         get: operations["read_5"];
         /**
          * Rename my deck
-         * @description Replaces title and description and keeps the cards. Needs Origin and X-XSRF-TOKEN.
+         * @description Replaces title, description and topic, and keeps the cards. kind and source change only when they are sent. Needs Origin and X-XSRF-TOKEN.
          */
         put: operations["update_5"];
         post?: never;
@@ -5180,7 +5300,7 @@ export interface paths {
         };
         /**
          * Read what is switched on
-         * @description Always answers, so the web knows whether to show rooms and calls.
+         * @description Always answers, so the web knows whether to show rooms, calls and others in the alley.
          */
         get: operations["features"];
         put?: never;
@@ -6576,6 +6696,13 @@ export interface components {
             /** Format: uuid */
             targetId: string | null;
         };
+        AdminAlleyResponse: {
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: uuid */
+            id: string;
+            people: components["schemas"]["StrollerResponse"][];
+        };
         AdminOrderResponse: {
             /**
              * Format: int64
@@ -6609,6 +6736,8 @@ export interface components {
             userId: string;
         };
         AdminReportResponse: {
+            /** @description It happened in the alley, which has no name */
+            alley: boolean;
             /** Format: date-time */
             createdAt: string;
             /** Format: date-time */
@@ -6757,6 +6886,69 @@ export interface components {
             /** @description Whether Discord took it */
             told: boolean;
         };
+        AlleyChoiceRequest: {
+            nameOnly: boolean;
+        };
+        AlleyPersonResponse: {
+            /** @description The reader may show more than the name. False for everybody else, and while their own page is hidden */
+            canChoose: boolean;
+            displayName: string;
+            /** @description BRONZE, SILVER or GOLD; null outside the league */
+            division: string | null;
+            friend: boolean;
+            /** @description Of their public page */
+            handle: string | null;
+            me: boolean;
+            /** @description The reader does not want to hear them */
+            muted: boolean;
+            /** @description They show nothing but their name, by choice or because their page is hidden; everything below up to their place is null then */
+            nameOnly: boolean;
+            /**
+             * Format: int32
+             * @description 1 is next; null unless they wait
+             */
+            place: number | null;
+            /** @description Of a running plan */
+            planCode: string | null;
+            /**
+             * @description Where they are on their way through the speaking room; null when they are not, or when they show only their name to the reader
+             * @enum {string|null}
+             */
+            speaking: "WAITING" | "CALLED" | "DONE" | null;
+            /**
+             * Format: int32
+             * @description Days in a row
+             */
+            streak: number | null;
+            /** Format: uuid */
+            userId: string;
+        };
+        AlleyVisitResponse: {
+            /** @description Whether people can hear each other */
+            calls: boolean;
+            /**
+             * Format: uuid
+             * @description The alley; its topic is alley:{id}, and chat and calls take it too
+             */
+            id: string;
+            /**
+             * Format: int32
+             * @description How many people fit in
+             */
+            limit: number;
+            /** @description Several people reported the learner: no microphone and no chat here until an administrator has looked */
+            locked: boolean;
+            /**
+             * Format: uuid
+             * @description The learner, whom frames about people name as well
+             */
+            userId: string;
+            /**
+             * Format: uuid
+             * @description This page. A page that enters later takes the learner over
+             */
+            visitId: string;
+        };
         AnnounceRequest: {
             /** Format: date-time */
             endsAt?: string;
@@ -6812,6 +7004,12 @@ export interface components {
         };
         ApiResponseAiImportResponse: {
             data?: components["schemas"]["AiImportResponse"];
+            error?: components["schemas"]["ApiError"];
+            meta?: unknown;
+            success?: boolean;
+        };
+        ApiResponseAlleyVisitResponse: {
+            data?: components["schemas"]["AlleyVisitResponse"];
             error?: components["schemas"]["ApiError"];
             meta?: unknown;
             success?: boolean;
@@ -7044,6 +7242,12 @@ export interface components {
             meta?: unknown;
             success?: boolean;
         };
+        ApiResponseListAdminAlleyResponse: {
+            data?: components["schemas"]["AdminAlleyResponse"][];
+            error?: components["schemas"]["ApiError"];
+            meta?: unknown;
+            success?: boolean;
+        };
         ApiResponseListAdminOrderResponse: {
             data?: components["schemas"]["AdminOrderResponse"][];
             error?: components["schemas"]["ApiError"];
@@ -7076,6 +7280,12 @@ export interface components {
         };
         ApiResponseListAlertResponse: {
             data?: components["schemas"]["AlertResponse"][];
+            error?: components["schemas"]["ApiError"];
+            meta?: unknown;
+            success?: boolean;
+        };
+        ApiResponseListAlleyPersonResponse: {
+            data?: components["schemas"]["AlleyPersonResponse"][];
             error?: components["schemas"]["ApiError"];
             meta?: unknown;
             success?: boolean;
@@ -8195,6 +8405,8 @@ export interface components {
             videoCap: number;
         };
         CallLockResponse: {
+            /** @description Set by reports: only the microphone and the chat of the alley are gone */
+            automatic: boolean;
             /** Format: date-time */
             createdAt: string;
             displayName: string | null;
@@ -8451,7 +8663,22 @@ export interface components {
         CreateDeckRequest: {
             description?: string;
             items?: components["schemas"]["VocabItemRequest"][];
+            /**
+             * @description What the words were gathered for: READING for the words of a passage, COLLOCATION for phrases to use in Writing and Speaking, PARAPHRASE for pairs that say the same, SPELLING for words that are often misspelt. Leave it out when none fits
+             * @enum {string}
+             */
+            kind?: "READING" | "COLLOCATION" | "PARAPHRASE" | "SPELLING";
+            /**
+             * @description The book and part the words come from. Learners never see it, so keep it out of the title: the title says what the words are about
+             * @example Cambridge 18 Test 1 – P1
+             */
+            source?: string;
             title: string;
+            /**
+             * @description What most of the words are about. Leave it out when they are about several things
+             * @enum {string}
+             */
+            topic?: "EDUCATION" | "ENVIRONMENT" | "TECHNOLOGY" | "HEALTH" | "TRAVEL" | "FAMILY" | "WORK" | "SOCIETY" | "CULTURE" | "SCIENCE" | "HISTORY" | "NATURE" | "OTHER";
         };
         CreateExaminerRequest: {
             name: string;
@@ -8604,6 +8831,8 @@ export interface components {
              */
             matchBestMs: number | null;
             title: string;
+            /** @enum {string|null} */
+            topic: "EDUCATION" | "ENVIRONMENT" | "TECHNOLOGY" | "HEALTH" | "TRAVEL" | "FAMILY" | "WORK" | "SOCIETY" | "CULTURE" | "SCIENCE" | "HISTORY" | "NATURE" | "OTHER" | null;
             /**
              * @description PUBLIC: everybody can read and copy what was approved
              * @enum {string}
@@ -8636,12 +8865,21 @@ export interface components {
             inReview: boolean;
             /** Format: int64 */
             itemCount: number;
+            /** @enum {string|null} */
+            kind: "READING" | "COLLOCATION" | "PARAPHRASE" | "SPELLING" | null;
             /**
              * Format: int64
              * @description Cards answered right the last time, in every direction reviewed
              */
             knownCount: number;
+            /**
+             * Format: date-time
+             * @description The last answer to any of its cards; null before the first
+             */
+            lastStudiedAt: string | null;
             title: string;
+            /** @enum {string|null} */
+            topic: "EDUCATION" | "ENVIRONMENT" | "TECHNOLOGY" | "HEALTH" | "TRAVEL" | "FAMILY" | "WORK" | "SOCIETY" | "CULTURE" | "SCIENCE" | "HISTORY" | "NATURE" | "OTHER" | null;
             /**
              * @description PUBLIC: everybody can read and copy what was approved
              * @enum {string}
@@ -8812,18 +9050,18 @@ export interface components {
             /** Format: date-time */
             endsAt: string | null;
             /** @enum {string} */
-            feature: "ROOMS" | "CALLS" | "AI" | "SPEAKING_ROOM" | "WRITING_GRADING" | "IDEA_FEEDBACK" | "SHADOWING" | "TEST_IMPORT" | "TEST_GENERATION" | "TRANSCRIPT_DRAFT" | "MOCK_EXAM" | "SIGN_UP";
+            feature: "ROOMS" | "CALLS" | "ALLEY" | "AI" | "SPEAKING_ROOM" | "WRITING_GRADING" | "IDEA_FEEDBACK" | "SHADOWING" | "TEST_IMPORT" | "TEST_GENERATION" | "TRANSCRIPT_DRAFT" | "MOCK_EXAM" | "SIGN_UP";
             note: string | null;
             /** Format: uuid */
             userId: string;
         };
         FeatureResponse: {
             /** @enum {string} */
-            code: "ROOMS" | "CALLS" | "AI" | "SPEAKING_ROOM" | "WRITING_GRADING" | "IDEA_FEEDBACK" | "SHADOWING" | "TEST_IMPORT" | "TEST_GENERATION" | "TRANSCRIPT_DRAFT" | "MOCK_EXAM" | "SIGN_UP";
+            code: "ROOMS" | "CALLS" | "ALLEY" | "AI" | "SPEAKING_ROOM" | "WRITING_GRADING" | "IDEA_FEEDBACK" | "SHADOWING" | "TEST_IMPORT" | "TEST_GENERATION" | "TRANSCRIPT_DRAFT" | "MOCK_EXAM" | "SIGN_UP";
             /** @enum {string} */
             level: "OFF" | "CHOSEN" | "EVERYONE";
             /** @enum {string|null} */
-            parent: "ROOMS" | "CALLS" | "AI" | "SPEAKING_ROOM" | "WRITING_GRADING" | "IDEA_FEEDBACK" | "SHADOWING" | "TEST_IMPORT" | "TEST_GENERATION" | "TRANSCRIPT_DRAFT" | "MOCK_EXAM" | "SIGN_UP" | null;
+            parent: "ROOMS" | "CALLS" | "ALLEY" | "AI" | "SPEAKING_ROOM" | "WRITING_GRADING" | "IDEA_FEEDBACK" | "SHADOWING" | "TEST_IMPORT" | "TEST_GENERATION" | "TRANSCRIPT_DRAFT" | "MOCK_EXAM" | "SIGN_UP" | null;
             /** Format: int64 */
             people: number;
             personal: boolean;
@@ -9144,7 +9382,7 @@ export interface components {
             /** Format: int32 */
             start: number;
         };
-        /** @description Places count in the text of the passage without its Markdown */
+        /** @description Places count in the text of the passage, or of the question of a writing part, without its Markdown */
         HighlightRequest: {
             /** @enum {string} */
             color: "YELLOW" | "GREEN" | "PINK";
@@ -10674,6 +10912,8 @@ export interface components {
             text: string | null;
         };
         ReportedPersonResponse: {
+            /** @description No microphone and no chat in the alley until the open reports are handled */
+            alleyLocked: boolean;
             /** @description Kept out of all calls */
             callLocked: boolean;
             displayName: string | null;
@@ -10979,6 +11219,8 @@ export interface components {
             unread: number;
         };
         RoomFeaturesResponse: {
+            /** @description Whether other people walk in the alley */
+            alley: boolean;
             calls: boolean;
             /** @description Whether the reader is reminded of a study time within a day, so an open page should listen */
             reminded: boolean;
@@ -11057,6 +11299,11 @@ export interface components {
              * @description People who are in at least one room
              */
             members: number;
+            /**
+             * Format: int32
+             * @description Open alleys, also empty ones for some minutes
+             */
+            openAlleys: number;
             /** Format: int32 */
             openReports: number;
             /** Format: int32 */
@@ -11066,6 +11313,11 @@ export interface components {
              * @description People with a room open right now
              */
             present: number;
+            /**
+             * Format: int32
+             * @description People in the alleys right now
+             */
+            strolling: number;
         };
         RouteUseResponse: {
             /** Format: int64 */
@@ -11111,11 +11363,11 @@ export interface components {
              */
             revision: number;
             scratch?: string;
-            /** @description Option keys that were ruled out, by question id */
+            /** @description Option keys that were ruled out, by question id. Always empty for a writing part */
             struck?: {
                 [key: string]: string[];
             };
-            /** @description Always empty in a mock exam */
+            /** @description Always empty in a mock exam and for a writing part */
             words?: components["schemas"]["MarkedWordRequest"][];
         };
         SaveMatchRecordRequest: {
@@ -11465,7 +11717,16 @@ export interface components {
             id: string;
             /** Format: int64 */
             itemCount: number;
+            /** @enum {string|null} */
+            kind: "READING" | "COLLOCATION" | "PARAPHRASE" | "SPELLING" | null;
+            /**
+             * Format: uuid
+             * @description The newest deck I saved from it
+             */
+            savedDeckId: string | null;
             title: string;
+            /** @enum {string|null} */
+            topic: "EDUCATION" | "ENVIRONMENT" | "TECHNOLOGY" | "HEALTH" | "TRAVEL" | "FAMILY" | "WORK" | "SOCIETY" | "CULTURE" | "SCIENCE" | "HISTORY" | "NATURE" | "OTHER" | null;
         };
         SharedTaskResponse: {
             displayName: string;
@@ -11862,6 +12123,13 @@ export interface components {
             /** @enum {string} */
             state: "WAITING" | "DONE" | "FAILED";
         };
+        StrollerResponse: {
+            displayName: string | null;
+            /** Format: date-time */
+            joinedAt: string;
+            /** Format: uuid */
+            userId: string;
+        };
         StudyDayResponse: {
             /** Format: date */
             day: string;
@@ -11972,11 +12240,15 @@ export interface components {
             /** Format: uuid */
             id: string;
             items: components["schemas"]["SharedCard"][];
+            /** @enum {string|null} */
+            kind: "READING" | "COLLOCATION" | "PARAPHRASE" | "SPELLING" | null;
             /** @description You made it */
             own: boolean;
             ownerName: string | null;
             /** @description Learners see a copy now, maybe an older one */
             shared: boolean;
+            /** @description Where the words come from. Learners never see it */
+            source: string | null;
             /** @enum {string} */
             status: "IN_REVIEW" | "PUBLISHED" | "ARCHIVED";
             /**
@@ -11987,6 +12259,8 @@ export interface components {
             /** Format: date-time */
             submittedAt: string;
             title: string;
+            /** @enum {string|null} */
+            topic: "EDUCATION" | "ENVIRONMENT" | "TECHNOLOGY" | "HEALTH" | "TRAVEL" | "FAMILY" | "WORK" | "SOCIETY" | "CULTURE" | "SCIENCE" | "HISTORY" | "NATURE" | "OTHER" | null;
         };
         SubscribeRequest: {
             tracks: components["schemas"]["WantedTrackRequest"][];
@@ -12512,7 +12786,22 @@ export interface components {
         };
         UpdateDeckRequest: {
             description?: string;
+            /**
+             * @description Left out, it stays as it is
+             * @enum {string}
+             */
+            kind?: "READING" | "COLLOCATION" | "PARAPHRASE" | "SPELLING";
+            /**
+             * @description Where the words come from, for reviewers. Left out, it stays as it is
+             * @example Cambridge 18 Test 1 – P1
+             */
+            source?: string;
             title: string;
+            /**
+             * @description Leave it out for a deck without one
+             * @enum {string}
+             */
+            topic?: "EDUCATION" | "ENVIRONMENT" | "TECHNOLOGY" | "HEALTH" | "TRAVEL" | "FAMILY" | "WORK" | "SOCIETY" | "CULTURE" | "SCIENCE" | "HISTORY" | "NATURE" | "OTHER";
         };
         UpdateHabitRequest: {
             /**
@@ -15681,7 +15970,7 @@ export interface operations {
             };
         };
     };
-    people_1: {
+    people_2: {
         parameters: {
             query?: never;
             header?: never;
@@ -15730,7 +16019,7 @@ export interface operations {
             };
         };
     };
-    choose_1: {
+    choose_2: {
         parameters: {
             query?: never;
             header?: never;
@@ -17674,6 +17963,112 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["ApiResponseListAdminRoomResponse"];
+                };
+            };
+        };
+    };
+    alleys: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The open alleys */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListAdminAlleyResponse"];
+                };
+            };
+            /** @description Invalid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListAdminAlleyResponse"];
+                };
+            };
+            /** @description Missing permission, or a write with a wrong Origin or CSRF token */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListAdminAlleyResponse"];
+                };
+            };
+            /** @description RATE_LIMITED with details.retryAfterSeconds */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListAdminAlleyResponse"];
+                };
+            };
+        };
+    };
+    showOut: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                alleyId: string;
+                userId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Out */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseVoid"];
+                };
+            };
+            /** @description Invalid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseVoid"];
+                };
+            };
+            /** @description Missing permission, or a write with a wrong Origin or CSRF token */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseVoid"];
+                };
+            };
+            /** @description They are not in this alley */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseVoid"];
+                };
+            };
+            /** @description RATE_LIMITED with details.retryAfterSeconds */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseVoid"];
                 };
             };
         };
@@ -20347,6 +20742,212 @@ export interface operations {
             };
         };
     };
+    choose_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AlleyChoiceRequest"];
+            };
+        };
+        responses: {
+            /** @description Everybody in the alley sees it at once */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseVoid"];
+                };
+            };
+            /** @description Invalid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseVoid"];
+                };
+            };
+            /** @description The alley is switched off, or a write with a wrong Origin or CSRF token */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseVoid"];
+                };
+            };
+            /** @description RATE_LIMITED with details.retryAfterSeconds */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseVoid"];
+                };
+            };
+        };
+    };
+    enter_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The alley to listen to */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseAlleyVisitResponse"];
+                };
+            };
+            /** @description Invalid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseAlleyVisitResponse"];
+                };
+            };
+            /** @description The alley is switched off, or a write with a wrong Origin or CSRF token */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseAlleyVisitResponse"];
+                };
+            };
+            /** @description More than 30 times a minute */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseAlleyVisitResponse"];
+                };
+            };
+        };
+    };
+    people_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                alleyId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Everybody the reader may see */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListAlleyPersonResponse"];
+                };
+            };
+            /** @description Invalid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListAlleyPersonResponse"];
+                };
+            };
+            /** @description The alley is switched off, or a write with a wrong Origin or CSRF token */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListAlleyPersonResponse"];
+                };
+            };
+            /** @description Not in this alley */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListAlleyPersonResponse"];
+                };
+            };
+            /** @description RATE_LIMITED with details.retryAfterSeconds */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListAlleyPersonResponse"];
+                };
+            };
+        };
+    };
+    leave_2: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                alleyId: string;
+                visitId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Gone */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseVoid"];
+                };
+            };
+            /** @description Invalid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseVoid"];
+                };
+            };
+            /** @description The alley is switched off, or a write with a wrong Origin or CSRF token */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseVoid"];
+                };
+            };
+            /** @description RATE_LIMITED with details.retryAfterSeconds */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseVoid"];
+                };
+            };
+        };
+    };
     read_24: {
         parameters: {
             query?: never;
@@ -21381,7 +21982,7 @@ export interface operations {
                     "*/*": components["schemas"]["ApiResponseSectionMarksResponse"];
                 };
             };
-            /** @description Over a limit, not a reading part, or a question of another part */
+            /** @description Over a limit, not a reading or writing part, a question of another part, or something this part does not take */
             400: {
                 headers: {
                     [name: string]: unknown;
@@ -31049,7 +31650,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Both switches, and whether to listen for reminders */
+            /** @description The switches, and whether to listen for reminders */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -34189,6 +34790,8 @@ export interface operations {
             query?: {
                 /** @description Part of the title, in any case */
                 query?: string;
+                /** @description Only decks of this kind */
+                kind?: "READING" | "COLLOCATION" | "PARAPHRASE" | "SPELLING";
                 /** @description First page is 0; default 0 */
                 page?: number;
                 /** @description Default 20 */
@@ -34209,7 +34812,7 @@ export interface operations {
                     "*/*": components["schemas"]["ApiResponseListSharedDeckSummaryResponse"];
                 };
             };
-            /** @description Invalid query, page or size */
+            /** @description Invalid query, kind, page or size */
             400: {
                 headers: {
                     [name: string]: unknown;

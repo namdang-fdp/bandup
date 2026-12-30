@@ -1,5 +1,7 @@
 package com.bandup.modules.vocabulary.dto.response;
 
+import com.bandup.modules.vocabulary.enumType.DeckKind;
+import com.bandup.modules.vocabulary.enumType.DeckTopic;
 import com.bandup.modules.vocabulary.enumType.SubmissionStatus;
 
 import java.time.Instant;
@@ -16,6 +18,12 @@ public record SubmittedDeckResponse(
         @Schema(description = "Learners see a copy now, maybe an older one") boolean shared,
         String title,
         @Schema(types = {"string", "null"}) String description,
+        @Schema(types = {"string", "null"}) DeckKind kind,
+        @Schema(types = {"string", "null"}) DeckTopic topic,
+        @Schema(
+                        types = {"string", "null"},
+                        description = "Where the words come from. Learners never see it")
+                String source,
         @Schema(
                         types = {"string", "null"},
                         description = "The uploaded picture. Signed; works for one hour")

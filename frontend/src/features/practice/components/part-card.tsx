@@ -57,7 +57,6 @@ export function PartCard({
     onOpen: () => void;
 }) {
     const { labelOf, minutes, titles, types } = usePartText();
-    const { names, test } = titles(unit);
     return (
         <article className="group bg-card focus-within:ring-ring/50 relative flex h-full flex-col overflow-hidden rounded-3xl shadow-sm transition-shadow focus-within:ring-[3px] hover:shadow-lg">
             <UnitCover unit={unit} />
@@ -69,7 +68,7 @@ export function PartCard({
                         className="cursor-pointer text-left outline-none after:absolute after:inset-0"
                     >
                         <span className="sr-only">{labelOf(unit.parts)}: </span>
-                        {names.map((name, i) => (
+                        {titles(unit).map((name, i) => (
                             <span key={i} className="block">
                                 {name}
                             </span>
@@ -77,9 +76,7 @@ export function PartCard({
                     </button>
                 </h3>
                 <p className="text-muted-foreground text-sm font-semibold">
-                    {[minutes(examCode, unit.parts), test]
-                        .filter(Boolean)
-                        .join(' · ')}
+                    {minutes(examCode, unit.parts)}
                 </p>
                 <p className="text-muted-foreground text-sm font-semibold">
                     {types(unit)}

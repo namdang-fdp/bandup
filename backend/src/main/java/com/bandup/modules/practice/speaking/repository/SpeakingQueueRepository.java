@@ -18,6 +18,8 @@ public interface SpeakingQueueRepository extends JpaRepository<SpeakingQueueEntr
 
     Optional<SpeakingQueueEntry> findByUserIdAndEnteredAtIsNull(UUID userId);
 
+    List<SpeakingQueueEntry> findByUserIdInAndEnteredAtIsNull(Collection<UUID> userIds);
+
     boolean existsByEnteredAtIsNull();
 
     /** Until when each of these sessions counts for its mock exam. Others are left out. */

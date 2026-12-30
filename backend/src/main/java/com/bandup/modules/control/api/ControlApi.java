@@ -15,6 +15,7 @@ import java.util.UUID;
 public interface ControlApi {
     String ROOMS = "ROOMS";
     String CALLS = "CALLS";
+    String ALLEY = "ALLEY";
     String SPEAKING_ROOM = "SPEAKING_ROOM";
     String WRITING_GRADING = "WRITING_GRADING";
     String IDEA_FEEDBACK = "IDEA_FEEDBACK";

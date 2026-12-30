@@ -2,7 +2,7 @@ import { ChevronDown } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { AudioPlayer } from '@/components/exam/audio-player';
-import { MediaPlayer } from '@/components/exam/media-player';
+import { Picture } from '@/components/exam/picture';
 import { Markdown } from '@/components/markdown';
 import { Button } from '@/components/ui/button';
 import {
@@ -21,11 +21,17 @@ import type {
 } from '../api/attempts';
 import { questionsOf, type Item } from '../utils/questions';
 import { MarkedPassage, type Reader } from './marked-passage';
-import { ReadingTools } from './reading-tools';
+import { Outline, OutlineSheet } from './outline';
+import { CaretButton, ReadingTools } from './reading-tools';
 
 const titleId = (id: string) => `title-${id}`;
-/** One column that scrolls by itself. */
-const pane = 'min-h-0 min-w-0 overflow-y-auto overscroll-contain';
+/**
+ * One column that scrolls by itself. Relative, or the text for screen readers in it is measured
+ * against the page, which then scrolls as well.
+ */
+const pane = 'relative min-h-0 min-w-0 overflow-y-auto overscroll-contain';
+const focusable =
+    'focus-visible:ring-ring/50 outline-none focus-visible:ring-[3px] focus-visible:ring-inset';
 const room = 'px-4 py-5 md:px-8 md:py-6';
 
 /**
@@ -63,7 +69,7 @@ export function PaperSection({
     empty?: ReactNode;
     /** Beside the feedback on it. Folds the task of a letter or an essay away. */
     essay?: ReactNode;
-    /** The tools for a passage and what was marked with them. */
+    /** The tools for a passage or a writing task, and what was marked with them. */
     reader?: Reader;
 }) {
     const t = useTranslations('practice.attempt');
@@ -113,7 +119,12 @@ export function PaperSection({
                     }
                 />
             ) : (
-                <MediaPlayer key={id} kind={kind} url={url} renew={renew} />
+                <Picture
+                    key={id}
+                    url={url}
+                    renew={renew}
+                    tall={section.skill === 'WRITING'}
+                />
             ),
         );
     const items = questionsOf(section);
@@ -158,34 +169,60 @@ export function PaperSection({
     });
 
     if (section.skill === 'WRITING') {
+        // Places are counted in one text, so there has to be only one.
+        const marker = items.length === 1 ? reader : undefined;
         const task = (
             <>
-                {files(section.media)}
                 {section.groups.map((group) => (
-                    <GroupIntro key={group.id} group={group} files={files}>
+                    <GroupIntro
+                        key={group.id}
+                        // A chart belongs below the words that tell what to do with it.
+                        group={{ ...group, media: [] }}
+                        files={files}
+                    >
                         {group.questions.map((question) => (
                             <Prompt
                                 key={question.id}
                                 question={question}
                                 files={files}
+                                reader={marker}
+                                caret={caret}
                             />
                         ))}
+                        {files(group.media)}
                     </GroupIntro>
                 ))}
+                {files(section.media)}
                 {after}
+                {reader && <Outline reader={reader} />}
+            </>
+        );
+        const heading = (
+            <>
+                {tabs}
+                {marker?.change ? (
+                    <div className="flex items-start justify-between gap-3">
+                        <div className="grid min-w-0 flex-1 gap-5">{about}</div>
+                        <CaretButton caret={caret} onCaret={setCaret} />
+                    </div>
+                ) : (
+                    about
+                )}
             </>
         );
         return (
             <div
                 ref={box}
                 key={section.id}
-                className="flex min-h-0 flex-1 flex-col overflow-y-auto lg:grid lg:grid-cols-2 lg:overflow-hidden"
+                className="relative flex min-h-0 flex-1 flex-col overflow-y-auto max-lg:scroll-pt-18 lg:grid lg:grid-cols-2 lg:overflow-hidden"
             >
                 {essay ? (
                     <section
                         aria-label={t('write')}
+                        tabIndex={0}
                         className={cn(
-                            'max-lg:border-b lg:min-h-0 lg:overflow-y-auto',
+                            focusable,
+                            'relative max-lg:border-b lg:min-h-0 lg:overflow-y-auto',
                             room,
                         )}
                     >
@@ -199,11 +236,19 @@ export function PaperSection({
                         </div>
                     </section>
                 ) : (
-                    <Task top={top}>{task}</Task>
+                    <Task
+                        top={heading}
+                        tools={reader && <OutlineSheet reader={reader} />}
+                        onShow={() => {
+                            if (box.current) box.current.scrollTop = 0;
+                        }}
+                    >
+                        {task}
+                    </Task>
                 )}
                 <div
                     className={cn(
-                        'bg-card flex flex-1 scroll-pt-6 flex-col gap-6 lg:min-h-0 lg:overflow-y-auto lg:border-l',
+                        'bg-card relative flex flex-1 scroll-pt-6 flex-col gap-6 lg:min-h-0 lg:overflow-y-auto lg:border-l',
                         room,
                     )}
                 >
@@ -271,7 +316,8 @@ export function PaperSection({
                     tabIndex={0}
                     className={cn(
                         pane,
-                        'focus-visible:ring-ring/50 col-start-1 row-start-1 outline-none focus-visible:ring-[3px] focus-visible:ring-inset',
+                        focusable,
+                        'col-start-1 row-start-1',
                         view !== 'text' && 'max-lg:invisible',
                     )}
                 >
@@ -404,59 +450,89 @@ export function Folded({
 }
 
 /** The task of a letter or an essay. Phones can fold it away while writing. */
-function Task({ top, children }: { top: ReactNode; children: ReactNode }) {
+function Task({
+    top,
+    tools,
+    onShow,
+    children,
+}: {
+    top: ReactNode;
+    /** Beside the button that folds it, and in sight for as long as somebody writes. */
+    tools?: ReactNode;
+    onShow: () => void;
+    children: ReactNode;
+}) {
     const t = useTranslations('practice.attempt');
     const [shown, show] = useState(true);
     return (
-        <section
-            aria-label={t('task')}
-            className={cn(
-                'max-lg:border-b lg:min-h-0 lg:overflow-y-auto',
-                room,
-                'max-lg:py-2',
-            )}
-        >
-            <Button
-                variant="ghost"
-                aria-expanded={shown}
-                onClick={() => show(!shown)}
-                className="text-brand-text -ml-3 px-3 lg:hidden"
-            >
-                {t(shown ? 'hide' : 'show')}
-                <ChevronDown
-                    aria-hidden="true"
-                    className={cn(
-                        'transition-transform motion-reduce:transition-none',
-                        shown && 'rotate-180',
-                    )}
-                />
-            </Button>
-            <div
+        <>
+            <div className="bg-background sticky top-0 z-10 flex shrink-0 items-center justify-between gap-2 border-b px-1 py-1 md:px-5 lg:hidden">
+                <Button
+                    variant="ghost"
+                    aria-expanded={shown}
+                    onClick={() => {
+                        show(!shown);
+                        if (!shown) onShow();
+                    }}
+                    className="text-brand-text px-3"
+                >
+                    {t(shown ? 'hide' : 'show')}
+                    <ChevronDown
+                        aria-hidden="true"
+                        className={cn(
+                            'transition-transform motion-reduce:transition-none',
+                            shown && 'rotate-180',
+                        )}
+                    />
+                </Button>
+                {tools}
+            </div>
+            <section
+                aria-label={t('task')}
+                tabIndex={0}
                 className={cn(
-                    'mx-auto grid max-w-[44rem] gap-5 max-lg:pb-3',
+                    focusable,
+                    'relative max-lg:border-b lg:min-h-0 lg:overflow-y-auto',
+                    room,
                     !shown && 'max-lg:hidden',
                 )}
             >
-                {top}
-                {children}
-            </div>
-        </section>
+                <div className="mx-auto grid max-w-[44rem] gap-5">
+                    {top}
+                    {children}
+                </div>
+            </section>
+        </>
     );
 }
 
 function Prompt({
     question: { id, text, media },
     files,
+    reader,
+    caret,
 }: {
     question: PaperQuestion;
     files: Files;
+    reader?: Reader;
+    caret: boolean;
 }) {
     return (
-        <div id={titleId(id)} className="grid gap-4">
+        <div className="grid min-w-0 gap-5">
             {text && (
-                <Markdown className="gap-4 text-[1.0625rem] leading-[1.75]">
-                    {text}
-                </Markdown>
+                <div id={titleId(id)} className="min-w-0">
+                    {reader ? (
+                        <MarkedPassage
+                            text={text}
+                            reader={reader}
+                            caret={caret}
+                        />
+                    ) : (
+                        <Markdown className="gap-4 text-[1.0625rem] leading-[1.75]">
+                            {text}
+                        </Markdown>
+                    )}
+                </div>
             )}
             {files(media)}
         </div>
@@ -535,8 +611,8 @@ export function QuestionBlock({
                 {action}
             </div>
             {!written &&
-                question.media.map(({ id, kind, url }) => (
-                    <MediaPlayer key={id} kind={kind} url={url} renew={renew} />
+                question.media.map(({ id, url }) => (
+                    <Picture key={id} url={url} renew={renew} />
                 ))}
             {inline ? below : answer}
         </section>

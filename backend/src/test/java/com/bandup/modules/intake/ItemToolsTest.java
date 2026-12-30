@@ -295,4 +295,32 @@ class ItemToolsTest extends McpTestBase {
         asked.putArray("terms").add(" ");
         assertThat(refused(token, "lookup_terms", asked)).startsWith("INVALID_REQUEST");
     }
+
+    @Test
+    void aDeckKeepsItsKindTopicAndSource() {
+        String token = token("learner", false);
+        var schema = used(token, "describe_type", JSON.createObjectNode().put("type", "DECK"));
+        for (var field : List.of("kind", "topic", "source"))
+            assertThat(schema.toString()).contains("\"" + field + "\"");
+        var trees = deck("Trees", "oak").put("kind", "READING").put("topic", "NATURE");
+        trees.put("source", "Book X, test 1");
+        String id = sentOne(token, with(packageOf("DECK", "a"), "one", trees));
+        var cards = id(id);
+        cards.set("cards", deck("", "elm").path("items"));
+        used(token, "append_cards", cards);
+
+        var change = update(used(token, "get_item", id(id)));
+        ((ObjectNode) change.path("data")).put("title", "Wood").put("topic", "SCIENCE");
+        var changed = used(token, "update_item", change).path("data");
+        assertThat(changed.path("title").asString()).isEqualTo("Wood");
+        assertThat(changed.path("kind").asString()).isEqualTo("READING");
+        assertThat(changed.path("topic").asString()).isEqualTo("SCIENCE");
+        assertThat(changed.path("source").asString()).isEqualTo("Book X, test 1");
+        assertThat(changed.path("items")).hasSize(2);
+
+        ((ObjectNode) trees).put("kind", "SPORT");
+        var refused = with(packageOf("DECK", "b"), "one", trees);
+        assertThat(item(sent(token, refused), "one").at("/findings/0/text").asString())
+                .contains("kind");
+    }
 }

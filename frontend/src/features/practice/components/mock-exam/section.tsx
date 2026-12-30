@@ -22,7 +22,7 @@ import { useMarks } from '../../hooks/use-marks';
 import { useNoFind } from '../../hooks/use-no-find';
 import { usePlace } from '../../hooks/use-place';
 import { countOf, isAnswered, questionsOf } from '../../utils/questions';
-import { strike } from '../../utils/reader';
+import { strike, takesMarks } from '../../utils/reader';
 import { AnswerField } from '../answer-field';
 import { MarkButton, SaveState, Unsaved } from '../answer-state';
 import { AttemptClock } from '../attempt-clock';
@@ -114,10 +114,7 @@ function Taking({
         usePlace(sections);
     const activity = useActivityLog(id, paper, section, appVersion);
     useNoFind(id, true);
-    const marks = useMarks(
-        id,
-        sections.some(({ skill }) => skill === 'READING'),
-    );
+    const marks = useMarks(id, sections.some(takesMarks));
     const reading = section.skill === 'READING';
     const marked = marks.of(section.id);
     const mark = (update: Parameters<typeof marks.change>[1]) =>
@@ -257,7 +254,9 @@ function Taking({
                     renew={renew}
                     target={target}
                     reader={
-                        reading ? { content: marked, change: mark } : undefined
+                        takesMarks(section)
+                            ? { content: marked, change: mark }
+                            : undefined
                     }
                     progress={`${done(items)}/${countOf(items)}`}
                     header={
@@ -351,6 +350,7 @@ function Taking({
                 confirm={t('handIn', { skill })}
                 sections={sections}
                 looks={looks}
+                answers={answers}
                 flagged={flagged}
                 busy={busy}
                 error={finish.error ? message(finish.error) : undefined}

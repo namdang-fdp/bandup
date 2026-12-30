@@ -1,6 +1,7 @@
 package com.bandup.modules.room.repository;
 
 import com.bandup.modules.room.entity.CallFlow;
+import com.bandup.modules.room.entity.CallHearing;
 import com.bandup.modules.room.entity.CallPlace;
 import com.bandup.modules.room.entity.CallView;
 
@@ -57,6 +58,16 @@ public interface CallViewRepository extends JpaRepository<CallView, UUID> {
               AND v.mid IS NOT NULL AND NOT t.muted
             """)
     List<CallFlow> findFlowing();
+
+    /** Everybody who hears somebody in an alley. */
+    @Query(
+            """
+            SELECT v.id, viewer.roomId, viewer.userId, sender.userId
+            FROM CallView v, CallSeat viewer, CallTrack t, CallSeat sender, Room r
+            WHERE viewer.id = v.seatId AND t.id = v.trackId AND sender.id = t.seatId
+              AND r.id = viewer.roomId AND r.kind = ALLEY AND v.closedAt IS NULL
+            """)
+    List<CallHearing> findStrolling();
 
     @Query(
             """

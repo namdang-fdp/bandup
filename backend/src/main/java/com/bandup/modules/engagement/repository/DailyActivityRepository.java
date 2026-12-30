@@ -35,6 +35,8 @@ public interface DailyActivityRepository extends JpaRepository<DailyActivity, UU
 
     List<DailyActivity> findByUserIdOrderByActivityDate(UUID userId);
 
+    List<DailyActivity> findByUserIdInOrderByActivityDate(Collection<UUID> userIds);
+
     List<DailyActivity> findByUserIdInAndActivityDateBetween(
             Collection<UUID> userIds, LocalDate first, LocalDate last);
 

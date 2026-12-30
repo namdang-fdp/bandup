@@ -43,7 +43,9 @@ public interface VocabItemRepository extends JpaRepository<VocabItem, UUID> {
                                          WHERE s.item = i AND s.state = REVIEW)
                              AND NOT EXISTS (SELECT 1 FROM ReviewState s
                                              WHERE s.item = i AND s.state IN (LEARNING, RELEARNING))
-                            THEN 1L ELSE 0L END)
+                            THEN 1L ELSE 0L END),
+                   (SELECT MAX(s.lastReviewedAt) FROM ReviewState s
+                    WHERE s.item.deck.id = i.deck.id)
             FROM VocabItem i
             WHERE i.deck.id IN :deckIds
             GROUP BY i.deck.id

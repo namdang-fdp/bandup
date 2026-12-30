@@ -1,0 +1,15 @@
+meta {
+  name: List the people in the alley
+  type: http
+  seq: 719
+}
+
+get {
+  url: http://localhost:3000/api/v1/alleys/{{alleyId}}/people
+  body: none
+  auth: none
+}
+
+docs {
+  Needs a session, the ALLEY switch and a stay in this alley. Who shows only a name has no handle, streak, division or plan here.
+}

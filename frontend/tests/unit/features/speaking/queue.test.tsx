@@ -10,6 +10,7 @@ import { QueueLive } from '@/features/speaking/queue/queue-live';
 import { forgetOut } from '@/features/speaking/queue/use-turn';
 import { usePreferences } from '@/features/speaking/utils/preferences';
 import { ApiError } from '@/lib/api/errors';
+import { AccountContext } from '@/lib/auth/use-account';
 import { useMyPlan } from '@/lib/billing/use-my-plan';
 import type { Frame } from '@/lib/live/live-socket';
 import messages from '../../../../messages/vi.json';
@@ -35,6 +36,11 @@ vi.mock('@/features/speaking/queue/chime', () => ({
 vi.mock('@/lib/billing/use-my-plan', async (original) => ({
     ...(await original<object>()),
     useMyPlan: vi.fn(),
+}));
+const pulse = vi.hoisted(() => ({ open: undefined as string[] | undefined }));
+vi.mock('@/lib/control/use-pulse', async (original) => ({
+    ...(await original<object>()),
+    useFeatures: () => pulse.open,
 }));
 vi.mock('@/lib/live/live', () => ({
     useLive: (pick: (live: object) => unknown) =>
@@ -275,6 +281,17 @@ it('keeps a small bar on other pages', async () => {
     expect(document.querySelector('aside')).toBeNull();
 });
 
+it('works where nothing says who is there, as in the alley', async () => {
+    vi.mocked(api.getTurn).mockResolvedValue(turn());
+    history.replaceState(null, '', '/alley');
+    await screen.render(
+        <AccountContext.Provider value={null}>
+            <QueueLive />
+        </AccountContext.Provider>,
+    );
+    expect(document.querySelector('aside')).not.toBeNull();
+});
+
 it('leads into the room of the mock exam', async () => {
     await elsewhere('/decks', called({ examId: 'x-1' }));
     expect(button(t.enter)?.getAttribute('href')).toBe('/mock-exams/x-1/room');
@@ -311,4 +328,15 @@ it('shows nothing to whoever does not wait', async () => {
     await elsewhere('/decks', null);
     expect(document.querySelector('aside')).toBeNull();
     expect(line.topic).toBeNull();
+});
+
+it('leads to the alley only when it is open to the learner', async () => {
+    vi.mocked(api.joinQueue).mockResolvedValue(turn());
+    pulse.open = ['ROOMS'];
+    await screen.render(both);
+    expect(button(t.alley)).toBeUndefined();
+    pulse.open = ['ROOMS', 'ALLEY'];
+    await frame(turn({ place: 2 }));
+    expect(button(t.alley)?.getAttribute('href')).toBe('/alley');
+    pulse.open = undefined;
 });

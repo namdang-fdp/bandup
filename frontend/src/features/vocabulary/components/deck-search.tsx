@@ -2,17 +2,23 @@ import { Search } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import type { useListFilters } from '@/components/list-filters';
 import { Input } from '@/components/ui/input';
+import { cn } from '@/lib/utils';
 
 export function DeckSearch({
     filters: { typed, search },
+    className,
 }: {
     filters: ReturnType<typeof useListFilters>;
+    className?: string;
 }) {
     const t = useTranslations('vocabulary.list');
     return (
         <div
             role="search"
-            className="bg-card focus-within:ring-ring/50 flex h-11 items-center rounded-full pl-4 shadow-sm focus-within:ring-[3px] md:w-80"
+            className={cn(
+                'bg-card focus-within:ring-ring/50 flex h-11 items-center rounded-full pl-4 shadow-sm focus-within:ring-[3px] max-md:w-full md:w-80',
+                className,
+            )}
         >
             <Search
                 aria-hidden

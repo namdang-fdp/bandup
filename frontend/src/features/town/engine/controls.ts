@@ -1,4 +1,5 @@
 import type { Input } from './player';
+import { isTyping } from './typing';
 
 export type Look = { yaw: number; pitch: number; zoom: number };
 
@@ -51,6 +52,7 @@ export function createControls(yaw: number) {
                 'keydown',
                 (event) => {
                     if (event.ctrlKey || event.altKey || event.metaKey) return;
+                    if (isTyping(event)) return;
                     if (event.code === 'Space' && onButton(event)) return;
                     if (/^(Arrow|Space)/.test(event.code))
                         event.preventDefault();

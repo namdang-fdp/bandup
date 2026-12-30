@@ -32,11 +32,19 @@ export const useReports = (filter: api.ReportFilter) =>
 export const useCallLocks = () =>
     useQuery({ queryKey: adminKeys.of('locks'), queryFn: api.listLocks });
 
+export const useAlleys = () =>
+    useQuery({
+        queryKey: adminKeys.of('alleys'),
+        queryFn: api.listAlleys,
+        refetchInterval: 15_000,
+    });
+
 export type Moderation =
     | { type: 'close'; roomId: string }
     | { type: 'handle'; reportId: string; status: api.ReportStatus }
     | { type: 'deleteMessage'; reportId: string }
-    | { type: 'lock' | 'unlock'; userId: string };
+    | { type: 'lock' | 'unlock'; userId: string }
+    | { type: 'showOut'; alleyId: string; userId: string };
 
 /** Busy until the screen shows it. */
 export function useModeration() {
@@ -51,6 +59,8 @@ export function useModeration() {
                     return api.handleReport(action.reportId, action.status);
                 case 'deleteMessage':
                     return api.deleteReported(action.reportId);
+                case 'showOut':
+                    return api.showOut(action.alleyId, action.userId);
                 case 'lock':
                     return api.lockCalls(action.userId, true);
                 case 'unlock':

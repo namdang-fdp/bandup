@@ -1,0 +1,20 @@
+meta {
+  name: Show somebody out of an alley
+  type: http
+  seq: 722
+}
+
+delete {
+  url: http://localhost:3000/api/v1/admin/rooms/alleys/{{alleyId}}/people/{{userId}}
+  body: none
+  auth: none
+}
+
+headers {
+  Origin: http://localhost:3000
+  X-XSRF-TOKEN: {{xsrf}}
+}
+
+docs {
+  Needs room:moderate. They cannot come back to this alley, but may enter another.
+}

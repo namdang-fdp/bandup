@@ -24,6 +24,8 @@ export type Look = {
     book?: boolean;
     /** Fewer facets on small round things. */
     plain?: boolean;
+    /** Even fewer, on everything: there may be eleven of them. */
+    few?: boolean;
 };
 
 export const YOU: Look = {
@@ -63,6 +65,23 @@ export const TOM: Look = {
     plain: true,
 };
 
+/** The others in the alley. Six are enough to tell twelve people apart by, with their names. */
+export const COMPANY: readonly Look[] = [
+    { top: C.teal, legs: C.ink, shoes: C.paper, hair: C.wood },
+    { top: C.sun, legs: C.blue, shoes: C.pink, hair: C.ink, short: true },
+    { top: C.leaf, legs: C.soil, shoes: C.cream, hair: C.ink },
+    { top: C.clay, legs: C.ink, shoes: C.paper, hair: C.soil, short: true },
+    { top: C.blue, legs: C.butter, shoes: C.clay, hair: C.ink },
+    { top: C.cream, legs: C.leafDark, shoes: C.ink, hair: C.wood, short: true },
+].map((look) => ({ ...look, collar: C.blush, skin: C.skin, few: true }));
+
+/** The same one for everybody who looks at them. */
+export function lookOf(id: string) {
+    let sum = 0;
+    for (const letter of id) sum = (sum * 31 + letter.charCodeAt(0)) >>> 0;
+    return sum % COMPANY.length;
+}
+
 /** From the ears round the back to the crown: where each curl is, and how big. */
 const CURLS = [
     [-0.24, 0.27, 0.02, 0.12],
@@ -84,13 +103,19 @@ export function buildBody(look: Look = YOU) {
         build(batch);
         return batch.build();
     };
+    const { few } = look;
     const ball = (r: number) => {
+        if (few)
+            return r > 0.2
+                ? new THREE.SphereGeometry(r, 16, 11)
+                : new THREE.SphereGeometry(r, 6, r > 0.1 ? 6 : 4);
         if (!look.plain || r > 0.2) return new THREE.SphereGeometry(r, 20, 14);
         return r > 0.1
             ? new THREE.SphereGeometry(r, 14, 10)
             : new THREE.SphereGeometry(r, 8, 6);
     };
-    const limb = (r: number) => new THREE.CapsuleGeometry(r, 0.2, 4, 10);
+    const limb = (r: number) =>
+        new THREE.CapsuleGeometry(r, 0.2, few ? 2 : 4, few ? 8 : 10);
 
     return {
         torso: part((b) => {
@@ -141,8 +166,8 @@ export function buildBody(look: Look = YOU) {
             b.add(
                 new THREE.SphereGeometry(
                     0.285,
-                    22,
-                    14,
+                    few ? 16 : 22,
+                    few ? 9 : 14,
                     0,
                     Math.PI * 2,
                     0,

@@ -1,9 +1,11 @@
 package com.bandup.modules.practice.api;
 
 import com.bandup.modules.practice.api.dto.AttemptReport;
+import com.bandup.modules.practice.api.dto.SpeakingTurn;
 
 import java.util.Collection;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 
@@ -21,6 +23,12 @@ public interface PracticeApi {
      * is empty while the learner takes one of these tests as a mock exam.
      */
     Set<String> submittedParts(UUID userId, Collection<UUID> testIds);
+
+    /**
+     * Who of these waits for the speaking room, is called, or just came out. The others are left
+     * out. Cheap enough to ask every few seconds.
+     */
+    Map<UUID, SpeakingTurn> speakingTurns(Collection<UUID> userIds);
 
     /** Submitted attempts of everyone with an id above {@code after}, lowest first. For jobs. */
     List<UUID> submittedAttempts(UUID after, int limit);

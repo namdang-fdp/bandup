@@ -27,12 +27,10 @@ export function usePartText() {
                 ) / 60,
             ),
         });
-    /** The names of the parts, else the title of the test, which then is not said twice. */
+    /** The names of the parts, else the title of the test. */
     const titles = ({ test, parts }: Unit) => {
         const names = parts.flatMap((part) => nameOf(part) ?? []);
-        return names.length
-            ? { names, test: test.title }
-            : { names: [test.title], test: undefined };
+        return names.length ? names : [test.title];
     };
     const types = ({ parts }: Unit) =>
         [

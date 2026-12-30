@@ -72,6 +72,7 @@ public abstract class RoomTestBase {
         // Tests run the jobs themselves.
         registry.add("bandup.room.keep-interval", () -> "P1D");
         registry.add("bandup.room.sweep", () -> "P1D");
+        registry.add("bandup.room.alley.sweep", () -> "P1D");
         registry.add("bandup.room.call.sweep", () -> "P1D");
         registry.add("bandup.room.call.meter", () -> "P1D");
         registry.add("bandup.room.call.measure", () -> "P1D");
