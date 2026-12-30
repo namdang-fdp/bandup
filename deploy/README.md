@@ -41,6 +41,15 @@ This needs an age private key that matches `.sops.yaml`. Commit the file and ope
 2. In Azure, make a second Speech resource of tier S0 with a budget alert of 10 USD. It is `AZURE_SPEECH_KEY_S0` and `AZURE_SPEECH_REGION_S0`. `AZURE_SPEECH_KEY` stays the free one: the ledger counts what it does as free.
 3. Try both services that hear clips with `ai-service/tests/live_transcribers.py`.
 
+**The voice of better speaking answers** is off until you turn it on. Everything else of the speaking result works without it.
+
+1. Add `polly:SynthesizeSpeech` on `*` to the inline policy of the IAM user above.
+2. Listen to the voices: `ai-service/tests/live_polly.py` writes one sample for each. All eight cost about 0.04 USD.
+3. In `compose.prod.yaml`, give `bandup-ai` `AWS_POLLY_REGION` and `AWS_POLLY_VOICE`, such as `ap-south-1` and `Joanna`. `/privacy` says Mumbai, so change that text before you use another region.
+4. Set `SPEAKING_READ_ALOUD` of `bandup-backend` to `"true"`.
+
+Amazon Polly costs 16 USD per million characters, about 0.04 USD for a long answer of three minutes. Each answer is read once, when somebody first wants to hear it. Another voice only counts for answers that nobody has heard yet.
+
 **Switch it off.** Set `scale: 0` on `bandup-ai`. Hiding it behind a Compose profile leaves the container running.
 
 **After a release with an AI migration,** read the log of `bandup-ai-migrate`. A failure there stops nothing, on purpose.
@@ -176,7 +185,7 @@ It needs 2.2 GB of disk. It uses 40 MB while it waits, 510 MB for about six seco
 
 **What it costs.** Five rooms can be open at once. The sixth learner waits in a queue and is called when a room is free. When only the free key is left, there is one room. The first uses the free key of Azure Speech (F0), the others the paid one (S0). The admin pages hold the limits: `SPEECH_HOURS` for the free key, `SPEECH_PAID_USD` for the paid one, and `SPEECH_PAID_SHADOWING_USD`, where shadowing stops so that the rooms can go on. `SPEECH_PAID_FREE_USD` stops new sessions of the free plan and leaves the rest to those who pay. Limits that are already in the database stay as they are: a changed default only reaches new machines. To open more rooms, raise `SPEAKING_ROOMS` on **both** `bandup-backend` and `bandup-ai` in `compose.prod.yaml`, and `mem_limit` of `bandup-ai` by about 15 MB for each (measured: 114 MB at rest, 131 with one room, 179 with six). Every session is in the ledger like all other AI calls.
 
-**Recordings** are deleted after 30 days by a job of the backend. They are not in any backup.
+**Recordings**, also those of questions that were said again, are deleted after 30 days by a job of the backend. They are not in any backup.
 
 ## Study rooms
 
