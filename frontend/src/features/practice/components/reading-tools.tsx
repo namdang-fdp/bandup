@@ -32,20 +32,7 @@ export function ReadingTools({
     if (!change && !content.scratch) return null;
     return (
         <div className="bg-card flex shrink-0 rounded-full border shadow-sm">
-            {change && (
-                <Named label={t('caret')}>
-                    <Button
-                        variant="ghost"
-                        size="icon"
-                        aria-label={t('caret')}
-                        aria-pressed={caret}
-                        onClick={() => onCaret(!caret)}
-                        className="aria-pressed:bg-brand-soft aria-pressed:text-brand-text max-lg:hidden"
-                    >
-                        <TextCursor aria-hidden="true" className="size-5" />
-                    </Button>
-                </Named>
-            )}
+            {change && <CaretButton caret={caret} onCaret={onCaret} />}
             {/* Not modal: notes are taken with the passage in sight. */}
             <Sheet modal={false} open={open} onOpenChange={setOpen}>
                 <Named label={t('scratch')}>
@@ -89,6 +76,31 @@ export function ReadingTools({
                 </SheetContent>
             </Sheet>
         </div>
+    );
+}
+
+/** Moves through the text with the arrow keys. A phone has none. */
+export function CaretButton({
+    caret,
+    onCaret,
+}: {
+    caret: boolean;
+    onCaret: (on: boolean) => void;
+}) {
+    const t = useTranslations('practice.reader');
+    return (
+        <Named label={t('caret')}>
+            <Button
+                variant="ghost"
+                size="icon"
+                aria-label={t('caret')}
+                aria-pressed={caret}
+                onClick={() => onCaret(!caret)}
+                className="aria-pressed:bg-brand-soft aria-pressed:text-brand-text max-lg:hidden"
+            >
+                <TextCursor aria-hidden="true" className="size-5" />
+            </Button>
+        </Named>
     );
 }
 

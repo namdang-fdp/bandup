@@ -25,7 +25,7 @@ import type { TextMark } from '@/lib/exam/marked-text';
 import { readPassage, type Span } from '@/lib/exam/passage-text';
 import { useIsMobile } from '@/lib/hooks/use-mobile';
 import { cn } from '@/lib/utils';
-import { isPlain, useKeys } from '../hooks/use-keys';
+import { isPlain, useKeys, within } from '../hooks/use-keys';
 import { useToast } from '../hooks/use-toast';
 import {
     erase,
@@ -202,6 +202,19 @@ export function MarkedPassage({
             window.removeEventListener('pointerup', release);
             window.removeEventListener('pointercancel', release);
         };
+    }, []);
+
+    // On a phone nothing else closes a mark that was opened, and the toolbar is in the way of
+    // whatever is typed below the text.
+    const onElsewhere = useEffectEvent(({ target: at }: MouseEvent) => {
+        if (!mobile || !target?.opened || !(at instanceof Node)) return;
+        if (!box?.contains(at) && !bar.current?.contains(at)) close();
+    });
+    useEffect(() => {
+        const listen = (event: MouseEvent) => onElsewhere(event);
+        // Before a button of the toolbar has taken itself off the page.
+        document.addEventListener('click', listen, true);
+        return () => document.removeEventListener('click', listen, true);
     }, []);
 
     /** The mark that is drawn at an element of the passage. */
@@ -572,6 +585,8 @@ function Caret({ box }: { box: HTMLDivElement }) {
                 pane.scrollBy({ top: rect.bottom - view.bottom + 40 });
         };
         const onKey = (event: KeyboardEvent) => {
+            // The outline of an essay stands in the same column, and has a caret of its own.
+            if (within(event, 'input, textarea')) return;
             if (moveCaret(passage, event)) event.preventDefault();
         };
         const resized = new ResizeObserver(draw);

@@ -278,9 +278,12 @@ it('does not say whose attempt it is', async () => {
 it('writes beside the task, as plain text', async () => {
     await open('/attempts/a-1?part=WRITING_TASK_1');
     expect(text()).toContain('Viết thư cho bạn.');
-    await write(document.querySelector('textarea')!, '<b>Hi</b> there');
+    await write(
+        document.querySelector<HTMLTextAreaElement>('#q-w-1 textarea')!,
+        '<b>Hi</b> there',
+    );
     expect(document.querySelector('#q-w-1 b')).toBeNull();
-    expect(text()).toContain('2 từ');
+    expect(text()).toContain('2 / 120 từ');
 });
 
 it('counts both numbers of a question with two answers', async () => {
@@ -424,7 +427,10 @@ it('says what did not arrive in time, and submits the rest when told to', async 
     timed(5);
     await open('/attempts/a-1?part=WRITING_TASK_1');
     save.mockRejectedValue(offline);
-    await write(document.querySelector('textarea')!, 'Dear Lan');
+    await write(
+        document.querySelector<HTMLTextAreaElement>('#q-w-1 textarea')!,
+        'Dear Lan',
+    );
     await click('Nghe · Phần 1');
     await click(radio('l-2', 0));
     await wait(5000);
@@ -583,7 +589,8 @@ it('tells a typed answer once, when typing rests or the field is left', async ()
 
 it('keeps drafts ten seconds apart, and the last one when leaving', async () => {
     await open('/attempts/a-1?part=WRITING_TASK_1');
-    const field = () => document.querySelector('textarea')!;
+    const field = () =>
+        document.querySelector<HTMLTextAreaElement>('#q-w-1 textarea')!;
     await write(field(), 'Dear');
     await wait(4000);
     await write(field(), 'Dear Lan');

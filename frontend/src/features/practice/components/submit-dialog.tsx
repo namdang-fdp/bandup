@@ -13,7 +13,13 @@ import {
 } from '@/components/ui/alert-dialog';
 import { MorphButton } from '@/components/ui/morph-button';
 import type { PaperSection } from '../api/attempts';
-import { countOf, questionsOf, type Item } from '../utils/questions';
+import type { Answer } from '../utils/pending-answers';
+import {
+    countOf,
+    questionsOf,
+    shortEssays,
+    type Item,
+} from '../utils/questions';
 import { Numbers, type Look } from './question-bar';
 
 /** Says what is still missing before an attempt is submitted for good. */
@@ -22,6 +28,7 @@ export function SubmitDialog({
     onOpenChange,
     sections,
     looks,
+    answers,
     flagged,
     busy,
     error,
@@ -35,6 +42,7 @@ export function SubmitDialog({
     onOpenChange: (open: boolean) => void;
     sections: PaperSection[];
     looks: Map<string, Look>;
+    answers: ReadonlyMap<string, Answer>;
     flagged: Set<string>;
     busy: boolean;
     error?: string;
@@ -47,10 +55,12 @@ export function SubmitDialog({
 }) {
     const t = useTranslations('practice.attempt');
     const start = useTranslations('practice.start');
+    const names = useExamText();
     const picked = useRef<string>(undefined);
     const opener = useRef<HTMLElement>(null);
     const all = sections.flatMap(questionsOf);
     const blank = all.filter(({ id }) => looks.get(id) === 'blank');
+    const short = shortEssays(sections, answers);
     const marked = all.filter(({ id }) => flagged.has(id));
     const list = (items: Item[]) => (
         <Listed
@@ -106,6 +116,19 @@ export function SubmitDialog({
                             </h3>
                             {list(blank)}
                         </div>
+                    )}
+                    {short.length > 0 && (
+                        <ul className="grid gap-1.5 font-bold">
+                            {short.map(({ id, partCode, count, least }) => (
+                                <li key={id}>
+                                    {t('short', {
+                                        part: names.part(partCode, false),
+                                        count,
+                                        least,
+                                    })}
+                                </li>
+                            ))}
+                        </ul>
                     )}
                     {marked.length > 0 && (
                         <div className="grid gap-3">

@@ -5,13 +5,14 @@ import { ArrowLeft } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useEffect, useEffectEvent, useState } from 'react';
+import { useEffect, useEffectEvent, useMemo, useState } from 'react';
 import { FormError } from '@/components/form-error';
 import { OpenPage } from '@/components/open-page';
 import { StatusScreen } from '@/components/status-screen';
 import { Button } from '@/components/ui/button';
 import { MorphButton } from '@/components/ui/morph-button';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { useAccount } from '@/lib/auth/use-account';
 import { useErrorMessage } from '@/lib/hooks/use-error-message';
 import {
     submitAttempt,
@@ -41,7 +42,9 @@ import {
     questionsOf,
     sameAnswer,
 } from '../utils/questions';
-import { strike } from '../utils/reader';
+import { secondsOf } from '../utils/parts';
+import { strike, takesMarks } from '../utils/reader';
+import { timeSpent } from '../utils/time-spent';
 import { AnswerField } from './answer-field';
 import { MarkButton, SaveState, Unsaved } from './answer-state';
 import { AttemptClock } from './attempt-clock';
@@ -50,6 +53,7 @@ import { QuestionBar, type Look } from './question-bar';
 import { ReportDialog, ReportQuestion, type About } from './report-dialog';
 import { SubmitDialog } from './submit-dialog';
 import { TimeUpDialog } from './time-up-dialog';
+import { WritingClock } from './writing-clock';
 
 /** Taking a test, one part at a time. */
 export function Attempt({
@@ -177,9 +181,11 @@ function Taking({
         usePlace(sections);
     const activity = useActivityLog(attempt.id, paper, section, appVersion);
     useNoFind(attempt.id);
-    const marks = useMarks(
-        attempt.id,
-        sections.some(({ skill }) => skill === 'READING'),
+    const marks = useMarks(attempt.id, sections.some(takesMarks));
+    const userId = useAccount().session.id;
+    const time = useMemo(
+        () => timeSpent(userId, attempt.id),
+        [userId, attempt.id],
     );
     const reading = section.skill === 'READING';
     const marked = marks.of(section.id);
@@ -233,6 +239,7 @@ function Taking({
         onSuccess: (result) => {
             saving.clear();
             marks.finish();
+            time.forget();
             activity.finish();
             if (timeUp && !openedLate && !lost) toast.success('timeUp');
             queries.setQueryData(resultKey(attempt.id), result);
@@ -318,6 +325,14 @@ function Taking({
                 </div>
                 <SaveState {...saving} />
                 {deadlineAt && <AttemptClock deadlineAt={deadlineAt} />}
+                {!deadlineAt && section.skill === 'WRITING' && !busy && (
+                    <WritingClock
+                        key={section.id}
+                        section={section.id}
+                        time={time}
+                        limit={secondsOf(paper.examCode, section)}
+                    />
+                )}
                 <MorphButton
                     phase={busy ? 'busy' : 'idle'}
                     busyLabel={t('submitting')}
@@ -346,8 +361,8 @@ function Taking({
                     renew={renew}
                     target={target}
                     reader={
-                        reading
-                            ? { content: marked, change: mark, words: true }
+                        takesMarks(section)
+                            ? { content: marked, change: mark, words: reading }
                             : undefined
                     }
                     progress={`${done(items)}/${countOf(items)}`}
@@ -440,6 +455,7 @@ function Taking({
                 }}
                 sections={sections}
                 looks={looks}
+                answers={answers}
                 flagged={flagged}
                 busy={busy}
                 error={problem}

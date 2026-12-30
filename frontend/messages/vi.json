@@ -1608,6 +1608,9 @@
             "groupAudio": "Audio riêng của nhóm câu này",
             "image": "Ảnh trong đề, người học thấy khi làm bài",
             "alt": "Ảnh đi kèm đề",
+            "zoom": "Phóng to ảnh đi kèm đề",
+            "realSize": "Cỡ thật",
+            "close": "Đóng",
             "AUDIO": {
                 "choose": "Chọn hoặc kéo audio vào đây",
                 "limit": "MP3 hoặc M4A, tối đa 50 MB",
@@ -2066,7 +2069,12 @@
             "pick": "Chọn {count} đáp án",
             "enough": "Đã chọn đủ {count} đáp án. Muốn đổi thì bỏ một lựa chọn trước.",
             "words": "{count} từ",
-            "wordsAsked": "Đề yêu cầu từ {count} từ",
+            "wordsOf": "{count} / {least} từ",
+            "wordsReached": "Đã đủ {least} từ",
+            "short": "{part} mới có {count} từ, đề yêu cầu {least}",
+            "written": "Đã viết {minutes} phút",
+            "hideWritten": "Ẩn giờ đã viết",
+            "showWritten": "Hiện giờ đã viết",
             "full": "Đã tới giới hạn 20.000 ký tự.",
             "numbers": "Các câu",
             "question": "Câu {label}",
@@ -2471,7 +2479,7 @@
             "noteText": "Điểm và câu trả lời của bạn vẫn còn. Phần đề, đáp án và giải thích thì không xem lại được nữa."
         },
         "reader": {
-            "tools": "Đánh dấu bài đọc",
+            "tools": "Công cụ đánh dấu",
             "color": {
                 "YELLOW": "Tô vàng",
                 "GREEN": "Tô xanh lá",
@@ -2486,6 +2494,7 @@
             "remove": "Xoá đánh dấu",
             "caret": "Con trỏ bàn phím",
             "scratch": "Giấy nháp",
+            "outline": "Dàn ý",
             "close": "Đóng",
             "words": "Từ đã lưu",
             "meaning": "Nghĩa",
@@ -3036,7 +3045,7 @@
     "privacy": {
         "title": "Chính sách riêng tư",
         "description": "BandUp lưu dữ liệu gì, để làm gì, gửi cho bên nào, giữ bao lâu và cách yêu cầu xoá.",
-        "updated": "Cập nhật lần cuối: 29/12/2026",
+        "updated": "Cập nhật lần cuối: 30/12/2026",
         "summaryLabel": "Tóm tắt:",
         "summary": "BandUp chỉ lưu những gì cần để bạn đăng nhập, học và để cá nhân hoá việc học. Không quảng cáo, không bán dữ liệu, không cookie theo dõi. Muốn xem hay xoá dữ liệu, bạn gửi email cho chúng tôi.",
         "sections": [
@@ -3096,7 +3105,7 @@
                             "Cho bạn xem kết quả và tiến bộ"
                         ],
                         [
-                            "Đánh dấu trong bài đọc: chỗ tô, ghi chú, giấy nháp, phương án đã gạch và từ đã lưu. Không gửi cho AI, quản trị viên không có màn hình nào để đọc",
+                            "Đánh dấu trong bài đọc và đề Viết: chỗ tô, ghi chú, giấy nháp, dàn ý, phương án đã gạch và từ đã lưu. Không gửi cho AI, quản trị viên không có màn hình nào để đọc",
                             "Hiện lại bài như lúc bạn làm và gợi ý phần nên luyện. Xoá cùng bài làm"
                         ],
                         [

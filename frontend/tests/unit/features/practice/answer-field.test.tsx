@@ -140,15 +140,44 @@ it('counts the words of a letter and only reminds of the least', async () => {
     const area = document.querySelector('textarea')!;
     expect(area.maxLength).toBe(20_000);
     expect(area.getAttribute('spellcheck')).toBe('false');
-    expect(text()).toContain('0 từ');
-    expect(text()).toContain('Đề yêu cầu từ 120 từ');
+    expect(text()).toContain('0 / 120 từ');
     await write(area, "It's a well-known  fact.\n");
-    expect(text()).toContain('4 từ');
+    expect(text()).toContain('4 / 120 từ');
     await show({
         of: group('WRITING_LETTER', [question(1)]),
         start: { text: 'x'.repeat(20_000) },
     });
     expect(text()).toContain(t.full);
+});
+
+it('says once that a letter is long enough', async () => {
+    await show({ of: group('WRITING_LETTER', [question(1)]) });
+    const area = document.querySelector('textarea')!;
+    const said = () => document.querySelector('[role=status]')!.textContent;
+    await write(area, 'word '.repeat(119));
+    expect([said(), document.querySelector('.text-success')]).toEqual([
+        '',
+        null,
+    ]);
+    await write(area, 'word '.repeat(120));
+    expect(said()).toBe('Đã đủ 120 từ');
+    expect(document.querySelector('.text-success svg')).not.toBeNull();
+    await write(area, 'word '.repeat(119));
+    expect(said()).toBe('');
+    await write(area, 'word '.repeat(121));
+    expect(said()).toBe('');
+});
+
+it('says nothing about a letter that was long enough before', async () => {
+    await show({
+        of: group('WRITING_LETTER', [question(1)]),
+        start: { text: 'word '.repeat(120) },
+    });
+    const area = document.querySelector('textarea')!;
+    const said = () => document.querySelector('[role=status]')!.textContent;
+    expect(said()).toBe('');
+    await write(area, 'word '.repeat(119));
+    expect(said()).toBe('');
 });
 
 it('cannot be changed when it is closed', async () => {
