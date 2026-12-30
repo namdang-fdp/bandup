@@ -76,6 +76,25 @@ If you were too late, run them and start the backend again. Nothing is lost.
 
 **Read the logs in Dozzle.** Search for the `req` code of an error on `/admin/system` to see the same call in every service.
 
+## Tom
+
+Talking with Tom has its own module and schema. **Before you merge the release pull request that brings it,** create the schema as the database administrator, or the new backend does not start:
+
+```sql
+CREATE SCHEMA town AUTHORIZATION bandup_app;
+REVOKE ALL ON SCHEMA town FROM public;
+```
+
+If you were too late, run them and start the backend again. Nothing is lost.
+
+The switch `TOM` on `/admin/features` is off after the release. Before you turn it on:
+
+1. The new text on `/privacy` is live. Learners speak to Amazon Transcribe and, when that fails, to Groq.
+2. Zero Data Retention is on in the Groq console, under Data Controls.
+3. Run `ai-service/tests/live_tom.py` with the real keys. It says how fast and how well Tom answers. The goal is half of the lines under 4 seconds.
+
+`TOM_DAY_USD` on the same page is the most he may cost per day, 1 USD at first.
+
 ## Packages from scripts
 
 Scripts send content to `/api/v1/intake` with a token, and AIs connect to `/api/v1/mcp` with the same token. The first release with it needs two steps on the server.
