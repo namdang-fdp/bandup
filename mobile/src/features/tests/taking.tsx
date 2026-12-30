@@ -263,12 +263,8 @@ export function Taking({
                 stored={stored}
                 missed={missed}
                 refusedAt={refusedAt}
-                // While it still tries by itself, the sheet says how many are missing.
-                error={
-                    phase === 'ending' && submit.error instanceof Unsent
-                        ? undefined
-                        : problem
-                }
+                // The sheet itself says which answers are missing.
+                error={submit.error instanceof Unsent ? undefined : problem}
                 busy={busy}
                 onSubmit={() => submit.mutate()}
                 onLeave={router.back}
