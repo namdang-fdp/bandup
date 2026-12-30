@@ -57,7 +57,7 @@ export function Shelf({
             </div>
             <ul
                 ref={list}
-                className="-mx-1 flex snap-x snap-mandatory [scrollbar-width:none] gap-4 overflow-x-auto px-1 pt-1 pb-5"
+                className="-mx-1 flex snap-x snap-mandatory scroll-px-1 [scrollbar-width:none] gap-4 overflow-x-auto px-1 pt-1 pb-5"
             >
                 {children}
             </ul>
