@@ -24,8 +24,11 @@ import { MarkedPassage, type Reader } from './marked-passage';
 import { ReadingTools } from './reading-tools';
 
 const titleId = (id: string) => `title-${id}`;
-/** One column that scrolls by itself. */
-const pane = 'min-h-0 min-w-0 overflow-y-auto overscroll-contain';
+/**
+ * One column that scrolls by itself. Relative, or the text for screen readers in it is measured
+ * against the page, which then scrolls as well.
+ */
+const pane = 'relative min-h-0 min-w-0 overflow-y-auto overscroll-contain';
 const room = 'px-4 py-5 md:px-8 md:py-6';
 
 /**
@@ -179,13 +182,13 @@ export function PaperSection({
             <div
                 ref={box}
                 key={section.id}
-                className="flex min-h-0 flex-1 flex-col overflow-y-auto lg:grid lg:grid-cols-2 lg:overflow-hidden"
+                className="relative flex min-h-0 flex-1 flex-col overflow-y-auto lg:grid lg:grid-cols-2 lg:overflow-hidden"
             >
                 {essay ? (
                     <section
                         aria-label={t('write')}
                         className={cn(
-                            'max-lg:border-b lg:min-h-0 lg:overflow-y-auto',
+                            'relative max-lg:border-b lg:min-h-0 lg:overflow-y-auto',
                             room,
                         )}
                     >
@@ -203,7 +206,7 @@ export function PaperSection({
                 )}
                 <div
                     className={cn(
-                        'bg-card flex flex-1 scroll-pt-6 flex-col gap-6 lg:min-h-0 lg:overflow-y-auto lg:border-l',
+                        'bg-card relative flex flex-1 scroll-pt-6 flex-col gap-6 lg:min-h-0 lg:overflow-y-auto lg:border-l',
                         room,
                     )}
                 >
@@ -411,7 +414,7 @@ function Task({ top, children }: { top: ReactNode; children: ReactNode }) {
         <section
             aria-label={t('task')}
             className={cn(
-                'max-lg:border-b lg:min-h-0 lg:overflow-y-auto',
+                'relative max-lg:border-b lg:min-h-0 lg:overflow-y-auto',
                 room,
                 'max-lg:py-2',
             )}
