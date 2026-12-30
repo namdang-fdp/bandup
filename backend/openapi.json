@@ -13578,7 +13578,7 @@
         "tags" : [ "Decks" ]
       },
       "put" : {
-        "description" : "Replaces title and description and keeps the cards. Needs Origin and X-XSRF-TOKEN.",
+        "description" : "Replaces title, description and topic, and keeps the cards. kind and source change only when they are sent. Needs Origin and X-XSRF-TOKEN.",
         "operationId" : "update_5",
         "parameters" : [ {
           "in" : "path",
@@ -26779,6 +26779,15 @@
             "pattern" : "[^\\x00\\p{Cs}]*"
           }
         }, {
+          "description" : "Only decks of this kind",
+          "in" : "query",
+          "name" : "kind",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "enum" : [ "READING", "COLLOCATION", "PARAPHRASE", "SPELLING" ]
+          }
+        }, {
           "description" : "First page is 0; default 0",
           "in" : "query",
           "name" : "page",
@@ -26820,7 +26829,7 @@
                 }
               }
             },
-            "description" : "Invalid query, page or size"
+            "description" : "Invalid query, kind, page or size"
           },
           "401" : {
             "content" : {
@@ -34290,11 +34299,29 @@
             "maxItems" : 500,
             "minItems" : 0
           },
+          "kind" : {
+            "type" : "string",
+            "description" : "What the words were gathered for: READING for the words of a passage, COLLOCATION for phrases to use in Writing and Speaking, PARAPHRASE for pairs that say the same, SPELLING for words that are often misspelt. Leave it out when none fits",
+            "enum" : [ "READING", "COLLOCATION", "PARAPHRASE", "SPELLING" ]
+          },
+          "source" : {
+            "type" : "string",
+            "description" : "The book and part the words come from. Learners never see it, so keep it out of the title: the title says what the words are about",
+            "example" : "Cambridge 18 Test 1 – P1",
+            "maxLength" : 200,
+            "minLength" : 0,
+            "pattern" : "[^\\x00\\p{Cs}]*"
+          },
           "title" : {
             "type" : "string",
             "maxLength" : 200,
             "minLength" : 0,
             "pattern" : "[^\\x00\\p{Cs}]*"
+          },
+          "topic" : {
+            "type" : "string",
+            "description" : "What most of the words are about. Leave it out when they are about several things",
+            "enum" : [ "EDUCATION", "ENVIRONMENT", "TECHNOLOGY", "HEALTH", "TRAVEL", "FAMILY", "WORK", "SOCIETY", "CULTURE", "SCIENCE", "HISTORY", "NATURE", "OTHER" ]
           }
         },
         "required" : [ "title" ]
@@ -34643,13 +34670,17 @@
           "title" : {
             "type" : "string"
           },
+          "topic" : {
+            "type" : [ "string", "null" ],
+            "enum" : [ "EDUCATION", "ENVIRONMENT", "TECHNOLOGY", "HEALTH", "TRAVEL", "FAMILY", "WORK", "SOCIETY", "CULTURE", "SCIENCE", "HISTORY", "NATURE", "OTHER" ]
+          },
           "visibility" : {
             "type" : "string",
             "description" : "PUBLIC: everybody can read and copy what was approved",
             "enum" : [ "PRIVATE", "PUBLIC" ]
           }
         },
-        "required" : [ "coverUrl", "createdAt", "description", "id", "inReview", "items", "matchBestMs", "title", "visibility" ]
+        "required" : [ "coverUrl", "createdAt", "description", "id", "inReview", "items", "matchBestMs", "title", "topic", "visibility" ]
       },
       "DeckReviewResponse" : {
         "type" : "object",
@@ -34707,13 +34738,26 @@
             "type" : "integer",
             "format" : "int64"
           },
+          "kind" : {
+            "type" : [ "string", "null" ],
+            "enum" : [ "READING", "COLLOCATION", "PARAPHRASE", "SPELLING" ]
+          },
           "knownCount" : {
             "type" : "integer",
             "format" : "int64",
             "description" : "Cards answered right the last time, in every direction reviewed"
           },
+          "lastStudiedAt" : {
+            "type" : [ "string", "null" ],
+            "format" : "date-time",
+            "description" : "The last answer to any of its cards; null before the first"
+          },
           "title" : {
             "type" : "string"
+          },
+          "topic" : {
+            "type" : [ "string", "null" ],
+            "enum" : [ "EDUCATION", "ENVIRONMENT", "TECHNOLOGY", "HEALTH", "TRAVEL", "FAMILY", "WORK", "SOCIETY", "CULTURE", "SCIENCE", "HISTORY", "NATURE", "OTHER" ]
           },
           "visibility" : {
             "type" : "string",
@@ -34721,7 +34765,7 @@
             "enum" : [ "PRIVATE", "PUBLIC" ]
           }
         },
-        "required" : [ "coverTerm", "coverUrl", "createdAt", "description", "id", "inReview", "itemCount", "knownCount", "title", "visibility" ]
+        "required" : [ "coverTerm", "coverUrl", "createdAt", "description", "id", "inReview", "itemCount", "kind", "knownCount", "lastStudiedAt", "title", "topic", "visibility" ]
       },
       "Device" : {
         "type" : "object",
@@ -40764,11 +40808,24 @@
             "type" : "integer",
             "format" : "int64"
           },
+          "kind" : {
+            "type" : [ "string", "null" ],
+            "enum" : [ "READING", "COLLOCATION", "PARAPHRASE", "SPELLING" ]
+          },
+          "savedDeckId" : {
+            "type" : [ "string", "null" ],
+            "format" : "uuid",
+            "description" : "The newest deck I saved from it"
+          },
           "title" : {
             "type" : "string"
+          },
+          "topic" : {
+            "type" : [ "string", "null" ],
+            "enum" : [ "EDUCATION", "ENVIRONMENT", "TECHNOLOGY", "HEALTH", "TRAVEL", "FAMILY", "WORK", "SOCIETY", "CULTURE", "SCIENCE", "HISTORY", "NATURE", "OTHER" ]
           }
         },
-        "required" : [ "coverTerm", "coverUrl", "description", "id", "itemCount", "title" ]
+        "required" : [ "coverTerm", "coverUrl", "description", "id", "itemCount", "kind", "savedDeckId", "title", "topic" ]
       },
       "SharedTaskResponse" : {
         "type" : "object",
@@ -41871,6 +41928,10 @@
               "$ref" : "#/components/schemas/SharedCard"
             }
           },
+          "kind" : {
+            "type" : [ "string", "null" ],
+            "enum" : [ "READING", "COLLOCATION", "PARAPHRASE", "SPELLING" ]
+          },
           "own" : {
             "type" : "boolean",
             "description" : "You made it"
@@ -41881,6 +41942,10 @@
           "shared" : {
             "type" : "boolean",
             "description" : "Learners see a copy now, maybe an older one"
+          },
+          "source" : {
+            "type" : [ "string", "null" ],
+            "description" : "Where the words come from. Learners never see it"
           },
           "status" : {
             "type" : "string",
@@ -41897,9 +41962,13 @@
           },
           "title" : {
             "type" : "string"
+          },
+          "topic" : {
+            "type" : [ "string", "null" ],
+            "enum" : [ "EDUCATION", "ENVIRONMENT", "TECHNOLOGY", "HEALTH", "TRAVEL", "FAMILY", "WORK", "SOCIETY", "CULTURE", "SCIENCE", "HISTORY", "NATURE", "OTHER" ]
           }
         },
-        "required" : [ "copies", "coverUrl", "description", "history", "id", "items", "own", "ownerName", "shared", "status", "submissionId", "submittedAt", "title" ]
+        "required" : [ "copies", "coverUrl", "description", "history", "id", "items", "kind", "own", "ownerName", "shared", "source", "status", "submissionId", "submittedAt", "title", "topic" ]
       },
       "SubscribeRequest" : {
         "type" : "object",
@@ -43290,11 +43359,29 @@
             "minLength" : 0,
             "pattern" : "[^\\x00\\p{Cs}]*"
           },
+          "kind" : {
+            "type" : "string",
+            "description" : "Left out, it stays as it is",
+            "enum" : [ "READING", "COLLOCATION", "PARAPHRASE", "SPELLING" ]
+          },
+          "source" : {
+            "type" : "string",
+            "description" : "Where the words come from, for reviewers. Left out, it stays as it is",
+            "example" : "Cambridge 18 Test 1 – P1",
+            "maxLength" : 200,
+            "minLength" : 0,
+            "pattern" : "[^\\x00\\p{Cs}]*"
+          },
           "title" : {
             "type" : "string",
             "maxLength" : 200,
             "minLength" : 0,
             "pattern" : "[^\\x00\\p{Cs}]*"
+          },
+          "topic" : {
+            "type" : "string",
+            "description" : "Leave it out for a deck without one",
+            "enum" : [ "EDUCATION", "ENVIRONMENT", "TECHNOLOGY", "HEALTH", "TRAVEL", "FAMILY", "WORK", "SOCIETY", "CULTURE", "SCIENCE", "HISTORY", "NATURE", "OTHER" ]
           }
         },
         "required" : [ "title" ]

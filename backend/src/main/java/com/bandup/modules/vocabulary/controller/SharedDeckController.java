@@ -4,7 +4,7 @@ import com.bandup.common.config.ApiConfiguration;
 import com.bandup.common.response.ApiResponse;
 import com.bandup.common.response.PageResponse;
 import com.bandup.common.security.SessionAuthenticator.Principal;
-import com.bandup.modules.vocabulary.dto.request.ListDecksRequest;
+import com.bandup.modules.vocabulary.dto.request.ListSharedDecksRequest;
 import com.bandup.modules.vocabulary.dto.request.ReportDeckRequest;
 import com.bandup.modules.vocabulary.dto.response.DeckFlagReceiptResponse;
 import com.bandup.modules.vocabulary.dto.response.DeckResponse;
@@ -66,14 +66,15 @@ public class SharedDeckController {
                 description = "One page of decks"),
         @io.swagger.v3.oas.annotations.responses.ApiResponse(
                 responseCode = "400",
-                description = "Invalid query, page or size"),
+                description = "Invalid query, kind, page or size"),
         @io.swagger.v3.oas.annotations.responses.ApiResponse(
                 responseCode = "401",
                 description = "Invalid session")
     })
     public ApiResponse<List<SharedDeckSummaryResponse>> list(
-            @Valid @ModelAttribute @ParameterObject ListDecksRequest request) {
-        var found = decks.listShared(request);
+            @Parameter(hidden = true) @AuthenticationPrincipal Principal actor,
+            @Valid @ModelAttribute @ParameterObject ListSharedDecksRequest request) {
+        var found = decks.listShared(actor.id(), request);
         return ApiResponse.ok(
                 found.getContent(),
                 new PageResponse(request.page(), request.size(), found.getTotalElements()));

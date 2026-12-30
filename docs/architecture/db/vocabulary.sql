@@ -4,6 +4,10 @@ CREATE TABLE vocabulary.deck (
   owner_id     uuid NOT NULL,
   title        text NOT NULL,
   description  text,
+  kind         text,                          -- READING | COLLOCATION | PARAPHRASE | SPELLING
+  topic        text,                          -- cùng mã với content.test.topic
+  source       text,                          -- sách và phần, người học không thấy
+  copied_from  uuid REFERENCES vocabulary.deck(id) ON DELETE SET NULL, -- lưu từ bộ nào trong kho
   visibility   text NOT NULL,                 -- PRIVATE | PUBLIC
   match_best_ms int,                          -- kỷ lục ghép cặp của chủ bộ thẻ
   cover_object_key text,                      -- bản chép dùng chung file

@@ -33,7 +33,13 @@ export function DeckMenu({
 }: {
     deck: Pick<
         Deck,
-        'id' | 'title' | 'description' | 'visibility' | 'inReview' | 'coverUrl'
+        | 'id'
+        | 'title'
+        | 'description'
+        | 'topic'
+        | 'visibility'
+        | 'inReview'
+        | 'coverUrl'
     >;
     count: number;
     queue: AnswerQueue;

@@ -1994,10 +1994,7 @@
             "another": "Another one",
             "reasonWeak": "You got {right}/{total} right in Part {part}",
             "reasonNever": "You have not practised {skill} yet",
-            "reasonLongAgo": "You last practised {skill} on {date}",
-            "seeAll": "See all",
-            "back": "{skill}: back",
-            "forward": "{skill}: more"
+            "reasonLongAgo": "You last practised {skill} on {date}"
         },
         "marks": "{marks} correct",
         "estimate": "estimate",
@@ -3426,7 +3423,6 @@
             "noMatch": "No deck matches this search.",
             "clear": "Clear search",
             "emptyTitle": "No decks yet",
-            "emptyText": "Gather the words you keep forgetting in a deck, then study them by flipping cards, picking answers or typing.",
             "actions": "Actions for {title}",
             "edit": "Edit deck",
             "delete": "Delete deck"
@@ -3444,7 +3440,9 @@
             "save": "Save",
             "saving": "Saving…",
             "picture": "Cover (BandUp draws one if you skip it)",
-            "choosePicture": "Choose a cover"
+            "choosePicture": "Choose a cover",
+            "topic": "Topic (optional)",
+            "noTopic": "None"
         },
         "errors": {
             "required": "Fill this in.",
@@ -3726,7 +3724,6 @@
         },
         "shared": {
             "title": "Deck library",
-            "intro": "Pick a deck and save it. You get a copy of your own to study and edit as you like.",
             "count": "{count, plural, one {# card} other {# cards}}",
             "empty": "There are no decks in the library.",
             "copy": "Save to my decks",
@@ -3808,6 +3805,29 @@
             "note": "Tell us more, such as which card is wrong",
             "send": "Send report",
             "sending": "Sending"
+        },
+        "discover": {
+            "tab": "Discover",
+            "mine": "My decks",
+            "today": "Study this deck",
+            "study": "Study",
+            "another": "Another one",
+            "known": "You know {known} of {count, plural, one {# word} other {# words}}",
+            "sameTopic": "Same topic: {topic}",
+            "studying": "In progress",
+            "words": "{count, plural, one {# word} other {# words}}",
+            "count": "{count, plural, one {# deck} other {# decks}}",
+            "saved": "Saved",
+            "opening": "Opening…",
+            "all": "See all cards",
+            "topics": "Topic",
+            "kind": {
+                "READING": "Words from reading passages",
+                "COLLOCATION": "Phrases for Writing and Speaking",
+                "PARAPHRASE": "Paraphrase",
+                "SPELLING": "Spelling",
+                "OTHER": "Other"
+            }
         }
     },
     "engagement": {
@@ -6576,5 +6596,10 @@
                 "essay": "Submit an essay"
             }
         }
+    },
+    "shelf": {
+        "seeAll": "See all",
+        "back": "{name}: back",
+        "forward": "{name}: more"
     }
 }

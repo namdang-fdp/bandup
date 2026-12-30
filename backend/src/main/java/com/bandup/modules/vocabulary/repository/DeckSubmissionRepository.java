@@ -2,6 +2,7 @@ package com.bandup.modules.vocabulary.repository;
 
 import com.bandup.modules.vocabulary.entity.DeckCopy;
 import com.bandup.modules.vocabulary.entity.DeckSubmission;
+import com.bandup.modules.vocabulary.enumType.DeckKind;
 import com.bandup.modules.vocabulary.enumType.SubmissionStatus;
 
 import org.springframework.data.domain.Limit;
@@ -27,6 +28,10 @@ public interface DeckSubmissionRepository extends JpaRepository<DeckSubmission, 
     /** Newest first. The library has the title that was approved. */
     Page<DeckSubmission> findByStatusAndTitleContainingIgnoreCaseOrderByPublishedAtDescIdDesc(
             SubmissionStatus status, String title, Pageable page);
+
+    Page<DeckSubmission>
+            findByStatusAndKindAndTitleContainingIgnoreCaseOrderByPublishedAtDescIdDesc(
+                    SubmissionStatus status, DeckKind kind, String title, Pageable page);
 
     /** Oldest first. */
     @EntityGraph(attributePaths = "deck")

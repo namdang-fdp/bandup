@@ -23,7 +23,9 @@ import com.bandup.modules.vocabulary.entity.VocabItem;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 
+import java.time.Instant;
 import java.util.List;
+import java.util.UUID;
 
 @Mapper(componentModel = "spring")
 public interface DeckMapper {
@@ -33,6 +35,7 @@ public interface DeckMapper {
             Deck deck,
             long itemCount,
             long knownCount,
+            Instant lastStudiedAt,
             String coverTerm,
             boolean inReview,
             String coverUrl);
@@ -47,7 +50,8 @@ public interface DeckMapper {
             DeckSubmission submission, List<SubmittedCard> items, String coverUrl);
 
     @Mapping(target = "id", source = "submission.deck.id")
-    SharedDeckSummaryResponse toSharedSummary(DeckSubmission submission, String coverUrl);
+    SharedDeckSummaryResponse toSharedSummary(
+            DeckSubmission submission, String coverUrl, UUID savedDeckId);
 
     /** The same words for a new card. */
     VocabItemRequest toRequest(SubmittedCard card);

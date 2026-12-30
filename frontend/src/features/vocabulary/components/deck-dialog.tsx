@@ -3,6 +3,7 @@ import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { FormError } from '@/components/form-error';
+import { known } from '@/components/list-filters';
 import { Button } from '@/components/ui/button';
 import {
     Dialog,
@@ -22,7 +23,15 @@ import {
 } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { MorphButton } from '@/components/ui/morph-button';
+import {
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
+} from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
+import { topics } from '@/lib/exam/exam-structure';
 import { useErrorMessage } from '@/lib/hooks/use-error-message';
 import {
     createDeck,
@@ -36,13 +45,13 @@ import { deckSchema, toDeck } from '../schemas/deck';
 import { DeckPicture } from './deck-picture';
 import { FieldError } from './field-error';
 
-/** The name and description of a new deck, or of `deck`. Mounted only while it is open. */
+/** The name, description and topic of a new deck, or of `deck`. Mounted only while it is open. */
 export function DeckDialog({
     deck,
     onClose,
     onSaved,
 }: {
-    deck?: Pick<Deck, 'id' | 'title' | 'description' | 'coverUrl'>;
+    deck?: Pick<Deck, 'id' | 'title' | 'description' | 'topic' | 'coverUrl'>;
     onClose: () => void;
     onSaved: (deck: Deck) => void;
 }) {
@@ -55,6 +64,7 @@ export function DeckDialog({
         defaultValues: {
             title: deck?.title ?? '',
             description: deck?.description ?? '',
+            topic: deck?.topic ?? null,
         },
     });
     const mayPublish = useMay('content:publish');
@@ -118,6 +128,42 @@ export function DeckDialog({
                                         <Textarea maxLength={1000} {...field} />
                                     </FormControl>
                                     <FieldError />
+                                </FormItem>
+                            )}
+                        />
+                        <FormField
+                            control={form.control}
+                            name="topic"
+                            render={({ field }) => (
+                                <FormItem>
+                                    <FormLabel>{t('topic')}</FormLabel>
+                                    <Select
+                                        value={field.value ?? 'NONE'}
+                                        onValueChange={(next) =>
+                                            field.onChange(
+                                                known(next, topics) ?? null,
+                                            )
+                                        }
+                                    >
+                                        <FormControl>
+                                            <SelectTrigger className="w-full">
+                                                <SelectValue />
+                                            </SelectTrigger>
+                                        </FormControl>
+                                        <SelectContent>
+                                            <SelectItem value="NONE">
+                                                {t('noTopic')}
+                                            </SelectItem>
+                                            {topics.map((code) => (
+                                                <SelectItem
+                                                    key={code}
+                                                    value={code}
+                                                >
+                                                    {content(`topic.${code}`)}
+                                                </SelectItem>
+                                            ))}
+                                        </SelectContent>
+                                    </Select>
                                 </FormItem>
                             )}
                         />

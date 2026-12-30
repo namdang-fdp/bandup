@@ -267,7 +267,13 @@ public class IdeaServiceImpl implements IdeaService {
                         .orElseGet(() ->
                                 decks.create(
                                                 actorId,
-                                                new CreateDeckRequest(title(actorId), null, null))
+                                                new CreateDeckRequest(
+                                                        title(actorId),
+                                                        null,
+                                                        null,
+                                                        null,
+                                                        null,
+                                                        null))
                                         .id());
         var request = asCard(new IdeaResult.Missing(term.getTermVi(), term.getSuggestedEn()));
         var added = decks.addItems(actorId, deckId, new AddVocabItemsRequest(List.of(request)));
