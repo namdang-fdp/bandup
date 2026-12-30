@@ -15,7 +15,12 @@ public record AchievementsResponse(
         XpRules rules,
         Records records,
         @Schema(description = "Every badge there is, lowest first within its kind")
-                List<BadgeProgress> badges) {
+                List<BadgeProgress> badges,
+        @Schema(
+                        types = {"object", "null"},
+                        description =
+                                "The closest that gives one more free speaking session. Null for those who cannot earn one now")
+                SpeakingGoal nextSpeaking) {
     @Schema(description = "What studying is worth. A card, sentence or test counts once a day")
     public record XpRules(
             int dayMax,
@@ -51,5 +56,10 @@ public record AchievementsResponse(
                             types = {"string", "null"},
                             format = "date",
                             description = "Null until earned; never taken back")
-                    LocalDate earnedOn) {}
+                    LocalDate earnedOn,
+            @Schema(description = "Gives a free speaking session on the free plan")
+                    boolean speaking) {}
+
+    @Schema(description = "Days in a row, tests or XP")
+    public record SpeakingGoal(BadgeKind kind, int progress, int target) {}
 }

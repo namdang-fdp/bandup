@@ -25,7 +25,3 @@ export function useRoomFeatures() {
         pending: isPending,
     };
 }
-
-/** Before signing out: the auth service knows nothing about open rooms. */
-export const closeRoomConnections = () =>
-    apiClient.delete('/rooms/connections');

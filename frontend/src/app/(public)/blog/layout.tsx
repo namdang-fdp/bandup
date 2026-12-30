@@ -1,6 +1,7 @@
 import { NotificationBell } from '@/features/engagement/components/notification-bell';
 import { OpenShell } from '@/features/identity/components/open-shell';
 import { RoomElsewhere } from '@/features/room/components/room-elsewhere';
+import { QueueLive } from '@/features/speaking/queue/queue-live';
 import { hasSessionCookie } from '@/lib/auth/session';
 
 export default async function Layout({
@@ -14,7 +15,14 @@ export default async function Layout({
         <OpenShell
             signedIn={signedIn}
             bell={signedIn && <NotificationBell />}
-            dock={signedIn && <RoomElsewhere />}
+            dock={
+                signedIn && (
+                    <>
+                        <RoomElsewhere />
+                        <QueueLive />
+                    </>
+                )
+            }
         >
             {children}
         </OpenShell>

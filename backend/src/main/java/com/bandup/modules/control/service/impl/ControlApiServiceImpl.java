@@ -115,6 +115,12 @@ public class ControlApiServiceImpl implements ControlApi, AiLimit, SpeechLimit {
     }
 
     @Override
+    @Transactional(readOnly = true)
+    public BigDecimal paidFreeUsd() {
+        return amount(SPEECH_PAID_FREE_USD).orElse(BigDecimal.ZERO);
+    }
+
+    @Override
     public Optional<Announcement> announcement() {
         return Optional.ofNullable(announcements.current())
                 .map(now -> new Announcement(now.id(), now.text(), now.textEn(), now.endsAt()));

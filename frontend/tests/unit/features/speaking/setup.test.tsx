@@ -25,21 +25,28 @@ const part = (id: string, number: number) => ({
     durationSeconds: null,
     questionCount: 1,
 });
-const uses = (feature: string, status: string, left = 2) => ({
+const uses = (
+    feature: string,
+    status: string,
+    left = 2,
+    resetsAt: string | null = '2027-01-25T08:00:00Z',
+) => ({
     feature,
     status,
     quota: 4,
     used: 4 - left,
-    resetsAt: '2027-01-25T08:00:00Z',
+    bonus: 0,
+    resetsAt,
 });
 
 async function open(
     address = '/speaking/new?step=room',
     features = [uses('AI_SPEAKING_LIVE', 'AVAILABLE')],
     profile = {},
+    nextSpeaking: object | null = null,
 ) {
     vi.spyOn(apiClient, 'get').mockResolvedValue({
-        data: { data: { features } },
+        data: { data: { features, nextSpeaking } },
     });
     history.replaceState(null, '', address);
     await screen.render(<NewSession />, { profile });
@@ -262,6 +269,36 @@ it('lets a free learner try one part', async () => {
     await open(undefined, trial);
     await click(t.enter);
     expect(start.mock.calls[0][0].sectionIds).toEqual(['i-1-1']);
+});
+
+const goal = { kind: 'STREAK', progress: 5, target: 7 };
+it.each([
+    [
+        'AVAILABLE',
+        1,
+        goal,
+        'Còn 1 lượt · thêm 1 lượt khi học đủ 7 ngày liên tục · đã 5/7',
+    ],
+    ['AVAILABLE', 1, null, 'Còn 1 lượt'],
+    ['EXHAUSTED', 0, goal, 'Thêm 1 lượt khi học đủ 7 ngày liên tục'],
+    ['EXHAUSTED', 0, null, t.lockedText],
+])(
+    'says what is left of the trials and what earns one more (%s, %s)',
+    async (status, left, next, words) => {
+        const trial = [
+            uses('AI_SPEAKING_LIVE', 'LOCKED', 0),
+            uses('AI_SPEAKING_TRIAL', status, left, null),
+        ];
+        await open(undefined, trial, {}, next);
+        expect(text()).toContain(words);
+    },
+);
+
+it('says when the free sessions of today are gone', async () => {
+    start.mockRejectedValue(new ApiError(409, 'FREE_AI_SOLD_OUT'));
+    await open();
+    await click(t.enter);
+    expect(text()).toContain(t.soldOut);
 });
 
 it.each([

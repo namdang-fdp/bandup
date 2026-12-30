@@ -10,4 +10,7 @@ public interface AchievementService {
 
     /** Gives the badges the learner has reached by now. Part of the caller's transaction. */
     void award(UUID userId, LocalDate today);
+
+    /** Does the same for somebody who may have got nothing at the time. */
+    void catchUp(UUID userId);
 }

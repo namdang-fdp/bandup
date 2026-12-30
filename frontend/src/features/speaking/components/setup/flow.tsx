@@ -206,7 +206,12 @@ function Flow({ tests }: { tests: TestSummary[] }) {
                             </Link>
                         </Note>
                     ) : last && start.error ? (
-                        <FormError>{message(start.error)}</FormError>
+                        <FormError>
+                            {start.error instanceof ApiError &&
+                            start.error.code === 'FREE_AI_SOLD_OUT'
+                                ? t('soldOut')
+                                : message(start.error)}
+                        </FormError>
                     ) : (
                         <UsesNote />
                     )}

@@ -36,6 +36,7 @@ public class PracticeErasureServiceImpl implements PersonalData {
                     delete("score_result", "attempt_id IN " + ATTEMPTS),
                     delete("mock_exam_run", "attempt_id IN " + ATTEMPTS),
                     delete("speaking_answer", "session_id IN " + SESSIONS, "recording_key"),
+                    delete("speaking_queue", "user_id = :user"),
                     delete("speaking_session", "user_id = :user"),
                     delete("answer", "attempt_section_id IN " + SECTIONS),
                     delete("section_marks", "attempt_section_id IN " + SECTIONS),

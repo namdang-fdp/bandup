@@ -1,6 +1,5 @@
 package com.bandup.modules.room.policy;
 
-import com.bandup.infrastructure.realtime.RealtimeDoor;
 import com.bandup.infrastructure.video.VideoProvider;
 import com.bandup.modules.control.api.ControlApi;
 
@@ -13,16 +12,15 @@ import org.springframework.stereotype.Component;
 
 import java.util.UUID;
 
-/** Asked by {@code @PreAuthorize} on every room controller, and before a socket opens. */
+/** Asked by {@code @PreAuthorize} on every room controller, and when somebody listens to a room. */
 @Component
 @EnableConfigurationProperties({RoomPolicy.class, CallPolicy.class})
 @RequiredArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
-public class RoomSwitchPolicy implements RealtimeDoor {
+public class RoomSwitchPolicy {
     ControlApi control;
     VideoProvider video;
 
-    @Override
     public boolean open(UUID userId) {
         return control.open(ControlApi.ROOMS, userId);
     }

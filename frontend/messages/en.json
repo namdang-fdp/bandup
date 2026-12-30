@@ -362,7 +362,8 @@
         "ERASURE_PENDING": "This account is waiting to be deleted. Cancel the deletion first.",
         "ERASURE_STARTED": "Deleting has started, so it cannot be cancelled any more.",
         "ERASURE_NOT_FAILED": "This deletion did not fail, so there is nothing to try again.",
-        "MARKS_CHANGED": "These marks were just changed somewhere else."
+        "MARKS_CHANGED": "These marks were just changed somewhere else.",
+        "NOT_YOUR_TURN": "It is not your turn in the speaking room yet."
     },
     "status": {
         "notFoundTitle": "Oops, this page got lost",
@@ -2573,10 +2574,17 @@
             "runningTitle": "You have a session that is not finished",
             "runningBack": "Go back to it",
             "claimTitle": "Get one speaking part for free",
-            "claimText": "An account linked to Google can try one 4-minute speaking part, with a score.",
+            "claimText": "An account linked to Google can try two speaking parts of 4 minutes each, with a score.",
             "usedTitle": "No speaking sessions left",
             "usedText": "New ones from {date}.",
             "lockedText": "Your plan has no speaking sessions.",
+            "left": "{count, plural, one {# session} other {# sessions}} left",
+            "soldOut": "Today's free speaking sessions are gone. More open at midnight, Vietnam time. You did not lose yours.",
+            "goal": {
+                "STREAK": "one more after {target, number} days in a row · {progress, number}/{target, number} done",
+                "TESTS": "one more after {target, number} tests · {progress, number}/{target, number} done",
+                "XP": "one more at {target, number} XP · {progress, number}/{target, number} done"
+            },
             "plan": "See my plan",
             "entering": "Opening the room",
             "privacy": "The session is recorded and sent to Microsoft Azure to understand and score your speech. BandUp keeps recordings for 30 days, and you can delete them at any time. <link>Read the privacy policy</link>",
@@ -2762,6 +2770,41 @@
                     "text": "Leave the room"
                 }
             }
+        },
+        "queue": {
+            "label": "Queue for the speaking room",
+            "asking": "Looking for a place",
+            "retry": "Try again",
+            "place": "You are number {place}",
+            "wait": "about {minutes, plural, one {# minute} other {# minutes}}",
+            "placeAndWait": "You are number {place} in the queue, about {minutes, plural, one {# minute} other {# minutes}} to wait",
+            "bar": "Speaking room · number {place} · ~{minutes} min",
+            "ahead": "{plan} · {minutes} minutes ahead",
+            "aheadWithPass": "{plan} and a fast pass · {minutes} minutes ahead",
+            "plansFirst": "Pro plans get in sooner",
+            "usePass": "Use a fast pass · {count} left",
+            "alert": "Tell me",
+            "alertsOn": "We will tell you when it is your turn",
+            "alertsRefused": "Your browser blocks notifications. You will still hear a chime.",
+            "goOn": "You can study on other pages and keep your place. Just leave BandUp open.",
+            "missed": "You missed a call. Miss one more and you leave the queue.",
+            "calledTitle": "It is your turn",
+            "calledAlert": "Enter the speaking room within 60 seconds.",
+            "enter": "Enter the room",
+            "firstCall": "When time runs out, the next person goes first.",
+            "lastCall": "This is the last call. When time runs out, you leave the queue.",
+            "leave": "Leave the queue",
+            "outTitle": "You left the queue",
+            "out": {
+                "MISSED": "You missed two calls. You did not lose your speaking session.",
+                "ABSENT": "You were offline for over 3 minutes. You did not lose your speaking session.",
+                "BUSY": "The speaking room was full after all. You did not lose your speaking session.",
+                "CLOSED": "The speaking room has just closed. You did not lose your speaking session.",
+                "LOST": "Your place in the queue is gone. You did not lose your speaking session."
+            },
+            "again": "Queue again",
+            "back": "Go back",
+            "close": "Close"
         },
         "history": {
             "title": "Earlier sessions",
@@ -3758,6 +3801,7 @@
             "target": "{target, number}",
             "earned": "earned on {date}",
             "open": "not earned yet",
+            "speaking": "+1 speaking session",
             "all": "You have every badge here.",
             "kind": {
                 "STREAK": "Study streak",
@@ -4185,6 +4229,7 @@
             "COMMENT_ANSWERED": "{count, plural, one {# new answer} other {# new answers}} to your comment below “{title}”",
             "ROOM_INVITATION": "{person} invites you to {room}",
             "STUDY_REMINDER": "{title} in {room} starts at {when}",
+            "SPEAKING_EARNED": "You earned one more free speaking session by studying",
             "PACKAGE_PUBLISHED": "{count, plural, one {# item} other {# items}} of “{title}” published",
             "PACKAGE_RETURNED": "{count, plural, one {# item} other {# items}} of “{title}” returned for changes",
             "PACKAGE_RETRACTED": "{count, plural, one {# item} other {# items}} of “{title}” taken down"
@@ -4256,13 +4301,18 @@
             },
             "AI_SPEAKING_TRIAL": {
                 "name": "4-minute speaking trial",
-                "count": "{count} speaking trial",
-                "claim": "{count} speaking part of 4 minutes"
+                "count": "{count, plural, one {# speaking trial} other {# speaking trials}}",
+                "claim": "{count, plural, one {# speaking part} other {# speaking parts}} of 4 minutes"
             },
             "AI_TEST_IMPORT": {
                 "name": "Test import by AI",
                 "count": "{count, plural, one {# AI test import} other {# AI test imports}}",
                 "claim": "{count, plural, one {# AI test import} other {# AI test imports}} a month"
+            },
+            "SPEAKING_FAST_PASS": {
+                "name": "Fast pass for the speaking room",
+                "count": "{count, plural, one {# fast pass} other {# fast passes}} for the speaking room",
+                "claim": "{count, plural, one {# fast pass} other {# fast passes}} a month"
             }
         },
         "claim": {
@@ -5741,6 +5791,7 @@
             "rate": "Exchange rate",
             "speechLimits": "Azure Speech",
             "speechLimitsHint": "Learners use the free key first, and the paid one when it is busy or used up. Enter 0 USD to switch the paid key off.",
+            "speechSpent": "The paid key has cost {usd} USD this month.",
             "rateHint": "Turns AI costs into đồng on the page for income and costs.",
             "people": "{count, plural, =0 {Choose people} one {# person} other {# people}}",
             "peopleHint": "People on the list can use it while it is set to \"Chosen\". Administrators always can.",
@@ -5831,6 +5882,7 @@
                 "SPEECH_HOURS": "Free key: most per month",
                 "SPEECH_PAID_USD": "Paid key: stop when the month reaches",
                 "SPEECH_PAID_SHADOWING_USD": "Paid key: no more shadowing from",
+                "SPEECH_PAID_FREE_USD": "Paid key: free plan stops at",
                 "ALERT_SPEECH_PERCENT": "Free Azure Speech hours used",
                 "ALERT_ERRORS": "Errors within 5 minutes",
                 "ALERT_SLOW_MS": "Route slower than",
@@ -5852,6 +5904,7 @@
                 "SPEECH_HOURS": "h",
                 "SPEECH_PAID_USD": "USD",
                 "SPEECH_PAID_SHADOWING_USD": "USD",
+                "SPEECH_PAID_FREE_USD": "USD",
                 "ALERT_SPEECH_PERCENT": "%",
                 "ALERT_ERRORS": "errors",
                 "ALERT_SLOW_MS": "ms",

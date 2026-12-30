@@ -41,6 +41,11 @@ public class SpeechGate {
         return accounts(limit.paidUsd());
     }
 
+    /** For a new speaking session of the free plan. */
+    public List<SpeechAccount> trials() {
+        return accounts(limit.paidFreeUsd().min(limit.paidUsd()));
+    }
+
     private List<SpeechAccount> accounts(BigDecimal most) {
         var now = used.get(Instant.now());
         var allowed = new ArrayList<SpeechAccount>();

@@ -96,7 +96,7 @@ class FreeAiTest extends BillingTestBase {
     @Test
     void allFreeUsersShareADailyLimit() throws Exception {
         usedToday(WRITING, 19);
-        usedToday(TRIAL, 3);
+        usedToday(TRIAL, 30);
         usedToday(BillingApi.TEST_IMPORT, 3);
         var users = Stream.generate(UUID::randomUUID).limit(8).toList();
         users.forEach(this::claimFreeAi);
@@ -126,7 +126,9 @@ class FreeAiTest extends BillingTestBase {
         var user = UUID.randomUUID();
         claimFreeAi(user);
         assertThat(hold(user, TRIAL)).isEmpty();
-        assertThat(count("feature_usage WHERE period_start = 'epoch'")).isEqualTo(1);
+        assertThat(hold(user, TRIAL)).isEmpty();
+        assertThat(count("feature_usage WHERE period_start = 'epoch' AND used_count = 2"))
+                .isEqualTo(1);
         assertThat(hold(user, TRIAL)).isEqualTo("QUOTA_EXCEEDED");
         var access = billing.access(user, TRIAL);
         assertThat(access.status()).isEqualTo(FeatureAccess.EXHAUSTED);

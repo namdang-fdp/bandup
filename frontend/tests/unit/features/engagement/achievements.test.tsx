@@ -21,6 +21,7 @@ const fresh: Data = {
         essay: 40,
     },
     records: { dayXp: null, weekXp: null, dayMinutes: null, streak: null },
+    nextSpeaking: null,
     badges: [
         {
             code: 'STREAK_3',
@@ -28,6 +29,7 @@ const fresh: Data = {
             target: 3,
             progress: 0,
             earnedOn: null,
+            speaking: false,
         },
         {
             code: 'STREAK_7',
@@ -35,6 +37,7 @@ const fresh: Data = {
             target: 7,
             progress: 0,
             earnedOn: null,
+            speaking: true,
         },
         {
             code: 'TESTS_1',
@@ -42,6 +45,7 @@ const fresh: Data = {
             target: 1,
             progress: 0,
             earnedOn: null,
+            speaking: false,
         },
     ],
 };
@@ -98,4 +102,10 @@ it('invites a new learner and shows no empty records', async () => {
     expect(text()).not.toContain('Kỷ lục');
     expect(text()).not.toContain('Tổng cộng');
     expect(text()).toContain('0 trên 3 ngày');
+});
+
+it('marks the badges that give a speaking session', async () => {
+    api.getAchievements.mockResolvedValue(learner);
+    await render(<Achievements />);
+    expect(text().split('+1 lượt nói')).toHaveLength(2);
 });

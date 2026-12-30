@@ -155,6 +155,8 @@ services:
       AI_ALERT_WEBHOOK_URL: ${AI_ALERT_WEBHOOK_URL:-}
       # http://avatar-service:8000 with the profile "avatar". Blank: nobody makes new examiners.
       AVATAR_SERVICE_URL: ${AVATAR_SERVICE_URL:-}
+      # Speaking rooms at once. ai-service gets the same number.
+      SPEAKING_ROOMS: ${SPEAKING_ROOMS:-5}
       ROOM_ENABLED: ${ROOM_ENABLED:-false}
       ROOM_VIDEO_ENABLED: ${ROOM_VIDEO_ENABLED:-false}
       ROOM_VIDEO_CAP_GB: ${ROOM_VIDEO_CAP_GB:-900}
@@ -195,6 +197,7 @@ services:
       # The speaking room: where sessions are kept, and the only site that may open it.
       AI_BACKEND_URL: http://backend:8080
       AI_APP_ORIGIN: http://localhost:${PROXY_PORT:-3000}
+      SPEAKING_ROOMS: ${SPEAKING_ROOMS:-5}
       # Only for real, which refuses to start without them.
       AZURE_FOUNDRY_ENDPOINT: ${AZURE_FOUNDRY_ENDPOINT:-}
       AZURE_FOUNDRY_API_KEY: ${AZURE_FOUNDRY_API_KEY:-}
