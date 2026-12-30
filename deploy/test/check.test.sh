@@ -104,10 +104,10 @@ if [[ -f "$real/deploy/compose.deployer.yaml" ]]; then
   sed -i '0,/^      APP_URL:/s//      ONLY_HERE: "1"\n&/' "$dir/compose.prod.yaml"
   expect "names a setting that a side would lose" 1 "auth ONLY_HERE"
   copy
-  sed -i 's/^      SPEAKING_READ_ALOUD: "false"/      SPEAKING_READ_ALOUD: "plain-value"/' "$dir/compose.prod.yaml"
+  sed -i 's/^      SPEAKING_READ_ALOUD: .*/      SPEAKING_READ_ALOUD: "plain-value"/' "$dir/compose.prod.yaml"
   expect "names a setting with another value, without printing it" 1 "backend SPEAKING_READ_ALOUD"
   copy
-  sed -i '0,/^      AWS_TRANSCRIBE_REGION:/s//      AWS_POLLY_VOICE: Joanna\n&/' "$dir/compose.prod.yaml"
+  sed -i 's/^      AWS_POLLY_VOICE: .*/      AWS_POLLY_VOICE: ""/' "$dir/compose.deployer.yaml"
   expect "names a setting that is empty for the sides" 1 "ai AWS_POLLY_VOICE"
 fi
 

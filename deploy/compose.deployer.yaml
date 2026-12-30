@@ -22,10 +22,11 @@ services:
       AI_ENABLED: "true"
       # At once, on the backend and the AI service. Each takes 15 MB of mem_limit of the latter.
       SPEAKING_ROOMS: "5"
-      # Better speaking answers can be heard. README.md says what comes before "true".
-      SPEAKING_READ_ALOUD: "false"
-      AWS_POLLY_REGION: ""
-      AWS_POLLY_VOICE: ""
+      # Better speaking answers can be heard. README.md says what this needs.
+      SPEAKING_READ_ALOUD: "true"
+      # The voice of them. /privacy names Mumbai.
+      AWS_POLLY_REGION: ap-south-1
+      AWS_POLLY_VOICE: Stephen
       # Study rooms, and calls inside them. README.md says how to turn them off.
       ROOM_ENABLED: "true"
       ROOM_VIDEO_ENABLED: "true"

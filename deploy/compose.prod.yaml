@@ -1,4 +1,4 @@
-# release: run-347 sha-c155b98b57190505f3d7c6998c3cc7e3643046e3
+# release: run-351 sha-f2e90ef320ff1561796f13c41f1db5c04a5e1667
 # The release bot rewrites the line above and every image digest. See README.md.
 
 # One line per call: the oldest go when 100 MB are full.
@@ -48,7 +48,7 @@ services:
 
   bandup-backend:
     logging: *logging
-    image: ghcr.io/namdang-fdp/bandup-backend@sha256:c52d9acecbaa84cbe31424cbe27abbbd2aaf279de77d6cf090293b04296e327f
+    image: ghcr.io/namdang-fdp/bandup-backend@sha256:530cd41b8784f43ca506ac9a4a74aaed197b81791d10e741435b8c84541b2ae2
     environment:
       APP_URL: "${APP_URL:?Required}"
       AUTH_UPSTREAM_URL: http://bandup-auth:3001
@@ -74,8 +74,8 @@ services:
       AI_ALERT_WEBHOOK_URL: "${AI_ALERT_WEBHOOK_URL:?Required}"
       # Speaking rooms at once. Must be the number that bandup-ai gets below.
       SPEAKING_ROOMS: "5"
-      # Better speaking answers can be heard. README.md says what comes before "true".
-      SPEAKING_READ_ALOUD: "false"
+      # Better speaking answers can be heard. README.md says what this needs.
+      SPEAKING_READ_ALOUD: "true"
       # Study rooms, and calls inside them. README.md says how to turn them off.
       ROOM_ENABLED: "true"
       ROOM_VIDEO_ENABLED: "true"
@@ -98,7 +98,7 @@ services:
 
   bandup-frontend:
     logging: *logging
-    image: ghcr.io/namdang-fdp/bandup-frontend@sha256:855804c81dfeed9dd47b92839c506a6215d808c04a21efb4e7aed433e147e90f
+    image: ghcr.io/namdang-fdp/bandup-frontend@sha256:7c2c97e586c7084704128d04a49bdf30e555a41d4cf1f883cb94f33e4410e617
     environment:
       AUTH_INTERNAL_URL: http://bandup-auth:3001
       SPRING_INTERNAL_URL: http://bandup-backend:8080
@@ -111,7 +111,7 @@ services:
 
   # To turn the AI service off set `scale: 0` on `bandup-ai`.
   bandup-ai-migrate:
-    image: ghcr.io/namdang-fdp/bandup-ai@sha256:e72036ec49e2d9ea7adc765aa2381ce6f33d626957e57bbd0a30d785a5f1f5dd
+    image: ghcr.io/namdang-fdp/bandup-ai@sha256:ceb58cd1091ee9c7ae8177d90a97bb7b8f6256941f61d4bcf198f239eceb80a6
     command: ["python", "-m", "bandup_ai.migrate"]
     environment:
       AI_DATABASE_URL: "${AI_DATABASE_URL:?Required}"
@@ -124,7 +124,7 @@ services:
   # No ports. Its only public route is /ws/speaking, see README.md. No other service may depend on it.
   bandup-ai:
     logging: *logging
-    image: ghcr.io/namdang-fdp/bandup-ai@sha256:e72036ec49e2d9ea7adc765aa2381ce6f33d626957e57bbd0a30d785a5f1f5dd
+    image: ghcr.io/namdang-fdp/bandup-ai@sha256:ceb58cd1091ee9c7ae8177d90a97bb7b8f6256941f61d4bcf198f239eceb80a6
     environment:
       AI_PROVIDER: real
       AI_DATABASE_URL: "${AI_DATABASE_URL:?Required}"
@@ -136,6 +136,9 @@ services:
       AZURE_SPEECH_REGION_S0: "${AZURE_SPEECH_REGION_S0:?Required}"
       AZURE_SPEECH_KEY_S0: "${AZURE_SPEECH_KEY_S0:?Required}"
       AWS_TRANSCRIBE_REGION: ap-south-1
+      # The voice of better speaking answers. /privacy names Mumbai.
+      AWS_POLLY_REGION: ap-south-1
+      AWS_POLLY_VOICE: Stephen
       AWS_ACCESS_KEY_ID: "${AWS_ACCESS_KEY_ID:?Required}"
       AWS_SECRET_ACCESS_KEY: "${AWS_SECRET_ACCESS_KEY:?Required}"
       GROQ_API_KEY: "${GROQ_API_KEY:?Required}"
