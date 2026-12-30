@@ -28,21 +28,62 @@ while IFS= read -r line || [[ -n "$line" ]]; do
   fi
 done <"$secrets"
 
-env="$(mktemp)"
-trap 'rm -f "$env"' EXIT
-while IFS= read -r name; do
-  grep -q "^$name=" "$secrets" || error "$compose uses $name, which is not in $secrets"
-  echo "$name=x" >>"$env"
-done < <(grep -vE '^[[:space:]]*#' "$compose" | grep -oE '\$\{[A-Z_][A-Z0-9_]*' | cut -c3- | sort -u)
+work="$(mktemp -d)"
+trap 'rm -rf "$work"' EXIT
 
 # Without a profile, Compose leaves the services behind one out of the output.
-project="$(docker compose --project-name check --profile '*' --env-file "$env" -f "$compose" config --format json)"
-while IFS= read -r problem; do
-  error "$problem"
-done < <(jq -r '.services | to_entries[] | .key as $name | .value |
-  (select((.image // "") | test("@sha256:[0-9a-f]{64}$") | not) | "\($name): image has no digest"),
-  (select(.build) | "\($name): build is not allowed"),
-  (select(.ports) | "\($name): published ports are not allowed"),
-  (select(any(.volumes[]?; .type == "bind")) | "\($name): bind mounts are not allowed")' <<<"$project")
+config() { docker compose --project-name check --profile '*' --env-file "$work/env" -f "$1" config --format json; }
+
+variables() { grep -vE '^[[:space:]]*#' "$1" | grep -oE '\$\{[A-Z_][A-Z0-9_]*' | cut -c3- | sort -u; }
+
+check_stack() { # compose file
+  local name problem
+  : >"$work/env"
+  while IFS= read -r name; do
+    grep -q "^$name=" "$secrets" || error "$1 uses $name, which is not in $secrets"
+    echo "$name=x" >>"$work/env"
+  done < <(variables "$1")
+  config "$1" >"$work/project"
+  while IFS= read -r problem; do
+    error "$problem"
+  done < <(jq -r '.services | to_entries[] | .key as $name | .value |
+    (select((.image // "") | test("@sha256:[0-9a-f]{64}$") | not) | "\($name): image has no digest"),
+    (.environment // {} | to_entries[] | select(.key | endswith("_IMAGE")) |
+      select((.value // "") | test("@sha256:[0-9a-f]{64}$") | not) | "\($name): \(.key) has no digest"),
+    (select(.build) | "\($name): build is not allowed"),
+    (select(.ports) | "\($name): published ports are not allowed"),
+    # The deploy tool starts containers, so it has the Docker socket, which is as good as root.
+    (select(any(.volumes[]?; .type == "bind" and
+      ($name != "bandup-deployer" or .source != "/var/run/docker.sock" or .target != .source))) |
+      "\($name): bind mounts are not allowed")' "$work/project")
+}
+
+check_stack "$compose"
+
+# Until cutover.sh has put it in the place of compose.prod.yaml, both exist.
+deployer=compose.deployer.yaml
+[[ -f "$deployer" ]] && check_stack "$deployer" || deployer="$compose"
+
+side=../deployer/compose.side.yaml
+if [[ -f "$side" ]] && grep -q '^  bandup-deployer:' "$deployer"; then
+  jq -r '.services["bandup-deployer"].environment | keys[]' "$work/project" >"$work/given"
+  # deploy.sh sets RELEASE itself.
+  while IFS= read -r name; do
+    error "$side uses $name, which bandup-deployer in $deployer does not pass on"
+  done < <(variables "$side" | grep -vx RELEASE | grep -vxFf "$work/given" || true)
+  if [[ "$deployer" != "$compose" ]]; then
+    # A setting that only one of the two files has would be lost, or come as a surprise.
+    settings() { # compose file, side
+      config "$1" | jq -r --arg side "$2" '.services | to_entries[] | (.key | sub("bandup-\($side)"; "")) as $name |
+        .value.environment // {} | keys[] | select(. != "BANDUP_SIDE" and . != "AI_SIDE") | "\($name) \(.)"' | sort
+    }
+    sed 's/$/=x/' "$work/given" >>"$work/env"
+    settings "$compose" "" >"$work/before"
+    settings "$side" "__SIDE__-" >"$work/after"
+    while IFS= read -r line; do
+      error "Not the same in $compose and $side: ${line//$'\t'/}"
+    done < <(comm -3 "$work/before" "$work/after")
+  fi
+fi
 
 exit "$status"
