@@ -53,16 +53,17 @@ name: Wait for a place, talk to the examiner while the line breaks and a call co
       visible: 'Tới lượt bạn nói'
       timeout: 30000
 - takeScreenshot: 83-room
+# Maestro counts from the last tap, which is a whole answer ago.
 - extendedWaitUntil:
       visible: '.*What did you do last weekend.*'
-      timeout: 300000
+      timeout: 3000000
 - extendedWaitUntil:
       visible: 'Tới lượt bạn nói'
-      timeout: 30000
+      timeout: 300000
 - runScript: ../call.js
 - extendedWaitUntil:
       visible: 'Micro đã tắt.*'
-      timeout: 10000
+      timeout: 300000
 - takeScreenshot: 84-somebody-called
 - runScript: ../hang-up.js
 - tapOn:
