@@ -10,6 +10,7 @@
         "format:check": "prettier --check .",
         "check-types": "tsc --noEmit",
         "api:types": "openapi-typescript ../backend/openapi.json -o src/lib/api/schema.d.ts",
+        "theme": "bun scripts/theme.ts",
         "lint": "eslint .",
         "test": "vitest run",
         "mock": "bun e2e/server.ts"

@@ -7,6 +7,17 @@ const local = ['localhost', '127.0.0.1', '10.0.2.2'].includes(hostname);
 if (protocol !== 'https:' && !local)
     throw new Error('EXPO_PUBLIC_SERVER_URL must use https');
 
+const font = (family: string, weight: string) =>
+    `./node_modules/@expo-google-fonts/${family}/${weight}/${family === 'nunito' ? 'Nunito' : 'Baloo2'}_${weight}.ttf`;
+const fonts = [
+    font('nunito', '500Medium'),
+    font('nunito', '600SemiBold'),
+    font('nunito', '700Bold'),
+    font('nunito', '800ExtraBold'),
+    font('baloo-2', '700Bold'),
+    font('baloo-2', '800ExtraBold'),
+];
+
 const config: ExpoConfig = {
     name: 'BandUp',
     slug: 'bandup',
@@ -15,9 +26,15 @@ const config: ExpoConfig = {
     orientation: 'portrait',
     userInterfaceStyle: 'light',
     platforms: ['android'],
+    icon: './assets/icon.png',
+    backgroundColor: '#fcf9f7',
     android: {
         package: 'com.dorriss.bandup',
         versionCode: 1,
+        adaptiveIcon: {
+            foregroundImage: './assets/icon-foreground.png',
+            backgroundColor: '#ba4374',
+        },
         allowBackup: false,
         softwareKeyboardLayoutMode: 'resize',
         // Declared by libraries, used by nothing here.
@@ -29,6 +46,15 @@ const config: ExpoConfig = {
     },
     plugins: [
         'expo-router',
+        [
+            'expo-splash-screen',
+            {
+                image: './assets/splash.png',
+                imageWidth: 200,
+                backgroundColor: '#fcf9f7',
+            },
+        ],
+        ['expo-font', { fonts }],
         ['expo-secure-store', { configureAndroidBackup: false }],
         './plugins/no-backup',
         [
