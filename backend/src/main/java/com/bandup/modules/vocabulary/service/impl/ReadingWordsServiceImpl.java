@@ -340,6 +340,11 @@ public class ReadingWordsServiceImpl implements ReadingWordsService {
 
     @Override
     public void enqueue(UUID attemptId) {
+        boolean saved =
+                practice.submitted(attemptId).stream()
+                        .flatMap(attempt -> attempt.parts().stream())
+                        .anyMatch(part -> !part.words().isEmpty());
+        if (!saved) return;
         jobs.<WordMeaningJob>enqueue(
                 JobIds.stable(WordMeaningJob.KIND, attemptId), job -> job.run(attemptId));
     }

@@ -27,6 +27,7 @@ public interface ReadingWordsService {
     /** Parts worth doing again, now that the learner knows their words. */
     List<ReadingReturnResponse> returns(UUID actorId);
 
+    /** Does nothing for an attempt without saved words. */
     void enqueue(UUID attemptId);
 
     /** Makes cards of the saved words. Those nobody knows wait for AI. Safe to repeat. */
