@@ -2,19 +2,28 @@ package com.bandup.modules.practice.speaking;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.bandup.infrastructure.ai.SpeechAccount;
 import com.bandup.infrastructure.side.Side;
+import com.bandup.modules.practice.speaking.entity.SpeakingSession;
+import com.bandup.modules.practice.speaking.repository.SpeakingSessionRepository;
+import com.bandup.modules.practice.speaking.service.SpeakingAnswerService;
 
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.test.util.AopTestUtils;
 import org.springframework.test.util.ReflectionTestUtils;
 
 import java.util.Collections;
+import java.util.List;
+import java.util.UUID;
 
 /** A session stays on the side where it began, whichever side serves by then. */
 class SpeakingSideTest extends SpeakingTestBase {
     @Autowired Side side;
+    @Autowired SpeakingAnswerService answers;
+    @Autowired SpeakingSessionRepository sessions;
 
     // Not a property: that starts another application, which takes the jobs of the shared one.
     @BeforeEach
@@ -90,6 +99,32 @@ class SpeakingSideTest extends SpeakingTestBase {
                                 String.class,
                                 second))
                 .isEqualTo(Collections.singletonList(null));
+    }
+
+    @Test
+    void aTryLeavesTheFreeKeyToARoomOnTheOtherSide() {
+        String graded = id(begun());
+        assertThat(exchange(ticket(graded), "a").status()).isEqualTo(200);
+        said(graded, 1, "I live in Hanoi");
+        assertThat(end(graded, "COMPLETED").status()).isEqualTo(200);
+        var session = sessions.findById(UUID.fromString(graded)).orElseThrow();
+        subscribe("other", "PRO");
+        String room = id(begin("other", published(vstepSpeaking()), "EXAM", null).data());
+        assertThat(queue("other", room, false).status()).isEqualTo(200);
+        String ticket = of("other", "POST", room, "/ticket").data().path("ticket").asString();
+        assertThat(exchange(ticket, "a").status()).isEqualTo(200);
+
+        // The same AI service lets them take turns.
+        assertThat(triesHearWith(session)).containsExactly(SpeechAccount.FREE, SpeechAccount.PAID);
+        serve("b");
+        assertThat(triesHearWith(session)).containsExactly(SpeechAccount.PAID);
+        assertThat(end(room, "COMPLETED").status()).isEqualTo(200);
+        assertThat(triesHearWith(session)).containsExactly(SpeechAccount.FREE, SpeechAccount.PAID);
+    }
+
+    private List<SpeechAccount> triesHearWith(SpeakingSession session) {
+        return ReflectionTestUtils.invokeMethod(
+                AopTestUtils.<Object>getTargetObject(answers), "accounts", session);
     }
 
     private String keys(String user, String session) {

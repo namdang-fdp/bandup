@@ -44,6 +44,14 @@ public interface SpeakingSessionRepository extends JpaRepository<SpeakingSession
 
     boolean existsByStatusAndFreeKeyTrue(SpeakingStatus status);
 
+    /** Whether a room on another side has the free key. Never while there is one side. */
+    @Query(
+            """
+            SELECT count(s) > 0 FROM SpeakingSession s
+            WHERE s.status = :status AND s.freeKey AND s.side <> :side
+            """)
+    boolean existsByStatusAndFreeKeyTrueAndSideNot(SpeakingStatus status, String side);
+
     List<SpeakingSession> findByStatus(SpeakingStatus status);
 
     /** Who of these spoke to the end since then. */

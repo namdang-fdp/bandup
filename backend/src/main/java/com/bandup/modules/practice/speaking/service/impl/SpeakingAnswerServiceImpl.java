@@ -11,6 +11,7 @@ import com.bandup.infrastructure.ai.SpeechGate;
 import com.bandup.infrastructure.job.JobIds;
 import com.bandup.infrastructure.ratelimit.RateLimit;
 import com.bandup.infrastructure.ratelimit.RateLimiter;
+import com.bandup.infrastructure.side.Side;
 import com.bandup.infrastructure.storage.ObjectStorage;
 import com.bandup.infrastructure.storage.UploadPolicy;
 import com.bandup.modules.billing.api.BillingApi;
@@ -27,6 +28,7 @@ import com.bandup.modules.practice.speaking.entity.SpeakingGrading;
 import com.bandup.modules.practice.speaking.entity.SpeakingSession;
 import com.bandup.modules.practice.speaking.entity.SpeakingTry;
 import com.bandup.modules.practice.speaking.entity.SpeakingTryWork;
+import com.bandup.modules.practice.speaking.enumType.SpeakingStatus;
 import com.bandup.modules.practice.speaking.exception.SpeakingError;
 import com.bandup.modules.practice.speaking.job.SpeakingTryJob;
 import com.bandup.modules.practice.speaking.mapper.SpeakingMapper;
@@ -94,6 +96,7 @@ public class SpeakingAnswerServiceImpl implements SpeakingAnswerService {
     ControlApi control;
     AiGate gate;
     SpeechGate speech;
+    Side side;
     AiServiceAdapter ai;
     ObjectStorage storage;
     RateLimiter limiter;
@@ -132,9 +135,14 @@ public class SpeakingAnswerServiceImpl implements SpeakingAnswerService {
 
     /** The same share of the money as the session itself. */
     private List<SpeechAccount> accounts(SpeakingSession session) {
-        return BillingApi.SPEAKING_TRIAL.equals(session.getFeatureCode())
-                ? speech.trials()
-                : speech.rooms();
+        var accounts =
+                BillingApi.SPEAKING_TRIAL.equals(session.getFeatureCode())
+                        ? speech.trials()
+                        : speech.rooms();
+        // Only on its own side does ai-service let a room and a try take turns with the free key.
+        return sessions.existsByStatusAndFreeKeyTrueAndSideNot(SpeakingStatus.LIVE, side.serving())
+                ? accounts.stream().filter(key -> key != SpeechAccount.FREE).toList()
+                : accounts;
     }
 
     // Not @Transactional: storage must not hold a DB connection.
