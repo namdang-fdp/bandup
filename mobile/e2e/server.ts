@@ -3,6 +3,7 @@
  * on the site would not send is noted, and the run fails at the end. See report().
  */
 import { execFileSync } from 'node:child_process';
+import { readFileSync } from 'node:fs';
 import { randomUUID } from 'node:crypto';
 import {
     createServer,
@@ -10,6 +11,8 @@ import {
     type ServerResponse,
 } from 'node:http';
 import { recording } from './listening';
+import { live } from './live';
+import { room } from './room';
 import { routes, type Answer } from './routes';
 
 const port = Number(process.env.PORT ?? 4010);
@@ -21,6 +24,9 @@ export const account = {
 };
 const sessionName = 'bandup.session_token';
 
+const portrait = readFileSync(
+    new URL('../../frontend/public/speaking/examiner.webp', import.meta.url),
+);
 const violations: string[] = [];
 const seen: Record<string, number> = {};
 const count = (what: string) => (seen[what] = (seen[what] ?? 0) + 1);
@@ -215,7 +221,7 @@ function report() {
     };
 }
 
-createServer(async (request, response) => {
+const server = createServer(async (request, response) => {
     // The controls of the run itself, never used by the app.
     if (request.url === '/__report') return reply(response, { body: report() });
     if (request.url === '/__call' || request.url === '/__hang-up') {
@@ -229,6 +235,10 @@ createServer(async (request, response) => {
         return reply(response, {});
     }
     if (offline) return void request.socket.destroy();
+    if (request.url === '/media/examiner.webp') {
+        response.writeHead(200, { 'Content-Type': 'image/webp' });
+        return void response.end(portrait);
+    }
     if (request.url === '/media/library.wav')
         return media(request, response, recording());
     try {
@@ -245,7 +255,17 @@ createServer(async (request, response) => {
         violations.push(`${request.method} ${request.url}: ${error}`);
         reply(response, { status: 500 });
     }
-}).listen(port);
+});
+room(server, origin, count, (what) => violations.push(`room: ${what}`));
+live(server, {
+    origin,
+    elsewhere,
+    isSignedIn: (cookies) =>
+        !!session && cookies.includes(`${sessionName}=${session.value}`),
+    note: count,
+    wrong: (what) => violations.push(`socket: ${what}`),
+});
+server.listen(port);
 
 createServer((request, response) => {
     violations.push(

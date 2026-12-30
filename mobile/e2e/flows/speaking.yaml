@@ -1,0 +1,84 @@
+appId: com.dorriss.bandup
+name: Wait for a place, talk to the examiner while the line breaks and a call comes, see the score
+---
+# Signed in, and the microphone was allowed in the flow before.
+- launchApp:
+      permissions: { all: unset }
+- extendedWaitUntil:
+      visible:
+          id: 'tab-today'
+      timeout: 60000
+- scrollUntilVisible:
+      element:
+          id: 'speaking'
+- tapOn:
+      id: 'speaking'
+- extendedWaitUntil:
+      visible: 'Weekend plans.*'
+      timeout: 20000
+- takeScreenshot: 80-speaking
+- scrollUntilVisible:
+      element:
+          id: 'enter'
+- tapOn:
+      id: 'enter'
+- extendedWaitUntil:
+      visible: 'Bạn thứ 2'
+      timeout: 20000
+- takeScreenshot: 81-queue
+# The place is kept on other pages, and the call comes there.
+- back
+- extendedWaitUntil:
+      visible: 'Tới lượt bạn vào phòng nói'
+      timeout: 60000
+- takeScreenshot: 82-called
+- tapOn: '(?i)Vào phòng'
+- extendedWaitUntil:
+      visible:
+          id: 'enter-room|start-room'
+      timeout: 20000
+- runFlow:
+      when:
+          visible:
+              id: 'enter-room'
+      commands:
+          - tapOn:
+                id: 'enter-room'
+- extendedWaitUntil:
+      visible:
+          id: 'start-room'
+      timeout: 30000
+- tapOn:
+      id: 'start-room'
+- extendedWaitUntil:
+      visible: 'Tới lượt bạn nói'
+      timeout: 30000
+- takeScreenshot: 83-room
+- extendedWaitUntil:
+      visible: '.*What did you do last weekend.*'
+      timeout: 300000
+- extendedWaitUntil:
+      visible: 'Tới lượt bạn nói'
+      timeout: 30000
+- runScript: ../call.js
+- extendedWaitUntil:
+      visible: 'Micro đã tắt.*'
+      timeout: 10000
+- takeScreenshot: 84-somebody-called
+- runScript: ../hang-up.js
+- tapOn:
+      id: 'retry-mic'
+- extendedWaitUntil:
+      visible: 'Tới lượt bạn nói'
+      timeout: 20000
+- tapOn:
+      id: 'answer-done'
+# The room closes by itself and the score comes a moment later.
+- extendedWaitUntil:
+      visible: '6.2/10.*'
+      timeout: 60000
+- takeScreenshot: 85-score
+- scrollUntilVisible:
+      element:
+          id: 'play-answer'
+- takeScreenshot: 86-answer
