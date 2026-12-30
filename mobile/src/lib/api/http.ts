@@ -2,7 +2,9 @@ import { ApiError, toApiError } from '../../../../frontend/src/lib/api/errors';
 import type { Jar } from './cookies';
 
 type Method = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
-type Query = Record<string, string | number | boolean | null | undefined>;
+type Value = string | number | boolean;
+/** A list asks for the same name once per value: status=A&status=B. */
+type Query = Record<string, Value | readonly Value[] | null | undefined>;
 export type RequestOptions = {
     query?: Query;
     body?: unknown;
@@ -31,10 +33,13 @@ const auth = '/api/auth';
 
 function search(query: Query = {}) {
     const text = Object.entries(query)
-        .filter(([, value]) => value !== undefined && value !== null)
-        .map(
-            ([name, value]) =>
-                `${encodeURIComponent(name)}=${encodeURIComponent(String(value))}`,
+        .flatMap(([name, value]) =>
+            [value ?? []]
+                .flat()
+                .map(
+                    (one) =>
+                        `${encodeURIComponent(name)}=${encodeURIComponent(String(one))}`,
+                ),
         )
         .join('&');
     return text && `?${text}`;
@@ -52,6 +57,7 @@ export function createHttp({
     userAgent,
     locale,
     onSessionEnd,
+    onDate,
 }: {
     origin: string;
     jar: Jar;
@@ -61,6 +67,8 @@ export function createHttp({
     locale: () => string;
     /** The server no longer knows the session. */
     onSessionEnd: () => void;
+    /** What time it is for the server, with every answer that says so. */
+    onDate?: (date: string) => void;
 }) {
     async function send(
         method: Method,
@@ -96,6 +104,8 @@ export function createHttp({
                 },
                 ...(body !== undefined && { body: JSON.stringify(body) }),
             });
+            const date = response.headers.get('date');
+            if (date) onDate?.(date);
             await jar.receive(response.headers.get('set-cookie'), era);
             const text = await response.text();
             let data: unknown;
