@@ -365,7 +365,7 @@ const styles = StyleSheet.create({
         borderColor: colors.primary,
     },
     essay: { flex: 1, gap: space(2) },
-    essayInput: { flex: 1 },
+    essayInput: { flex: 1, lineHeight: 24 },
     count: {
         flexDirection: 'row',
         flexWrap: 'wrap',
