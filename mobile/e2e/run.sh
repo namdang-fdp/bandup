@@ -6,7 +6,7 @@ cd "$(dirname "$0")/.."
 out="$1"
 mkdir -p "$out/screens"
 
-export EXPECTED=sign-in,sign-out,renewed,redirect,write,token,"refused sign-in","answer counted","answer sent twice","deck copied","card added"
+export EXPECTED=sign-in,sign-out,renewed,redirect,write,token,"refused sign-in","answer counted","answer sent twice","deck copied","card added","test answer saved","test answer saved twice","test handed in","file of a test","essay graded"
 bun e2e/server.ts >"$out/server.log" 2>&1 &
 server=$!
 # From the start and into a file: the phone itself keeps only the last minutes.
@@ -33,8 +33,10 @@ flow() {
 flow sign-in
 flow study
 flow tour
+flow tests
 adb shell settings put system font_scale 2.0
 flow large-text
+flow large-tests
 adb shell settings put system font_scale 1.0
 # Nothing listens on that port of the phone any more.
 adb reverse --remove tcp:4010

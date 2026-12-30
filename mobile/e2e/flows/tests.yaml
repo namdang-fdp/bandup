@@ -1,0 +1,262 @@
+appId: com.dorriss.bandup
+name: Take a Reading, a Listening and a Writing test, and find each of them again
+---
+# Runs after tour.yaml, still signed in.
+- launchApp
+- extendedWaitUntil:
+      visible:
+          id: 'tab-tests'
+      timeout: 60000
+- tapOn:
+      id: 'tab-tests'
+- extendedWaitUntil:
+      visible:
+          id: 'test-READING_PASSAGE_1'
+      timeout: 20000
+- takeScreenshot: 80-tests
+- tapOn:
+      id: 'test-READING_PASSAGE_1'
+- extendedWaitUntil:
+      visible:
+          id: 'timer'
+      timeout: 20000
+- tapOn:
+      id: 'timer'
+- takeScreenshot: 81-start
+- tapOn:
+      id: 'start'
+- extendedWaitUntil:
+      visible:
+          id: 'time-left'
+      timeout: 20000
+- takeScreenshot: 82-passage
+- tapOn:
+      id: 'segment-questions'
+- extendedWaitUntil:
+      visible:
+          id: 'answer-1-B'
+      timeout: 20000
+- tapOn:
+      id: 'answer-1-B'
+# The reply to this answer is lost, and the app is gone before it can ask again.
+- stopApp
+- launchApp
+- extendedWaitUntil:
+      visible:
+          id: 'tab-tests'
+      timeout: 60000
+- tapOn:
+      id: 'tab-tests'
+- extendedWaitUntil:
+      visible:
+          id: 'resume'
+      timeout: 20000
+- takeScreenshot: 83-go-on
+- tapOn:
+      id: 'resume'
+- extendedWaitUntil:
+      visible: '1/4 câu cả bài'
+      timeout: 20000
+- tapOn:
+      id: 'segment-questions'
+- extendedWaitUntil:
+      visible:
+          id: 'all-saved'
+      timeout: 20000
+- assertVisible:
+      id: 'answer-1-B'
+      checked: true
+- tapOn:
+      id: 'mark-1'
+- scrollUntilVisible:
+      element:
+          id: 'answer-2-C'
+- tapOn:
+      id: 'answer-2-C'
+- takeScreenshot: 84-questions
+- tapOn:
+      id: 'submit'
+- extendedWaitUntil:
+      visible:
+          id: 'submit-now'
+      timeout: 20000
+- takeScreenshot: 85-submit
+- tapOn:
+      id: 'submit-now'
+- extendedWaitUntil:
+      visible:
+          id: 'score'
+      timeout: 20000
+- extendedWaitUntil:
+      visible: 'Đúng 2 trên 4 câu.*'
+      timeout: 20000
+- takeScreenshot: 86-result
+- tapOn:
+      id: 'review-part'
+- extendedWaitUntil:
+      visible:
+          id: 'segment-questions'
+      timeout: 20000
+- takeScreenshot: 87-review
+- tapOn:
+      id: 'exit'
+- extendedWaitUntil:
+      visible:
+          id: 'to-tests'
+      timeout: 20000
+- tapOn:
+      id: 'to-tests'
+- extendedWaitUntil:
+      visible:
+          id: 'history'
+      timeout: 20000
+- tapOn:
+      id: 'segment-LISTENING'
+- extendedWaitUntil:
+      visible:
+          id: 'test-LISTENING_PART_1'
+      timeout: 20000
+- tapOn:
+      id: 'test-LISTENING_PART_1'
+- extendedWaitUntil:
+      visible:
+          id: 'start'
+      timeout: 20000
+- tapOn:
+      id: 'start'
+- extendedWaitUntil:
+      visible:
+          id: 'audio-play'
+      timeout: 20000
+- tapOn:
+      id: 'audio-play'
+- extendedWaitUntil:
+      visible:
+          id: 'audio-pause'
+      timeout: 20000
+- extendedWaitUntil:
+      visible: '00:0[2-9].*'
+      timeout: 20000
+- tapOn:
+      id: 'answer-1-C'
+- takeScreenshot: 88-listening
+- tapOn:
+      id: 'audio-pause'
+- extendedWaitUntil:
+      visible:
+          id: 'audio-play'
+      timeout: 20000
+- tapOn:
+      id: 'submit'
+- extendedWaitUntil:
+      visible:
+          id: 'submit-now'
+      timeout: 20000
+- tapOn:
+      id: 'submit-now'
+- extendedWaitUntil:
+      visible:
+          id: 'score'
+      timeout: 20000
+- tapOn:
+      id: 'to-tests'
+- extendedWaitUntil:
+      visible:
+          id: 'segment-WRITING'
+      timeout: 20000
+- tapOn:
+      id: 'segment-WRITING'
+- extendedWaitUntil:
+      visible:
+          id: 'test-WRITING_TASK_1'
+      timeout: 20000
+- tapOn:
+      id: 'test-WRITING_TASK_1'
+- extendedWaitUntil:
+      visible:
+          id: 'start'
+      timeout: 20000
+- tapOn:
+      id: 'start'
+- extendedWaitUntil:
+      visible:
+          id: 'segment-questions'
+      timeout: 20000
+- takeScreenshot: 89-task
+- tapOn:
+      id: 'segment-questions'
+- extendedWaitUntil:
+      visible:
+          id: 'essay'
+      timeout: 20000
+- tapOn:
+      id: 'essay'
+- inputText: Dear Hoa, start with an omelette.
+- takeScreenshot: 90-writing
+- hideKeyboard
+- tapOn:
+      id: 'exit'
+- extendedWaitUntil:
+      visible:
+          id: 'resume'
+      timeout: 20000
+- tapOn:
+      id: 'resume'
+- extendedWaitUntil:
+      visible:
+          id: 'segment-questions'
+      timeout: 20000
+- tapOn:
+      id: 'segment-questions'
+- extendedWaitUntil:
+      visible: 'Dear Hoa, start with an omelette.'
+      timeout: 20000
+- extendedWaitUntil:
+      visible: '6 / 120 từ'
+      timeout: 20000
+- tapOn:
+      id: 'submit'
+- extendedWaitUntil:
+      visible:
+          id: 'submit-now'
+      timeout: 20000
+- takeScreenshot: 91-short
+- tapOn:
+      id: 'submit-now'
+- extendedWaitUntil:
+      visible:
+          id: 'ask-grade'
+      timeout: 20000
+- takeScreenshot: 92-written
+- tapOn:
+      id: 'ask-grade'
+- extendedWaitUntil:
+      visible:
+          id: 'grade'
+      timeout: 60000
+- takeScreenshot: 93-graded
+- tapOn:
+      id: 'read-essay'
+- extendedWaitUntil:
+      visible: 'Thư rõ ràng.*'
+      timeout: 20000
+- takeScreenshot: 94-feedback
+- tapOn:
+      id: 'exit'
+- extendedWaitUntil:
+      visible:
+          id: 'to-tests'
+      timeout: 20000
+- tapOn:
+      id: 'to-tests'
+- extendedWaitUntil:
+      visible:
+          id: 'history'
+      timeout: 20000
+- tapOn:
+      id: 'history'
+- extendedWaitUntil:
+      visible:
+          id: 'look'
+      timeout: 20000
+- takeScreenshot: 95-history
