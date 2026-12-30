@@ -127,7 +127,7 @@ public interface ExamTestRepository extends JpaRepository<ExamTest, UUID> {
 
     @Query(
             """
-            SELECT t.id, t.derivedFromTestId, t.status, t.publishedAt FROM ExamTest t
+            SELECT t.id, t.derivedFromTestId, t.title, t.status, t.publishedAt FROM ExamTest t
             WHERE t.status IN (PUBLISHED, ARCHIVED)
             ORDER BY t.publishedAt
             """)

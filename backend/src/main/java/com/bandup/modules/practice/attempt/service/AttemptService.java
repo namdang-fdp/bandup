@@ -1,5 +1,6 @@
 package com.bandup.modules.practice.attempt.service;
 
+import com.bandup.modules.practice.api.dto.LatestPart;
 import com.bandup.modules.practice.attempt.dto.request.FlagTestRequest;
 import com.bandup.modules.practice.attempt.dto.request.ListAttemptsRequest;
 import com.bandup.modules.practice.attempt.dto.request.SaveAnswersRequest;
@@ -60,6 +61,12 @@ public interface AttemptService {
      * the learner is taking as a mock exam is left out.
      */
     List<AttemptPartResponse> takenParts(UUID actorId);
+
+    /** The same with tests that are closed now, whose parts have no {@code openTestId}. */
+    List<LatestPart> latestParts(UUID actorId);
+
+    /** NOT_FOUND, ATTEMPT_NOT_SUBMITTED or TEST_UNDER_EXAM unless the learner may see answers. */
+    Attempt submitted(UUID actorId, UUID attemptId);
 
     void abandon(UUID actorId, UUID attemptId);
 

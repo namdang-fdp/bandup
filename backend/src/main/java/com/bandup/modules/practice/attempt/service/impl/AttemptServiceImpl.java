@@ -7,6 +7,7 @@ import com.bandup.infrastructure.ratelimit.RateLimiter;
 import com.bandup.modules.content.api.ContentApi;
 import com.bandup.modules.content.api.dto.TestKey;
 import com.bandup.modules.content.api.dto.TestOutline;
+import com.bandup.modules.practice.api.dto.LatestPart;
 import com.bandup.modules.practice.attempt.dto.request.FlagTestRequest;
 import com.bandup.modules.practice.attempt.dto.request.ListAttemptsRequest;
 import com.bandup.modules.practice.attempt.dto.request.SaveAnswersRequest;
@@ -252,13 +253,20 @@ public class AttemptServiceImpl implements AttemptService {
     @Override
     @Transactional(readOnly = true)
     public AttemptResultResponse result(UUID actorId, UUID attemptId) {
+        var attempt = submitted(actorId, attemptId);
+        return content.exists(attempt.getTestId())
+                ? toResult(attempt, content.key(attempt.getTestId()))
+                : removed(attempt);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Attempt submitted(UUID actorId, UUID attemptId) {
         var attempt = owned(actorId, attemptId);
         if (attempt.getSubmittedAt() == null)
             throw new ApiException(AttemptError.ATTEMPT_NOT_SUBMITTED, null);
         checkSeal(attempt);
-        return content.exists(attempt.getTestId())
-                ? toResult(attempt, content.key(attempt.getTestId()))
-                : removed(attempt);
+        return attempt;
     }
 
     @Override
@@ -313,6 +321,7 @@ public class AttemptServiceImpl implements AttemptService {
                 attempt.getSubmittedAt(),
                 true,
                 scoring.scores(attempt.getId()),
+                List.of(),
                 List.of(),
                 papers(attempt).stream().map(this::removed).toList());
     }
@@ -372,7 +381,7 @@ public class AttemptServiceImpl implements AttemptService {
                                         essays,
                                         refusals))
                         .toList();
-        return mapper.toResult(attempt, scores, ungraded, sections);
+        return mapper.toResult(attempt, scores, previous(attempt, scores), ungraded, sections);
     }
 
     private AttemptResultResponse.Section toResult(
@@ -437,40 +446,101 @@ public class AttemptServiceImpl implements AttemptService {
     @Override
     @Transactional(readOnly = true)
     public List<AttemptPartResponse> takenParts(UUID actorId) {
+        return latestParts(actorId).stream()
+                .filter(part -> part.openTestId() != null)
+                .map(mapper::toResponse)
+                .toList();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<LatestPart> latestParts(UUID actorId) {
         var taken = attempts.findTakenParts(actorId);
-        var now =
+        var begun = attempts.findOpenParts(actorId);
+        var open =
                 content.publishedVersions(
-                        taken.stream().map(TakenPart::testId).collect(Collectors.toSet()));
+                        Stream.concat(taken.stream(), begun.stream())
+                                .map(TakenPart::testId)
+                                .collect(Collectors.toSet()));
         // shortcut: one question per test; hardly any learner has done more than a few dozen.
         var sealed =
-                now.values().stream()
+                taken.stream()
+                        .map(part -> open.getOrDefault(part.testId(), part.testId()))
                         .distinct()
                         .filter(testId -> content.underExam(actorId, testId))
+                        .collect(Collectors.toSet());
+        var again =
+                begun.stream()
+                        .map(part -> open.get(part.testId()) + part.partCode())
                         .collect(Collectors.toSet());
         var seen = new HashSet<String>();
         var latest = new ArrayList<TakenPart>();
         for (var part : taken) {
-            var testId = now.get(part.testId());
-            if (testId != null && !sealed.contains(testId) && seen.add(testId + part.partCode()))
-                latest.add(part);
+            var testId = open.getOrDefault(part.testId(), part.testId());
+            if (!sealed.contains(testId) && seen.add(testId + part.partCode())) latest.add(part);
         }
         var scores =
                 scoring.partScores(
                         latest.stream().map(TakenPart::attemptId).collect(Collectors.toSet()));
         return latest.stream()
                 .map(part -> {
-                    var score =
-                            scores.getOrDefault(part.attemptId(), List.of()).stream()
-                                    .filter(s -> part.sectionId().equals(s.sectionId()))
-                                    .findFirst();
-                    return new AttemptPartResponse(
-                            now.get(part.testId()),
+                    var score = score(scores.get(part.attemptId()), part.sectionId());
+                    var openTestId = open.get(part.testId());
+                    return new LatestPart(
+                            part.attemptId(),
+                            part.testId(),
+                            openTestId,
                             part.partCode(),
                             score.map(ScoreResponse::rawScore).orElse(null),
                             score.map(ScoreResponse::maxScore).orElse(null),
-                            part.submittedAt());
+                            part.submittedAt(),
+                            openTestId != null && again.contains(openTestId + part.partCode()));
                 })
                 .toList();
+    }
+
+    private static Optional<ScoreResponse> score(List<ScoreResponse> scores, UUID sectionId) {
+        return scores == null
+                ? Optional.empty()
+                : scores.stream().filter(one -> sectionId.equals(one.sectionId())).findFirst();
+    }
+
+    /** What the learner had in these parts the time before, where the two can be compared. */
+    private List<AttemptResultResponse.Previous> previous(
+            Attempt attempt, List<ScoreResponse> now) {
+        var before =
+                attempts
+                        .findTakenBefore(
+                                attempt.getUserId(),
+                                content.versions(attempt.getTestId()),
+                                attempt.getSubmittedAt())
+                        .stream()
+                        .filter(part -> !part.attemptId().equals(attempt.getId()))
+                        .collect(
+                                Collectors.toMap(
+                                        TakenPart::partCode,
+                                        Function.identity(),
+                                        (latest, older) -> latest));
+        if (before.isEmpty()) return List.of();
+        var scores =
+                scoring.partScores(
+                        before.values().stream()
+                                .map(TakenPart::attemptId)
+                                .collect(Collectors.toSet()));
+        List<AttemptResultResponse.Previous> previous = new ArrayList<>();
+        for (var section : papers(attempt)) {
+            var part = before.get(section.getPartCode());
+            if (part == null) continue;
+            var then = score(scores.get(part.attemptId()), part.sectionId());
+            var here = score(now, section.getSectionId());
+            if (then.isEmpty()
+                    || here.isEmpty()
+                    || then.get().maxScore().compareTo(here.get().maxScore()) != 0) continue;
+            previous.add(
+                    new AttemptResultResponse.Previous(
+                            section.getSectionId(), then.get().rawScore(), part.submittedAt()));
+        }
+        return previous;
     }
 
     @Override

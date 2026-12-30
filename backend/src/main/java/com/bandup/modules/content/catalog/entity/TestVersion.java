@@ -7,4 +7,4 @@ import java.util.UUID;
 
 /** Query result: one version of a test and the one it came from. */
 public record TestVersion(
-        UUID id, UUID derivedFromTestId, TestStatus status, Instant publishedAt) {}
+        UUID id, UUID derivedFromTestId, String title, TestStatus status, Instant publishedAt) {}
