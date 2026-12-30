@@ -47,12 +47,16 @@ export function isOver(levels: number[]) {
 const margin = 0.5;
 
 /** Without the silence before and after the voice, and never too long to be accepted. */
-export function trim(samples: Float32Array, rate: number) {
+export function trim(
+    samples: Float32Array,
+    rate: number,
+    seconds = maxSeconds,
+) {
     const voice = voiceIn(levelsOf(samples, rate));
     const at = (seconds: number) => Math.max(0, Math.round(seconds * rate));
     const start = voice ? at(voice.from * step - margin) : 0;
     const end = voice ? at(voice.to * step + margin) : samples.length;
-    return samples.slice(start, Math.min(end, start + maxSeconds * rate));
+    return samples.slice(start, Math.min(end, start + seconds * rate));
 }
 
 /** Browsers record at the rate of the microphone, often 48 kHz. */
