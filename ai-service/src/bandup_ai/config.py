@@ -4,7 +4,9 @@ from typing import Annotated, Literal
 from pydantic import AfterValidator, BaseModel, ConfigDict, Field, SecretStr
 
 ORIGIN = r"^https?://[A-Za-z0-9.-]+(:[0-9]+)?$"
-OPTIONAL = ("AI_MEDIA_ORIGIN", "AI_BACKEND_URL", "AI_APP_ORIGIN")
+# {side} stands for the backend that serves now, see platform.deployment.
+BACKEND = r"^https?://[A-Za-z0-9.-]*(\{side\})?[A-Za-z0-9.-]+(:[0-9]+)?$"
+OPTIONAL = ("AI_MEDIA_ORIGIN", "AI_BACKEND_URL", "AI_APP_ORIGIN", "AI_SIDE")
 
 
 def _bare(origin: str | None) -> str | None:
@@ -48,12 +50,14 @@ class Settings(BaseModel):
     # The only place that media files are read from. Without it their endpoints refuse to work.
     media_origin: Annotated[str | None, Field(alias="AI_MEDIA_ORIGIN", pattern=ORIGIN)] = None
     # Spring, and the site that may open the speaking room. Without both there is no room.
-    backend_url: Annotated[str | None, Field(alias="AI_BACKEND_URL", pattern=ORIGIN)] = None
+    backend_url: Annotated[str | None, Field(alias="AI_BACKEND_URL", pattern=BACKEND)] = None
     app_origin: Annotated[
         str | None,
         Field(alias="AI_APP_ORIGIN", pattern=ORIGIN.replace("$", "/?$")),
         AfterValidator(_bare),
     ] = None
+    # During a release two of this service run. Browsers name the one that has their room.
+    side: Annotated[Literal["a", "b"] | None, Field(alias="AI_SIDE")] = None
     # Open at once, about 15 MB of memory each. Spring lets as many in: give both the same number.
     speaking_rooms: Annotated[int, Field(alias="SPEAKING_ROOMS", ge=1, le=50)] = 5
     # Set exactly when the provider is real.

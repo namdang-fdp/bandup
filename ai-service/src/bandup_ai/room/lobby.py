@@ -52,6 +52,11 @@ class Lobby:
         self._settling: dict[UUID, Reason] = {}
         self._hosts: set[asyncio.Task[None]] = set()
 
+    @property
+    def busy(self) -> int:
+        """Sessions that a stop of this service would cut or lose."""
+        return len(self._rooms) + len(self._settling)
+
     async def enter(self, ticket: str, line: Line) -> Room:
         try:
             plan = await self._backend.exchange(ticket)

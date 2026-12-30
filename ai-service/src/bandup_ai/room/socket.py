@@ -47,11 +47,12 @@ class SocketLine:
             await self._socket.close(item)
 
 
-def speaking_socket(lobby: Lobby, origin: str) -> APIRouter:
+def speaking_socket(lobby: Lobby, origin: str, side: str | None = None) -> APIRouter:
     router = APIRouter()
     waiting = 0
 
     @router.websocket(PATH)
+    @router.websocket(f"{PATH}/{side}" if side else PATH)
     async def speak(socket: WebSocket) -> None:
         nonlocal waiting
         if (

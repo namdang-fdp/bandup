@@ -10,7 +10,7 @@ from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 from sqlalchemy.ext.asyncio import create_async_engine
 
-from bandup_ai.api import error_response, install
+from bandup_ai.api import error_response, install, ok
 from bandup_ai.assessment import SPEECH_ASSESSMENT, assessment_router
 from bandup_ai.aws_speech import AwsSpeech
 from bandup_ai.azure_speech import AzureSpeech
@@ -93,14 +93,19 @@ def create_app(settings: Settings, providers: Mapping[str, LlmProvider] | None =
     app = FastAPI(title="BandUp AI service", lifespan=lambda app: lifespan(app))
     lobby: Lobby | None = None
     if settings.backend_url and settings.app_origin:
-        spring = SpringBackend(settings.backend_url, settings.service_key.get_secret_value())
+        spring = SpringBackend(
+            settings.backend_url,
+            settings.service_key.get_secret_value(),
+            settings.side,
+            ledger.serving if "{side}" in settings.backend_url else None,
+        )
         lobby = Lobby(
             spring,
             lambda plan, account: LedgerSpeech(app.state.runner, plan, account),
             media,
             settings.speaking_rooms,
         )
-        app.include_router(speaking_socket(lobby, settings.app_origin))
+        app.include_router(speaking_socket(lobby, settings.app_origin, settings.side))
 
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
@@ -184,6 +189,11 @@ def create_app(settings: Settings, providers: Mapping[str, LlmProvider] | None =
     app.include_router(voices_router())
     if settings.provider == "fake":
         app.include_router(smoke_router())
+
+    # A release asks before it removes this service.
+    @app.get("/internal/v1/rooms")
+    async def rooms() -> dict[str, Any]:
+        return ok({"rooms": lobby.busy if lobby is not None else 0})
 
     @app.get("/healthz")
     async def healthz() -> dict[str, str]:

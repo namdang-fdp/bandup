@@ -61,6 +61,25 @@ def test_refuses_a_changed_or_missing_file(empty_schema: str, tmp_path: Path) ->
         migrate(empty_schema, copy)
 
 
+def test_an_older_version_leaves_newer_files_alone(empty_schema: str, tmp_path: Path) -> None:
+    copy = tmp_path / "migrations"
+    shutil.copytree(MIGRATIONS, copy)
+    (copy / "999_later.sql").write_text("SELECT 1;")
+    assert migrate(empty_schema, copy) == [*FILES, "999_later.sql"]
+    assert migrate(empty_schema, MIGRATIONS) == []
+
+
+def test_waits_for_a_lock_only_for_a_moment(empty_schema: str, tmp_path: Path) -> None:
+    migrate(empty_schema, MIGRATIONS)
+    copy = tmp_path / "migrations"
+    shutil.copytree(MIGRATIONS, copy)
+    (copy / "999_later.sql").write_text("ALTER TABLE ai_cost.price ADD COLUMN later int;")
+    with psycopg.connect(empty_schema.replace("+psycopg", "")) as busy:
+        busy.execute("SELECT 1 FROM ai_cost.price")
+        with pytest.raises(psycopg.errors.LockNotAvailable):
+            migrate(empty_schema, copy)
+
+
 def test_a_failing_file_leaves_nothing_behind(empty_schema: str, tmp_path: Path) -> None:
     copy = tmp_path / "migrations"
     shutil.copytree(MIGRATIONS, copy)
