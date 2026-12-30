@@ -1,0 +1,24 @@
+meta {
+  name: Show the name only
+  type: http
+  seq: 720
+}
+
+put {
+  url: http://localhost:3000/api/v1/alleys/choice
+  body: json
+  auth: none
+}
+
+headers {
+  Origin: http://localhost:3000
+  X-XSRF-TOKEN: {{xsrf}}
+}
+
+body:json {
+  { "nameOnly": true }
+}
+
+docs {
+  Needs a session and the ALLEY switch. false shows everything again.
+}

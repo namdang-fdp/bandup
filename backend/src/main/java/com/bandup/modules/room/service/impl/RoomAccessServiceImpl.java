@@ -6,6 +6,7 @@ import com.bandup.modules.community.api.CommunityApi;
 import com.bandup.modules.room.entity.Room;
 import com.bandup.modules.room.enumType.RoomPrivacy;
 import com.bandup.modules.room.exception.RoomError;
+import com.bandup.modules.room.policy.RoomSwitchPolicy;
 import com.bandup.modules.room.repository.RoomInviteRepository;
 import com.bandup.modules.room.repository.RoomMemberRepository;
 import com.bandup.modules.room.repository.RoomRepository;
@@ -31,17 +32,35 @@ public class RoomAccessServiceImpl implements RoomAccessService {
     RoomMemberRepository members;
     RoomInviteRepository invites;
     CommunityApi community;
+    RoomSwitchPolicy switches;
 
     @Override
     @Transactional(readOnly = true)
     public Room joined(UUID actorId, UUID roomId) {
-        return check(rooms.findById(roomId), actorId);
+        return check(rooms.findById(roomId).filter(Room::isStudy), actorId);
     }
 
     @Override
     @Transactional(propagation = Propagation.MANDATORY)
     public Room joinedLocked(UUID actorId, UUID roomId) {
-        return check(rooms.findLockedById(roomId), actorId);
+        return check(rooms.findLockedById(roomId).filter(Room::isStudy), actorId);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Room inside(UUID actorId, UUID roomId) {
+        return check(rooms.findById(roomId).filter(room -> stands(actorId, room)), actorId);
+    }
+
+    @Override
+    @Transactional(propagation = Propagation.MANDATORY)
+    public Room insideLocked(UUID actorId, UUID roomId) {
+        return check(rooms.findLockedById(roomId).filter(room -> stands(actorId, room)), actorId);
+    }
+
+    /** The controllers ask for rooms; the alley can be closed while rooms are open. */
+    private boolean stands(UUID actorId, Room room) {
+        return room.isStudy() || switches.alley(actorId);
     }
 
     @Override
@@ -57,6 +76,7 @@ public class RoomAccessServiceImpl implements RoomAccessService {
     public Room known(UUID actorId, UUID roomId) {
         return rooms.findLockedById(roomId)
                 .filter(Room::isOpen)
+                .filter(Room::isStudy)
                 .filter(room ->
                         members.findActive(roomId, actorId).isPresent() || finds(actorId, room))
                 .orElseThrow(() -> new ApiException(CommonError.NOT_FOUND, null));

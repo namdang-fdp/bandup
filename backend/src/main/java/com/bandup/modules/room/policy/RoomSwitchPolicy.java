@@ -14,7 +14,7 @@ import java.util.UUID;
 
 /** Asked by {@code @PreAuthorize} on every room controller, and when somebody listens to a room. */
 @Component
-@EnableConfigurationProperties({RoomPolicy.class, CallPolicy.class})
+@EnableConfigurationProperties({RoomPolicy.class, CallPolicy.class, AlleyPolicy.class})
 @RequiredArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class RoomSwitchPolicy {
@@ -23,6 +23,11 @@ public class RoomSwitchPolicy {
 
     public boolean open(UUID userId) {
         return control.open(ControlApi.ROOMS, userId);
+    }
+
+    /** The alley with other people in it. Closed, everybody walks alone. */
+    public boolean alley(UUID userId) {
+        return control.open(ControlApi.ALLEY, userId);
     }
 
     /** Switched on is not enough, somebody also has to forward the media. */

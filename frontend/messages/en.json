@@ -137,6 +137,62 @@
         "loading": "Building the alley…",
         "needMouse": "The alley needs a computer with a mouse and keyboard.",
         "needWebgl": "This browser cannot draw the 3D scene. Update it or turn on hardware acceleration, then reload the page.",
+        "company": {
+            "count": "{count, plural, =0 {Nobody else in the alley yet} one {# other person in the alley} other {# other people in the alley}}",
+            "entering": "Looking for company…",
+            "lost": "Connection lost, trying again…",
+            "elsewhere": "You are walking the alley on another page.",
+            "removed": "You have been shown out of the alley. You can still walk alone.",
+            "back": "Come back here",
+            "nameOnly": "Show my name only",
+            "hiddenPage": "Your page is hidden, so others see only your name",
+            "locked": "Your microphone and chat are off in the alley, because several people reported you in the last 24 hours. An administrator will take a look. You can still walk around and listen."
+        },
+        "sign": {
+            "actions": "{name}: what you can do",
+            "streak": "{count, plural, one {# day} other {# days}} in a row",
+            "division": {
+                "BRONZE": "Bronze",
+                "SILVER": "Silver",
+                "GOLD": "Gold"
+            },
+            "page": "Open their page",
+            "befriend": "Add friend",
+            "mute": "Mute this person",
+            "unmute": "Unmute this person",
+            "report": "Report",
+            "block": {
+                "action": "Block",
+                "title": "Block {name}?",
+                "text": "You can no longer see, hear or read each other, and you stop being friends. You can unblock them on the Friends page.",
+                "keep": "Not now"
+            },
+            "speaks": "talking",
+            "speaking": {
+                "WAITING": "Waiting to speak · number {place}",
+                "CALLED": "Being called",
+                "DONE": "Just finished speaking"
+            }
+        },
+        "voice": {
+            "no": "Hold V to talk, press it twice to keep the mic on",
+            "held": "Talking",
+            "open": "Mic is on, press V to turn it off",
+            "connecting": "Connecting voices…",
+            "again": "Talk and listen here",
+            "ended": {
+                "MOVED": "You are talking and listening somewhere else.",
+                "REMOVED": "You are no longer in the voices of the alley.",
+                "LOCKED": "An administrator has locked your voice. You can still walk around.",
+                "PAUSED": "Voices are off until next month. You can still write messages.",
+                "FAILED": "Voices could not connect.",
+                "FULL": "The alley has no more room for voices."
+            },
+            "touch": {
+                "on": "Microphone is on, tap to turn it off",
+                "off": "Tap to turn the microphone on"
+            }
+        },
         "leave": "Back to home",
         "enter": "Click to wander",
         "sky": "Sky",
@@ -179,6 +235,49 @@
             "lots": "Lots of milk",
             "true": "With ice",
             "false": "No ice"
+        },
+        "gestures": {
+            "open": "Gestures",
+            "title": "Pick a gesture",
+            "WAVE": "Wave",
+            "CLAP": "Clap",
+            "LAUGH": "Laugh",
+            "HEART": "Send a heart"
+        },
+        "chat": {
+            "title": "Alley chat",
+            "open": "Chat",
+            "write": "Write to the alley",
+            "send": "Send",
+            "close": "Close",
+            "empty": "Nobody has written since you came in.",
+            "kept": "Messages in the alley are deleted after 7 days.",
+            "nobody": "Deleted user",
+            "actions": "Actions for the message from {name}",
+            "report": "Report",
+            "delete": "Delete message",
+            "failed": "Not sent.",
+            "again": "Send again",
+            "drop": "Discard",
+            "locked": "Your chat is off.",
+            "older": "Show older messages"
+        },
+        "bench": {
+            "title": "The bench by the well",
+            "text": "You are sitting by the well in the alley. Whoever comes near can hear you.",
+            "near": "Near you, within hearing",
+            "far": "Somewhere else in the alley",
+            "nobody": "Nobody is near. Write something, the whole alley reads it.",
+            "you": "You",
+            "signIn": "Sign in to sit on the bench"
+        },
+        "board": {
+            "title": "Speaking room calls",
+            "empty": "Nobody in the alley is waiting for the speaking room.",
+            "called": "{name}, please come in!",
+            "next": "{place}. {name}",
+            "you": "you",
+            "cheer": "👏 Cheer"
         }
     },
     "errors": {
@@ -363,7 +462,8 @@
         "ERASURE_STARTED": "Deleting has started, so it cannot be cancelled any more.",
         "ERASURE_NOT_FAILED": "This deletion did not fail, so there is nothing to try again.",
         "MARKS_CHANGED": "These marks were just changed somewhere else.",
-        "NOT_YOUR_TURN": "It is not your turn in the speaking room yet."
+        "NOT_YOUR_TURN": "It is not your turn in the speaking room yet.",
+        "ALLEY_LOCKED": "Your microphone and chat are off in the alley because several people reported you. An administrator will take a look."
     },
     "status": {
         "notFoundTitle": "Oops, this page got lost",
@@ -2801,7 +2901,8 @@
             },
             "again": "Queue again",
             "back": "Go back",
-            "close": "Close"
+            "close": "Close",
+            "alley": "Wait in the alley"
         },
         "history": {
             "title": "Earlier sessions",
@@ -2876,7 +2977,8 @@
             "position": "Position in the recording",
             "deckTitle": "Speaking: {topic}",
             "saveOne": "Save “{phrase}” to a deck",
-            "saveAll": "Save {count, plural, one {# phrase} other {# phrases}} to a deck"
+            "saveAll": "Save {count, plural, one {# phrase} other {# phrases}} to a deck",
+            "alley": "Back to the alley"
         },
         "examiners": {
             "title": "Examiners",
@@ -3083,6 +3185,10 @@
                             "To let only people in the room hear each other, and to keep costs in bounds"
                         ],
                         [
+                            "When you walk in the shared alley: which alley, when you came and left, your messages there, and whether you chose “Name only”. Where you stand and your gestures are sent to the people in the alley but not stored. Voices are not recorded",
+                            "To put you in an alley with friends or company, and to let people there see, hear and read each other"
+                        ],
+                        [
                             "Reports you send about a room, a person or a message: the reason, your note and the text of the reported message; the people you hid in calls",
                             "So that administrators can act, and you do not have to see it again"
                         ],
@@ -3177,6 +3283,7 @@
                     "While your public page is on, your friends see your XP for this week. If you join the league, up to 29 learners in your group see your name, picture, division and XP for this week. Leaving the league removes you from the league board.",
                     "Other learners do not see your badges, personal bests, scores, earlier exam scores, goal or exam date. People you decline or block are not told.",
                     "In a study room: people in the room see your display name, picture, whether you are there, your focus minutes in that room this week and what you are doing (you can hide it). They read your messages, and hear and see you while your microphone, camera or screen is on in a call. A score shows only after you share it. Everyone can find public rooms and see their name, description and host.",
+                    "In the shared alley: people in the same alley see your display name, where your character is, your messages and your gestures. While your public page is on, they also see your streak, league, plan, and whether you wait for the speaking room or just finished there. With “Name only” on, they see just your name. People near you hear you while your microphone is on.",
                     "Administrators of study rooms see the list of rooms and handle reports. They read only messages somebody reported, and see who reported them. The person reported does not learn who did it.",
                     "Administrators see the name, email, roles, status, creation date, plan, plan orders and signed-in devices of an account, the kinds of pages opened and for how long, the number and cost of AI uses, and the errors met. They do not see your answers, writing or recordings there. They can lock the account, sign out every device, delete an account on request or reset two-factor sign-in; each time they record a reason and you get an email.",
                     "Whoever operates the server can access the database to run the service and fix problems."
@@ -3189,7 +3296,7 @@
                     "rows": [
                         [
                             "Cloudflare",
-                            "Every visit goes through Cloudflare, so they can process your IP address and what is exchanged. Encrypted backups are also stored with Cloudflare. The transcripts of published tests and listening lessons are sent to Cloudflare's AI for translation. In a group call, your voice, picture and shared screen go through Cloudflare Realtime to the people in the room. We do not send your name, email or account id, and do not ask them to record anything"
+                            "Every visit goes through Cloudflare, so they can process your IP address and what is exchanged. Encrypted backups are also stored with Cloudflare. The transcripts of published tests and listening lessons are sent to Cloudflare's AI for translation. In a group call, your voice, picture and shared screen go through Cloudflare Realtime to the people in the room. In the shared alley, your voice goes the same way to the people near you while your microphone is on. We do not send your name, email or account id, and do not ask them to record anything"
                         ],
                         [
                             "Resend",
@@ -3243,6 +3350,7 @@
                     "The kinds of pages you opened, your time on the site per day and the errors you met: 90 days. After that only totals per day are left, which belong to nobody. Server log: overwritten when it is full.",
                     "Notifications in the web app: 90 days.",
                     "Messages in study rooms: 90 days. A message you delete is gone from the room at once.",
+                    "In the shared alley: messages and visits are kept for 7 days. Positions and gestures are not stored, and voices are not recorded.",
                     "A study time that does not repeat: 7 days after it. Scores you share: 30 days, or until you take them back.",
                     "When you came into and left calls, and your video minutes: 30 days. There is no recording of any call.",
                     "Reports about study rooms: 90 days after they are handled, the sender, the note and the text of the message are removed.",
@@ -5450,7 +5558,8 @@
                 "reports": "New reports",
                 "handled": "Handled",
                 "rooms": "Rooms",
-                "locks": "Call locks"
+                "locks": "Call locks",
+                "alleys": "Alleys"
             },
             "keep": "Cancel",
             "state": "Room state",
@@ -5502,7 +5611,9 @@
                 "present": "in a room now",
                 "calling": "in a call",
                 "focus": "of focus in 30 days",
-                "waiting": "reports waiting"
+                "waiting": "reports waiting",
+                "strolling": "in the alleys",
+                "openAlleys": "open alleys"
             },
             "calls": {
                 "title": "Call traffic, {month}",
@@ -5515,7 +5626,17 @@
                 "caps": "At {video} GB every room becomes sound only, at {audio} GB calls stop.",
                 "onlyEstimated": "BandUp estimates this number. The provider has not given one.",
                 "both": "BandUp estimates {estimated} GB, the provider measured {measured} GB. The larger one counts."
-            }
+            },
+            "theAlley": "the alley",
+            "silenced": "3 people reported them within 24 hours: their microphone and chat in the alley are locked until every report about them is handled.",
+            "lockedByReports": "Microphone and chat in the alley locked on {date}, because 3 people reported them",
+            "strollers": "{count, plural, =0 {Empty alley} one {# person in the alley} other {# people in the alley}}",
+            "openSince": "Open since {time}",
+            "inSince": "Here since {time}",
+            "noAlleys": "No alley is open.",
+            "showOut": "Show out",
+            "showOutTitle": "Show {name} out of the alley?",
+            "showOutText": "They leave now and cannot come back to this alley, but may enter another one."
         }
     },
     "intake": {
@@ -5837,6 +5958,7 @@
             "name": {
                 "ROOMS": "Study rooms",
                 "CALLS": "Calls in rooms",
+                "ALLEY": "Alley with others",
                 "AI": "All of AI",
                 "SPEAKING_ROOM": "Speaking room with an AI examiner",
                 "WRITING_GRADING": "Writing grading",
@@ -5851,6 +5973,7 @@
             "text": {
                 "ROOMS": "Rooms to study together, with a clock, chat and a board.",
                 "CALLS": "Microphone and camera in rooms. Turning it off ends calls at once.",
+                "ALLEY": "Meeting other people in the café alley. Turned off, everybody walks it alone as before.",
                 "AI": "For when costs go wrong. Work under way still finishes.",
                 "SPEAKING_ROOM": "Mock speaking tests. A session under way can still finish.",
                 "WRITING_GRADING": "Scores and comments on essays.",

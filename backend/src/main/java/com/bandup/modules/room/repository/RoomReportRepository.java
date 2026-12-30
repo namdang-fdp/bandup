@@ -32,6 +32,33 @@ public interface RoomReportRepository extends JpaRepository<RoomReport, UUID> {
             """)
     boolean isOpen(UUID reporterId, UUID roomId, UUID userId, UUID messageId);
 
+    /**
+     * How many different people have open reports about somebody they were in the alley with at the
+     * time. The same person again does not count.
+     */
+    @Query(
+            """
+            SELECT count(DISTINCT r.reporterId) FROM RoomReport r, Room a
+            WHERE a.id = r.roomId AND a.kind = ALLEY AND r.userId = :userId AND r.status = OPEN
+              AND r.createdAt >= :since
+              AND EXISTS (
+                SELECT 1 FROM RoomMember x, RoomMember y
+                WHERE x.roomId = r.roomId AND x.userId = r.reporterId
+                  AND y.roomId = r.roomId AND y.userId = r.userId
+                  AND (y.leftAt IS NULL OR y.leftAt > x.joinedAt)
+                  AND (x.leftAt IS NULL OR x.leftAt > y.joinedAt)
+              )
+            """)
+    int countAlleyReporters(UUID userId, Instant since);
+
+    /** Whether an administrator still has to look at something they did in an alley. */
+    @Query(
+            """
+            SELECT count(r) > 0 FROM RoomReport r, Room a
+            WHERE a.id = r.roomId AND a.kind = ALLEY AND r.userId = :userId AND r.status = OPEN
+            """)
+    boolean isWaiting(UUID userId);
+
     /** Messages this learner reported and does not want to see again. */
     @Query(
             "SELECT r.messageId FROM RoomReport r WHERE r.reporterId = :userId AND r.messageId IS NOT NULL")

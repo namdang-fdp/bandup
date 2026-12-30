@@ -1,10 +1,13 @@
 package com.bandup.modules.practice.speaking.service;
 
+import com.bandup.modules.practice.api.dto.SpeakingTurn;
 import com.bandup.modules.practice.speaking.dto.response.SpeakingQueueResponse;
 import com.bandup.modules.practice.speaking.enumType.EndReason;
 
 import java.time.Instant;
+import java.util.Collection;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 /**
@@ -50,6 +53,12 @@ public interface SpeakingQueueService {
 
     /** Null when the learner does not wait. */
     SpeakingQueueResponse mine(UUID userId);
+
+    /**
+     * What others may know about these learners: who waits, is called, or just came out. The places
+     * are the ones they were told last.
+     */
+    Map<UUID, SpeakingTurn> turns(Collection<UUID> userIds);
 
     boolean isEmpty();
 

@@ -2,6 +2,7 @@ package com.bandup.modules.room.repository;
 
 import com.bandup.modules.room.entity.RoomMessage;
 import com.bandup.modules.room.entity.UnreadMessages;
+import com.bandup.modules.room.enumType.RoomKind;
 
 import org.springframework.data.domain.Limit;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -43,6 +44,11 @@ public interface RoomMessageRepository extends JpaRepository<RoomMessage, UUID> 
 
     /** Reactions go with them, and answers lose the reference. */
     @Modifying
-    @Query("DELETE FROM RoomMessage m WHERE m.createdAt < :before")
-    int deleteBefore(Instant before);
+    @Query(
+            """
+            DELETE FROM RoomMessage m
+            WHERE m.createdAt < :before
+              AND m.roomId IN (SELECT r.id FROM Room r WHERE r.kind = :kind)
+            """)
+    int deleteBefore(RoomKind kind, Instant before);
 }

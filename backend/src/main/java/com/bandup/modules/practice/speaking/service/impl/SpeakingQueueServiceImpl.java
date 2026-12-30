@@ -7,6 +7,7 @@ import com.bandup.infrastructure.ai.SpeechGate;
 import com.bandup.infrastructure.realtime.RealtimeHub;
 import com.bandup.modules.billing.api.BillingApi;
 import com.bandup.modules.control.api.ControlApi;
+import com.bandup.modules.practice.api.dto.SpeakingTurn;
 import com.bandup.modules.practice.speaking.dto.response.SpeakingQueueResponse;
 import com.bandup.modules.practice.speaking.entity.SpeakingQueueEntry;
 import com.bandup.modules.practice.speaking.entity.SpeakingQueueGate;
@@ -311,6 +312,22 @@ public class SpeakingQueueServiceImpl implements SpeakingQueueService {
         return queue.findByUserIdAndEnteredAtIsNull(userId)
                 .map(entry -> describe(List.of(entry), Instant.now()).get(entry.getSessionId()))
                 .orElse(null);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Map<UUID, SpeakingTurn> turns(Collection<UUID> userIds) {
+        var turns = new HashMap<UUID, SpeakingTurn>();
+        if (userIds.isEmpty()) return turns;
+        for (UUID userId :
+                sessions.findFinished(userIds, Instant.now().minus(SpeakingQueuePolicy.JUST_DONE)))
+            turns.put(userId, new SpeakingTurn("DONE", 0));
+        for (var entry : queue.findByUserIdInAndEnteredAtIsNull(userIds)) {
+            var turn = told.get(entry.getSessionId());
+            if (turn != null)
+                turns.put(entry.getUserId(), new SpeakingTurn(turn.state().name(), turn.place()));
+        }
+        return turns;
     }
 
     /** The turn of each of these, by session. */

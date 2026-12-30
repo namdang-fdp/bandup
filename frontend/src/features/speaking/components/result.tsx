@@ -51,6 +51,7 @@ import {
 } from '../hooks/use-sessions';
 import { topicOf } from '../utils/topic';
 import { clearlyNot, tokensOf } from '../utils/transcript';
+import { AlleyLink } from './alley-link';
 import { Clip, PlayerProvider, usePlayer } from './result-player';
 
 type Feedback = NonNullable<Grading['feedback']>;
@@ -101,6 +102,7 @@ function Page({ session }: { session: Session }) {
             back={{ href: '/speaking', text: all('title') }}
             actions={
                 <div className="flex flex-wrap gap-3 print:hidden">
+                    {!isOpen(session) && <AlleyLink>{t('alley')}</AlleyLink>}
                     {done && (
                         <Button variant="outline" onClick={save}>
                             <Download aria-hidden />

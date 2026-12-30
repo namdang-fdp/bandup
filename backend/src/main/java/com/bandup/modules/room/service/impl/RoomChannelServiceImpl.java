@@ -3,6 +3,7 @@ package com.bandup.modules.room.service.impl;
 import com.bandup.infrastructure.realtime.RealtimeChannel;
 import com.bandup.modules.community.api.CommunityApi;
 import com.bandup.modules.room.enumType.RoomActivity;
+import com.bandup.modules.room.enumType.RoomKind;
 import com.bandup.modules.room.enumType.RoomPart;
 import com.bandup.modules.room.policy.RoomSwitchPolicy;
 import com.bandup.modules.room.repository.RoomMemberRepository;
@@ -46,7 +47,7 @@ public class RoomChannelServiceImpl implements RealtimeChannel {
 
     @Override
     public boolean mayJoin(UUID userId, UUID id) {
-        return switches.open(userId) && members.isActive(id, userId);
+        return switches.open(userId) && members.isActive(id, userId, RoomKind.STUDY);
     }
 
     @Override

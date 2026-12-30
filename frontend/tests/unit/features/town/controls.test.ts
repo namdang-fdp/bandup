@@ -169,3 +169,13 @@ it('removes every listener and releases the mouse', () => {
     disconnect();
     expect(exitPointerLock).toHaveBeenCalledTimes(1);
 });
+
+it('stands still while you type or choose from a menu', () => {
+    const field = document.body.appendChild(document.createElement('textarea'));
+    key('keydown', 'KeyW', {}, field);
+    const menu = document.body.appendChild(document.createElement('div'));
+    menu.setAttribute('role', 'menu');
+    const arrow = key('keydown', 'ArrowDown', {}, menu);
+    expect(controls.read()).toEqual(still);
+    expect(arrow.defaultPrevented).toBe(false);
+});

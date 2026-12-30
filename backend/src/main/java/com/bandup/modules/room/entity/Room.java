@@ -1,6 +1,7 @@
 package com.bandup.modules.room.entity;
 
 import com.bandup.infrastructure.persistence.BaseEntity;
+import com.bandup.modules.room.enumType.RoomKind;
 import com.bandup.modules.room.enumType.RoomPrivacy;
 import com.bandup.modules.room.enumType.RoomStatus;
 
@@ -28,7 +29,12 @@ public class Room extends BaseEntity {
     @Enumerated(EnumType.STRING)
     private RoomPrivacy privacy;
 
+    @Enumerated(EnumType.STRING)
+    private RoomKind kind = RoomKind.STUDY;
+
+    /** Null in an alley. */
     private UUID hostId;
+
     private int maxMembers;
 
     @Enumerated(EnumType.STRING)
@@ -36,6 +42,10 @@ public class Room extends BaseEntity {
 
     /** When somebody was last present. */
     private Instant lastActiveAt;
+
+    public boolean isStudy() {
+        return kind == RoomKind.STUDY;
+    }
 
     public boolean isOpen() {
         return status == RoomStatus.OPEN;

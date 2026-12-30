@@ -20,6 +20,16 @@ VPS chỉ đi ra ngoài qua Cloudflare Tunnel, không có cổng UDP công khai,
 - Quyền kiểm khi vào kênh, khi gửi, và mỗi 60 giây cùng với phiên. Bị mời ra, bị chủ phòng chặn, đăng xuất, khoá tài khoản thì cắt kênh và video ngay.
 - Danh sách kết nối nằm trong bộ nhớ của tiến trình. **Giới hạn:** chạy backend thứ hai thì phải chuyển phần phát tin sang Redis pub/sub trước, cùng lúc với bộ đếm tần suất (ADR-002).
 
+**Hẻm nhiều người** (29/12/2026, [thiết kế](../superpowers/specs/2026-12-29-shared-alley-design.md)). Hẻm là một `room` loại `ALLEY`, dùng lại tư cách thành viên, chat, cuộc gọi và báo cáo. Công tắc `ALLEY` riêng, mặc định tắt. Kênh là `alley:{id}`, và là ngoại lệ của luật "chỉ đẩy xuống":
+
+- Chiều lên có thêm `move` (vị trí, 5 khung mỗi giây), `look` (xin vị trí mọi người), `gesture` (cử chỉ) và `bench` (xin một chỗ cạnh giếng, cho trang không có 3D). Đi qua HTTP thì mỗi bước là một request. Các khung này chỉ sửa bộ nhớ, không ghi Postgres, và không chứa danh tính: `visitId` chỉ cho biết trang nào đang giữ người đó.
+- `move` có trần riêng 360 khung mỗi phút. Vượt thì bỏ khung, không đóng kết nối. Các khung khác vẫn theo trần 120, vượt là đóng.
+- Hẻm gom vị trí và báo 5 lần mỗi giây, một khung chung cho mọi người. Chỉ người có liên quan tới một lượt chặn mới nhận khung lọc riêng.
+- Vị trí nằm trong bộ nhớ, cùng giới hạn **một backend** như danh sách kết nối. Deploy thì trang gửi lại chỗ đang đứng.
+- Server kiểm toạ độ và tốc độ, nhưng **không biết tường**: ai sửa trình duyệt thì đi xuyên tường được.
+- Tiếng nói cần cả công tắc `ALLEY` lẫn `CALLS`. Server từ chối nghe từ 15 m, và cắt luồng khi hai người đi xa nhau.
+- Hẻm hỏi `PracticeApi.speakingTurns` mỗi 2 giây để ghi ai đang chờ phòng nói. Hàng đợi không biết gì về hẻm.
+
 **Đồng hồ.** Postgres giữ mốc kết thúc của giai đoạn. Trạng thái tại một thời điểm được tính từ mốc đó, nên deploy lại không mất giờ. `StudyClockJob` tìm đồng hồ đến hạn mỗi giây và báo cho phòng, không giữ gì trong bộ nhớ. Trình duyệt chỉ hiển thị.
 
 **Video.** Dùng Cloudflare Realtime SFU, sau một cổng `VideoProvider` trong `infrastructure/video`. Trình duyệt có một interface tương ứng (`CallConnection`). Module `room` và màn phòng học không biết đang dùng nhà cung cấp nào.

@@ -11,35 +11,45 @@ import lombok.experimental.FieldDefaults;
 
 import org.springframework.stereotype.Service;
 
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Predicate;
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class RoomLiveServiceImpl implements RoomLiveService {
     static final String CHANNEL = "room";
+    static final String ALLEYS = "alley";
+
+    /**
+     * Only one of the two ever has listeners for an id, and only the alley's own code asks which.
+     */
+    private static final List<String> CHANNELS = List.of(CHANNEL, ALLEYS);
 
     RealtimeHub hub;
 
     /** Only while they are connected; the page says it again after a restart. */
     Map<UUID, RoomActivity> activities = new ConcurrentHashMap<>();
 
-    private static String topic(UUID roomId) {
-        return CHANNEL + ":" + roomId;
+    private static List<String> topics(UUID roomId) {
+        return CHANNELS.stream().map(channel -> channel + ":" + roomId).toList();
     }
 
     @Override
     public void changed(UUID roomId, RoomPart part) {
-        hub.publish(topic(roomId), Map.of("type", "changed", "topic", topic(roomId), "part", part));
+        for (String topic : topics(roomId))
+            hub.publish(topic, Map.of("type", "changed", "topic", topic, "part", part));
     }
 
     @Override
     public void publish(UUID roomId, String type, Object data, Predicate<UUID> to) {
-        hub.publish(topic(roomId), Map.of("type", type, "topic", topic(roomId), "data", data), to);
+        for (String topic : topics(roomId))
+            hub.publish(topic, Map.of("type", type, "topic", topic, "data", data), to);
     }
 
     @Override
@@ -49,7 +59,7 @@ public class RoomLiveServiceImpl implements RoomLiveService {
 
     @Override
     public void remove(UUID roomId, UUID userId, String reason) {
-        hub.remove(topic(roomId), userId, reason);
+        for (String topic : topics(roomId)) hub.remove(topic, userId, reason);
     }
 
     @Override
@@ -65,12 +75,20 @@ public class RoomLiveServiceImpl implements RoomLiveService {
 
     @Override
     public Set<UUID> present(UUID roomId) {
-        return hub.present(topic(roomId));
+        return topics(roomId).stream()
+                .map(hub::present)
+                .flatMap(Set::stream)
+                .collect(Collectors.toSet());
     }
 
     @Override
     public Map<UUID, Set<UUID>> present() {
         return hub.presentIn(CHANNEL);
+    }
+
+    @Override
+    public Map<UUID, Set<UUID>> strolling() {
+        return hub.presentIn(ALLEYS);
     }
 
     @Override

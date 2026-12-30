@@ -4,17 +4,20 @@ import com.bandup.common.exception.ApiException;
 import com.bandup.common.exception.CommonError;
 import com.bandup.modules.identity.api.IdentityApi;
 import com.bandup.modules.room.dto.request.ListAdminRoomsRequest;
+import com.bandup.modules.room.dto.response.AdminAlleyResponse;
 import com.bandup.modules.room.dto.response.AdminReportResponse;
 import com.bandup.modules.room.dto.response.AdminRoomResponse;
 import com.bandup.modules.room.dto.response.CallLockResponse;
 import com.bandup.modules.room.dto.response.RoomTotalsResponse;
 import com.bandup.modules.room.entity.CallLock;
 import com.bandup.modules.room.entity.Room;
+import com.bandup.modules.room.entity.RoomMember;
 import com.bandup.modules.room.entity.RoomMessage;
 import com.bandup.modules.room.entity.RoomReport;
 import com.bandup.modules.room.entity.RoomSeats;
 import com.bandup.modules.room.enumType.CallEnd;
 import com.bandup.modules.room.enumType.ReportStatus;
+import com.bandup.modules.room.enumType.RoomKind;
 import com.bandup.modules.room.enumType.RoomStatus;
 import com.bandup.modules.room.mapper.ModerationMapper;
 import com.bandup.modules.room.policy.RoomSearchPolicy;
@@ -25,6 +28,8 @@ import com.bandup.modules.room.repository.RoomMessageRepository;
 import com.bandup.modules.room.repository.RoomReportRepository;
 import com.bandup.modules.room.repository.RoomRepository;
 import com.bandup.modules.room.repository.StudyIntervalRepository;
+import com.bandup.modules.room.service.AlleyLockService;
+import com.bandup.modules.room.service.AlleyService;
 import com.bandup.modules.room.service.CallBudgetService;
 import com.bandup.modules.room.service.CallExitService;
 import com.bandup.modules.room.service.MessageService;
@@ -46,6 +51,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Duration;
 import java.time.Instant;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -74,6 +80,8 @@ public class ModerationServiceImpl implements ModerationService {
     CallExitService exits;
     CallBudgetService budget;
     RoomLiveService live;
+    AlleyService alleys;
+    AlleyLockService silenced;
     IdentityApi identity;
     ModerationMapper mapper;
 
@@ -82,12 +90,14 @@ public class ModerationServiceImpl implements ModerationService {
     public RoomTotalsResponse totals() {
         var now = Instant.now();
         return new RoomTotalsResponse(
-                rooms.countByStatus(RoomStatus.OPEN),
+                rooms.countByKindAndStatus(RoomKind.STUDY, RoomStatus.OPEN),
                 members.countPeople(),
                 (int) live.present().values().stream().flatMap(Set::stream).distinct().count(),
                 seats.countTaken(),
                 intervals.sumSince(now.minus(LOOK_BACK), now),
                 reports.countByStatus(ReportStatus.OPEN),
+                rooms.countByKindAndStatus(RoomKind.ALLEY, RoomStatus.OPEN),
+                members.findStrolling().size(),
                 budget.budget(now));
     }
 
@@ -115,6 +125,37 @@ public class ModerationServiceImpl implements ModerationService {
 
     private static Map<UUID, Integer> counted(List<RoomSeats> rows) {
         return rows.stream().collect(Collectors.toMap(RoomSeats::roomId, row -> (int) row.taken()));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<AdminAlleyResponse> alleys() {
+        var strolling = members.findStrolling();
+        var names =
+                identity.displayNames(
+                        strolling.stream().map(RoomMember::getUserId).collect(Collectors.toSet()));
+        var inside = strolling.stream().collect(Collectors.groupingBy(RoomMember::getRoomId));
+        return rooms.findOpenAlleys().stream()
+                .map(room ->
+                        new AdminAlleyResponse(
+                                room.getId(),
+                                room.getCreatedAt(),
+                                inside.getOrDefault(room.getId(), List.of()).stream()
+                                        .sorted(Comparator.comparing(RoomMember::getJoinedAt))
+                                        .map(member ->
+                                                new AdminAlleyResponse.Person(
+                                                        member.getUserId(),
+                                                        names.get(member.getUserId()),
+                                                        member.getJoinedAt()))
+                                        .toList()))
+                .toList();
+    }
+
+    @Override
+    @Transactional
+    public void showOut(UUID actorId, UUID roomId, UUID userId) {
+        alleys.showOut(userId, roomId);
+        log.info("Administrator {} showed {} out of alley {}", actorId, userId, roomId);
     }
 
     @Override
@@ -154,7 +195,10 @@ public class ModerationServiceImpl implements ModerationService {
                     userId == null
                             ? null
                             : new AdminReportResponse.Person(
-                                    userId, names.get(userId), locked.containsKey(userId)),
+                                    userId,
+                                    names.get(userId),
+                                    locked.containsKey(userId) && !locked.get(userId).isAutomatic(),
+                                    locked.containsKey(userId) && locked.get(userId).isAutomatic()),
                     message != null && !message.isDeleted(),
                     names.get(report.getReporterId()),
                     names.get(report.getHandledBy()));
@@ -173,6 +217,7 @@ public class ModerationServiceImpl implements ModerationService {
         var report = find(reportId);
         // The first one to handle it stays the one who did.
         if (report.getStatus() != status) report.handle(status, actorId, Instant.now());
+        if (report.getUserId() != null) silenced.settle(report.getUserId());
     }
 
     @Override
@@ -192,6 +237,7 @@ public class ModerationServiceImpl implements ModerationService {
                 identity.displayNames(
                         found.stream()
                                 .flatMap(lock -> Stream.of(lock.getUserId(), lock.getLockedBy()))
+                                .filter(Objects::nonNull)
                                 .collect(Collectors.toSet()));
         return found.stream()
                 .map(lock ->
@@ -199,6 +245,7 @@ public class ModerationServiceImpl implements ModerationService {
                                 lock.getUserId(),
                                 names.get(lock.getUserId()),
                                 names.get(lock.getLockedBy()),
+                                lock.isAutomatic(),
                                 lock.getCreatedAt()))
                 .toList();
     }
@@ -207,6 +254,8 @@ public class ModerationServiceImpl implements ModerationService {
     @Transactional
     public void lock(UUID actorId, UUID userId) {
         if (identity.displayNames(List.of(userId)).isEmpty()) throw notFound();
+        // An administrator has looked now, and this lock takes its place.
+        silenced.lift(userId);
         if (!locks.existsById(userId)) {
             locks.saveAndFlush(new CallLock(userId, actorId, Instant.now()));
             log.info("Administrator {} locked calls of {}", actorId, userId);
@@ -217,6 +266,7 @@ public class ModerationServiceImpl implements ModerationService {
     @Override
     @Transactional
     public void unlock(UUID actorId, UUID userId) {
+        silenced.lift(userId);
         locks.findById(userId)
                 .ifPresent(lock -> {
                     locks.delete(lock);

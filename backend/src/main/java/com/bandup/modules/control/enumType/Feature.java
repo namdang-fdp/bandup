@@ -12,6 +12,7 @@ import lombok.experimental.FieldDefaults;
 public enum Feature {
     ROOMS(null, true),
     CALLS(ROOMS, true),
+    ALLEY(ROOMS, true),
     AI(null, false),
     SPEAKING_ROOM(AI, true),
     WRITING_GRADING(AI, true),

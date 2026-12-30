@@ -8,6 +8,7 @@ import com.bandup.modules.room.dto.request.ReportRequest;
 import com.bandup.modules.room.entity.RoomReport;
 import com.bandup.modules.room.repository.RoomMemberRepository;
 import com.bandup.modules.room.repository.RoomReportRepository;
+import com.bandup.modules.room.service.AlleyLockService;
 import com.bandup.modules.room.service.CallService;
 import com.bandup.modules.room.service.MessageService;
 import com.bandup.modules.room.service.ReportService;
@@ -36,6 +37,7 @@ public class ReportServiceImpl implements ReportService {
     RoomAccessService access;
     MessageService messages;
     CallService calls;
+    AlleyLockService alleys;
     RateLimiter limiter;
 
     @Override
@@ -44,7 +46,7 @@ public class ReportServiceImpl implements ReportService {
         boolean aboutRoom = request.userId() == null && request.messageId() == null;
         if (aboutRoom) access.known(actorId, roomId);
         // One after another, so a double click is one report.
-        else access.joinedLocked(actorId, roomId);
+        else access.insideLocked(actorId, roomId);
         var message =
                 request.messageId() == null
                         ? null
@@ -58,6 +60,7 @@ public class ReportServiceImpl implements ReportService {
                 new RoomReport(
                         actorId, roomId, userId, message, request.reason(), note(request.note())));
         if (request.userId() != null) calls.hide(actorId, roomId, userId);
+        if (userId != null) alleys.review(userId);
     }
 
     private static String note(String text) {
