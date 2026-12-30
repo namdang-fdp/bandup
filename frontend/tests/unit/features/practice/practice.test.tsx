@@ -55,7 +55,9 @@ it.each([
 it('shows one card for each part until some are chosen', async () => {
     await open('/practice?skill=READING');
     expect(cards()).toHaveLength(4);
-    expect(text()).toContain('20 phút · Test 2');
+    expect(text()).toContain('20 phút');
+    // Not which book it is from.
+    expect(text()).not.toContain('Test 2');
 
     await click(chip('Phần 1'));
     await click(chip('Phần 2'));

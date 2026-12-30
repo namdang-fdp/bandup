@@ -51,6 +51,11 @@ it('marks across bold letters and paragraphs', () => {
     expect(page).toContain('aria-description="Vàng"');
 });
 
+it('adds no background that would win over the colour of a mark', () => {
+    const page = html([mark(4, 7, { className: 'bg-mark-yellow' })]);
+    expect(page).toMatch(/<mark[^>]* class="bg-mark-yellow"/);
+});
+
 it('lets marks overlap', () => {
     const page = html([
         mark(0, 7, { className: 'one' }),

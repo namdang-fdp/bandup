@@ -105,7 +105,6 @@ export function Today({ tests, taken, examCode, onOpen }: Props) {
     if (!suggested) return null;
     const { unit, reason } = suggested;
     const { skill } = unit.parts[0];
-    const { names, test } = text.titles(unit);
     const why = (reason: Reason) => {
         if (reason.kind === 'WEAK') return t('list.reasonWeak', reason);
         const name = content(`skill.${reason.skill}`);
@@ -121,16 +120,13 @@ export function Today({ tests, taken, examCode, onOpen }: Props) {
                 <div className="grid content-center gap-3 p-6">
                     <div>
                         <h3 className="text-2xl font-extrabold break-words">
-                            {names.join(' · ')}
+                            {text.titles(unit).join(' · ')}
                         </h3>
                         <p className="text-muted-foreground text-sm font-semibold">
                             {[
                                 content(`skill.${skill}`),
                                 text.minutes(examCode, unit.parts),
-                                test,
-                            ]
-                                .filter(Boolean)
-                                .join(' · ')}
+                            ].join(' · ')}
                         </p>
                     </div>
                     <p className="bg-accent rounded-2xl px-4 py-2 font-semibold">
