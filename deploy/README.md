@@ -52,7 +52,7 @@ This needs an age private key that matches `.sops.yaml`. Commit the file and ope
 2. In Azure, make a second Speech resource of tier S0 with a budget alert of 10 USD. It is `AZURE_SPEECH_KEY_S0` and `AZURE_SPEECH_REGION_S0`. `AZURE_SPEECH_KEY` stays the free one: the ledger counts what it does as free.
 3. Try both services that hear clips with `ai-service/tests/live_transcribers.py`.
 
-**The voice of better speaking answers** is off until you turn it on. Everything else of the speaking result works without it.
+**The voice of better speaking answers** is Stephen. `SPEAKING_READ_ALOUD: "false"` on `bandup-backend` turns it off, and everything else of the speaking result works without it. To set it up:
 
 1. Add `polly:SynthesizeSpeech` on `*` to the inline policy of the IAM user above.
 2. Listen to the voices: `ai-service/tests/live_polly.py` writes one sample for each. All eight cost about 0.04 USD.
