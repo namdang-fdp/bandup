@@ -1,0 +1,171 @@
+appId: com.dorriss.bandup
+name: Take a deck, add a card, change the habit and look at every page
+---
+# Runs after study.yaml, still signed in.
+- launchApp
+- extendedWaitUntil:
+      visible:
+          id: 'tab-decks'
+      timeout: 60000
+- tapOn:
+      id: 'tab-decks'
+- tapOn:
+      id: 'segment-shared'
+- extendedWaitUntil:
+      visible: 'Từ chỉ đường.*'
+      timeout: 20000
+- takeScreenshot: 20-library
+- tapOn: 'Từ chỉ đường.*'
+- extendedWaitUntil:
+      visible:
+          id: 'copy-deck'
+      timeout: 20000
+- takeScreenshot: 21-shared-deck
+- tapOn:
+      id: 'copy-deck'
+- extendedWaitUntil:
+      visible:
+          id: 'mode-flip'
+      timeout: 20000
+- scrollUntilVisible:
+      element:
+          id: 'add-card'
+- tapOn:
+      id: 'add-card'
+- extendedWaitUntil:
+      visible:
+          id: 'card-term'
+      timeout: 10000
+- tapOn:
+      id: 'card-term'
+- inputText: detour
+- tapOn:
+      id: 'card-meaning'
+- inputText: duong vong
+- takeScreenshot: 22-new-card
+- hideKeyboard
+- tapOn:
+      id: 'save-card'
+- extendedWaitUntil:
+      visible: 'Đã thêm thẻ.*'
+      timeout: 10000
+- back
+- extendedWaitUntil:
+      visible:
+          id: 'edit-deck'
+      timeout: 10000
+- back
+- tapOn:
+      id: 'segment-mine'
+- tapOn: 'Nông nghiệp trong bài Đọc.*'
+- extendedWaitUntil:
+      visible:
+          id: 'mode-choice'
+      timeout: 20000
+- tapOn:
+      id: 'mode-choice'
+- extendedWaitUntil:
+      visible:
+          id: 'option-1'
+      timeout: 10000
+- tapOn:
+      id: 'option-1'
+- extendedWaitUntil:
+      visible:
+          id: 'next'
+      timeout: 10000
+- takeScreenshot: 23-choice
+- tapOn:
+      id: 'exit'
+- extendedWaitUntil:
+      visible:
+          id: 'mode-cloze'
+      timeout: 10000
+- tapOn:
+      id: 'mode-cloze'
+- extendedWaitUntil:
+      visible:
+          id: 'typed'
+      timeout: 10000
+- takeScreenshot: 24-cloze
+- hideKeyboard
+- tapOn:
+      id: 'exit'
+- extendedWaitUntil:
+      visible:
+          id: 'mode-match'
+      timeout: 10000
+- tapOn:
+      id: 'mode-match'
+- tapOn:
+      id: 'start'
+- extendedWaitUntil:
+      visible: 'harvest'
+      timeout: 10000
+- takeScreenshot: 25-match
+- tapOn:
+      id: 'exit'
+- extendedWaitUntil:
+      visible:
+          id: 'edit-deck'
+      timeout: 10000
+- back
+- tapOn:
+      id: 'tab-me'
+- extendedWaitUntil:
+      visible:
+          id: 'open-goal'
+      timeout: 20000
+- takeScreenshot: 26-me
+- tapOn:
+      id: 'open-goal'
+- extendedWaitUntil:
+      visible:
+          id: 'save-goal'
+      timeout: 10000
+- takeScreenshot: 27-goal
+- back
+- tapOn:
+      id: 'open-habit'
+- extendedWaitUntil:
+      visible:
+          id: 'reminder'
+      timeout: 10000
+- tapOn:
+      id: 'reminder'
+- tapOn:
+      id: 'reminder-time-up'
+- assertVisible: '20:30'
+- takeScreenshot: 28-habit
+- scrollUntilVisible:
+      element:
+          id: 'save-habit'
+- tapOn:
+      id: 'save-habit'
+- extendedWaitUntil:
+      visible: '.*nhắc lúc 20:30.*'
+      timeout: 10000
+- tapOn:
+      id: 'open-progress'
+- extendedWaitUntil:
+      visible: 'Nghe'
+      timeout: 10000
+- takeScreenshot: 29-progress
+- back
+- tapOn:
+      id: 'open-achievements'
+- extendedWaitUntil:
+      visible: 'XP hôm nay'
+      timeout: 10000
+- takeScreenshot: 30-achievements
+- back
+- scrollUntilVisible:
+      element:
+          id: 'open-profile'
+- tapOn:
+      id: 'open-profile'
+- extendedWaitUntil:
+      visible:
+          id: 'display-name'
+      timeout: 10000
+- takeScreenshot: 31-profile

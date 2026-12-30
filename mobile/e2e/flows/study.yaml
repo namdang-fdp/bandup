@@ -1,0 +1,102 @@
+appId: com.dorriss.bandup
+name: Open a deck, answer cards, lose a reply, and find it all again after a restart
+---
+# Runs after sign-in.yaml, which signed out. The phone is still known to the server.
+- launchApp
+- extendedWaitUntil:
+      visible:
+          id: 'email'
+      timeout: 60000
+- tapOn:
+      id: 'email'
+- inputText: lan@example.com
+- tapOn:
+      id: 'password'
+- inputText: mat-khau-cua-lan
+- hideKeyboard
+- tapOn:
+      id: 'sign-in'
+- extendedWaitUntil:
+      visible:
+          id: 'continue'
+      timeout: 30000
+- takeScreenshot: 10-today
+- tapOn:
+      id: 'tab-decks'
+- extendedWaitUntil:
+      visible: 'Nông nghiệp trong bài Đọc.*'
+      timeout: 20000
+- takeScreenshot: 11-decks
+- tapOn: 'Nông nghiệp trong bài Đọc.*'
+- extendedWaitUntil:
+      visible:
+          id: 'mode-flip'
+      timeout: 20000
+- takeScreenshot: 12-deck
+- tapOn:
+      id: 'mode-flip'
+- extendedWaitUntil:
+      visible:
+          id: 'flip'
+      timeout: 20000
+- takeScreenshot: 13-flip-front
+- tapOn:
+      id: 'flip'
+- extendedWaitUntil:
+      visible:
+          id: 'grade-GOOD'
+      timeout: 10000
+- takeScreenshot: 14-flip-back
+- tapOn:
+      id: 'grade-GOOD'
+# Leaving sends at once. The server counts the answer, but its reply is lost, so it must come again.
+- tapOn:
+      id: 'exit'
+- extendedWaitUntil:
+      visible:
+          id: 'mode-flip'
+      timeout: 20000
+- stopApp
+- launchApp
+- extendedWaitUntil:
+      visible:
+          id: 'continue'
+      timeout: 60000
+- tapOn:
+      id: 'tab-decks'
+- extendedWaitUntil:
+      visible: '.*đã thuộc 1.*'
+      timeout: 40000
+- takeScreenshot: 15-counted-once
+# The way a slower reader sees the same page.
+- tapOn:
+      id: 'tab-today'
+- extendedWaitUntil:
+      visible:
+          id: 'review-VI_EN'
+      timeout: 20000
+- scrollUntilVisible:
+      element:
+          id: 'review-VI_EN'
+- takeScreenshot: 16-today-tasks
+- tapOn:
+      id: 'review-VI_EN'
+- extendedWaitUntil:
+      visible:
+          id: 'typed'
+      timeout: 20000
+- takeScreenshot: 17-typing
+- hideKeyboard
+- tapOn:
+      id: 'give-up'
+- extendedWaitUntil:
+      visible:
+          id: 'next'
+      timeout: 10000
+- takeScreenshot: 18-typed-wrong
+- tapOn:
+      id: 'exit'
+- extendedWaitUntil:
+      visible:
+          id: 'review-VI_EN'
+      timeout: 20000

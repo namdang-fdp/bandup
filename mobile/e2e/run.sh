@@ -6,7 +6,7 @@ cd "$(dirname "$0")/.."
 out="$1"
 mkdir -p "$out/screens"
 
-export EXPECTED=sign-in,sign-out,renewed,redirect,write,token,"refused sign-in"
+export EXPECTED=sign-in,sign-out,renewed,redirect,write,token,"refused sign-in","answer counted","answer sent twice","deck copied","card added"
 bun e2e/server.ts >"$out/server.log" 2>&1 &
 server=$!
 trap 'kill "$server"; adb logcat -d >"$out/logcat.log" || true' EXIT
@@ -21,9 +21,20 @@ adb install -r android/app/build/outputs/apk/release/app-release.apk
 adb shell settings put global hide_error_dialogs 1
 
 status=0
-for flow in e2e/flows/*.yaml; do
-  maestro test --debug-output "$out/maestro" "$flow" || status=1
-done
+flow() {
+  maestro test --debug-output "$out/maestro" "e2e/flows/$1.yaml" || status=1
+}
+flow sign-in
+flow study
+flow tour
+adb shell settings put system font_scale 2.0
+flow large-text
+adb shell settings put system font_scale 1.0
+# Nothing listens on that port of the phone any more.
+adb reverse --remove tcp:4010
+flow offline
+adb reverse tcp:4010 tcp:4010
+flow online-again
 # Maestro keeps them deep in a folder of its own, with one of the moment when something failed.
 find "$out/maestro" -name '*.png' -exec cp {} "$out/screens/" \;
 curl -fsS http://localhost:4010/__report | tee "$out/report.json"
