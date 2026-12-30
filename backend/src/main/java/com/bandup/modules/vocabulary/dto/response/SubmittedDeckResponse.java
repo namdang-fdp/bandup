@@ -22,8 +22,14 @@ public record SubmittedDeckResponse(
         @Schema(types = {"string", "null"}) DeckTopic topic,
         @Schema(
                         types = {"string", "null"},
-                        description = "Where the words come from. Learners never see it")
+                        description = "Where the words come from")
                 String source,
+        @Schema(
+                        types = {"string", "null"},
+                        description = "The test the words come from. Null when no part is linked")
+                UUID testId,
+        @Schema(types = {"string", "null"}) String testTitle,
+        @Schema(types = {"string", "null"}) String partCode,
         @Schema(
                         types = {"string", "null"},
                         description = "The uploaded picture. Signed; works for one hour")

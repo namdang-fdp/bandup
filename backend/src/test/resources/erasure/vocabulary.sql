@@ -17,6 +17,8 @@ INSERT INTO vocabulary.deck_review (id, deck_id, action, actor_id, created_at) V
 INSERT INTO vocabulary.idea_exercise (id, user_id, target_level, answer_text, answer_audio_key, status, created_at, question_id, language)
 VALUES ('{id:exercise}', '{me}', 'B2', 'Because {key}', 'media/idea/{id:idea-audio}', 'FEEDBACK_READY', now(), '{shared:idea}', 'vi');
 INSERT INTO vocabulary.missing_term (id, idea_exercise_id, term_vi, suggested_en, created_at) VALUES ('{id:missing}', '{id:exercise}', 'nghĩa', 'term', now());
+INSERT INTO vocabulary.saved_word (id, owner_id, attempt_id, test_id, part_code, term, sentence, start, status, vocab_item_id, created_at, updated_at)
+VALUES ('{id:saved-word}', '{me}', '{id:attempt}', '{shared:test}', 'READING_PASSAGE_1', 'term', 'Sentence of {key}', 1, 'READY', '{id:word}', now(), now());
 -- on the things of others
 INSERT INTO vocabulary.deck_flag (id, deck_id, reporter_id, reason, note, status, resolved_by, resolved_at, created_at) VALUES
   ('{new:deck-flag-open}', '{their:deck}', '{me}', 'TYPO', 'Note of {key}', 'OPEN', NULL, NULL, now()),

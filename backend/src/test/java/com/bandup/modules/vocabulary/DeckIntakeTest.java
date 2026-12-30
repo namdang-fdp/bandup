@@ -150,6 +150,8 @@ class DeckIntakeTest extends IntakeTestBase {
         with(request, "half", deck("Mixed", "oak", "ash", "cat", "dog"));
         with(request, "again", deck("More birds", "crow", "owl", "hen"));
         with(request, "empty", deck("Nothing"));
+        var lost = deck("Lost", "gull", "tern").put("partCode", "READING_PASSAGE_1");
+        with(request, "lost", lost.put("testId", unknownId()));
         var sent = sent(token, request);
 
         assertThat(finding(item(sent, "twice"))).isEqualTo("DUPLICATE_TERM");
@@ -159,6 +161,7 @@ class DeckIntakeTest extends IntakeTestBase {
         assertThat(finding(item(sent, "half"))).isEmpty();
         assertThat(finding(item(sent, "again"))).isEqualTo("DUPLICATE_IN_PACKAGE");
         assertThat(finding(item(sent, "empty"))).isEqualTo("DECK_EMPTY");
+        assertThat(finding(item(sent, "lost"))).isEqualTo("UNKNOWN_READING");
         assertThat(item(sent, "empty").path("state").asString()).isEqualTo("REJECTED");
     }
 

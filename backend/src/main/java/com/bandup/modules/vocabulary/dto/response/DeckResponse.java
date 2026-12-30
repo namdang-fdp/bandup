@@ -14,6 +14,14 @@ public record DeckResponse(
         String title,
         @Schema(types = {"string", "null"}) String description,
         @Schema(types = {"string", "null"}) DeckTopic topic,
+        @Schema(
+                        types = {"string", "null"},
+                        description = "The book and part the words come from")
+                String source,
+        @Schema(
+                        types = {"object", "null"},
+                        description = "The part of a test the words come from")
+                DeckReadingResponse reading,
         @Schema(description = "PUBLIC: everybody can read and copy what was approved")
                 DeckVisibility visibility,
         @Schema(description = "A copy of it waits for a reviewer") boolean inReview,

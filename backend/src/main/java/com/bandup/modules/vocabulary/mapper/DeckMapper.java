@@ -6,6 +6,7 @@ import com.bandup.modules.vocabulary.dto.request.CreateDeckRequest;
 import com.bandup.modules.vocabulary.dto.request.VocabItemRequest;
 import com.bandup.modules.vocabulary.dto.response.DeckCoverUploadResponse;
 import com.bandup.modules.vocabulary.dto.response.DeckFlagResponse;
+import com.bandup.modules.vocabulary.dto.response.DeckReadingResponse;
 import com.bandup.modules.vocabulary.dto.response.DeckResponse;
 import com.bandup.modules.vocabulary.dto.response.DeckReviewResponse;
 import com.bandup.modules.vocabulary.dto.response.DeckSummaryResponse;
@@ -29,7 +30,13 @@ import java.util.UUID;
 
 @Mapper(componentModel = "spring")
 public interface DeckMapper {
-    DeckResponse toResponse(Deck deck, List<VocabItem> items, boolean inReview, String coverUrl);
+    @Mapping(target = "reading", source = "reading")
+    DeckResponse toResponse(
+            Deck deck,
+            List<VocabItem> items,
+            boolean inReview,
+            String coverUrl,
+            DeckReadingResponse reading);
 
     DeckSummaryResponse toSummary(
             Deck deck,
@@ -46,8 +53,12 @@ public interface DeckMapper {
     @Mapping(target = "id", source = "submission.deck.id")
     @Mapping(target = "title", source = "submission.title")
     @Mapping(target = "description", source = "submission.description")
+    @Mapping(target = "reading", source = "reading")
     SharedDeckResponse toShared(
-            DeckSubmission submission, List<SubmittedCard> items, String coverUrl);
+            DeckSubmission submission,
+            List<SubmittedCard> items,
+            String coverUrl,
+            DeckReadingResponse reading);
 
     @Mapping(target = "id", source = "submission.deck.id")
     SharedDeckSummaryResponse toSharedSummary(

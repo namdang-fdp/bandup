@@ -17,8 +17,7 @@ public record UpdateDeckRequest(
         @Size(max = 200)
                 @Pattern(regexp = VocabItemRequest.TEXT)
                 @Schema(
-                        description =
-                                "Where the words come from, for reviewers. Left out, it stays as it is",
+                        description = "Where the words come from. Left out, it stays as it is",
                         example = "Cambridge 18 Test 1 – P1")
                 String source) {
     public UpdateDeckRequest {

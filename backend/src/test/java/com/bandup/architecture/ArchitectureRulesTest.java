@@ -28,12 +28,12 @@ class ArchitectureRulesTest {
                     Map.entry("intake", 2),
                     Map.entry("content", 3),
                     Map.entry("practice", 4),
-                    Map.entry("vocabulary", 4),
-                    Map.entry("analytics", 5),
-                    Map.entry("engagement", 5),
-                    Map.entry("community", 5),
-                    Map.entry("room", 6),
-                    Map.entry("monitor", 7));
+                    Map.entry("vocabulary", 5),
+                    Map.entry("analytics", 6),
+                    Map.entry("engagement", 6),
+                    Map.entry("community", 6),
+                    Map.entry("room", 7),
+                    Map.entry("monitor", 8));
     private static final Map<String, Set<String>> SLICES =
             Map.of(
                     "practice", Set.of("attempt", "scoring", "speaking", "mockexam", "listening"),

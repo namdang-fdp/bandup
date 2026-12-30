@@ -19,7 +19,7 @@
 - Bảng "trỏ tới đúng một trong nhiều cha" dùng các cột FK nullable + `CHECK (num_nonnulls(...) = 1)` (`content.media_asset`, `practice.ai_grading`).
 - `room` và `community` theo cùng quy ước. `room` đã phát triển ở BAND-28, `community` có bạn bè từ BAND-94 và blog từ BAND-29.
 
-## Tổng quan: 12 module, 150 bảng
+## Tổng quan: 12 module, 151 bảng
 
 | Module | Số bảng | Bảng |
 |---|---|---|
@@ -29,14 +29,14 @@
 | billing | 11 | plan, plan_feature, subscription, payment_order, payment_webhook_event, feature_usage, feature_hold, free_ai_claim, free_ai_day, plan_notice, bonus_use |
 | content | 22 | test, question_print, section, question_group, question, media_asset, test_snapshot, test_snapshot_file, test_review, question_flag, import_job, import_file, generation_job, generation_try, generation_audio, running_ai_work, topic, topic_prompt, topic_idea, topic_expression, sentence_frame, lesson |
 | practice | 18 | attempt, attempt_section, section_marks, answer, mock_exam_run, score_result, ai_grading, speaking_session, speaking_answer, speaking_queue, speaking_queue_gate, examiner, voice_sample, clip, clip_sentence, sentence_practice, sentence_try, placement_paper |
-| vocabulary | 12 | deck, deck_submission, deck_submission_card, deck_review, deck_flag, vocab_item, review_state, review_log, vocab_import, idea_question, idea_exercise, missing_term |
+| vocabulary | 13 | deck, deck_submission, deck_submission_card, deck_review, deck_flag, vocab_item, saved_word, review_state, review_log, vocab_import, idea_question, idea_exercise, missing_term |
 | analytics | 7 | attempt_event, attempt_analysis, question_signal, user_baseline, skill_progress, question_stat, reported_score |
 | engagement | 14 | goal_setting, activity, daily_activity, xp_item, xp_total, badge, league_week, league_member, league_place, friend_pair, reminder, notification, notification_comment, push_device |
 | room | 24 | room, alley_gate, alley_choice, room_member, room_ban, room_invite, room_message, message_reaction, study_timer, study_session, study_interval, study_task, call_seat, call_track, call_view, call_hidden, call_lock, call_usage, call_measure, call_minutes, study_plan, plan_reminder, plan_score, room_report |
 | community | 16 | post, post_publication, post_slug, post_review, post_image, tag, post_tag, post_reaction, saved_post, post_view_key, post_view, post_day_view, comment, report, friendship, block |
 | monitor | 6 | visit, user_day, day_total, route_hour, failure, alert |
 
-Không tính trong 150 bảng:
+Không tính trong 151 bảng:
 
 - Schema `auth` của Better Auth (`user`, `session`, `account`, `verification` + bảng plugin), do service auth quản lý.
 - Schema `ai_cost` của ai-service (BAND-16): `price`, `operation`, `attempt`, cùng bảng `migration_history`.
@@ -113,7 +113,8 @@ Không tính trong 150 bảng:
 - V7 của vocabulary (BAND-102) thêm chia sẻ có duyệt. `deck_submission` và `deck_submission_card` là bản chụp lúc gửi duyệt; người học chỉ đọc bản `PUBLISHED`, không đọc `vocab_item` của chủ bộ. Hai unique index một phần giữ mỗi bộ một bản chờ và một bản đã quyết định. `deck_review` là lịch sử, `deck_flag` là báo lỗi, `DeckReporterForgetJob` xoá người báo 90 ngày sau khi đóng. Bộ đang chia sẻ được chép thành bản đã duyệt, giữ nguyên id thẻ.
 - V8 của vocabulary (BAND-102) thêm `idea_question.status` và `intake_item_id`. Câu đang có thành `PUBLISHED`. Gỡ câu là `ARCHIVED`, không xoá, vì bài viết của người học trỏ tới nó.
 - V9 của vocabulary (BAND-105) thêm vào `vocab_item` và `deck_submission_card`: họ từ, đồng nghĩa, trái nghĩa, bậc A1 đến C2, chủ đề, câu gốc. `source_ref` là chữ, ví dụ tên sách và trang: không có liên kết thật từ thẻ tới bài đọc.
-- V10 của vocabulary (BAND-129) thêm `kind`, `topic`, `source` vào `deck` và `deck_submission`, và `deck.copied_from` trỏ tới bộ trong kho mà bản này được lưu từ đó, `ON DELETE SET NULL`. `topic` dùng cùng mã với `content.test.topic`. `source` chỉ người gửi, người duyệt và admin thấy. Tên bộ lấy từ sách được đổi, tên sách chuyển sang `source`. Bản lưu trước V10 không biết mình từ đâu ra.
+- V10 của vocabulary (BAND-129) thêm `kind`, `topic`, `source` vào `deck` và `deck_submission`, và `deck.copied_from` trỏ tới bộ trong kho mà bản này được lưu từ đó, `ON DELETE SET NULL`. `topic` dùng cùng mã với `content.test.topic`. `source` là dòng nhỏ bên trong bộ (từ BAND-131), không có trên kệ. Tên bộ lấy từ sách được đổi, tên sách chuyển sang `source`. Bản lưu trước V10 không biết mình từ đâu ra.
+- V11 của vocabulary (BAND-131) nối bộ thẻ với bài đọc: `deck` và `deck_submission` có `test_id` và `part_code` (cả hai hoặc không cái nào, không có FK vì đề thuộc `content`). Job tìm đề theo `source`; `deck.reading_chosen` nghĩa là người duyệt đã chọn hoặc đã bỏ nối, nên job không đụng tới. `deck.saved_words` đánh dấu bộ "Từ tôi đã lưu", mỗi người một bộ, không tính vào giới hạn 100 bộ. `saved_word` là từ lưu khi làm bài, tạo sau khi nộp; `UNIQUE (attempt_id, part_code, start)` để nhận event hai lần không tạo trùng. `asked_at` là lúc gửi cho AI, dùng để đếm lượt trong ngày. Xoá thẻ thì dòng ở lại (`ON DELETE SET NULL`) và từ lại cần nghĩa.
 - `deck.visibility = PUBLIC` là bộ trong kho chung (BAND-69); nội dung mọi người thấy nằm ở `deck_submission` từ V7. Người học chép về thành bộ riêng, nên mỗi bộ vẫn chỉ có một người ôn và lịch sử không dùng chung. Câu mới của `idea_question` được thêm qua API: người thêm khoá dòng đầu tiên để `position` không trùng, và FK từ `idea_exercise` chặn xoá câu đã có người trả lời.
 - V9 của engagement (BAND-102) thêm `notification.deck_id` và ba loại `DECK_PUBLISHED`, `DECK_RETURNED`, `DECK_ARCHIVED`.
 - V2 của analytics (BAND-26) thêm bảng `attempt_analysis`, một dòng mỗi bài làm: khoá dòng này thì mọi lần tính của bài chạy lần lượt. `attempt_event` thêm `schema_version`, `session_id`, `seq`, `elapsed_ms`, đổi `attempt_section_id` thành `section_id` và thay danh sách loại sự kiện; `id` do trình duyệt đặt nên gửi lại không tính hai lần. `question_signal` thêm `part_code`, `reasons`; `inferred_confidence` được phép trống khi thiếu dữ liệu. `question_type` ở đây là dạng trả lời (`ONE`, `MANY`, `TEXT`, `OPEN`), thứ duy nhất `ContentApi` cho biết.

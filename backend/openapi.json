@@ -41,6 +41,9 @@
     "description" : "The signed-in learner's own profile",
     "name" : "Profile"
   }, {
+    "description" : "What I can learn from a part I handed in.",
+    "name" : "Words of a reading"
+  }, {
     "description" : "Write down or repeat a clip sentence by sentence. Never part of an exam score.",
     "name" : "Listening practice"
   }, {
@@ -3273,7 +3276,7 @@
     "/api/v1/admin/decks/{deckId}" : {
       "get" : {
         "description" : "The copy that waits, else the one learners see or saw.",
-        "operationId" : "get_9",
+        "operationId" : "get_10",
         "parameters" : [ {
           "in" : "path",
           "name" : "deckId",
@@ -3514,6 +3517,95 @@
           }
         },
         "summary" : "Publish a submitted deck",
+        "tags" : [ "Deck review" ]
+      }
+    },
+    "/api/v1/admin/decks/{deckId}/reading" : {
+      "put" : {
+        "description" : "The part of a published test its words come from, or no part. Holds for the deck, the copy learners see and the copies they saved, and is never changed by itself again. Needs content:publish, Origin and X-XSRF-TOKEN.",
+        "operationId" : "choose_3",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "deckId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/LinkDeckRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseSubmittedDeckResponse"
+                }
+              }
+            },
+            "description" : "The deck"
+          },
+          "400" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseSubmittedDeckResponse"
+                }
+              }
+            },
+            "description" : "Only one of the two, an unknown test, or a part it does not have"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseSubmittedDeckResponse"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseSubmittedDeckResponse"
+                }
+              }
+            },
+            "description" : "Missing permission, wrong Origin or CSRF token"
+          },
+          "404" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseSubmittedDeckResponse"
+                }
+              }
+            },
+            "description" : "Unknown deck, or never submitted"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseSubmittedDeckResponse"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
+          }
+        },
+        "summary" : "Say which reading a deck belongs to",
         "tags" : [ "Deck review" ]
       }
     },
@@ -4285,7 +4377,7 @@
     "/api/v1/admin/idea-questions/{questionId}" : {
       "get" : {
         "description" : "Whatever its status is.",
-        "operationId" : "get_8",
+        "operationId" : "get_9",
         "parameters" : [ {
           "in" : "path",
           "name" : "questionId",
@@ -4583,7 +4675,7 @@
     "/api/v1/admin/intake/packages/{id}" : {
       "get" : {
         "description" : "Every item with what the machine noticed, your samples and the last action. While processing is true or action.status is RUNNING, ask again in a few seconds.",
-        "operationId" : "get_7",
+        "operationId" : "get_8",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -6118,7 +6210,7 @@
     "/api/v1/admin/people/{userId}" : {
       "get" : {
         "description" : "With its devices, active days and last pages. Never what they wrote.",
-        "operationId" : "get_6",
+        "operationId" : "get_7",
         "parameters" : [ {
           "in" : "path",
           "name" : "userId",
@@ -7080,7 +7172,7 @@
     "/api/v1/admin/system" : {
       "get" : {
         "description" : "Services are asked every minute.",
-        "operationId" : "get_5",
+        "operationId" : "get_6",
         "responses" : {
           "200" : {
             "content" : {
@@ -8838,7 +8930,7 @@
     "/api/v1/admin/users/{userId}/erasure" : {
       "get" : {
         "description" : "The latest order. Also answers after the account is gone, for 100 days. data is null when nobody ever ordered one.",
-        "operationId" : "get_1",
+        "operationId" : "get_2",
         "parameters" : [ {
           "in" : "path",
           "name" : "userId",
@@ -11354,6 +11446,172 @@
         },
         "summary" : "Submit an attempt",
         "tags" : [ "Attempts" ]
+      }
+    },
+    "/api/v1/attempts/{attemptId}/words" : {
+      "get" : {
+        "description" : "The words I saved while reading and the shared deck of each part, with the place of each word in the passage. Words become cards by themselves after submitting; ask again while one is WAITING.",
+        "operationId" : "get_1",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "attemptId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseAttemptWordsResponse"
+                }
+              }
+            },
+            "description" : "The words"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseAttemptWordsResponse"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "404" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseAttemptWordsResponse"
+                }
+              }
+            },
+            "description" : "Unknown attempt, or not mine"
+          },
+          "409" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseAttemptWordsResponse"
+                }
+              }
+            },
+            "description" : "ATTEMPT_NOT_SUBMITTED, or TEST_UNDER_EXAM while I take this test as a mock exam"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseAttemptWordsResponse"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
+          }
+        },
+        "summary" : "Read the words of my attempt",
+        "tags" : [ "Words of a reading" ]
+      },
+      "post" : {
+        "description" : "One word of the shared deck of a part, or without cardId the words I saved in an attempt from before they became cards. Those the deck of the part does not have are left for me to explain; none is sent to AI. Safe to repeat. Needs Origin and X-XSRF-TOKEN.",
+        "operationId" : "add",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "attemptId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/AddAttemptWordsRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseAttemptWordsResponse"
+                }
+              }
+            },
+            "description" : "The words"
+          },
+          "400" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseAttemptWordsResponse"
+                }
+              }
+            },
+            "description" : "Invalid body"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseAttemptWordsResponse"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseAttemptWordsResponse"
+                }
+              }
+            },
+            "description" : "Wrong Origin or CSRF token"
+          },
+          "404" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseAttemptWordsResponse"
+                }
+              }
+            },
+            "description" : "Unknown attempt, or not mine, or a card of another deck"
+          },
+          "409" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseAttemptWordsResponse"
+                }
+              }
+            },
+            "description" : "ATTEMPT_NOT_SUBMITTED, TEST_UNDER_EXAM, or DECK_FULL"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseAttemptWordsResponse"
+                }
+              }
+            },
+            "description" : "Wrote too fast"
+          }
+        },
+        "summary" : "Add words of my attempt to my deck",
+        "tags" : [ "Words of a reading" ]
       }
     },
     "/api/v1/auth/me" : {
@@ -15903,7 +16161,7 @@
     "/api/v1/intake/packages/{id}" : {
       "get" : {
         "description" : "What became of every item, as it is now.",
-        "operationId" : "get_4",
+        "operationId" : "get_5",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -22267,6 +22525,46 @@
         "tags" : [ "Pulse" ]
       }
     },
+    "/api/v1/reading-returns" : {
+      "get" : {
+        "description" : "I know at least 80% of the words of their deck, last handed them in a week ago or more, had something wrong, and am not doing them now.",
+        "operationId" : "returns",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListReadingReturnResponse"
+                }
+              }
+            },
+            "description" : "The parts, the last one I did first"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListReadingReturnResponse"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListReadingReturnResponse"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
+          }
+        },
+        "summary" : "List parts worth doing again",
+        "tags" : [ "Words of a reading" ]
+      }
+    },
     "/api/v1/reminders/unsubscribe" : {
       "post" : {
         "description" : "No session, Origin or CSRF token: mail programs call it too. The token from the mail can do nothing else. The answer is the same for an unknown token.",
@@ -23216,7 +23514,7 @@
     "/api/v1/rooms/{roomId}/call" : {
       "get" : {
         "description" : "Who is in it and what they send. Load it again after a CALL change.",
-        "operationId" : "get_3",
+        "operationId" : "get_4",
         "parameters" : [ {
           "in" : "path",
           "name" : "roomId",
@@ -26763,6 +27061,105 @@
         "tags" : [ "Room clock" ]
       }
     },
+    "/api/v1/saved-words/{wordId}" : {
+      "put" : {
+        "description" : "Makes its card, or changes the meaning on the card it has. Needs Origin and X-XSRF-TOKEN.",
+        "operationId" : "saveMeaning",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "wordId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/SaveMeaningRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseSavedWordResponse"
+                }
+              }
+            },
+            "description" : "The word"
+          },
+          "400" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseSavedWordResponse"
+                }
+              }
+            },
+            "description" : "Invalid body"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseSavedWordResponse"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseSavedWordResponse"
+                }
+              }
+            },
+            "description" : "Wrong Origin or CSRF token"
+          },
+          "404" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseSavedWordResponse"
+                }
+              }
+            },
+            "description" : "Unknown word, or not mine"
+          },
+          "409" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseSavedWordResponse"
+                }
+              }
+            },
+            "description" : "DECK_FULL"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseSavedWordResponse"
+                }
+              }
+            },
+            "description" : "Wrote too fast"
+          }
+        },
+        "summary" : "Write what my word means",
+        "tags" : [ "Words of a reading" ]
+      }
+    },
     "/api/v1/shared-decks" : {
       "get" : {
         "description" : "Newest first. meta holds page, size, total.",
@@ -26935,7 +27332,7 @@
         "tags" : [ "Shared decks" ]
       },
       "get" : {
-        "description" : "With all its cards.",
+        "description" : "With all its cards, where they come from, and the part of a test I can read them in.",
         "operationId" : "read_10",
         "parameters" : [ {
           "in" : "path",
@@ -28284,7 +28681,7 @@
     "/api/v1/study" : {
       "get" : {
         "description" : "The own clock, the session that runs in a room or alone, and the focus of their day.",
-        "operationId" : "get_2",
+        "operationId" : "get_3",
         "responses" : {
           "200" : {
             "content" : {
@@ -29418,6 +29815,16 @@
         },
         "required" : [ "day", "seconds" ]
       },
+      "AddAttemptWordsRequest" : {
+        "type" : "object",
+        "properties" : {
+          "cardId" : {
+            "type" : [ "string", "null" ],
+            "format" : "uuid",
+            "description" : "One word of the shared deck of a part. Left out, it means the words I saved in an attempt from before they became cards"
+          }
+        }
+      },
       "AddCommentRequest" : {
         "type" : "object",
         "properties" : {
@@ -30264,6 +30671,21 @@
         "properties" : {
           "data" : {
             "$ref" : "#/components/schemas/AttemptResultResponse"
+          },
+          "error" : {
+            "$ref" : "#/components/schemas/ApiError"
+          },
+          "meta" : { },
+          "success" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "ApiResponseAttemptWordsResponse" : {
+        "type" : "object",
+        "properties" : {
+          "data" : {
+            "$ref" : "#/components/schemas/AttemptWordsResponse"
           },
           "error" : {
             "$ref" : "#/components/schemas/ApiError"
@@ -31513,6 +31935,24 @@
           }
         }
       },
+      "ApiResponseListReadingReturnResponse" : {
+        "type" : "object",
+        "properties" : {
+          "data" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ReadingReturnResponse"
+            }
+          },
+          "error" : {
+            "$ref" : "#/components/schemas/ApiError"
+          },
+          "meta" : { },
+          "success" : {
+            "type" : "boolean"
+          }
+        }
+      },
       "ApiResponseListReportResponse" : {
         "type" : "object",
         "properties" : {
@@ -32635,6 +33075,21 @@
           }
         }
       },
+      "ApiResponseSavedWordResponse" : {
+        "type" : "object",
+        "properties" : {
+          "data" : {
+            "$ref" : "#/components/schemas/SavedWordResponse"
+          },
+          "error" : {
+            "$ref" : "#/components/schemas/ApiError"
+          },
+          "meta" : { },
+          "success" : {
+            "type" : "boolean"
+          }
+        }
+      },
       "ApiResponseSectionMarksResponse" : {
         "type" : "object",
         "properties" : {
@@ -33499,6 +33954,13 @@
             "type" : "string",
             "enum" : [ "IELTS", "VSTEP" ]
           },
+          "previous" : {
+            "type" : "array",
+            "description" : "What I had in these parts the time before. Only parts with the same total now as then",
+            "items" : {
+              "$ref" : "#/components/schemas/PreviousScore"
+            }
+          },
           "scores" : {
             "type" : "array",
             "items" : {
@@ -33536,7 +33998,7 @@
             }
           }
         },
-        "required" : [ "attemptId", "examCode", "scores", "sections", "status", "submittedAt", "testId", "testRemoved", "ungradedSkills" ]
+        "required" : [ "attemptId", "examCode", "previous", "scores", "sections", "status", "submittedAt", "testId", "testRemoved", "ungradedSkills" ]
       },
       "AttemptResultSection" : {
         "type" : "object",
@@ -33641,6 +34103,40 @@
           }
         },
         "required" : [ "deadlineAt", "examCode", "id", "mode", "partCodes", "scores", "startedAt", "status", "submittedAt", "testId", "testTitle" ]
+      },
+      "AttemptWordsResponse" : {
+        "type" : "object",
+        "properties" : {
+          "deckFull" : {
+            "type" : "boolean",
+            "description" : "My deck of saved words holds no more cards"
+          },
+          "decks" : {
+            "type" : "array",
+            "description" : "Parts with a shared deck, in the order of the paper",
+            "items" : {
+              "$ref" : "#/components/schemas/PartDeck"
+            }
+          },
+          "highlights" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "How many places I highlighted"
+          },
+          "notes" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "How many of them have a note"
+          },
+          "saved" : {
+            "type" : "array",
+            "description" : "In the order they were saved, part by part",
+            "items" : {
+              "$ref" : "#/components/schemas/SavedWordResponse"
+            }
+          }
+        },
+        "required" : [ "deckFull", "decks", "highlights", "notes", "saved" ]
       },
       "BadgeProgress" : {
         "type" : "object",
@@ -34304,13 +34800,26 @@
             "description" : "What the words were gathered for: READING for the words of a passage, COLLOCATION for phrases to use in Writing and Speaking, PARAPHRASE for pairs that say the same, SPELLING for words that are often misspelt. Leave it out when none fits",
             "enum" : [ "READING", "COLLOCATION", "PARAPHRASE", "SPELLING" ]
           },
+          "partCode" : {
+            "type" : [ "string", "null" ],
+            "description" : "The part of that test",
+            "example" : "READING_PASSAGE_1",
+            "maxLength" : 50,
+            "minLength" : 0,
+            "pattern" : "[^\\x00\\p{Cs}]*"
+          },
           "source" : {
             "type" : "string",
-            "description" : "The book and part the words come from. Learners never see it, so keep it out of the title: the title says what the words are about",
+            "description" : "The book and part the words come from. Learners see it as a small line inside the deck, so keep it out of the title: the title says what the words are about",
             "example" : "Cambridge 18 Test 1 – P1",
             "maxLength" : 200,
             "minLength" : 0,
             "pattern" : "[^\\x00\\p{Cs}]*"
+          },
+          "testId" : {
+            "type" : [ "string", "null" ],
+            "format" : "uuid",
+            "description" : "The published test the words come from, together with partCode. Left out, a READING deck is linked by its source when that names one test"
           },
           "title" : {
             "type" : "string",
@@ -34633,6 +35142,33 @@
         },
         "required" : [ "createdAt", "deckId", "deckStatus", "deckTitle", "id", "note", "own", "packageId", "packageTitle", "reason" ]
       },
+      "DeckReadingResponse" : {
+        "type" : "object",
+        "properties" : {
+          "last" : {
+            "anyOf" : [ {
+              "$ref" : "#/components/schemas/LastSubmission"
+            }, {
+              "type" : "null"
+            } ],
+            "description" : "The last time I handed in this part, on any version"
+          },
+          "partCode" : {
+            "type" : "string"
+          },
+          "sectionId" : {
+            "type" : [ "string", "null" ],
+            "format" : "uuid",
+            "description" : "The part in that version"
+          },
+          "testId" : {
+            "type" : [ "string", "null" ],
+            "format" : "uuid",
+            "description" : "The version I can take now. Null when the test is closed"
+          }
+        },
+        "required" : [ "last", "partCode", "sectionId", "testId" ]
+      },
       "DeckResponse" : {
         "type" : "object",
         "properties" : {
@@ -34667,6 +35203,18 @@
             "format" : "int32",
             "description" : "My fastest matching game; null before the first"
           },
+          "reading" : {
+            "anyOf" : [ {
+              "$ref" : "#/components/schemas/DeckReadingResponse"
+            }, {
+              "type" : "null"
+            } ],
+            "description" : "The part of a test the words come from"
+          },
+          "source" : {
+            "type" : [ "string", "null" ],
+            "description" : "The book and part the words come from"
+          },
           "title" : {
             "type" : "string"
           },
@@ -34680,7 +35228,7 @@
             "enum" : [ "PRIVATE", "PUBLIC" ]
           }
         },
-        "required" : [ "coverUrl", "createdAt", "description", "id", "inReview", "items", "matchBestMs", "title", "topic", "visibility" ]
+        "required" : [ "coverUrl", "createdAt", "description", "id", "inReview", "items", "matchBestMs", "reading", "source", "title", "topic", "visibility" ]
       },
       "DeckReviewResponse" : {
         "type" : "object",
@@ -35108,7 +35656,7 @@
           },
           "feature" : {
             "type" : "string",
-            "enum" : [ "ROOMS", "CALLS", "ALLEY", "AI", "SPEAKING_ROOM", "WRITING_GRADING", "IDEA_FEEDBACK", "SHADOWING", "TEST_IMPORT", "TEST_GENERATION", "TRANSCRIPT_DRAFT", "MOCK_EXAM", "SIGN_UP" ]
+            "enum" : [ "ROOMS", "CALLS", "ALLEY", "AI", "SPEAKING_ROOM", "WRITING_GRADING", "IDEA_FEEDBACK", "SHADOWING", "TEST_IMPORT", "TEST_GENERATION", "TRANSCRIPT_DRAFT", "WORD_MEANINGS", "MOCK_EXAM", "SIGN_UP" ]
           },
           "note" : {
             "type" : [ "string", "null" ]
@@ -35125,7 +35673,7 @@
         "properties" : {
           "code" : {
             "type" : "string",
-            "enum" : [ "ROOMS", "CALLS", "ALLEY", "AI", "SPEAKING_ROOM", "WRITING_GRADING", "IDEA_FEEDBACK", "SHADOWING", "TEST_IMPORT", "TEST_GENERATION", "TRANSCRIPT_DRAFT", "MOCK_EXAM", "SIGN_UP" ]
+            "enum" : [ "ROOMS", "CALLS", "ALLEY", "AI", "SPEAKING_ROOM", "WRITING_GRADING", "IDEA_FEEDBACK", "SHADOWING", "TEST_IMPORT", "TEST_GENERATION", "TRANSCRIPT_DRAFT", "WORD_MEANINGS", "MOCK_EXAM", "SIGN_UP" ]
           },
           "level" : {
             "type" : "string",
@@ -35133,7 +35681,7 @@
           },
           "parent" : {
             "type" : [ "string", "null" ],
-            "enum" : [ "ROOMS", "CALLS", "ALLEY", "AI", "SPEAKING_ROOM", "WRITING_GRADING", "IDEA_FEEDBACK", "SHADOWING", "TEST_IMPORT", "TEST_GENERATION", "TRANSCRIPT_DRAFT", "MOCK_EXAM", "SIGN_UP" ]
+            "enum" : [ "ROOMS", "CALLS", "ALLEY", "AI", "SPEAKING_ROOM", "WRITING_GRADING", "IDEA_FEEDBACK", "SHADOWING", "TEST_IMPORT", "TEST_GENERATION", "TRANSCRIPT_DRAFT", "WORD_MEANINGS", "MOCK_EXAM", "SIGN_UP" ]
           },
           "people" : {
             "type" : "integer",
@@ -36190,6 +36738,26 @@
         },
         "required" : [ "action", "createdAt", "note" ]
       },
+      "LastSubmission" : {
+        "type" : "object",
+        "properties" : {
+          "attemptId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "maxScore" : {
+            "type" : [ "number", "null" ]
+          },
+          "rawScore" : {
+            "type" : [ "number", "null" ]
+          },
+          "submittedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          }
+        },
+        "required" : [ "attemptId", "maxScore", "rawScore", "submittedAt" ]
+      },
       "LeagueLastWeek" : {
         "type" : "object",
         "properties" : {
@@ -36369,6 +36937,21 @@
           }
         },
         "required" : [ "burnedInCaptions", "createdAt", "id", "level", "mediaKind", "mediaUrl", "posterUrl", "publishedAt", "reviewRevision", "sourceName", "sourceUrl", "status", "title", "topic", "transcript", "transcriptStatus" ]
+      },
+      "LinkDeckRequest" : {
+        "type" : "object",
+        "properties" : {
+          "partCode" : {
+            "type" : [ "string", "null" ],
+            "example" : "READING_PASSAGE_1",
+            "maxLength" : 50,
+            "minLength" : 0
+          },
+          "testId" : {
+            "type" : [ "string", "null" ],
+            "format" : "uuid"
+          }
+        }
       },
       "LostUse" : {
         "type" : "object",
@@ -37784,6 +38367,83 @@
         },
         "required" : [ "page", "people", "seconds", "visits" ]
       },
+      "PartDeck" : {
+        "type" : "object",
+        "properties" : {
+          "deckId" : {
+            "type" : "string",
+            "format" : "uuid",
+            "description" : "The shared deck"
+          },
+          "itemCount" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "knownCount" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Words of it that I answered right the last time, in any deck of mine"
+          },
+          "partCode" : {
+            "type" : "string"
+          },
+          "savedDeckId" : {
+            "type" : [ "string", "null" ],
+            "format" : "uuid",
+            "description" : "My own copy"
+          },
+          "title" : {
+            "type" : "string"
+          },
+          "words" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/PartDeckWord"
+            }
+          }
+        },
+        "required" : [ "deckId", "itemCount", "knownCount", "partCode", "savedDeckId", "title", "words" ]
+      },
+      "PartDeckWord" : {
+        "type" : "object",
+        "properties" : {
+          "cardId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "end" : {
+            "type" : [ "integer", "null" ],
+            "format" : "int32",
+            "description" : "The first place behind it"
+          },
+          "ipa" : {
+            "type" : [ "string", "null" ]
+          },
+          "known" : {
+            "type" : "boolean",
+            "description" : "I answered it right the last time"
+          },
+          "meaningVi" : {
+            "type" : "string"
+          },
+          "partOfSpeech" : {
+            "type" : [ "string", "null" ]
+          },
+          "saved" : {
+            "type" : "boolean",
+            "description" : "One of my decks has it"
+          },
+          "start" : {
+            "type" : [ "integer", "null" ],
+            "format" : "int32",
+            "description" : "Where the passage has it, without its Markdown. Null when it does not"
+          },
+          "term" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "cardId", "end", "ipa", "known", "meaningVi", "partOfSpeech", "saved", "start", "term" ]
+      },
       "PersonResponse" : {
         "type" : "object",
         "properties" : {
@@ -38461,6 +39121,23 @@
         },
         "required" : [ "expiresAt", "fields", "key", "url" ]
       },
+      "PreviousScore" : {
+        "type" : "object",
+        "properties" : {
+          "rawScore" : {
+            "type" : "number"
+          },
+          "sectionId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "submittedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          }
+        },
+        "required" : [ "rawScore", "sectionId", "submittedAt" ]
+      },
       "PreviousTestResponse" : {
         "type" : "object",
         "properties" : {
@@ -38919,6 +39596,43 @@
           }
         },
         "required" : [ "moreTests", "score", "status", "sureRatio" ]
+      },
+      "ReadingReturnResponse" : {
+        "type" : "object",
+        "properties" : {
+          "deckId" : {
+            "type" : "string",
+            "format" : "uuid",
+            "description" : "The shared deck of this part"
+          },
+          "itemCount" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "knownCount" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "maxScore" : {
+            "type" : "number"
+          },
+          "partCode" : {
+            "type" : "string"
+          },
+          "rawScore" : {
+            "type" : "number"
+          },
+          "submittedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "testId" : {
+            "type" : "string",
+            "format" : "uuid",
+            "description" : "The version I can take now"
+          }
+        },
+        "required" : [ "deckId", "itemCount", "knownCount", "maxScore", "partCode", "rawScore", "submittedAt", "testId" ]
       },
       "RecordEventsRequest" : {
         "type" : "object",
@@ -40021,6 +40735,18 @@
         },
         "required" : [ "ms" ]
       },
+      "SaveMeaningRequest" : {
+        "type" : "object",
+        "properties" : {
+          "meaningVi" : {
+            "type" : "string",
+            "maxLength" : 1000,
+            "minLength" : 0,
+            "pattern" : "[^\\x00\\p{Cs}]*"
+          }
+        },
+        "required" : [ "meaningVi" ]
+      },
       "SavePictureRequest" : {
         "type" : "object",
         "properties" : {
@@ -40237,6 +40963,57 @@
           }
         },
         "required" : [ "answeredAt", "choices", "markedForReview", "questionId", "text" ]
+      },
+      "SavedWordResponse" : {
+        "type" : "object",
+        "properties" : {
+          "byAi" : {
+            "type" : "boolean",
+            "description" : "AI wrote the meaning and I did not change it"
+          },
+          "deckId" : {
+            "type" : [ "string", "null" ],
+            "format" : "uuid",
+            "description" : "The deck with its card"
+          },
+          "deckTitle" : {
+            "type" : [ "string", "null" ]
+          },
+          "id" : {
+            "type" : [ "string", "null" ],
+            "format" : "uuid",
+            "description" : "Null until the word was looked after"
+          },
+          "ipa" : {
+            "type" : [ "string", "null" ]
+          },
+          "meaningVi" : {
+            "type" : [ "string", "null" ]
+          },
+          "partCode" : {
+            "type" : "string"
+          },
+          "partOfSpeech" : {
+            "type" : [ "string", "null" ]
+          },
+          "sentence" : {
+            "type" : "string"
+          },
+          "start" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Where it stands in the passage without its Markdown"
+          },
+          "status" : {
+            "type" : [ "string", "null" ],
+            "description" : "WAITING for a meaning, READY with a card of its own, NEEDS_MEANING from me, or KNOWN_BEFORE in one of my decks. Null in an attempt from before words became cards, see POST /attempts/{attemptId}/words",
+            "enum" : [ "WAITING", "READY", "NEEDS_MEANING", "KNOWN_BEFORE" ]
+          },
+          "term" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "byAi", "deckId", "deckTitle", "id", "ipa", "meaningVi", "partCode", "partOfSpeech", "sentence", "start", "status", "term" ]
       },
       "ScoreResponse" : {
         "type" : "object",
@@ -40780,11 +41557,23 @@
               "$ref" : "#/components/schemas/SharedCard"
             }
           },
+          "reading" : {
+            "anyOf" : [ {
+              "$ref" : "#/components/schemas/DeckReadingResponse"
+            }, {
+              "type" : "null"
+            } ],
+            "description" : "The part of a test the words come from"
+          },
+          "source" : {
+            "type" : [ "string", "null" ],
+            "description" : "The book and part the words come from"
+          },
           "title" : {
             "type" : "string"
           }
         },
-        "required" : [ "coverUrl", "description", "id", "items", "title" ]
+        "required" : [ "coverUrl", "description", "id", "items", "reading", "source", "title" ]
       },
       "SharedDeckSummaryResponse" : {
         "type" : "object",
@@ -41939,13 +42728,16 @@
           "ownerName" : {
             "type" : [ "string", "null" ]
           },
+          "partCode" : {
+            "type" : [ "string", "null" ]
+          },
           "shared" : {
             "type" : "boolean",
             "description" : "Learners see a copy now, maybe an older one"
           },
           "source" : {
             "type" : [ "string", "null" ],
-            "description" : "Where the words come from. Learners never see it"
+            "description" : "Where the words come from"
           },
           "status" : {
             "type" : "string",
@@ -41960,6 +42752,14 @@
             "type" : "string",
             "format" : "date-time"
           },
+          "testId" : {
+            "type" : [ "string", "null" ],
+            "format" : "uuid",
+            "description" : "The test the words come from. Null when no part is linked"
+          },
+          "testTitle" : {
+            "type" : [ "string", "null" ]
+          },
           "title" : {
             "type" : "string"
           },
@@ -41968,7 +42768,7 @@
             "enum" : [ "EDUCATION", "ENVIRONMENT", "TECHNOLOGY", "HEALTH", "TRAVEL", "FAMILY", "WORK", "SOCIETY", "CULTURE", "SCIENCE", "HISTORY", "NATURE", "OTHER" ]
           }
         },
-        "required" : [ "copies", "coverUrl", "description", "history", "id", "items", "kind", "own", "ownerName", "shared", "source", "status", "submissionId", "submittedAt", "title", "topic" ]
+        "required" : [ "copies", "coverUrl", "description", "history", "id", "items", "kind", "own", "ownerName", "partCode", "shared", "source", "status", "submissionId", "submittedAt", "testId", "testTitle", "title", "topic" ]
       },
       "SubscribeRequest" : {
         "type" : "object",
@@ -43366,7 +44166,7 @@
           },
           "source" : {
             "type" : "string",
-            "description" : "Where the words come from, for reviewers. Left out, it stays as it is",
+            "description" : "Where the words come from. Left out, it stays as it is",
             "example" : "Cambridge 18 Test 1 – P1",
             "maxLength" : 200,
             "minLength" : 0,
