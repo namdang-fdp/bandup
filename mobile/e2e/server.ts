@@ -155,6 +155,8 @@ async function answer(request: IncomingMessage): Promise<Answer> {
     const route = routes(method, path.slice('/api/v1'.length), {
         body,
         query: searchParams,
+        note: count,
+        wrong,
     });
     if (!route) return wrong('no such address');
     if (method !== 'GET') count('write');
@@ -196,7 +198,12 @@ createServer(async (request, response) => {
     try {
         const result = await answer(request);
         // Never a cookie or a password.
-        console.log(request.method, request.url, result.status ?? 200);
+        console.log(
+            request.method,
+            request.url,
+            result.drop ? 'dropped' : (result.status ?? 200),
+        );
+        if (result.drop) return void request.socket.destroy();
         reply(response, result);
     } catch (error) {
         violations.push(`${request.method} ${request.url}: ${error}`);

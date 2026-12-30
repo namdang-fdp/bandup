@@ -1,4 +1,5 @@
 import type { components } from '~/lib/api/schema';
+import { study } from './study';
 
 type Schemas = components['schemas'];
 export type Answer = {
@@ -6,8 +7,17 @@ export type Answer = {
     body?: unknown;
     cookies?: string[];
     headers?: Record<string, string>;
+    /** Done, but the connection breaks before the reply. */
+    drop?: boolean;
 };
-type Request = { body: unknown; query: URLSearchParams };
+export type Request = {
+    body: unknown;
+    query: URLSearchParams;
+    /** Something the run has to have seen. */
+    note: (what: string) => void;
+    /** Something the app must not do. */
+    wrong: (what: string) => void;
+};
 
 const user = '7b0c1c5e-0000-4000-8000-000000000001';
 const session: Schemas['Principal'] = {
@@ -43,12 +53,19 @@ const data = (value: unknown, status = 200): Answer => ({
 export function routes(
     method: string,
     path: string,
-    { body }: Request,
+    request: Request,
 ): Answer | undefined {
+    const { body } = request;
     switch (`${method} ${path}`) {
         case 'GET /auth/me':
             return data(session);
         case 'GET /profile':
+            return data(profile);
+        case 'PUT /profile':
+            profile = {
+                ...profile,
+                ...(body as Schemas['UpdateProfileRequest']),
+            };
             return data(profile);
         case 'PUT /profile/ui-locale':
             profile = {
@@ -57,4 +74,5 @@ export function routes(
             };
             return data(profile);
     }
+    return study(method, path, request);
 }
