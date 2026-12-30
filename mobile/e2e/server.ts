@@ -2,12 +2,14 @@
  * Stands in for the server in the emulator run. It is stricter than the real one: whatever a browser
  * on the site would not send is noted, and the run fails at the end. See report().
  */
+import { execFileSync } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
 import {
     createServer,
     type IncomingMessage,
     type ServerResponse,
 } from 'node:http';
+import { recording } from './listening';
 import { routes, type Answer } from './routes';
 
 const port = Number(process.env.PORT ?? 4010);
@@ -53,7 +55,9 @@ async function answer(request: IncomingMessage): Promise<Answer> {
     };
     const chunks: Buffer[] = [];
     for await (const chunk of request) chunks.push(chunk);
-    const text = Buffer.concat(chunks).toString();
+    const bytes = Buffer.concat(chunks);
+    const sound = headers['content-type'] === 'audio/wav';
+    const text = sound ? '' : bytes.toString();
 
     const cookies = cookiesOf(request);
     const names = cookies.map(([name]) => name);
@@ -68,7 +72,7 @@ async function answer(request: IncomingMessage): Promise<Answer> {
         return wrong(`Origin is ${headers.origin}`);
     if (text && headers['content-type'] !== 'application/json')
         return wrong(`Content-Type is ${headers['content-type']}`);
-    const body = text ? JSON.parse(text) : undefined;
+    const body = sound ? bytes : text ? JSON.parse(text) : undefined;
 
     const sent = cookie.get(sessionName);
     const known =
@@ -175,6 +179,30 @@ function reply(
     response.end(body === undefined ? '' : JSON.stringify(body));
 }
 
+/** Stands in for the store of recordings, which belongs to somebody else and must see no cookie. */
+function media(
+    request: IncomingMessage,
+    response: ServerResponse,
+    file: Buffer,
+) {
+    if (request.headers.cookie)
+        violations.push(
+            `${request.url}: sent cookies to the store of recordings`,
+        );
+    count('recording asked for');
+    const [, from] = request.headers.range?.match(/^bytes=(\d+)-/) ?? [];
+    const start = Number(from ?? 0);
+    response.writeHead(from ? 206 : 200, {
+        'Content-Type': 'audio/wav',
+        'Accept-Ranges': 'bytes',
+        'Content-Length': file.length - start,
+        ...(from && {
+            'Content-Range': `bytes ${start}-${file.length - 1}/${file.length}`,
+        }),
+    });
+    response.end(file.subarray(start));
+}
+
 /** What went wrong, and what has to have happened for the run to prove anything. */
 function report() {
     const expected = (process.env.EXPECTED ?? '').split(',').filter(Boolean);
@@ -190,11 +218,19 @@ function report() {
 createServer(async (request, response) => {
     // The controls of the run itself, never used by the app.
     if (request.url === '/__report') return reply(response, { body: report() });
+    if (request.url === '/__call' || request.url === '/__hang-up') {
+        // Somebody calls the phone.
+        const what = request.url === '/__call' ? 'call' : 'cancel';
+        execFileSync('adb', ['emu', 'gsm', what, '5550199']);
+        return reply(response, {});
+    }
     if (request.url === '/__offline' || request.url === '/__online') {
         offline = request.url === '/__offline';
         return reply(response, {});
     }
     if (offline) return void request.socket.destroy();
+    if (request.url === '/media/library.wav')
+        return media(request, response, recording());
     try {
         const result = await answer(request);
         // Never a cookie or a password.

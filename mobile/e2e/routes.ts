@@ -1,4 +1,5 @@
 import type { components } from '~/lib/api/schema';
+import { listening } from './listening';
 import { study } from './study';
 
 type Schemas = components['schemas'];
@@ -74,5 +75,5 @@ export function routes(
             };
             return data(profile);
     }
-    return study(method, path, request);
+    return listening(method, path, request) ?? study(method, path, request);
 }

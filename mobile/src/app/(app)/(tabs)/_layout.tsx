@@ -2,12 +2,13 @@ import { Tabs } from 'expo-router';
 import { useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslations } from 'use-intl';
-import { House, Layers, User } from '~/components/icons';
+import { Headphones, House, Layers, User } from '~/components/icons';
 import { colors, type } from '~/theme';
 
 const tabs = [
     { name: 'index', title: 'today', Icon: House },
     { name: 'decks', title: 'decks', Icon: Layers },
+    { name: 'listening', title: 'listening', Icon: Headphones },
     { name: 'me', title: 'me', Icon: User },
 ] as const;
 

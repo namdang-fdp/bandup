@@ -81,6 +81,10 @@ export default function AppLayout() {
                                 options={{ headerShown: false }}
                             />
                             <Stack.Screen
+                                name="clip/[id]/[mode]"
+                                options={{ headerShown: false }}
+                            />
+                            <Stack.Screen
                                 name="me/profile"
                                 options={{
                                     title: t('identity.personalDetails'),

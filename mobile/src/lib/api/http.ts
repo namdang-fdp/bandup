@@ -15,7 +15,7 @@ export type Fetch = (
     init: {
         method: string;
         headers: Record<string, string>;
-        body?: string;
+        body?: string | Uint8Array<ArrayBuffer>;
         credentials: 'omit';
         redirect: 'manual';
         signal: AbortSignal;
@@ -90,11 +90,19 @@ export function createHttp({
                     Cookie: cookies,
                     ...(method !== 'GET' && { Origin: origin }),
                     ...(body !== undefined && {
-                        'Content-Type': 'application/json',
+                        'Content-Type':
+                            body instanceof Uint8Array
+                                ? 'audio/wav'
+                                : 'application/json',
                     }),
                     ...(csrf && { 'X-XSRF-TOKEN': csrf }),
                 },
-                ...(body !== undefined && { body: JSON.stringify(body) }),
+                ...(body !== undefined && {
+                    body:
+                        body instanceof Uint8Array
+                            ? (body as Uint8Array<ArrayBuffer>)
+                            : JSON.stringify(body),
+                }),
             });
             await jar.receive(response.headers.get('set-cookie'), era);
             const text = await response.text();

@@ -2,7 +2,8 @@
     "tabs": {
         "today": "Hôm nay",
         "decks": "Bộ thẻ",
-        "me": "Tôi"
+        "me": "Tôi",
+        "listening": "Luyện nghe"
     },
     "language": {
         "vi": "Tiếng Việt",
@@ -40,5 +41,11 @@
         "none": "chưa đặt",
         "reminderOff": "không nhắc",
         "reminderAt": "nhắc lúc {time}"
+    },
+    "listening": {
+        "denied": "App cần micro để nghe bạn nói. Bấm lại rồi chọn cho phép nhé. Bạn vẫn nghe câu mẫu được.",
+        "blocked": "Điện thoại đang chặn micro của BandUp. Mở cài đặt, vào Quyền rồi cho phép Micro.",
+        "interrupted": "Đã dừng thu vì có cuộc gọi hoặc ứng dụng khác. Bấm micro để nói lại nhé.",
+        "openSettings": "Mở cài đặt"
     }
 }

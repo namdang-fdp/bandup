@@ -445,7 +445,7 @@ jobs:
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: mobile/android/app/build/outputs/apk/release/app-release.apk
-          key: bandup-emulator-apk-1-${{ hashFiles('mobile/src/**', 'mobile/assets/**', 'mobile/plugins/**', 'mobile/messages/**', 'mobile/scripts/**', 'mobile/*.ts', 'mobile/*.js', 'mobile/package.json', 'mobile/tsconfig.json', 'mobile/bun.lock', 'frontend/messages/*.json', 'frontend/src/**/*.ts') }}
+          key: bandup-emulator-apk-1-${{ hashFiles('mobile/src/**', 'mobile/modules/**', 'mobile/assets/**', 'mobile/plugins/**', 'mobile/messages/**', 'mobile/scripts/**', 'mobile/*.ts', 'mobile/*.js', 'mobile/package.json', 'mobile/tsconfig.json', 'mobile/bun.lock', 'frontend/messages/*.json', 'frontend/src/**/*.ts') }}
       - name: Build the APK for the emulator
         if: steps.apk.outputs.cache-hit != 'true'
         run: bash scripts/build-apk.sh x86_64
