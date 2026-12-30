@@ -1609,6 +1609,9 @@
             "groupAudio": "Audio riêng của nhóm câu này",
             "image": "Ảnh trong đề, người học thấy khi làm bài",
             "alt": "Ảnh đi kèm đề",
+            "zoom": "Phóng to ảnh đi kèm đề",
+            "realSize": "Cỡ thật",
+            "close": "Đóng",
             "AUDIO": {
                 "choose": "Chọn hoặc kéo audio vào đây",
                 "limit": "MP3 hoặc M4A, tối đa 50 MB",
@@ -1995,10 +1998,7 @@
             "another": "Đổi bài khác",
             "reasonWeak": "Bạn đúng {right}/{total} câu ở Phần {part}",
             "reasonNever": "Bạn chưa luyện {skill}",
-            "reasonLongAgo": "Lần gần nhất bạn luyện {skill} là {date}",
-            "seeAll": "Xem tất cả",
-            "back": "{skill}: lùi lại",
-            "forward": "{skill}: xem thêm"
+            "reasonLongAgo": "Lần gần nhất bạn luyện {skill} là {date}"
         },
         "marks": "{marks} câu",
         "estimate": "ước tính",
@@ -2067,7 +2067,12 @@
             "pick": "Chọn {count} đáp án",
             "enough": "Đã chọn đủ {count} đáp án. Muốn đổi thì bỏ một lựa chọn trước.",
             "words": "{count} từ",
-            "wordsAsked": "Đề yêu cầu từ {count} từ",
+            "wordsOf": "{count} / {least} từ",
+            "wordsReached": "Đã đủ {least} từ",
+            "short": "{part} mới có {count} từ, đề yêu cầu {least}",
+            "written": "Đã viết {minutes} phút",
+            "hideWritten": "Ẩn giờ đã viết",
+            "showWritten": "Hiện giờ đã viết",
             "full": "Đã tới giới hạn 20.000 ký tự.",
             "numbers": "Các câu",
             "question": "Câu {label}",
@@ -2472,7 +2477,7 @@
             "noteText": "Điểm và câu trả lời của bạn vẫn còn. Phần đề, đáp án và giải thích thì không xem lại được nữa."
         },
         "reader": {
-            "tools": "Đánh dấu bài đọc",
+            "tools": "Công cụ đánh dấu",
             "color": {
                 "YELLOW": "Tô vàng",
                 "GREEN": "Tô xanh lá",
@@ -2487,6 +2492,7 @@
             "remove": "Xoá đánh dấu",
             "caret": "Con trỏ bàn phím",
             "scratch": "Giấy nháp",
+            "outline": "Dàn ý",
             "close": "Đóng",
             "words": "Từ đã lưu",
             "meaning": "Nghĩa",
@@ -3037,7 +3043,7 @@
     "privacy": {
         "title": "Chính sách riêng tư",
         "description": "BandUp lưu dữ liệu gì, để làm gì, gửi cho bên nào, giữ bao lâu và cách yêu cầu xoá.",
-        "updated": "Cập nhật lần cuối: 29/12/2026",
+        "updated": "Cập nhật lần cuối: 30/12/2026",
         "summaryLabel": "Tóm tắt:",
         "summary": "BandUp chỉ lưu những gì cần để bạn đăng nhập, học và để cá nhân hoá việc học. Không quảng cáo, không bán dữ liệu, không cookie theo dõi. Muốn xem hay xoá dữ liệu, bạn gửi email cho chúng tôi.",
         "sections": [
@@ -3097,7 +3103,7 @@
                             "Cho bạn xem kết quả và tiến bộ"
                         ],
                         [
-                            "Đánh dấu trong bài đọc: chỗ tô, ghi chú, giấy nháp, phương án đã gạch và từ đã lưu. Không gửi cho AI, quản trị viên không có màn hình nào để đọc",
+                            "Đánh dấu trong bài đọc và đề Viết: chỗ tô, ghi chú, giấy nháp, dàn ý, phương án đã gạch và từ đã lưu. Không gửi cho AI, quản trị viên không có màn hình nào để đọc",
                             "Hiện lại bài như lúc bạn làm và gợi ý phần nên luyện. Xoá cùng bài làm"
                         ],
                         [
@@ -3427,7 +3433,6 @@
             "noMatch": "Không có bộ nào khớp với từ khoá này.",
             "clear": "Bỏ tìm kiếm",
             "emptyTitle": "Chưa có bộ thẻ nào",
-            "emptyText": "Gom những từ bạn hay quên vào một bộ, rồi ôn bằng cách lật thẻ, trắc nghiệm hoặc gõ từ.",
             "actions": "Thao tác với bộ {title}",
             "edit": "Sửa bộ thẻ",
             "delete": "Xoá bộ"
@@ -3445,7 +3450,9 @@
             "save": "Lưu",
             "saving": "Đang lưu…",
             "picture": "Ảnh bìa (không có thì BandUp tự vẽ)",
-            "choosePicture": "Chọn ảnh bìa"
+            "choosePicture": "Chọn ảnh bìa",
+            "topic": "Chủ đề (không bắt buộc)",
+            "noTopic": "Không chọn"
         },
         "errors": {
             "required": "Hãy điền ô này.",
@@ -3727,7 +3734,6 @@
         },
         "shared": {
             "title": "Kho bộ thẻ",
-            "intro": "Chọn một bộ rồi lưu về, bạn sẽ có bản của riêng mình để ôn và sửa thoải mái.",
             "count": "{count} thẻ",
             "empty": "Kho chưa có bộ nào.",
             "copy": "Lưu về bộ của tôi",
@@ -3809,6 +3815,29 @@
             "note": "Nói thêm, ví dụ thẻ nào sai",
             "send": "Gửi báo lỗi",
             "sending": "Đang gửi"
+        },
+        "discover": {
+            "tab": "Khám phá",
+            "mine": "Của tôi",
+            "today": "Học bộ này",
+            "study": "Học",
+            "another": "Đổi bộ khác",
+            "known": "Bạn thuộc {known}/{count} từ",
+            "sameTopic": "Cùng chủ đề {topic}",
+            "studying": "Đang học",
+            "words": "{count} từ",
+            "count": "{count} bộ",
+            "saved": "Đã lưu",
+            "opening": "Đang mở…",
+            "all": "Xem hết",
+            "topics": "Chủ đề",
+            "kind": {
+                "READING": "Từ trong bài đọc",
+                "COLLOCATION": "Cụm từ cho Viết và Nói",
+                "PARAPHRASE": "Paraphrase",
+                "SPELLING": "Chính tả",
+                "OTHER": "Khác"
+            }
         }
     },
     "engagement": {
@@ -6577,5 +6606,10 @@
                 "essay": "Nộp một bài Viết"
             }
         }
+    },
+    "shelf": {
+        "seeAll": "Xem tất cả",
+        "back": "{name}: lùi lại",
+        "forward": "{name}: xem thêm"
     }
 }

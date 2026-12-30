@@ -7,7 +7,6 @@ import { AddCards } from '@/features/vocabulary/components/add-cards';
 import { DeckPage } from '@/features/vocabulary/components/deck-page';
 import { Decks } from '@/features/vocabulary/components/decks';
 import { SharedDeck } from '@/features/vocabulary/components/shared-deck';
-import { SharedDecks } from '@/features/vocabulary/components/shared-decks';
 import { ApiError } from '@/lib/api/errors';
 import messages from '../../../../messages/vi.json';
 import { router } from '../../navigation';
@@ -20,7 +19,7 @@ import {
     text,
     write,
 } from '../../render';
-import { card, deck, words } from './fixtures';
+import { card, deck, summary, words } from './fixtures';
 
 vi.mock('next/navigation', () => import('../../navigation'));
 vi.mock('@/features/vocabulary/api/decks');
@@ -30,19 +29,6 @@ vi.mock('@/components/ui/goey-toaster', () => ({ gooeyToast: toast }));
 
 const t = messages.vocabulary;
 const screen = setup();
-const summary = (changes: Partial<api.DeckSummary> = {}): api.DeckSummary => ({
-    id: 'd-1',
-    title: 'Môi trường',
-    description: 'Tuần 1',
-    visibility: 'PRIVATE',
-    inReview: false,
-    createdAt: '2026-12-24T01:00:00Z',
-    itemCount: 42,
-    knownCount: 18,
-    coverTerm: 'commute',
-    coverUrl: null,
-    ...changes,
-});
 const lists = (...decks: api.DeckSummary[]) =>
     vi
         .mocked(api.listDecks)
@@ -64,6 +50,7 @@ beforeEach(() => {
     );
     localStorage.clear();
     lists(summary());
+    history.replaceState(null, '', '/decks?tab=mine');
     vi.mocked(api.getDeck).mockResolvedValue(deck());
 });
 
@@ -76,7 +63,7 @@ it('lists decks with their first word and progress', async () => {
 
 it('tells no decks at all from no match', async () => {
     lists();
-    history.replaceState(null, '', '/decks?title=zzz');
+    history.replaceState(null, '', '/decks?tab=mine&title=zzz');
     await screen.render(<Decks />);
     expect(api.listDecks).toHaveBeenCalledWith({
         query: 'zzz',
@@ -84,9 +71,11 @@ it('tells no decks at all from no match', async () => {
         size: 20,
     });
     expect(text()).toContain(t.list.noMatch);
-    history.replaceState(null, '', '/decks');
+    history.replaceState(null, '', '/decks?tab=mine');
     await screen.render(<Decks key="again" />);
     expect(text()).toContain(t.list.emptyTitle);
+    await click(t.discover.tab);
+    expect(location.search).toBe('');
 });
 
 it('makes a deck and goes on to adding cards', async () => {
@@ -110,7 +99,8 @@ it('makes a deck and goes on to adding cards', async () => {
     expect(router.push).toHaveBeenCalledWith('/decks/d-1/add');
 });
 
-it('renames a deck without erasing its description', async () => {
+it('renames a deck without erasing its description or topic', async () => {
+    lists(summary({ topic: 'HEALTH' }));
     vi.mocked(api.updateDeck).mockResolvedValue(deck());
     await screen.render(<Decks />);
     await click('Thao tác với bộ Môi trường');
@@ -120,6 +110,7 @@ it('renames a deck without erasing its description', async () => {
     expect(api.updateDeck).toHaveBeenCalledWith('d-1', {
         title: 'Tên khác',
         description: 'Tuần 1',
+        topic: 'HEALTH',
     });
 });
 
@@ -532,24 +523,13 @@ it('lets only staff change the picture of a deck, when they save', async () => {
     expect(api.saveDeckPicture).toHaveBeenCalledOnce();
 });
 
-it('shows the library and saves a deck from it', async () => {
-    const { itemCount, coverTerm, coverUrl, id, title, description } =
-        summary();
-    vi.mocked(api.listSharedDecks).mockResolvedValue({
-        data: [{ id, title, description, itemCount, coverTerm, coverUrl }],
-        meta: { total: 1 },
-    });
-    await screen.render(<SharedDecks />);
-    expect(button('Môi trường')!.getAttribute('href')).toBe(
-        '/decks/shared/d-1',
-    );
-
+it('saves a deck of the library from its own page', async () => {
     const evil = '<img src=x onerror=alert(1)>';
     vi.mocked(api.getSharedDeck).mockResolvedValue({
-        id,
-        title,
+        id: 'd-1',
+        title: 'Môi trường',
         description: evil,
-        coverUrl,
+        coverUrl: null,
         items: [card('commute', evil, { exampleEn: evil })],
     });
     vi.mocked(api.copySharedDeck)

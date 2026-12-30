@@ -13,6 +13,7 @@ import {
     type Deck,
     type DeckFilter,
     type Direction,
+    type SharedDeckFilter,
     type VocabCard,
 } from '../api/decks';
 import { useAccount } from '@/lib/auth/use-account';
@@ -31,16 +32,17 @@ export const useDecks = (filter: DeckFilter) =>
         placeholderData: keepPreviousData,
     });
 
-export const useSharedDecks = (filter: DeckFilter) =>
+/** Among the decks, because it says which of them are saved copies. */
+export const useSharedDecks = (filter: SharedDeckFilter) =>
     useQuery({
-        queryKey: [...sharedKey, filter],
+        queryKey: [...decksKey, 'shared', filter],
         queryFn: () => listSharedDecks(filter),
         placeholderData: keepPreviousData,
     });
 
 export const useSharedDeck = (id: string) =>
     useQuery({
-        queryKey: [...sharedKey, 'one', id],
+        queryKey: [...sharedKey, id],
         queryFn: () => getSharedDeck(id),
     });
 

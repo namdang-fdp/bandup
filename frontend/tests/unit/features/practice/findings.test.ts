@@ -77,3 +77,27 @@ it('looks at wrong answers only, part by part', () => {
     ]).toEqual([['q-1', 'found']]);
     expect(findingsOf(outcome, test, [marks('another')]).size).toBe(0);
 });
+
+it('finds nothing in the highlights of a writing task', () => {
+    const test = paper();
+    const [, , writing] = test.sections;
+    const outcome = result(
+        {},
+        {
+            'w-1': {
+                choices: ['B'],
+                correct: false,
+                points: 0,
+                evidence: answer,
+            },
+        },
+        test,
+    );
+    const marks = {
+        ...noMarks,
+        sectionId: writing.id,
+        revision: 1,
+        highlights: [{ start: 45, end: 50, color: 'PINK' as const, note: '' }],
+    };
+    expect(findingsOf(outcome, test, [marks]).size).toBe(0);
+});

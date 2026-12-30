@@ -2604,7 +2604,7 @@ export interface paths {
         get?: never;
         /**
          * Save my marks
-         * @description Replaces all marks of one reading part while it takes answers. A mock exam takes no words. Needs Origin and X-XSRF-TOKEN.
+         * @description Replaces all marks of one reading or writing part while it takes answers. A mock exam takes no words, and a writing part neither words nor ruled out options. Needs Origin and X-XSRF-TOKEN.
          */
         put: operations["saveMarks"];
         post?: never;
@@ -3172,7 +3172,7 @@ export interface paths {
         get: operations["read_5"];
         /**
          * Rename my deck
-         * @description Replaces title and description and keeps the cards. Needs Origin and X-XSRF-TOKEN.
+         * @description Replaces title, description and topic, and keeps the cards. kind and source change only when they are sent. Needs Origin and X-XSRF-TOKEN.
          */
         put: operations["update_5"];
         post?: never;
@@ -8663,7 +8663,22 @@ export interface components {
         CreateDeckRequest: {
             description?: string;
             items?: components["schemas"]["VocabItemRequest"][];
+            /**
+             * @description What the words were gathered for: READING for the words of a passage, COLLOCATION for phrases to use in Writing and Speaking, PARAPHRASE for pairs that say the same, SPELLING for words that are often misspelt. Leave it out when none fits
+             * @enum {string}
+             */
+            kind?: "READING" | "COLLOCATION" | "PARAPHRASE" | "SPELLING";
+            /**
+             * @description The book and part the words come from. Learners never see it, so keep it out of the title: the title says what the words are about
+             * @example Cambridge 18 Test 1 – P1
+             */
+            source?: string;
             title: string;
+            /**
+             * @description What most of the words are about. Leave it out when they are about several things
+             * @enum {string}
+             */
+            topic?: "EDUCATION" | "ENVIRONMENT" | "TECHNOLOGY" | "HEALTH" | "TRAVEL" | "FAMILY" | "WORK" | "SOCIETY" | "CULTURE" | "SCIENCE" | "HISTORY" | "NATURE" | "OTHER";
         };
         CreateExaminerRequest: {
             name: string;
@@ -8816,6 +8831,8 @@ export interface components {
              */
             matchBestMs: number | null;
             title: string;
+            /** @enum {string|null} */
+            topic: "EDUCATION" | "ENVIRONMENT" | "TECHNOLOGY" | "HEALTH" | "TRAVEL" | "FAMILY" | "WORK" | "SOCIETY" | "CULTURE" | "SCIENCE" | "HISTORY" | "NATURE" | "OTHER" | null;
             /**
              * @description PUBLIC: everybody can read and copy what was approved
              * @enum {string}
@@ -8848,12 +8865,21 @@ export interface components {
             inReview: boolean;
             /** Format: int64 */
             itemCount: number;
+            /** @enum {string|null} */
+            kind: "READING" | "COLLOCATION" | "PARAPHRASE" | "SPELLING" | null;
             /**
              * Format: int64
              * @description Cards answered right the last time, in every direction reviewed
              */
             knownCount: number;
+            /**
+             * Format: date-time
+             * @description The last answer to any of its cards; null before the first
+             */
+            lastStudiedAt: string | null;
             title: string;
+            /** @enum {string|null} */
+            topic: "EDUCATION" | "ENVIRONMENT" | "TECHNOLOGY" | "HEALTH" | "TRAVEL" | "FAMILY" | "WORK" | "SOCIETY" | "CULTURE" | "SCIENCE" | "HISTORY" | "NATURE" | "OTHER" | null;
             /**
              * @description PUBLIC: everybody can read and copy what was approved
              * @enum {string}
@@ -9356,7 +9382,7 @@ export interface components {
             /** Format: int32 */
             start: number;
         };
-        /** @description Places count in the text of the passage without its Markdown */
+        /** @description Places count in the text of the passage, or of the question of a writing part, without its Markdown */
         HighlightRequest: {
             /** @enum {string} */
             color: "YELLOW" | "GREEN" | "PINK";
@@ -11342,11 +11368,11 @@ export interface components {
              */
             revision: number;
             scratch?: string;
-            /** @description Option keys that were ruled out, by question id */
+            /** @description Option keys that were ruled out, by question id. Always empty for a writing part */
             struck?: {
                 [key: string]: string[];
             };
-            /** @description Always empty in a mock exam */
+            /** @description Always empty in a mock exam and for a writing part */
             words?: components["schemas"]["MarkedWordRequest"][];
         };
         SaveMatchRecordRequest: {
@@ -11696,7 +11722,16 @@ export interface components {
             id: string;
             /** Format: int64 */
             itemCount: number;
+            /** @enum {string|null} */
+            kind: "READING" | "COLLOCATION" | "PARAPHRASE" | "SPELLING" | null;
+            /**
+             * Format: uuid
+             * @description The newest deck I saved from it
+             */
+            savedDeckId: string | null;
             title: string;
+            /** @enum {string|null} */
+            topic: "EDUCATION" | "ENVIRONMENT" | "TECHNOLOGY" | "HEALTH" | "TRAVEL" | "FAMILY" | "WORK" | "SOCIETY" | "CULTURE" | "SCIENCE" | "HISTORY" | "NATURE" | "OTHER" | null;
         };
         SharedTaskResponse: {
             displayName: string;
@@ -12210,11 +12245,15 @@ export interface components {
             /** Format: uuid */
             id: string;
             items: components["schemas"]["SharedCard"][];
+            /** @enum {string|null} */
+            kind: "READING" | "COLLOCATION" | "PARAPHRASE" | "SPELLING" | null;
             /** @description You made it */
             own: boolean;
             ownerName: string | null;
             /** @description Learners see a copy now, maybe an older one */
             shared: boolean;
+            /** @description Where the words come from. Learners never see it */
+            source: string | null;
             /** @enum {string} */
             status: "IN_REVIEW" | "PUBLISHED" | "ARCHIVED";
             /**
@@ -12225,6 +12264,8 @@ export interface components {
             /** Format: date-time */
             submittedAt: string;
             title: string;
+            /** @enum {string|null} */
+            topic: "EDUCATION" | "ENVIRONMENT" | "TECHNOLOGY" | "HEALTH" | "TRAVEL" | "FAMILY" | "WORK" | "SOCIETY" | "CULTURE" | "SCIENCE" | "HISTORY" | "NATURE" | "OTHER" | null;
         };
         SubscribeRequest: {
             tracks: components["schemas"]["WantedTrackRequest"][];
@@ -12750,7 +12791,22 @@ export interface components {
         };
         UpdateDeckRequest: {
             description?: string;
+            /**
+             * @description Left out, it stays as it is
+             * @enum {string}
+             */
+            kind?: "READING" | "COLLOCATION" | "PARAPHRASE" | "SPELLING";
+            /**
+             * @description Where the words come from, for reviewers. Left out, it stays as it is
+             * @example Cambridge 18 Test 1 – P1
+             */
+            source?: string;
             title: string;
+            /**
+             * @description Leave it out for a deck without one
+             * @enum {string}
+             */
+            topic?: "EDUCATION" | "ENVIRONMENT" | "TECHNOLOGY" | "HEALTH" | "TRAVEL" | "FAMILY" | "WORK" | "SOCIETY" | "CULTURE" | "SCIENCE" | "HISTORY" | "NATURE" | "OTHER";
         };
         UpdateHabitRequest: {
             /**
@@ -21931,7 +21987,7 @@ export interface operations {
                     "*/*": components["schemas"]["ApiResponseSectionMarksResponse"];
                 };
             };
-            /** @description Over a limit, not a reading part, or a question of another part */
+            /** @description Over a limit, not a reading or writing part, a question of another part, or something this part does not take */
             400: {
                 headers: {
                     [name: string]: unknown;
@@ -34739,6 +34795,8 @@ export interface operations {
             query?: {
                 /** @description Part of the title, in any case */
                 query?: string;
+                /** @description Only decks of this kind */
+                kind?: "READING" | "COLLOCATION" | "PARAPHRASE" | "SPELLING";
                 /** @description First page is 0; default 0 */
                 page?: number;
                 /** @description Default 20 */
@@ -34759,7 +34817,7 @@ export interface operations {
                     "*/*": components["schemas"]["ApiResponseListSharedDeckSummaryResponse"];
                 };
             };
-            /** @description Invalid query, page or size */
+            /** @description Invalid query, kind, page or size */
             400: {
                 headers: {
                     [name: string]: unknown;

@@ -139,7 +139,7 @@ public class DeckController {
     @Operation(
             summary = "Rename my deck",
             description =
-                    "Replaces title and description and keeps the cards. Needs Origin and X-XSRF-TOKEN.")
+                    "Replaces title, description and topic, and keeps the cards. kind and source change only when they are sent. Needs Origin and X-XSRF-TOKEN.")
     @ApiResponses({
         @io.swagger.v3.oas.annotations.responses.ApiResponse(
                 responseCode = "200",

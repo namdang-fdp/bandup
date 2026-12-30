@@ -1,10 +1,6 @@
-import { getTranslations } from 'next-intl/server';
-import { SharedDecks } from '@/features/vocabulary/components/shared-decks';
+import { redirect } from 'next/navigation';
 
-export async function generateMetadata() {
-    return { title: (await getTranslations('vocabulary.shared'))('title') };
-}
-
+/** The library had a page of its own before it moved to the decks. */
 export default function Page() {
-    return <SharedDecks />;
+    redirect('/decks');
 }

@@ -69,8 +69,10 @@ export function unitsOf(
     return units.sort((a, b) => Number(a.done) - Number(b.done));
 }
 
-export const secondsOf = (examCode: ExamCode, part: TestPart) =>
-    part.durationSeconds ?? minutesOf(examCode, part.partCode) * 60;
+export const secondsOf = (
+    examCode: ExamCode,
+    part: Pick<TestPart, 'durationSeconds' | 'partCode'>,
+) => part.durationSeconds ?? minutesOf(examCode, part.partCode) * 60;
 
 const nameless =
     /^(passage|reading passage|part|listening part|task|writing task|bài đọc|bài|phần)?\s*\d*$/i;

@@ -213,8 +213,8 @@ it.each([
         ['READING'],
         '/practice?skill=READING',
     ],
-    ['there are no tests', goal, [], '/decks/shared'],
-    ['there is no goal', {}, ['FULL', 'READING'], '/decks/shared'],
+    ['there are no tests', goal, [], '/decks'],
+    ['there is no goal', {}, ['FULL', 'READING'], '/decks'],
 ])('suggests one thing when %s', async (_case, profile, lists, href) => {
     tests(...lists);
     await open(['GOAL', 'HABIT'], profile);

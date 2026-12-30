@@ -70,6 +70,19 @@ export function DeckReview({ id }: { id: string }) {
                                     className="aspect-video w-full max-w-md rounded-3xl object-cover"
                                 />
                             )}
+                            {(data.kind || data.topic || data.source) && (
+                                <p className="font-semibold break-words">
+                                    {[
+                                        data.kind &&
+                                            t(`discover.kind.${data.kind}`),
+                                        data.topic &&
+                                            content(`topic.${data.topic}`),
+                                        data.source,
+                                    ]
+                                        .filter(Boolean)
+                                        .join(' · ')}
+                                </p>
+                            )}
                             {data.description && (
                                 <p className="max-w-[70ch] break-words whitespace-pre-line">
                                     {data.description}

@@ -1,6 +1,8 @@
 package com.bandup.modules.vocabulary.entity;
 
 import com.bandup.infrastructure.persistence.BaseEntity;
+import com.bandup.modules.vocabulary.enumType.DeckKind;
+import com.bandup.modules.vocabulary.enumType.DeckTopic;
 import com.bandup.modules.vocabulary.enumType.SubmissionStatus;
 
 import jakarta.persistence.Entity;
@@ -39,6 +41,17 @@ public class DeckSubmission extends BaseEntity {
 
     private String title;
     private String description;
+
+    /** What the author says of it; each may be null. */
+    @Enumerated(EnumType.STRING)
+    private DeckKind kind;
+
+    @Enumerated(EnumType.STRING)
+    private DeckTopic topic;
+
+    /** Where the words come from. Only for the sender and reviewers. */
+    private String source;
+
     private String coverObjectKey;
     private int itemCount;
 
@@ -52,6 +65,9 @@ public class DeckSubmission extends BaseEntity {
         this.number = number;
         title = deck.getTitle();
         description = deck.getDescription();
+        kind = deck.getKind();
+        topic = deck.getTopic();
+        source = deck.getSource();
         coverObjectKey = deck.getCoverObjectKey();
         itemCount = items.size();
         coverTerm = items.getFirst().getTerm();

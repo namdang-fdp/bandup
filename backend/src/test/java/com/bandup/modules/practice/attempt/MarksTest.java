@@ -191,10 +191,41 @@ class MarksTest extends PracticeApiTestBase {
     }
 
     @Test
-    void onlyReadingTakesMarks() {
+    void listeningTakesNoMarks() {
         String test = published(vstep(TestKind.FULL, null));
         attempt = started("learner", test, "LISTENING_PART_1");
         refused(put(marks(0)), 400, "INVALID_REQUEST");
+    }
+
+    @Test
+    void writingKeepsAnOutlineAndHighlightsOnly() {
+        String test = published(vstep(TestKind.SKILL, Skill.WRITING));
+        attempt = started("learner", test, "WRITING");
+        var marks = marks(0).put("scratch", "Mở bài: cảm ơn");
+        marks.set("highlights", JSON.valueToTree(List.of(highlight(0, 5, "ý chính"))));
+        var saved = put(marks);
+        assertThat(saved.status()).as(saved.body().toString()).isEqualTo(200);
+        for (String field : List.of("highlights", "scratch"))
+            assertThat(saved.data().path(field)).as(field).isEqualTo(marks.path(field));
+        refused(read("someone", id(attempt), "/marks"), 404, "NOT_FOUND");
+        refused(put("someone", section(0), marks(1)), 404, "NOT_FOUND");
+
+        // A question of this very part, so only the kind of mark is wrong.
+        var struck = marks(1);
+        struck.set(
+                "struck",
+                JSON.createObjectNode()
+                        .set("" + questions(attempt).getFirst(), JSON.valueToTree(List.of("A"))));
+        refused(put(struck), 400, "INVALID_REQUEST");
+        refused(
+                put(many("words", List.of(word("passage"))).put("revision", 1)),
+                400,
+                "INVALID_REQUEST");
+
+        assertThat(post("learner", id(attempt), "submit").status()).isEqualTo(200);
+        var after = read("learner", id(attempt), "/marks").data().path(0);
+        assertThat(after.path("scratch")).isEqualTo(marks.path("scratch"));
+        assertThat(after.path("revision").asInt()).isEqualTo(1);
     }
 
     @Test
