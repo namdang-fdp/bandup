@@ -1,7 +1,8 @@
-import { Stack } from 'expo-router';
+import { Stack, type ErrorBoundaryProps } from 'expo-router';
+import { useEffect } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useTranslations } from 'use-intl';
-import { Load } from '~/components/load';
+import { Failure, Load } from '~/components/load';
 import {
     useLocaleSync,
     useProfile,
@@ -9,6 +10,16 @@ import {
 } from '~/features/identity/hooks';
 import { AnswerQueueProvider } from '~/features/vocabulary/queue-provider';
 import { colors, type } from '~/theme';
+
+/** A mistake in one page must not close the app. */
+export function ErrorBoundary({ error, retry }: ErrorBoundaryProps) {
+    useEffect(() => console.error(error), [error]);
+    return (
+        <View style={styles.app}>
+            <Failure error={error} onRetry={() => void retry()} />
+        </View>
+    );
+}
 
 /** Everything behind the sign-in. The answers of this learner wait here for the network. */
 export default function AppLayout() {
