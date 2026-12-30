@@ -1,0 +1,5 @@
+bun.lock
+src/lib/api/schema.d.ts
+android
+.expo
+dist
