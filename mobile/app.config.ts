@@ -57,6 +57,9 @@ const config: ExpoConfig = {
         ['expo-font', { fonts }],
         ['expo-secure-store', { configureAndroidBackup: false }],
         './plugins/no-backup',
+        // Nothing plays or records while another app is open.
+        ['expo-audio', { enableBackgroundPlayback: false }],
+        ['expo-video', { supportsBackgroundPlayback: false }],
         [
             'expo-build-properties',
             // Plain HTTP only for a server on the developer's own machine.
