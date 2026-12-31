@@ -9,10 +9,12 @@ compose_files:
 env_files:
   - secrets.prod.enc.env
 
-timeout: 5m
+timeout: 55m
+# deploy.sh stops what is not in the file any more, after the switch.
+remove_orphans: false
 prune_images: false
 
-# Each retry recreates the whole stack, and the default never stops retrying.
+# Each retry runs the deploy tool again, and the default never stops retrying.
 retry:
   limit: 2
   delay: 1m
