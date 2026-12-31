@@ -186,7 +186,7 @@ const checks: Check[] = [
         .filter((path) => !path.startsWith('/blog'))
         .map((path) => ({
             path,
-            status: /^\/(home|welcome|account|ideas|placement|friends|achievements|league|admin|my|practice|attempts|decks|dictation|listening|mock-exams|progress|review|rooms|speaking|u)\b/.test(
+            status: /^\/(home|journey|welcome|account|ideas|placement|friends|achievements|league|admin|my|practice|attempts|decks|dictation|listening|mock-exams|progress|review|rooms|speaking|u)\b/.test(
                 path,
             )
                 ? 307
