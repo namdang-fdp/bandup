@@ -25,6 +25,7 @@ const card = (id: string, more: Partial<VocabCard> = {}): VocabCard => ({
     ...{ exampleEn: null, exampleVi: null, ipa: null, level: null },
     ...{ partOfSpeech: null, sourceRef: null, sourceSentence: null },
     topic: null,
+    sound: null,
     reviews: (['EN_VI', 'VI_EN'] as const).map((direction) => ({
         direction,
         state: 'NEW',

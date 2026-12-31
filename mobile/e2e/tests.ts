@@ -490,6 +490,7 @@ function result(open: Open): Schemas['AttemptResultResponse'] {
         examCode: attempt.examCode,
         status: attempt.status,
         submittedAt: attempt.submittedAt!,
+        previous: [],
         testRemoved: false,
         ungradedSkills: skills.length === 0 && !essay ? ['WRITING'] : [],
         sections,
