@@ -9,6 +9,8 @@ import { deckKey } from './use-decks';
 
 const reviewKey = ['vocabulary', 'deck-review'];
 
+export const submittedKey = (id: string) => [...reviewKey, 'one', id];
+
 export const useDeckSteps = (id: string) =>
     useQuery({
         queryKey: [...deckKey(id), 'steps'],
@@ -25,7 +27,7 @@ export const useWaitingDecks = (page: number, size: number) =>
 /** Nothing reads again by itself: a reviewer must not publish what they did not see. */
 export const useSubmittedDeck = (id: string) =>
     useQuery({
-        queryKey: [...reviewKey, 'one', id],
+        queryKey: submittedKey(id),
         queryFn: () => getSubmitted(id),
         staleTime: Infinity,
         gcTime: 0,

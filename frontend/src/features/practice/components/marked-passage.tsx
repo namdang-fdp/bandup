@@ -25,6 +25,7 @@ import type { TextMark } from '@/lib/exam/marked-text';
 import { readPassage, type Span } from '@/lib/exam/passage-text';
 import { useIsMobile } from '@/lib/hooks/use-mobile';
 import { cn } from '@/lib/utils';
+import type { DeckWord as Word } from '../api/attempts';
 import { isPlain, useKeys, within } from '../hooks/use-keys';
 import { useToast } from '../hooks/use-toast';
 import {
@@ -47,6 +48,7 @@ import {
     rangeOf,
     spanOfRange,
 } from '../utils/selection';
+import { DeckWord } from './deck-word';
 
 /** What the reading tools work on. */
 export type Reader = {
@@ -57,6 +59,13 @@ export type Reader = {
     words?: boolean;
     /** Sentences to go to. A new object goes there again. */
     show?: { spans: Span[] };
+    /** The words of the deck of this part, which can be hidden. */
+    deck?: {
+        attempt: string;
+        words: Word[];
+        on: boolean;
+        onChange: (on: boolean) => void;
+    };
 };
 
 /** Every colour has a line of its own, for who cannot tell the colours apart. */
@@ -70,14 +79,18 @@ const line = 'underline decoration-2 underline-offset-[5px]';
 const evidence = 'evidence';
 
 /** What the toolbar is about: some selected letters, or a mark that was opened. */
-type Target = Span & { opened: boolean };
+type Target = Span & {
+    opened: boolean;
+    /** Opened with the keyboard, which then has to get to what opened. */
+    byKey?: boolean;
+};
 
 const isIn = (list: Highlight[], span: Span) =>
     list.find((highlight) => touches(highlight, span));
 
 export function MarkedPassage({
     text,
-    reader: { content, change, words: keepsWords, show },
+    reader: { content, change, words: keepsWords, show, deck },
     caret,
 }: {
     /** In Markdown. */
@@ -98,6 +111,7 @@ export function MarkedPassage({
     const [last, setLast] = useState<MarkColor>('YELLOW');
 
     const spans = show?.spans;
+    const deckWords = deck?.on ? deck.words : undefined;
     const editable = !!change;
     const marks = useMemo<TextMark[]>(
         () => [
@@ -128,6 +142,24 @@ export function MarkedPassage({
                     'border-brand-text cursor-pointer border-b-2 border-dotted',
                 label: editable ? t('savedWord') : undefined,
             })),
+            ...(deckWords ?? []).flatMap(({ cardId, start, end }) =>
+                start === null || end === null
+                    ? []
+                    : {
+                          id: `d${cardId}`,
+                          start,
+                          end,
+                          className: cn(
+                              'cursor-pointer',
+                              // A word the learner saved keeps its own line.
+                              !words.some((word) =>
+                                  touches(spanOf(word), { start, end }),
+                              ) &&
+                                  'border-muted-foreground border-b border-dotted',
+                          ),
+                          label: t('deckWord'),
+                      },
+            ),
             ...(spans ?? []).map(({ start, end }) => ({
                 id: evidence,
                 start,
@@ -136,7 +168,7 @@ export function MarkedPassage({
                 target: true,
             })),
         ],
-        [editable, highlights, spans, t, words],
+        [deckWords, editable, highlights, spans, t, words],
     );
 
     useEffect(() => {
@@ -156,6 +188,14 @@ export function MarkedPassage({
     function close() {
         setTarget(null);
         setNoting(false);
+    }
+    /** Back to the mark, when the focus was in what closes. */
+    function leave() {
+        if (target && bar.current?.contains(document.activeElement))
+            box?.querySelector<HTMLElement>(
+                `[role=button][data-at="${target.start}"]`,
+            )?.focus({ preventScroll: true });
+        close();
     }
 
     const onSelect = useEffectEvent(() => {
@@ -225,14 +265,21 @@ export function MarkedPassage({
             ?.split(' ');
         // A highlight can hold a word. The word is the smaller one, and has no other place to click.
         const id =
+            ids?.find((one) => one.startsWith('d')) ??
             ids?.find((one) => one.startsWith('w')) ??
             ids?.find((one) => one.startsWith('h'));
         return marks.find((mark) => mark.id === id);
     }
-    function openMark(element: Element) {
+    const deckWordAt = ({ start, end }: Span) =>
+        deckWords?.find((one) => one.start === start && one.end === end);
+    function openMark(element: Element, byKey = false) {
         const mark = markOf(element);
-        if (!mark || (!change && !isIn(highlights, mark)?.note)) return false;
-        setTarget({ start: mark.start, end: mark.end, opened: true });
+        if (
+            !mark ||
+            (!change && !deckWordAt(mark) && !isIn(highlights, mark)?.note)
+        )
+            return false;
+        setTarget({ start: mark.start, end: mark.end, opened: true, byKey });
         setNoting(false);
         return true;
     }
@@ -303,16 +350,17 @@ export function MarkedPassage({
     }
 
     useKeys((event) => {
-        if (!change) return;
         const { activeElement } = document;
         // Typing is typing.
         if (activeElement?.matches('input, textarea, select')) return;
-        if (event.key === 'Escape') return target ? close : undefined;
+        if (event.key === 'Escape') return target ? leave : undefined;
         if (event.key === 'Tab' && !event.shiftKey && target && bar.current) {
             if (bar.current.contains(activeElement)) return;
-            return () =>
-                bar.current!.querySelector<HTMLElement>('button')!.focus();
+            // A note that can only be read has none.
+            const first = bar.current.querySelector<HTMLElement>('button');
+            return first ? () => first.focus() : undefined;
         }
+        if (!change) return;
         const span = aim();
         if (!span) return;
         const color = markColors.find((_, i) => isPlain(event, `${i + 1}`));
@@ -329,11 +377,12 @@ export function MarkedPassage({
     const highlight = target && isIn(highlights, target);
     const writing =
         !!highlight && target.opened && (noting || !!highlight.note);
-    const tools = target && (
+    const deckWord = target?.opened ? deckWordAt(target) : undefined;
+    const tools = target && (change || deckWord || writing) && (
         <div
             ref={bar}
-            role="toolbar"
-            aria-label={t('tools')}
+            role={change ? 'toolbar' : 'group'}
+            aria-label={change ? t('tools') : t(deckWord ? 'deckWord' : 'note')}
             className="grid gap-2"
             // A press would take the selection away.
             onMouseDown={(event) => {
@@ -395,6 +444,11 @@ export function MarkedPassage({
                     )}
                 </div>
             )}
+            {deckWord && deck && (
+                <Focused when={!!target.byKey}>
+                    <DeckWord attempt={deck.attempt} word={deckWord} />
+                </Focused>
+            )}
             {writing &&
                 (change ? (
                     <Textarea
@@ -436,7 +490,7 @@ export function MarkedPassage({
                 if (!['Enter', ' '].includes(event.key)) return;
                 if ((event.target as Element).matches('[role=button]')) {
                     event.preventDefault();
-                    openMark(event.target as Element);
+                    openMark(event.target as Element, true);
                 }
             }}
         >
@@ -457,11 +511,26 @@ export function MarkedPassage({
                       </div>
                   )
                 : target &&
+                  tools &&
                   box && (
-                      <Beside box={box} span={target} onClose={close}>
+                      <Beside box={box} span={target} onClose={leave}>
                           {tools}
                       </Beside>
                   )}
+        </div>
+    );
+}
+
+/** Takes the focus once, so that a screen reader reads it. */
+function Focused({ when, children }: { when: boolean; children: ReactNode }) {
+    const at = useRef<HTMLDivElement>(null);
+    const first = useEffectEvent(() => {
+        if (when) at.current?.focus({ preventScroll: true });
+    });
+    useEffect(() => first(), []);
+    return (
+        <div ref={at} tabIndex={-1} className="px-2 py-1 outline-none">
+            {children}
         </div>
     );
 }

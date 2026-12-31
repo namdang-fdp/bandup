@@ -530,6 +530,8 @@ it('saves a deck of the library from its own page', async () => {
         title: 'Môi trường',
         description: evil,
         coverUrl: null,
+        source: null,
+        reading: null,
         items: [card('commute', evil, { exampleEn: evil })],
     });
     vi.mocked(api.copySharedDeck)

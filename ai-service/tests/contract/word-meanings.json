@@ -1,0 +1,29 @@
+{
+  "path": "/internal/v1/word-meanings",
+  "input": {
+    "words": [
+      {
+        "word": "harbour wall",
+        "sentence": "Children fish from the harbour wall."
+      },
+      {
+        "word": "tide",
+        "sentence": "The tide turns twice a day."
+      }
+    ]
+  },
+  "result": {
+    "meanings": [
+      {
+        "meaning": "bờ tường chắn sóng của cảng",
+        "partOfSpeech": "noun",
+        "ipa": null
+      },
+      {
+        "meaning": "thuỷ triều",
+        "partOfSpeech": "noun",
+        "ipa": "taɪd"
+      }
+    ]
+  }
+}

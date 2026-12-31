@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { act } from 'react';
 import { beforeEach, expect, it, vi } from 'vitest';
 import { ReadingContext } from '@/components/reading';
 import * as api from '@/features/vocabulary/api/deck-reviews';
@@ -12,6 +13,7 @@ import { ApiError } from '@/lib/api/errors';
 import messages from '../../../../messages/vi.json';
 import { router } from '../../navigation';
 import { button, click, setup, text, write } from '../../render';
+import { paper } from '../practice/part-fixtures';
 import { words } from './fixtures';
 
 vi.mock('next/navigation', () => import('../../navigation'));
@@ -43,6 +45,9 @@ const submitted = (
     copies: [],
     items: words(),
     history: [],
+    testId: null,
+    testTitle: null,
+    partCode: null,
     ...changes,
 });
 const within = (onRead = vi.fn()) => ({
@@ -132,6 +137,8 @@ it('reports a shared deck, and closes the report', async () => {
         title: 'Môi trường',
         description: null,
         coverUrl: null,
+        source: null,
+        reading: null,
         items: words(),
     });
     await screen.render(<SharedDeck id="d-1" />);
@@ -193,4 +200,66 @@ it('publishes one question of a package', async () => {
     await click(messages.ideas.review.publish);
     expect(ideas.publishQuestion).toHaveBeenCalledWith('q-1');
     expect(router.push).toHaveBeenCalledWith(reading.onward);
+});
+
+it('links a deck to a part of a test, and reads no cards again', async () => {
+    vi.mocked(api.getSubmitted).mockResolvedValue(submitted());
+    vi.mocked(api.listTestParts).mockResolvedValue([paper('t-1', 'Đề mẫu')]);
+    vi.mocked(api.linkDeck).mockResolvedValue(
+        submitted({
+            testId: 't-1',
+            testTitle: 'Đề mẫu',
+            partCode: 'READING_PASSAGE_2',
+        }),
+    );
+    await screen.render(<DeckReview id="d-1" />, staff);
+    const link = t.review.reading;
+    expect(text()).toContain(link.none);
+    await click(link.change);
+    const save = button(link.save) as HTMLButtonElement;
+    expect(save.disabled).toBe(true);
+    for (const [name, option] of [
+        [link.test, 'Đề mẫu'],
+        [link.part, 'Bài đọc 2'],
+    ]) {
+        const trigger = document.querySelector<HTMLElement>(
+            `[role=combobox][aria-label="${name}"]`,
+        )!;
+        await act(async () => {
+            trigger.dispatchEvent(
+                new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }),
+            );
+        });
+        const item = [
+            ...document.querySelectorAll<HTMLElement>('[role=option]'),
+        ].find((one) => one.textContent!.includes(option))!;
+        await act(async () => {
+            item.focus();
+            item.dispatchEvent(
+                new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }),
+            );
+        });
+    }
+    await click(link.save);
+    expect(api.linkDeck).toHaveBeenCalledWith('d-1', {
+        testId: 't-1',
+        partCode: 'READING_PASSAGE_2',
+    });
+    expect(text()).toContain('Đề mẫu · ');
+    expect(api.getSubmitted).toHaveBeenCalledOnce();
+});
+
+it('lets who may not publish only see the part', async () => {
+    vi.mocked(api.getSubmitted).mockResolvedValue(
+        submitted({
+            testId: 't-1',
+            testTitle: 'Đề mẫu',
+            partCode: 'READING_PASSAGE_2',
+        }),
+    );
+    await screen.render(<DeckReview id="d-1" />, {
+        permissions: ['content:review'],
+    });
+    expect(text()).toContain('Đề mẫu · ');
+    expect(button(t.review.reading.change)).toBeUndefined();
 });

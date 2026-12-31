@@ -14,6 +14,14 @@ public record SharedDeckResponse(
         @Schema(types = {"string", "null"}) String description,
         @Schema(
                         types = {"string", "null"},
+                        description = "The book and part the words come from")
+                String source,
+        @Schema(
+                        types = {"object", "null"},
+                        description = "The part of a test the words come from")
+                DeckReadingResponse reading,
+        @Schema(
+                        types = {"string", "null"},
                         description = "The uploaded picture. Signed; works for one hour")
                 String coverUrl,
         @Schema(description = "In the order they were added") List<Card> items) {

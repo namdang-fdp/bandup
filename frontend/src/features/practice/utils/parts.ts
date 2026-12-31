@@ -3,7 +3,12 @@ import {
     type ExamCode,
     type Skill,
 } from '@/lib/exam/exam-structure';
-import type { TakenPart, TestPart, TestParts } from '../api/attempts';
+import type {
+    ReadingReturn,
+    TakenPart,
+    TestPart,
+    TestParts,
+} from '../api/attempts';
 
 /** One card: some parts of one test. */
 export type Unit = {
@@ -26,7 +31,7 @@ const takenKey = (testId: string, partCode: string) => `${testId} ${partCode}`;
 export const takenBy = (taken: TakenPart[]) =>
     new Map(taken.map((part) => [takenKey(part.testId, part.partCode), part]));
 
-function unit(
+function unitOf(
     test: TestParts,
     parts: TestPart[],
     taken: ReturnType<typeof takenBy>,
@@ -58,12 +63,13 @@ export function unitsOf(
 ): Unit[] {
     const units = tests.flatMap((test) => {
         const own = test.parts.filter((part) => part.skill === skill);
-        if (!chosen.length) return own.map((part) => unit(test, [part], taken));
+        if (!chosen.length)
+            return own.map((part) => unitOf(test, [part], taken));
         const picked = own.filter(({ partCode }) =>
             chosen.includes(numberOfPart(partCode)),
         );
         return picked.length === chosen.length
-            ? [unit(test, picked, taken)]
+            ? [unitOf(test, picked, taken)]
             : [];
     });
     return units.sort((a, b) => Number(a.done) - Number(b.done));
@@ -78,7 +84,7 @@ const nameless =
     /^(passage|reading passage|part|listening part|task|writing task|bài đọc|bài|phần)?\s*\d*$/i;
 
 /** Null when the part is only numbered. */
-export const nameOf = ({ title }: TestPart) => {
+export const nameOf = ({ title }: Pick<TestPart, 'title'>) => {
     const name = title?.trim();
     return name && !nameless.test(name) ? name : null;
 };
@@ -98,14 +104,26 @@ export const matches = (unit: Unit, search: string, type?: string) => {
     );
 };
 
+/** What it takes to start some parts of one test. */
+export type StartUnit = {
+    test: { testId: string; title: string; parts: StartPart[] };
+    parts: StartPart[];
+};
+export type StartPart = Pick<
+    TestPart,
+    'sectionId' | 'partCode' | 'skill' | 'title' | 'durationSeconds'
+>;
+
 export type Reason =
+    | { kind: 'KNOWN'; known: number; count: number }
     | { kind: 'WEAK'; part: number; right: number; total: number }
     | { kind: 'NEVER'; skill: Skill }
     | { kind: 'LONG_AGO'; skill: Skill; at: string };
 
 /**
- * What to suggest today, the best first: the weak parts, then skills never handed in, then the one
- * handed in longest ago. Only parts not done yet.
+ * What to suggest today, the best first: parts done before whose words are known now, the weak
+ * parts, then skills never handed in, then the one
+ * handed in longest ago. Apart from the first only parts not done yet.
  *
  * @param last when each skill was last handed in, null for never; a skill that is missing is not
  *     known and gives no reason
@@ -115,6 +133,7 @@ export function suggestions(
     taken: ReturnType<typeof takenBy>,
     weak: { skill: Skill; partCode: string; right: number; total: number }[],
     last: Partial<Record<Skill, string | null>>,
+    returns: ReadingReturn[] = [],
 ): { unit: Unit; reason: Reason }[] {
     const open = (skill: Skill, part?: number) =>
         unitsOf(tests, skill, [], taken).find(
@@ -124,6 +143,18 @@ export function suggestions(
         );
     const skills = Object.keys(last) as Skill[];
     const wanted: { unit?: Unit; reason: Reason }[] = [
+        ...returns.map(({ testId, partCode, knownCount, itemCount }) => {
+            const test = tests.find((one) => one.testId === testId);
+            const part = test?.parts.find((one) => one.partCode === partCode);
+            return {
+                unit: test && part && unitOf(test, [part], taken),
+                reason: {
+                    kind: 'KNOWN' as const,
+                    known: knownCount,
+                    count: itemCount,
+                },
+            };
+        }),
         ...weak.map(({ skill, partCode, right, total }) => ({
             unit: open(skill, numberOfPart(partCode)),
             reason: {

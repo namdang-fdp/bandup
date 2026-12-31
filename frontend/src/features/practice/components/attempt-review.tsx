@@ -18,6 +18,8 @@ import type {
     ResultQuestion,
 } from '../api/attempts';
 import { useAttemptText } from '../hooks/use-attempt-text';
+import { useAttemptWords } from '../hooks/use-attempt-words';
+import { useKeptSwitch } from '../hooks/use-kept-switch';
 import { useSavedMarks } from '../hooks/use-marks';
 import { setAddress, usePlace } from '../hooks/use-place';
 import { findingsOf } from '../utils/findings';
@@ -26,13 +28,14 @@ import { marksOf, plain, totalOf, type Mark } from '../utils/marks';
 import { questionsOf } from '../utils/questions';
 import { noMarks, takesMarks } from '../utils/reader';
 import { AnswerReview, BlankReview, type Locale } from './answer-review';
+import { SavedWords } from './attempt-words';
+import { WordsOfAnswer, wordsIn } from './deck-word';
 import { EssayFeedback, MarkedEssay, type Graded } from './essay-feedback';
 import { EssayGrading, GradingNews, GradingUses } from './essay-grading';
 import { Folded, PaperSection, QuestionBlock } from './paper-section';
 import { QuestionBar } from './question-bar';
 import { ReportDialog, ReportQuestion, type About } from './report-dialog';
 import { RetakeButton } from './retake-button';
-import { SavedWords } from './saved-words';
 import { Submitted } from './submitted';
 
 type Show = 'all' | 'missed' | 'sure';
@@ -121,6 +124,15 @@ function Reviewing({
         spans: ResultQuestion['evidence'];
     }>();
     const looked = looking?.part === section.id ? looking : undefined;
+
+    const { words, late } = useAttemptWords(result.attemptId);
+    const saved = words?.saved.filter(
+        ({ partCode }) => partCode === section.partCode,
+    );
+    const deckWords =
+        words?.decks.find(({ partCode }) => partCode === section.partCode)
+            ?.words ?? [];
+    const [vocabulary, setVocabulary] = useKeptSwitch('vocabulary', true);
 
     const essay = essaysOf(result).find(
         (one) =>
@@ -246,17 +258,35 @@ function Reviewing({
                     }
                     reader={
                         takesMarks(section)
-                            ? { content, show: looked }
+                            ? {
+                                  content,
+                                  show: looked,
+                                  deck: {
+                                      attempt: result.attemptId,
+                                      words: deckWords.filter(
+                                          ({ start }) => start !== null,
+                                      ),
+                                      on: vocabulary,
+                                      onChange: setVocabulary,
+                                  },
+                              }
                             : undefined
                     }
                     after={
                         <>
                             <Transcript text={own?.transcript} />
-                            <SavedWords
-                                key={section.id}
-                                words={content.words}
-                                title={paper.title}
-                            />
+                            {!!saved?.length && (
+                                <div className="bg-card rounded-3xl border px-4 py-4 shadow-xs md:px-5">
+                                    <SavedWords
+                                        key={section.id}
+                                        id={result.attemptId}
+                                        title={paper.title}
+                                        saved={saved}
+                                        late={late}
+                                        full={!!words?.deckFull}
+                                    />
+                                </div>
+                            )}
                         </>
                     }
                     afterGroup={({ id }) => (
@@ -293,6 +323,17 @@ function Reviewing({
                                 result={answer}
                                 locale={locale}
                                 onLocale={setLocale}
+                                below={
+                                    missed(item.id) && (
+                                        <WordsOfAnswer
+                                            attempt={result.attemptId}
+                                            words={wordsIn(
+                                                deckWords,
+                                                answer.evidence,
+                                            )}
+                                        />
+                                    )
+                                }
                                 feedback={
                                     answer === essay && (
                                         <EssayFeedback

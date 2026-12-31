@@ -34,6 +34,7 @@ export default async function Page({
                 'practice.report',
                 'practice.reader',
                 'placement.title',
+                'practice.words',
             ]}
         >
             <Attempt id={(await params).id} appVersion={version} />

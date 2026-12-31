@@ -41,6 +41,7 @@ export default async function Page({
                 'speaking.setup.entering',
                 'speaking.setup.privacy',
                 'speaking.mic',
+                'practice.words',
             ]}
         >
             <Exam id={(await params).id} appVersion={version} />

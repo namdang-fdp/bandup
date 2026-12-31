@@ -86,6 +86,13 @@ Shapes are in `listening.py`, samples for both sides in `tests/contract/`.
 
 `uv run python tests/live_listening.py --help` checks real clips.
 
+## Words of a reading
+
+`POST /internal/v1/word-meanings` (`words.py`) says what 1 to 30 words mean in Vietnamese, each in the
+sentence it was saved from, and gives up after 70 seconds. It answers with every word or not at all. IPA
+comes from the dictionary, not from the model. The request holds the words and their sentences, nothing
+about the learner. The sample for both sides is `tests/contract/word-meanings.json`.
+
 ## Tests from files
 
 Shapes are in `importing.py`, samples for both sides in `tests/contract/`. The backend goes from one

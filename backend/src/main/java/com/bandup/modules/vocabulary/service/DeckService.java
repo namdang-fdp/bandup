@@ -17,6 +17,8 @@ import com.bandup.modules.vocabulary.dto.response.MatchRecordResponse;
 import com.bandup.modules.vocabulary.dto.response.SharedDeckResponse;
 import com.bandup.modules.vocabulary.dto.response.SharedDeckSummaryResponse;
 import com.bandup.modules.vocabulary.dto.response.VocabItemResponse;
+import com.bandup.modules.vocabulary.entity.KeptWord;
+import com.bandup.modules.vocabulary.enumType.VocabSource;
 
 import org.springframework.data.domain.Page;
 
@@ -65,7 +67,7 @@ public interface DeckService {
     /** Newest first. */
     Page<SharedDeckSummaryResponse> listShared(UUID actorId, ListSharedDecksRequest request);
 
-    SharedDeckResponse getShared(UUID deckId);
+    SharedDeckResponse getShared(UUID actorId, UUID deckId);
 
     /** A new deck of the actor's own, without any progress. Later changes do not reach it. */
     DeckResponse copyShared(UUID actorId, UUID deckId);
@@ -87,6 +89,12 @@ public interface DeckService {
      * @return false when the deck is no longer that; nothing was changed then
      */
     boolean replace(UUID ownerId, UUID deckId, CreateDeckRequest before, CreateDeckRequest data);
+
+    /**
+     * Puts one card into the owner's deck of saved words, which is made with the first one and does
+     * not count against the limit on decks.
+     */
+    KeptWord keepWord(UUID ownerId, VocabItemRequest card, VocabSource source);
 
     /** Deletes the file unless a deck or a submission still has it. Never fails. */
     void deleteUnusedCover(String coverKey);

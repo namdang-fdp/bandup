@@ -1,6 +1,6 @@
 import { getTranslations } from 'next-intl/server';
-import { DeckPage } from '@/features/vocabulary/components/deck-page';
 import { Texts } from '@/i18n/texts';
+import { Deck } from './deck';
 
 export async function generateMetadata() {
     return { title: (await getTranslations('vocabulary'))('title') };
@@ -34,9 +34,21 @@ export default async function Page({
                 'vocabulary.toast',
                 'vocabulary.share',
                 'vocabulary.listen',
+                'content.close',
+                'content.type',
+                'content.view',
+                'practice.abandon',
+                'practice.list',
+                'practice.onDay',
+                'practice.resume',
+                'practice.start',
+                'practice.startedAt',
+                'practice.today',
+                'practice.words',
+                'vocabulary.source',
             ]}
         >
-            <DeckPage id={(await params).id} />
+            <Deck id={(await params).id} />
         </Texts>
     );
 }

@@ -31,6 +31,10 @@ export default async function Page({
                 'mockExam.result',
                 'analytics.feelings',
                 'billing.claim',
+                'content.saveCards',
+                'practice.words',
+                'vocabulary.discover',
+                'vocabulary.toast',
             ]}
         >
             <Result {...await params} />

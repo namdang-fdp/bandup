@@ -1,5 +1,6 @@
 package com.bandup.modules.practice.attempt.policy;
 
+import com.bandup.common.text.PlainText;
 import com.bandup.modules.practice.policy.PassagePolicy;
 import com.bandup.modules.practice.policy.PassagePolicy.Passage;
 import com.bandup.modules.practice.policy.PassagePolicy.Span;
@@ -26,12 +27,12 @@ public final class EvidencePolicy {
 
     /** In the order of the passage. Explanations may be null. */
     public static List<Span> find(Passage passage, String... explanations) {
-        var text = Plain.of(passage.text());
+        var text = PlainText.of(passage.text());
         List<Span> found = new ArrayList<>();
         for (String explanation : explanations) {
             if (explanation == null) continue;
             for (String quotation : quotations(explanation)) {
-                String wanted = Plain.of(quotation).text().strip();
+                String wanted = PlainText.of(quotation).text().strip();
                 int first = text.text().indexOf(wanted);
                 if (first < 0 || text.text().indexOf(wanted, first + 1) >= 0) continue;
                 int last = first + wanted.length() - 1;
@@ -82,33 +83,5 @@ public final class EvidencePolicy {
                         new Span(last.start(), Math.max(last.end(), span.end())));
         }
         return List.copyOf(joined);
-    }
-
-    /** Without the differences that do not count, and where each letter came from. */
-    private record Plain(String text, int[] places) {
-        static Plain of(String text) {
-            var plain = new StringBuilder();
-            var places = new int[text.length()];
-            for (int i = 0; i < text.length(); i++) {
-                char letter = plain(text.charAt(i));
-                boolean again =
-                        letter == ' '
-                                && !plain.isEmpty()
-                                && plain.charAt(plain.length() - 1) == ' ';
-                if (again) continue;
-                places[plain.length()] = i;
-                plain.append(letter);
-            }
-            return new Plain(plain.toString(), places);
-        }
-
-        private static char plain(char letter) {
-            if (Character.isWhitespace(letter) || Character.isSpaceChar(letter)) return ' ';
-            return switch (letter) {
-                case '‘', '’', '‚', '‛' -> '\'';
-                case '“', '”', '„', '‟' -> '"';
-                default -> Character.toLowerCase(letter);
-            };
-        }
     }
 }

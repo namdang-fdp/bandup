@@ -48,8 +48,9 @@ export const useTakenParts = () =>
         queryFn: listTakenParts,
     });
 
-export const useTest = (id: string) =>
+export const useTest = (id: string, enabled = true) =>
     useQuery({
+        enabled,
         queryKey: ['practice', 'test', id],
         queryFn: () => getTest(id),
     });

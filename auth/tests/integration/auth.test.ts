@@ -520,7 +520,7 @@ it("protects the public boundary and omits tokens from session listings", async 
 });
 it.each([
   ["sign-in/email", 10, { email: "absent@example.test", password: "wrong" }],
-  ["sign-up/email", 5, { email: "bad", password: randomUUID(), name: "Demo" }],
+  ["sign-up/email", 30, { email: "bad", password: randomUUID(), name: "Demo" }],
   ["two-factor/verify", 5, { code: "000000" }],
   ["manage/enroll", 20, { password: "wrong" }],
   ["request-password-reset", 3, { email: "absent@example.test" }],

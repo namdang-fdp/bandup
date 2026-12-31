@@ -739,7 +739,7 @@ export interface paths {
          * Read a submitted deck
          * @description The copy that waits, else the one learners see or saw.
          */
-        get: operations["get_9"];
+        get: operations["get_10"];
         put?: never;
         post?: never;
         delete?: never;
@@ -782,6 +782,26 @@ export interface paths {
          * @description Learners see this copy from now on, instead of an older one. Needs content:publish, Origin and X-XSRF-TOKEN.
          */
         post: operations["publish_5"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/decks/{deckId}/reading": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Say which reading a deck belongs to
+         * @description The part of a published test its words come from, or no part. Holds for the deck, the copy learners see and the copies they saved, and is never changed by itself again. Needs content:publish, Origin and X-XSRF-TOKEN.
+         */
+        put: operations["choose_3"];
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -983,7 +1003,7 @@ export interface paths {
          * Read a question
          * @description Whatever its status is.
          */
-        get: operations["get_8"];
+        get: operations["get_9"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1063,7 +1083,7 @@ export interface paths {
          * Read a package as a reviewer
          * @description Every item with what the machine noticed, your samples and the last action. While processing is true or action.status is RUNNING, ask again in a few seconds.
          */
-        get: operations["get_7"];
+        get: operations["get_8"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1351,7 +1371,7 @@ export interface paths {
          * Read one account
          * @description With its devices, active days and last pages. Never what they wrote.
          */
-        get: operations["get_6"];
+        get: operations["get_7"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1599,7 +1619,7 @@ export interface paths {
          * How the site is doing
          * @description Services are asked every minute.
          */
-        get: operations["get_5"];
+        get: operations["get_6"];
         put?: never;
         post?: never;
         delete?: never;
@@ -2053,7 +2073,7 @@ export interface paths {
          * How far the deletion of an account is
          * @description The latest order. Also answers after the account is gone, for 100 days. data is null when nobody ever ordered one.
          */
-        get: operations["get_1"];
+        get: operations["get_2"];
         put?: never;
         /**
          * Delete an account and everything that belongs to it
@@ -2628,6 +2648,30 @@ export interface paths {
          * @description Grades listening and reading from the saved answers, also after the deadline. Submitting again returns the same result. Writing waits until the learner asks for it. Needs Origin and X-XSRF-TOKEN.
          */
         post: operations["submit_4"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/attempts/{attemptId}/words": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read the words of my attempt
+         * @description The words I saved while reading and the shared deck of each part, with the place of each word in the passage. Words become cards by themselves after submitting; ask again while one is WAITING.
+         */
+        get: operations["get_1"];
+        put?: never;
+        /**
+         * Add words of my attempt to my deck
+         * @description One word of the shared deck of a part, or without cardId the words I saved in an attempt from before they became cards. Those the deck of the part does not have are left for me to explain; none is sent to AI. Safe to repeat. Needs Origin and X-XSRF-TOKEN.
+         */
+        post: operations["add"];
         delete?: never;
         options?: never;
         head?: never;
@@ -3685,7 +3729,7 @@ export interface paths {
          * Read an own package
          * @description What became of every item, as it is now.
          */
-        get: operations["get_4"];
+        get: operations["get_5"];
         put?: never;
         post?: never;
         delete?: never;
@@ -5147,6 +5191,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/reading-returns": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List parts worth doing again
+         * @description I know at least 80% of the words of their deck, last handed them in a week ago or more, had something wrong, and am not doing them now.
+         */
+        get: operations["returns"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/reminders/unsubscribe": {
         parameters: {
             query?: never;
@@ -5390,7 +5454,7 @@ export interface paths {
          * Read the call
          * @description Who is in it and what they send. Load it again after a CALL change.
          */
-        get: operations["get_3"];
+        get: operations["get_4"];
         put?: never;
         post?: never;
         delete?: never;
@@ -6037,6 +6101,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/saved-words/{wordId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Write what my word means
+         * @description Makes its card, or changes the meaning on the card it has. Needs Origin and X-XSRF-TOKEN.
+         */
+        put: operations["saveMeaning"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/shared-decks": {
         parameters: {
             query?: never;
@@ -6066,7 +6150,7 @@ export interface paths {
         };
         /**
          * Read a shared deck
-         * @description With all its cards.
+         * @description With all its cards, where they come from, and the part of a test I can read them in.
          */
         get: operations["read_10"];
         put?: never;
@@ -6524,7 +6608,7 @@ export interface paths {
          * Read how the learner is doing
          * @description The own clock, the session that runs in a room or alone, and the focus of their day.
          */
-        get: operations["get_2"];
+        get: operations["get_3"];
         put?: never;
         post?: never;
         delete?: never;
@@ -6783,6 +6867,13 @@ export interface components {
             day: string;
             /** Format: int64 */
             seconds: number;
+        };
+        AddAttemptWordsRequest: {
+            /**
+             * Format: uuid
+             * @description One word of the shared deck of a part. Left out, it means the words I saved in an attempt from before they became cards
+             */
+            cardId?: string | null;
         };
         AddCommentRequest: {
             /**
@@ -7166,6 +7257,12 @@ export interface components {
         };
         ApiResponseAttemptResultResponse: {
             data?: components["schemas"]["AttemptResultResponse"];
+            error?: components["schemas"]["ApiError"];
+            meta?: unknown;
+            success?: boolean;
+        };
+        ApiResponseAttemptWordsResponse: {
+            data?: components["schemas"]["AttemptWordsResponse"];
             error?: components["schemas"]["ApiError"];
             meta?: unknown;
             success?: boolean;
@@ -7620,6 +7717,12 @@ export interface components {
             meta?: unknown;
             success?: boolean;
         };
+        ApiResponseListReadingReturnResponse: {
+            data?: components["schemas"]["ReadingReturnResponse"][];
+            error?: components["schemas"]["ApiError"];
+            meta?: unknown;
+            success?: boolean;
+        };
         ApiResponseListReportResponse: {
             data?: components["schemas"]["ReportResponse"][];
             error?: components["schemas"]["ApiError"];
@@ -8034,6 +8137,12 @@ export interface components {
             meta?: unknown;
             success?: boolean;
         };
+        ApiResponseSavedWordResponse: {
+            data?: components["schemas"]["SavedWordResponse"];
+            error?: components["schemas"]["ApiError"];
+            meta?: unknown;
+            success?: boolean;
+        };
         ApiResponseSectionMarksResponse: {
             data?: components["schemas"]["SectionMarksResponse"];
             error?: components["schemas"]["ApiError"];
@@ -8435,6 +8544,8 @@ export interface components {
             attemptId: string;
             /** @enum {string} */
             examCode: "IELTS" | "VSTEP";
+            /** @description What I had in these parts the time before. Only parts with the same total now as then */
+            previous: components["schemas"]["PreviousScore"][];
             scores: components["schemas"]["ScoreResponse"][];
             sections: components["schemas"]["AttemptResultSection"][];
             /** @enum {string} */
@@ -8487,6 +8598,24 @@ export interface components {
             testId: string;
             /** @description Null when the test no longer exists */
             testTitle: string | null;
+        };
+        AttemptWordsResponse: {
+            /** @description My deck of saved words holds no more cards */
+            deckFull: boolean;
+            /** @description Parts with a shared deck, in the order of the paper */
+            decks: components["schemas"]["PartDeck"][];
+            /**
+             * Format: int32
+             * @description How many places I highlighted
+             */
+            highlights: number;
+            /**
+             * Format: int32
+             * @description How many of them have a note
+             */
+            notes: number;
+            /** @description In the order they were saved, part by part */
+            saved: components["schemas"]["SavedWordResponse"][];
         };
         BadgeProgress: {
             /** @enum {string} */
@@ -8829,10 +8958,20 @@ export interface components {
              */
             kind?: "READING" | "COLLOCATION" | "PARAPHRASE" | "SPELLING";
             /**
-             * @description The book and part the words come from. Learners never see it, so keep it out of the title: the title says what the words are about
+             * @description The part of that test
+             * @example READING_PASSAGE_1
+             */
+            partCode?: string | null;
+            /**
+             * @description The book and part the words come from. Learners see it as a small line inside the deck, so keep it out of the title: the title says what the words are about
              * @example Cambridge 18 Test 1 – P1
              */
             source?: string;
+            /**
+             * Format: uuid
+             * @description The published test the words come from, together with partCode. Left out, a READING deck is linked by its source when that names one test
+             */
+            testId?: string | null;
             title: string;
             /**
              * @description What most of the words are about. Leave it out when they are about several things
@@ -8973,6 +9112,21 @@ export interface components {
             /** @enum {string} */
             reason: "WRONG_MEANING" | "TYPO" | "COPYRIGHT" | "INAPPROPRIATE";
         };
+        DeckReadingResponse: {
+            /** @description The last time I handed in this part, on any version */
+            last: components["schemas"]["LastSubmission"] | null;
+            partCode: string;
+            /**
+             * Format: uuid
+             * @description The part in that version
+             */
+            sectionId: string | null;
+            /**
+             * Format: uuid
+             * @description The version I can take now. Null when the test is closed
+             */
+            testId: string | null;
+        };
         DeckResponse: {
             /** @description The uploaded picture. Signed; works for one hour */
             coverUrl: string | null;
@@ -8990,6 +9144,10 @@ export interface components {
              * @description My fastest matching game; null before the first
              */
             matchBestMs: number | null;
+            /** @description The part of a test the words come from */
+            reading: components["schemas"]["DeckReadingResponse"] | null;
+            /** @description The book and part the words come from */
+            source: string | null;
             title: string;
             /** @enum {string|null} */
             topic: "EDUCATION" | "ENVIRONMENT" | "TECHNOLOGY" | "HEALTH" | "TRAVEL" | "FAMILY" | "WORK" | "SOCIETY" | "CULTURE" | "SCIENCE" | "HISTORY" | "NATURE" | "OTHER" | null;
@@ -9210,18 +9368,18 @@ export interface components {
             /** Format: date-time */
             endsAt: string | null;
             /** @enum {string} */
-            feature: "ROOMS" | "CALLS" | "ALLEY" | "AI" | "SPEAKING_ROOM" | "WRITING_GRADING" | "IDEA_FEEDBACK" | "SHADOWING" | "TEST_IMPORT" | "TEST_GENERATION" | "TRANSCRIPT_DRAFT" | "TOM" | "MOCK_EXAM" | "SIGN_UP";
+            feature: "ROOMS" | "CALLS" | "ALLEY" | "AI" | "SPEAKING_ROOM" | "WRITING_GRADING" | "IDEA_FEEDBACK" | "SHADOWING" | "TEST_IMPORT" | "TEST_GENERATION" | "TRANSCRIPT_DRAFT" | "WORD_MEANINGS" | "TOM" | "MOCK_EXAM" | "SIGN_UP";
             note: string | null;
             /** Format: uuid */
             userId: string;
         };
         FeatureResponse: {
             /** @enum {string} */
-            code: "ROOMS" | "CALLS" | "ALLEY" | "AI" | "SPEAKING_ROOM" | "WRITING_GRADING" | "IDEA_FEEDBACK" | "SHADOWING" | "TEST_IMPORT" | "TEST_GENERATION" | "TRANSCRIPT_DRAFT" | "TOM" | "MOCK_EXAM" | "SIGN_UP";
+            code: "ROOMS" | "CALLS" | "ALLEY" | "AI" | "SPEAKING_ROOM" | "WRITING_GRADING" | "IDEA_FEEDBACK" | "SHADOWING" | "TEST_IMPORT" | "TEST_GENERATION" | "TRANSCRIPT_DRAFT" | "WORD_MEANINGS" | "TOM" | "MOCK_EXAM" | "SIGN_UP";
             /** @enum {string} */
             level: "OFF" | "CHOSEN" | "EVERYONE";
             /** @enum {string|null} */
-            parent: "ROOMS" | "CALLS" | "ALLEY" | "AI" | "SPEAKING_ROOM" | "WRITING_GRADING" | "IDEA_FEEDBACK" | "SHADOWING" | "TEST_IMPORT" | "TEST_GENERATION" | "TRANSCRIPT_DRAFT" | "TOM" | "MOCK_EXAM" | "SIGN_UP" | null;
+            parent: "ROOMS" | "CALLS" | "ALLEY" | "AI" | "SPEAKING_ROOM" | "WRITING_GRADING" | "IDEA_FEEDBACK" | "SHADOWING" | "TEST_IMPORT" | "TEST_GENERATION" | "TRANSCRIPT_DRAFT" | "WORD_MEANINGS" | "TOM" | "MOCK_EXAM" | "SIGN_UP" | null;
             /** Format: int64 */
             people: number;
             personal: boolean;
@@ -9716,6 +9874,14 @@ export interface components {
             createdAt: string;
             note: string | null;
         };
+        LastSubmission: {
+            /** Format: uuid */
+            attemptId: string;
+            maxScore: number | null;
+            rawScore: number | null;
+            /** Format: date-time */
+            submittedAt: string;
+        };
         LeagueLastWeek: {
             /** @enum {string} */
             outcome: "UP" | "STAY" | "DOWN";
@@ -9815,6 +9981,12 @@ export interface components {
              * @enum {string}
              */
             transcriptStatus: "IDLE" | "DRAFTING" | "FAILED";
+        };
+        LinkDeckRequest: {
+            /** @example READING_PASSAGE_1 */
+            partCode?: string | null;
+            /** Format: uuid */
+            testId?: string | null;
         };
         LostUse: {
             /** @example AI_WRITING_GRADING */
@@ -10493,6 +10665,50 @@ export interface components {
             /** Format: int64 */
             visits: number;
         };
+        PartDeck: {
+            /**
+             * Format: uuid
+             * @description The shared deck
+             */
+            deckId: string;
+            /** Format: int32 */
+            itemCount: number;
+            /**
+             * Format: int32
+             * @description Words of it that I answered right the last time, in any deck of mine
+             */
+            knownCount: number;
+            partCode: string;
+            /**
+             * Format: uuid
+             * @description My own copy
+             */
+            savedDeckId: string | null;
+            title: string;
+            words: components["schemas"]["PartDeckWord"][];
+        };
+        PartDeckWord: {
+            /** Format: uuid */
+            cardId: string;
+            /**
+             * Format: int32
+             * @description The first place behind it
+             */
+            end: number | null;
+            ipa: string | null;
+            /** @description I answered it right the last time */
+            known: boolean;
+            meaningVi: string;
+            partOfSpeech: string | null;
+            /** @description One of my decks has it */
+            saved: boolean;
+            /**
+             * Format: int32
+             * @description Where the passage has it, without its Markdown. Null when it does not
+             */
+            start: number | null;
+            term: string;
+        };
         PersonResponse: {
             /** @description Works for five minutes */
             avatarUrl: string | null;
@@ -10785,6 +11001,13 @@ export interface components {
             key: string;
             url: string;
         };
+        PreviousScore: {
+            rawScore: number;
+            /** Format: uuid */
+            sectionId: string;
+            /** Format: date-time */
+            submittedAt: string;
+        };
         PreviousTestResponse: {
             /** @description The published test this one is a new version of */
             original: components["schemas"]["PreviousTestVersion"] | null;
@@ -10981,6 +11204,27 @@ export interface components {
             status: "NEED_TESTS" | "NEED_SURE" | "SURE_UNKNOWN" | "READY";
             /** @description Over the tests that count */
             sureRatio: number | null;
+        };
+        ReadingReturnResponse: {
+            /**
+             * Format: uuid
+             * @description The shared deck of this part
+             */
+            deckId: string;
+            /** Format: int32 */
+            itemCount: number;
+            /** Format: int32 */
+            knownCount: number;
+            maxScore: number;
+            partCode: string;
+            rawScore: number;
+            /** Format: date-time */
+            submittedAt: string;
+            /**
+             * Format: uuid
+             * @description The version I can take now
+             */
+            testId: string;
         };
         RecordEventsRequest: {
             /** Format: uuid */
@@ -11537,6 +11781,9 @@ export interface components {
              */
             ms: number;
         };
+        SaveMeaningRequest: {
+            meaningVi: string;
+        };
         SavePictureRequest: {
             /** @description The key of the finished upload */
             uploadKey: string;
@@ -11626,6 +11873,37 @@ export interface components {
             /** Format: uuid */
             questionId: string;
             text: string | null;
+        };
+        SavedWordResponse: {
+            /** @description AI wrote the meaning and I did not change it */
+            byAi: boolean;
+            /**
+             * Format: uuid
+             * @description The deck with its card
+             */
+            deckId: string | null;
+            deckTitle: string | null;
+            /**
+             * Format: uuid
+             * @description Null until the word was looked after
+             */
+            id: string | null;
+            ipa: string | null;
+            meaningVi: string | null;
+            partCode: string;
+            partOfSpeech: string | null;
+            sentence: string;
+            /**
+             * Format: int32
+             * @description Where it stands in the passage without its Markdown
+             */
+            start: number;
+            /**
+             * @description WAITING for a meaning, READY with a card of its own, NEEDS_MEANING from me, or KNOWN_BEFORE in one of my decks. Null in an attempt from before words became cards, see POST /attempts/{attemptId}/words
+             * @enum {string|null}
+             */
+            status: "WAITING" | "READY" | "NEEDS_MEANING" | "KNOWN_BEFORE" | null;
+            term: string;
         };
         ScoreResponse: {
             /** @description True when no official formula exists */
@@ -11869,6 +12147,10 @@ export interface components {
             id: string;
             /** @description In the order they were added */
             items: components["schemas"]["SharedCard"][];
+            /** @description The part of a test the words come from */
+            reading: components["schemas"]["DeckReadingResponse"] | null;
+            /** @description The book and part the words come from */
+            source: string | null;
             title: string;
         };
         SharedDeckSummaryResponse: {
@@ -12491,9 +12773,10 @@ export interface components {
             /** @description You made it */
             own: boolean;
             ownerName: string | null;
+            partCode: string | null;
             /** @description Learners see a copy now, maybe an older one */
             shared: boolean;
-            /** @description Where the words come from. Learners never see it */
+            /** @description Where the words come from */
             source: string | null;
             /** @enum {string} */
             status: "IN_REVIEW" | "PUBLISHED" | "ARCHIVED";
@@ -12504,6 +12787,12 @@ export interface components {
             submissionId: string;
             /** Format: date-time */
             submittedAt: string;
+            /**
+             * Format: uuid
+             * @description The test the words come from. Null when no part is linked
+             */
+            testId: string | null;
+            testTitle: string | null;
             title: string;
             /** @enum {string|null} */
             topic: "EDUCATION" | "ENVIRONMENT" | "TECHNOLOGY" | "HEALTH" | "TRAVEL" | "FAMILY" | "WORK" | "SOCIETY" | "CULTURE" | "SCIENCE" | "HISTORY" | "NATURE" | "OTHER" | null;
@@ -13097,7 +13386,7 @@ export interface components {
              */
             kind?: "READING" | "COLLOCATION" | "PARAPHRASE" | "SPELLING";
             /**
-             * @description Where the words come from, for reviewers. Left out, it stays as it is
+             * @description Where the words come from. Left out, it stays as it is
              * @example Cambridge 18 Test 1 – P1
              */
             source?: string;
@@ -15895,7 +16184,7 @@ export interface operations {
             };
         };
     };
-    get_9: {
+    get_10: {
         parameters: {
             query?: never;
             header?: never;
@@ -16091,6 +16380,77 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["ApiResponseVoid"];
+                };
+            };
+        };
+    };
+    choose_3: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                deckId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LinkDeckRequest"];
+            };
+        };
+        responses: {
+            /** @description The deck */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseSubmittedDeckResponse"];
+                };
+            };
+            /** @description Only one of the two, an unknown test, or a part it does not have */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseSubmittedDeckResponse"];
+                };
+            };
+            /** @description Invalid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseSubmittedDeckResponse"];
+                };
+            };
+            /** @description Missing permission, wrong Origin or CSRF token */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseSubmittedDeckResponse"];
+                };
+            };
+            /** @description Unknown deck, or never submitted */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseSubmittedDeckResponse"];
+                };
+            };
+            /** @description RATE_LIMITED with details.retryAfterSeconds */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseSubmittedDeckResponse"];
                 };
             };
         };
@@ -16701,7 +17061,7 @@ export interface operations {
             };
         };
     };
-    get_8: {
+    get_9: {
         parameters: {
             query?: never;
             header?: never;
@@ -16943,7 +17303,7 @@ export interface operations {
             };
         };
     };
-    get_7: {
+    get_8: {
         parameters: {
             query?: never;
             header?: never;
@@ -18151,7 +18511,7 @@ export interface operations {
             };
         };
     };
-    get_6: {
+    get_7: {
         parameters: {
             query?: never;
             header?: never;
@@ -18933,7 +19293,7 @@ export interface operations {
             };
         };
     };
-    get_5: {
+    get_6: {
         parameters: {
             query?: never;
             header?: never;
@@ -20352,7 +20712,7 @@ export interface operations {
             };
         };
     };
-    get_1: {
+    get_2: {
         parameters: {
             query?: never;
             header?: never;
@@ -22406,6 +22766,144 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["ApiResponseAttemptResultResponse"];
+                };
+            };
+        };
+    };
+    get_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                attemptId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The words */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseAttemptWordsResponse"];
+                };
+            };
+            /** @description Invalid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseAttemptWordsResponse"];
+                };
+            };
+            /** @description Unknown attempt, or not mine */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseAttemptWordsResponse"];
+                };
+            };
+            /** @description ATTEMPT_NOT_SUBMITTED, or TEST_UNDER_EXAM while I take this test as a mock exam */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseAttemptWordsResponse"];
+                };
+            };
+            /** @description RATE_LIMITED with details.retryAfterSeconds */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseAttemptWordsResponse"];
+                };
+            };
+        };
+    };
+    add: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                attemptId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AddAttemptWordsRequest"];
+            };
+        };
+        responses: {
+            /** @description The words */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseAttemptWordsResponse"];
+                };
+            };
+            /** @description Invalid body */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseAttemptWordsResponse"];
+                };
+            };
+            /** @description Invalid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseAttemptWordsResponse"];
+                };
+            };
+            /** @description Wrong Origin or CSRF token */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseAttemptWordsResponse"];
+                };
+            };
+            /** @description Unknown attempt, or not mine, or a card of another deck */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseAttemptWordsResponse"];
+                };
+            };
+            /** @description ATTEMPT_NOT_SUBMITTED, TEST_UNDER_EXAM, or DECK_FULL */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseAttemptWordsResponse"];
+                };
+            };
+            /** @description Wrote too fast */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseAttemptWordsResponse"];
                 };
             };
         };
@@ -26154,7 +26652,7 @@ export interface operations {
             };
         };
     };
-    get_4: {
+    get_5: {
         parameters: {
             query?: never;
             header?: never;
@@ -31537,6 +32035,44 @@ export interface operations {
             };
         };
     };
+    returns: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The parts, the last one I did first */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListReadingReturnResponse"];
+                };
+            };
+            /** @description Invalid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListReadingReturnResponse"];
+                };
+            };
+            /** @description RATE_LIMITED with details.retryAfterSeconds */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListReadingReturnResponse"];
+                };
+            };
+        };
+    };
     unsubscribe: {
         parameters: {
             query: {
@@ -32306,7 +32842,7 @@ export interface operations {
             };
         };
     };
-    get_3: {
+    get_4: {
         parameters: {
             query?: never;
             header?: never;
@@ -35090,6 +35626,86 @@ export interface operations {
             };
         };
     };
+    saveMeaning: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                wordId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SaveMeaningRequest"];
+            };
+        };
+        responses: {
+            /** @description The word */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseSavedWordResponse"];
+                };
+            };
+            /** @description Invalid body */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseSavedWordResponse"];
+                };
+            };
+            /** @description Invalid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseSavedWordResponse"];
+                };
+            };
+            /** @description Wrong Origin or CSRF token */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseSavedWordResponse"];
+                };
+            };
+            /** @description Unknown word, or not mine */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseSavedWordResponse"];
+                };
+            };
+            /** @description DECK_FULL */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseSavedWordResponse"];
+                };
+            };
+            /** @description Wrote too fast */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseSavedWordResponse"];
+                };
+            };
+        };
+    };
     list_14: {
         parameters: {
             query?: {
@@ -36698,7 +37314,7 @@ export interface operations {
             };
         };
     };
-    get_2: {
+    get_3: {
         parameters: {
             query?: never;
             header?: never;

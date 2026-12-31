@@ -37,6 +37,7 @@ export default async function Page({
                 'practice.reader',
                 'practice.attempt',
                 'billing.claim',
+                'practice.words',
             ]}
         >
             <Review id={(await params).id} />

@@ -5,11 +5,13 @@ import com.bandup.common.response.ApiResponse;
 import com.bandup.common.response.PageResponse;
 import com.bandup.common.security.SessionAuthenticator.Principal;
 import com.bandup.modules.vocabulary.dto.request.ArchiveDeckRequest;
+import com.bandup.modules.vocabulary.dto.request.LinkDeckRequest;
 import com.bandup.modules.vocabulary.dto.request.ListSubmittedDecksRequest;
 import com.bandup.modules.vocabulary.dto.request.PublishDeckRequest;
 import com.bandup.modules.vocabulary.dto.request.ReturnDeckRequest;
 import com.bandup.modules.vocabulary.dto.response.SubmittedDeckResponse;
 import com.bandup.modules.vocabulary.dto.response.WaitingDeckResponse;
+import com.bandup.modules.vocabulary.service.DeckReadingService;
 import com.bandup.modules.vocabulary.service.DeckReviewService;
 
 import jakarta.validation.Valid;
@@ -25,6 +27,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -48,6 +51,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class DeckReviewController {
     DeckReviewService reviews;
+    DeckReadingService readings;
 
     @GetMapping
     @Operation(
@@ -97,6 +101,37 @@ public class DeckReviewController {
     public ApiResponse<SubmittedDeckResponse> get(
             @Parameter(hidden = true) @AuthenticationPrincipal Principal actor,
             @PathVariable UUID deckId) {
+        return ApiResponse.ok(reviews.getSubmitted(actor.id(), deckId));
+    }
+
+    @PutMapping("/{deckId}/reading")
+    @PreAuthorize("hasAuthority('content:publish')")
+    @Operation(
+            summary = "Say which reading a deck belongs to",
+            description =
+                    "The part of a published test its words come from, or no part. Holds for the deck, the copy learners see and the copies they saved, and is never changed by itself again. Needs content:publish, Origin and X-XSRF-TOKEN.")
+    @ApiResponses({
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                responseCode = "200",
+                description = "The deck"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                responseCode = "400",
+                description = "Only one of the two, an unknown test, or a part it does not have"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                responseCode = "401",
+                description = "Invalid session"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                responseCode = "403",
+                description = "Missing permission, wrong Origin or CSRF token"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                responseCode = "404",
+                description = "Unknown deck, or never submitted")
+    })
+    public ApiResponse<SubmittedDeckResponse> choose(
+            @Parameter(hidden = true) @AuthenticationPrincipal Principal actor,
+            @PathVariable UUID deckId,
+            @Valid @RequestBody LinkDeckRequest request) {
+        readings.choose(deckId, request);
         return ApiResponse.ok(reviews.getSubmitted(actor.id(), deckId));
     }
 

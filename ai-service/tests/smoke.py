@@ -61,10 +61,14 @@ def main() -> None:
     status, translated = ask("clip-translations", {"sentences": ["Hello, Bob."]})
     assert status == 200, translated
     assert len(translated["data"]["result"]["translations"]) == 1
+    entry = {"word": "coast", "sentence": "Bob walks to the coast."}
+    status, explained = ask("word-meanings", {"words": [entry]})
+    assert status == 200, explained
+    assert explained["data"]["result"]["meanings"][0]["ipa"] == "koʊst"
     window = "from=2026-01-01T00:00:00Z&to=2100-01-01T00:00:00Z"
     status, costs = call(f"/internal/v1/costs?{window}")
     assert status == 200, costs
-    assert [row["calls"] for row in costs["data"]] == [1, 1, 1], costs
+    assert [row["calls"] for row in costs["data"]] == [1, 1, 1, 1], costs
     print("AI service smoke test passed")
 
 

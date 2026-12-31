@@ -75,6 +75,28 @@ public interface AttemptRepository extends JpaRepository<Attempt, UUID> {
             """)
     List<TakenPart> findTakenParts(UUID userId);
 
+    /** Newest first. */
+    @Query(
+            """
+            SELECT a.id, a.testId, s.sectionId, s.partCode, a.submittedAt FROM AttemptSection s
+            JOIN s.attempt a
+            WHERE a.userId = :userId
+              AND a.testId IN :testIds
+              AND a.submittedAt <= :time
+              AND s.submittedAt IS NOT NULL
+            ORDER BY a.submittedAt DESC, a.id DESC
+            """)
+    List<TakenPart> findTakenBefore(UUID userId, Collection<UUID> testIds, Instant time);
+
+    /** Parts of attempts that go on now. */
+    @Query(
+            """
+            SELECT a.id, a.testId, s.sectionId, s.partCode, a.submittedAt FROM AttemptSection s
+            JOIN s.attempt a
+            WHERE a.userId = :userId AND a.status = IN_PROGRESS
+            """)
+    List<TakenPart> findOpenParts(UUID userId);
+
     boolean existsByUserIdAndTestIdInAndSubmittedAtBefore(
             UUID userId, Collection<UUID> testIds, Instant time);
 

@@ -1,6 +1,6 @@
 import { getTranslations } from 'next-intl/server';
-import { SharedDeck } from '@/features/vocabulary/components/shared-deck';
 import { Texts } from '@/i18n/texts';
+import { Deck } from './deck';
 
 export async function generateMetadata() {
     return { title: (await getTranslations('vocabulary.shared'))('title') };
@@ -26,9 +26,22 @@ export default async function Page({
                 'vocabulary.review.title',
                 'vocabulary.review.open',
                 'vocabulary.report',
+                'content.cancel',
+                'content.close',
+                'content.type',
+                'content.view',
+                'practice.abandon',
+                'practice.list',
+                'practice.onDay',
+                'practice.resume',
+                'practice.start',
+                'practice.startedAt',
+                'practice.today',
+                'practice.words',
+                'vocabulary.source',
             ]}
         >
-            <SharedDeck id={(await params).id} />
+            <Deck id={(await params).id} />
         </Texts>
     );
 }

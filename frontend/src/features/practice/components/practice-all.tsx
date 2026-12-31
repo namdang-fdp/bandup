@@ -9,6 +9,7 @@ import { useProgress } from '@/features/analytics/hooks/use-analytics';
 import { weakestFirst } from '@/features/analytics/utils/weakest';
 import type { ExamCode, Skill } from '@/lib/exam/exam-structure';
 import type { TestParts } from '../api/attempts';
+import { useReturns } from '../hooks/use-attempt-words';
 import { useAttempts } from '../hooks/use-attempts';
 import { usePartText } from '../hooks/use-part-text';
 import {
@@ -84,9 +85,14 @@ export function Today({ tests, taken, examCode, onOpen }: Props) {
         READING: useLast('READING'),
         WRITING: useLast('WRITING'),
     };
+    const returns = useReturns();
     const [step, setStep] = useState(0);
     // The suggestion must not change under the hand while the rest arrives.
-    if (progress.isPending || Object.values(last).some((s) => s.pending))
+    if (
+        progress.isPending ||
+        returns.isPending ||
+        Object.values(last).some((s) => s.pending)
+    )
         return null;
     const list = suggestions(
         tests,
@@ -99,12 +105,14 @@ export function Today({ tests, taken, examCode, onOpen }: Props) {
                 at === undefined ? [] : [[skill, at]],
             ),
         ),
+        returns.data,
     );
     const suggested = list[step % (list.length || 1)];
     if (!suggested) return null;
     const { unit, reason } = suggested;
     const { skill } = unit.parts[0];
     const why = (reason: Reason) => {
+        if (reason.kind === 'KNOWN') return t('words.ready', reason);
         if (reason.kind === 'WEAK') return t('list.reasonWeak', reason);
         const name = content(`skill.${reason.skill}`);
         return reason.kind === 'NEVER'
@@ -150,7 +158,7 @@ export function Today({ tests, taken, examCode, onOpen }: Props) {
     );
 }
 
-/** For each skill a row to scroll of what is not done yet. */
+/** For each skill a row to scroll of what is not done yet, or of everything once all is done. */
 export function Shelves({
     tests,
     taken,
@@ -158,10 +166,14 @@ export function Shelves({
     onOpen,
     onSeeAll,
 }: Props & { onSeeAll: (skill: Skill) => void }) {
-    return shelves.map((skill) => {
-        const units = unitsOf(tests, skill, [], taken).filter(
-            (unit) => !unit.done,
-        );
+    const t = useTranslations('practice.list');
+    const all = shelves.map((skill) => ({
+        skill,
+        units: unitsOf(tests, skill, [], taken),
+    }));
+    const finished = all.every(({ units }) => units.every(({ done }) => done));
+    const rows = all.map(({ skill, units: every }) => {
+        const units = finished ? every : every.filter(({ done }) => !done);
         return units.length ? (
             <SkillShelf
                 key={skill}
@@ -173,6 +185,14 @@ export function Shelves({
             />
         ) : null;
     });
+    return (
+        <>
+            {finished && (
+                <h2 className="text-2xl">{t('allDone', { exam: examCode })}</h2>
+            )}
+            {rows}
+        </>
+    );
 }
 
 function SkillShelf({

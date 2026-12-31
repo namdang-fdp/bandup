@@ -1,0 +1,25 @@
+meta {
+  name: Link deck to reading
+  type: http
+  seq: 904
+}
+
+put {
+  url: http://localhost:3000/api/v1/admin/decks/{{deckId}}/reading
+  body: json
+  auth: none
+}
+
+headers {
+  Origin: http://localhost:3000
+  Content-Type: application/json
+  X-XSRF-TOKEN: {{xsrf}}
+}
+
+body:json {
+  {"testId":"{{testId}}","partCode":"READING_PASSAGE_1"}
+}
+
+docs {
+  Needs content:publish. Leave both out for a deck that belongs to no reading.
+}

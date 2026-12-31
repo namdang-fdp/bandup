@@ -68,4 +68,42 @@ public interface DeckSubmissionRepository extends JpaRepository<DeckSubmission, 
             ORDER BY COUNT(DISTINCT LOWER(c.term)) DESC, s.id
             """)
     List<DeckCopy> findCopies(Collection<String> terms, long total, UUID except, Limit limit);
+
+    /** The shared decks of a test in any of these versions, the one published last first. */
+    @EntityGraph(attributePaths = "deck")
+    @Query(
+            """
+            SELECT s FROM DeckSubmission s
+            WHERE s.status = PUBLISHED AND s.testId IN :testIds
+            ORDER BY s.publishedAt DESC, s.id DESC
+            """)
+    List<DeckSubmission> findLinkedTo(Collection<UUID> testIds);
+
+    /** Every shared deck of a part, the one published last first. */
+    @EntityGraph(attributePaths = "deck")
+    @Query(
+            """
+            SELECT s FROM DeckSubmission s
+            WHERE s.status = PUBLISHED AND s.testId IS NOT NULL
+            ORDER BY s.publishedAt DESC, s.id DESC
+            """)
+    List<DeckSubmission> findLinked();
+
+    /** As for decks: a copy follows what a person decided about its deck. */
+    @Query(
+            """
+            SELECT DISTINCT s.source FROM DeckSubmission s
+            WHERE s.kind = READING AND s.source IS NOT NULL
+              AND s.testId IS NULL AND s.deck.readingChosen = FALSE
+            """)
+    List<String> findUnlinkedSources();
+
+    @Modifying
+    @Query(
+            """
+            UPDATE DeckSubmission s SET s.testId = :testId, s.partCode = :partCode
+            WHERE s.kind = READING AND s.source = :source AND s.testId IS NULL
+              AND s.deck.id IN (SELECT d.id FROM Deck d WHERE d.readingChosen = FALSE)
+            """)
+    void link(String source, UUID testId, String partCode);
 }

@@ -34,6 +34,10 @@ export default async function Page({
                 'blog.report',
                 'blog.comments',
                 'blog.toast',
+                'content.saveCards',
+                'practice.words',
+                'vocabulary.discover',
+                'vocabulary.toast',
             ]}
         >
             <Outcome id={(await params).id} />

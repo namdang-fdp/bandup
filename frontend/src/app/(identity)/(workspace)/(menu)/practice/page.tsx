@@ -31,6 +31,7 @@ export default function Page() {
                 'practice.start.others',
                 'practice.start.open',
                 'shelf',
+                'practice.words',
             ]}
         >
             <Practice />

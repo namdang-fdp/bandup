@@ -21,6 +21,7 @@ public enum Feature {
     TEST_IMPORT(AI, true),
     TEST_GENERATION(AI, true),
     TRANSCRIPT_DRAFT(AI, true),
+    WORD_MEANINGS(AI, true),
     TOM(AI, true),
     MOCK_EXAM(null, true),
     SIGN_UP(null, false);

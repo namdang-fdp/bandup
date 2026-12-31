@@ -17,6 +17,7 @@ import java.time.Instant;
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 
 public interface VocabItemRepository extends JpaRepository<VocabItem, UUID> {
@@ -131,4 +132,24 @@ public interface VocabItemRepository extends JpaRepository<VocabItem, UUID> {
             boolean hardOnly,
             Instant end,
             Pageable page);
+
+    /** The cards of one person for these words, oldest first. Give the terms in lower case. */
+    @Query(
+            """
+            SELECT i FROM VocabItem i JOIN FETCH i.deck
+            WHERE i.ownerId = :ownerId AND LOWER(i.term) IN :terms
+            ORDER BY i.id
+            """)
+    List<VocabItem> findByTerms(UUID ownerId, Collection<String> terms);
+
+    /** Which of these words the person knows, in the sense of {@link #countByDeck}. */
+    @Query(
+            """
+            SELECT DISTINCT LOWER(i.term) FROM VocabItem i
+            WHERE i.ownerId = :ownerId AND LOWER(i.term) IN :terms
+              AND EXISTS (SELECT 1 FROM ReviewState s WHERE s.item = i AND s.state = REVIEW)
+              AND NOT EXISTS (SELECT 1 FROM ReviewState s
+                              WHERE s.item = i AND s.state IN (LEARNING, RELEARNING))
+            """)
+    Set<String> findKnownTerms(UUID ownerId, Collection<String> terms);
 }

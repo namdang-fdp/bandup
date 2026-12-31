@@ -28,6 +28,7 @@ export default function Page() {
                 'vocabulary.shared.empty',
                 'vocabulary.discover',
                 'shelf',
+                'vocabulary.source',
             ]}
         >
             <Decks />

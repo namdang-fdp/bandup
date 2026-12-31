@@ -36,6 +36,8 @@ export default async function Page({
                 'vocabulary.listen',
                 'vocabulary.review',
                 'vocabulary.discover.kind',
+                'content.close',
+                'content.list',
             ]}
         >
             <PermissionGate permission="content:review">

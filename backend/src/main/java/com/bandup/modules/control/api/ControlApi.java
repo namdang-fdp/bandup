@@ -23,6 +23,7 @@ public interface ControlApi {
     String TEST_IMPORT = "TEST_IMPORT";
     String TEST_GENERATION = "TEST_GENERATION";
     String TRANSCRIPT_DRAFT = "TRANSCRIPT_DRAFT";
+    String WORD_MEANINGS = "WORD_MEANINGS";
 
     /** Talking with Tom, the guest of the café in the alley. */
     String TOM = "TOM";

@@ -1,5 +1,9 @@
 import type {
     Attempt,
+    AttemptWords,
+    DeckWord,
+    PartDeck,
+    SavedWord,
     AttemptResult,
     AttemptSummary,
     Grading,
@@ -219,6 +223,7 @@ export const result = (
         score({ rawScore: 1, maxScore: 2 }),
     ],
     ungradedSkills: ['WRITING'],
+    previous: [],
     sections: of.sections.map(({ id, partCode, skill, groups }) => ({
         sectionId: id,
         partCode,
@@ -302,3 +307,62 @@ export const writing = (parts = 1): Paper =>
                 ]),
             ),
     });
+
+/** A word of the deck of a part, at its place in the passage. */
+export const deckWord = (
+    term: string,
+    start: number | null,
+    changes: Partial<DeckWord> = {},
+): DeckWord => ({
+    cardId: `k-${term}`,
+    term,
+    meaningVi: `nghĩa ${term}`,
+    partOfSpeech: 'noun',
+    ipa: `/${term}/`,
+    start,
+    end: start === null ? null : start + term.length,
+    saved: false,
+    known: false,
+    ...changes,
+});
+
+export const partDeck = (changes: Partial<PartDeck> = {}): PartDeck => ({
+    partCode: 'READING_PASSAGE_1',
+    deckId: 'd-shared',
+    title: 'Chuyến phà cũ',
+    itemCount: 13,
+    knownCount: 4,
+    savedDeckId: null,
+    words: [],
+    ...changes,
+});
+
+export const savedWord = (
+    term: string,
+    changes: Partial<SavedWord> = {},
+): SavedWord => ({
+    id: `w-${term}`,
+    partCode: 'READING_PASSAGE_1',
+    term,
+    sentence: `Here is ${term}.`,
+    start: term.length,
+    status: 'READY',
+    meaningVi: `nghĩa ${term}`,
+    partOfSpeech: null,
+    ipa: null,
+    byAi: false,
+    deckId: 'd-mine',
+    deckTitle: 'Từ tôi đã lưu',
+    ...changes,
+});
+
+export const attemptWords = (
+    changes: Partial<AttemptWords> = {},
+): AttemptWords => ({
+    saved: [],
+    decks: [],
+    deckFull: false,
+    highlights: 0,
+    notes: 0,
+    ...changes,
+});

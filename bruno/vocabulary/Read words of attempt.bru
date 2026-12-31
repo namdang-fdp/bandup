@@ -1,0 +1,15 @@
+meta {
+  name: Read words of attempt
+  type: http
+  seq: 900
+}
+
+get {
+  url: http://localhost:3000/api/v1/attempts/{{attemptId}}/words
+  body: none
+  auth: none
+}
+
+docs {
+  Needs a session and a submitted attempt of yours. Ask again while a word is WAITING.
+}
