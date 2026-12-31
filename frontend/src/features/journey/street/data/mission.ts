@@ -1,6 +1,7 @@
 /** What is said, asked and found in the mission. The questions are those of lesson 3. */
 import { levels } from '../../data/levels';
 import type { Line, Task, Text } from '../../data/types';
+import type { Post } from '../logic/shop';
 
 const lesson = levels('nam')[2];
 const task = <T extends Task['type']>(id: string, type: T) => {
@@ -174,8 +175,8 @@ export const questions: readonly Question[] = [
         6,
         { en: 'a ribbon in his bag', vi: 'dải ruy băng trong ba lô' },
         {
-            en: 'Nam hides his bag. Ask if there is more to tell.',
-            vi: 'Nam giấu ba lô ra sau. Hỏi xem còn chuyện gì chưa kể.',
+            en: 'There is a ribbon in the bag. Ask if there is more to tell.',
+            vi: 'Trong ba lô có dải ruy băng. Hỏi xem còn chuyện gì chưa kể.',
         },
         {
             "haven't you": nam("Haven't I what?", 'Mình chưa làm gì cơ?'),
@@ -234,6 +235,47 @@ export const said = {
     ),
     hello: lesson.intro[0],
     ribbon: line('bu', 'Is that a ribbon?', 'Kia là dải ruy băng à?'),
+    rule: line(
+        'nam',
+        "Don't touch anything, please!",
+        'Làm ơn đừng đụng vào đồ nhé!',
+    ),
+    wait: line(
+        'bu',
+        "He won't let me look. I'll wait until he turns around.",
+        'Anh ấy không cho xem. Đợi anh ấy quay lưng đã.',
+    ),
+    hey: line('nam', 'Hey! What are you doing?', 'Này! Bạn đang làm gì đấy?'),
+    out: line(
+        'nam',
+        "That's enough. Out, please! I'm working.",
+        'Đủ rồi. Mời bạn ra ngoài! Mình đang làm việc.',
+    ),
+    coming: line('nam', 'Coming!', 'Ra ngay đây!'),
+    guard: line(
+        'bu',
+        "He won't leave that bag. How can I make him move?",
+        'Anh ấy không rời cái ba lô. Làm sao để anh ấy đi chỗ khác nhỉ?',
+    ),
+    high: line(
+        'bu',
+        'Too high! I need something to stand on.',
+        'Cao quá! Phải có gì để đứng lên.',
+    ),
+    /** Nam to himself, before he goes there. */
+    goes: {
+        shelf: line(
+            'nam',
+            'I need a box from the shelf.',
+            'Mình cần một cái thùng trên kệ.',
+        ),
+        counter: line(
+            'nam',
+            "Where's my pen? On the counter, maybe.",
+            'Bút của mình đâu? Chắc ở trên quầy.',
+        ),
+        door: line('nam', 'This one goes by the door.', 'Cái này để cạnh cửa.'),
+    } satisfies Record<Post, Line>,
     noodles: line(
         'vendor',
         'Hot noodles! Come in from the rain.',
@@ -266,11 +308,6 @@ export const nudges = {
         'bu',
         'What else is in this shop?',
         'Trong tiệm còn món gì nữa nhỉ?',
-    ),
-    bag: line(
-        'bu',
-        'Nam is hiding his bag. Why?',
-        'Nam giấu ba lô ra sau. Vì sao nhỉ?',
     ),
     chase: line(
         'bu',

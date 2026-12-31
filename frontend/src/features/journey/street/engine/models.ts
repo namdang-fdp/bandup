@@ -141,7 +141,7 @@ const TEAL = '#1d9a90';
 const DARK = '#544c5c';
 const SKIN = '#f3c19d';
 const HAIR = '#2b1c26';
-const BAG = '#f3bd2e';
+const BAG = '#ffd21f';
 
 export const NAM = { hip: 0.56, neck: 1.02, arm: 0.95 };
 
@@ -224,8 +224,8 @@ export function buildNam() {
         }),
         bag: make((b) => {
             b.box(0.36, 0.44, 0.2, BAG, 0, -0.2, 0);
-            b.box(0.38, 0.13, 0.23, '#d99a1f', 0, 0.15, 0);
-            b.box(0.24, 0.17, 0.07, '#e5aa24', 0, -0.17, -0.12);
+            b.box(0.38, 0.13, 0.23, '#f5b400', 0, 0.15, 0);
+            b.box(0.24, 0.17, 0.07, '#ffc400', 0, -0.17, -0.12);
             for (const side of [-1, 1])
                 b.box(0.04, 0.3, 0.02, '#6b3b78', side * 0.12, -0.08, -0.115);
         }),

@@ -5,6 +5,7 @@ import {
     questionOf,
     questions,
     RIGHT_GATE,
+    said,
     type Branch,
     type GateId,
     type ItemId,
@@ -156,6 +157,7 @@ export function save(mission: Mission) {
 
 const FILM = 'bandup.journey.street.film';
 const MEANINGS = 'bandup.journey.street.meanings';
+const TIMED = 'bandup.journey.street.timed';
 const read = (key: string) => {
     try {
         return localStorage.getItem(key);
@@ -176,18 +178,27 @@ export const keepFilm = () => write(FILM, '1');
 /** Vietnamese under what is said, until you turn it off. */
 export const loadMeanings = () => read(MEANINGS) !== '0';
 export const saveMeanings = (on: boolean) => write(MEANINGS, on ? '1' : '0');
+/** A limit for every question but the first, until you turn it off. */
+export const loadTimed = () => read(TIMED) !== '0';
+export const saveTimed = (on: boolean) => write(TIMED, on ? '1' : '0');
 
-export type Goal = 'prints' | 'shop' | 'ask' | 'bag' | 'chase';
+/** Five things are done, and now Nam looks after his bag. */
+export const guards = ({ solved }: Mission) =>
+    solved.length >= questions.length - 1;
+
+export type Goal = 'prints' | 'shop' | 'ask' | 'cover' | 'bag' | 'chase';
 /** What you are doing right now, for the line that is always on the screen. */
-export function goalOf({ segment, slip, solved }: Mission): Goal | undefined {
+export function goalOf(mission: Mission, asking = false): Goal | undefined {
+    const { segment, slip } = mission;
     if (segment === 'trail') return slip ? 'shop' : 'prints';
     if (segment === 'shop')
-        return solved.length < questions.length - 1 ? 'ask' : 'bag';
+        return asking ? 'cover' : guards(mission) ? 'bag' : 'ask';
     return segment === 'chase' ? 'chase' : undefined;
 }
 
-/** A puzzle is only in English until you have got it right. */
+/** Where Nam goes next, and what the neighbours call: only in English until you see it. */
 export function isPuzzle({ fork }: Mission, line: Line) {
+    if (Object.values(said.goes).includes(line)) return true;
     const at = forks.findIndex(({ call }) => call === line);
     return at >= 0 && at >= fork;
 }

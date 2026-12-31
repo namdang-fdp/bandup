@@ -17,6 +17,8 @@ type WordBarProps = {
     onPick: (index: number) => void;
     onBack: () => void;
     onAsk: () => void;
+    /** The time you have, drawn around it. */
+    children?: ReactNode;
 };
 
 /** Low, at the bottom: the street stays in sight, and you can still walk. */
@@ -26,6 +28,7 @@ export function WordBar({
     onPick,
     onBack,
     onAsk,
+    children,
 }: WordBarProps) {
     const t = useTranslations('journey.street');
     const { start, pieces, why, item } = question;
@@ -38,6 +41,7 @@ export function WordBar({
             data-written
             className={`${plate} animate-enter absolute bottom-4 left-1/2 z-20 w-[min(52rem,calc(100%-2rem))] -translate-x-1/2 bg-[#fff4e6] px-4 pt-3 pb-3.5 text-[#351d2d]`}
         >
+            {children}
             <p className="mb-2 flex flex-wrap items-baseline gap-x-3 text-[15px] leading-snug">
                 <span className="rounded-md bg-[#fbd452] px-1.5 py-0.5">
                     {item.en}

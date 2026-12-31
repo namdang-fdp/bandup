@@ -10,7 +10,7 @@ import { blocks } from '../engine/camera';
 import type { StreetState } from '../engine/state';
 
 /** Between the shop and the camera. */
-const SOUTH_OF_SHOP = ['shop', 'yard', 'stall'];
+const SOUTH_OF_SHOP = ['shop', 'roof', 'yard', 'stall'];
 /** How much stays of something that would hide you. */
 const LOW = 0.12;
 
@@ -56,6 +56,8 @@ export function Blocks({ street }: { street: StreetState }) {
                 hides ? LOW : 1,
                 street.calm ? 1 : ease(hides ? 14 : 6, dt),
             );
+            // Low walls are fine, but this would lie on the floor and hide your feet.
+            if (key === 'roof') group.visible = group.scale.y > 0.5;
         });
     });
     return built.map(({ key, zones }, i) => (

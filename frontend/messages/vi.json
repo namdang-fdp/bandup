@@ -6862,7 +6862,8 @@
             "key": {
                 "take": "Nhặt",
                 "knock": "Gõ cửa",
-                "look": "Xem",
+                "ring": "Bấm chuông",
+                "hold": "Giữ để lục",
                 "touch": "Chạm",
                 "talk": "Nói chuyện",
                 "torch": "Bật đèn pin",
@@ -6891,8 +6892,9 @@
                 "case": "Tìm quà sinh nhật của Bu",
                 "prints": "Đi theo dấu giày bùn",
                 "shop": "Tìm tiệm của Nam, người giao gói quà",
-                "ask": "Hỏi Nam chuyện lúc 8:05 · {n}/5",
-                "bag": "Hỏi Nam đang giấu gì trong ba lô",
+                "ask": "Lục đồ lúc Nam quay lưng · {n}/5",
+                "cover": "Hỏi ngay một câu để khỏi lộ!",
+                "bag": "Tìm cách lục ba lô của Nam",
                 "chase": "Nam bỏ chạy. Đuổi theo!"
             },
             "film": {
@@ -6905,6 +6907,8 @@
                 "delivered": "Ứng dụng giao hàng"
             },
             "meanings": "Nghĩa tiếng Việt (T)",
+            "doubt": "Nam nghi ngờ {n}/3",
+            "untimed": "Không tính giờ",
             "timeline": "Chuyện tối nay",
             "timelineNote": "Dòng có chữ \"Nam kể\" là lời của Nam. Lời kể có thể sai.",
             "namSays": "Nam kể",

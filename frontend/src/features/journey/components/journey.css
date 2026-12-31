@@ -16,6 +16,11 @@
 .journey-note {
     animation: journey-note 4.2s ease-in-out both;
 }
+/* From dark to light; at rest there is nothing. */
+.journey-blink {
+    opacity: 0;
+    animation: journey-blink 1.1s ease-in;
+}
 .journey-pulse {
     animation: journey-pulse 1.4s ease-in-out infinite;
 }
@@ -68,6 +73,12 @@
         scale: 0.15;
     }
 }
+@keyframes journey-blink {
+    0%,
+    30% {
+        opacity: 1;
+    }
+}
 @keyframes journey-pulse {
     50% {
         scale: 1.18;
@@ -94,6 +105,7 @@
     .journey-fly,
     .journey-flash,
     .journey-note,
+    .journey-blink,
     .journey-pulse,
     .journey-confetti,
     .journey-night,

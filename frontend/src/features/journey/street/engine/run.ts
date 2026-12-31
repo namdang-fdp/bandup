@@ -10,7 +10,6 @@ import type { Line } from '../../data/types';
 import {
     forks,
     questionOf,
-    questions,
     said,
     type Branch,
     type GateId,
@@ -18,39 +17,48 @@ import {
 } from '../data/mission';
 import {
     BACK_DOOR,
-    BAG,
+    BAG_BOX,
+    BOX,
     branches,
     calls,
     CATCH,
     CORNER,
     crates,
     gates,
+    GUARDED,
     inShop,
     items,
     meets,
     prints,
+    posts,
     puddles,
     rests,
     RESUME,
-    rounds,
     sheets,
     shut,
     SLIP,
+    stands,
     street,
     toys,
     TYRES,
     within,
+    YARD,
     type Spot,
     type Toy,
 } from '../data/map';
 import { VIEW } from './camera';
 import * as rules from '../logic/mission';
+import * as shop from '../logic/shop';
 
 /** Bu is quicker than people in the alley: the camera is further away. */
 const QUICK = 1.35;
 const REACH = 1.35;
 /** Metres a second. */
-const NAM = { work: 1.3, sprint: 8 };
+const NAM = { work: 1.9, sprint: 8 };
+/** Seconds you see Nam send you out, and the most it may take until he says so. */
+const OUT = { after: 2.4, most: 14 };
+/** Seconds everything is slow when he finds you. */
+const SLOW = 0.8;
 /** Seconds the door holds when Nam slams it. */
 const DOOR = 1.5;
 /** Seconds between two calls at a fork. */
@@ -63,6 +71,8 @@ export type Target =
     | { kind: 'slip' }
     | { kind: 'gate'; id: GateId }
     | { kind: 'item'; id: ItemId }
+    /** The bell once more: it calls Nam. */
+    | { kind: 'lure'; id: 'bell' }
     | { kind: 'toy'; id: string; toy: Toy }
     | { kind: 'door' };
 export type Near = Target & Spot & { y: number };
@@ -71,13 +81,32 @@ export type Event =
     | { type: 'say'; lines: Line[]; from?: Spot & { y: number } }
     | { type: 'near'; near?: Near }
     | { type: 'open'; item: ItemId }
+    /** Nam has become more or less suspicious. */
+    | { type: 'doubt'; level: number; caught?: boolean }
+    /** Out of the shop: you stand in the yard. */
+    | { type: 'out' }
+    /** Nam is where he said he would go. */
+    | { type: 'arrived'; post: shop.Post }
     | { type: 'slip' }
     | { type: 'toy'; id: string; toy: Toy; at: Spot }
     | { type: 'step'; wet: boolean; run: boolean }
     | { type: 'splash'; at: Spot }
     | {
           type: 'effect';
-          name: 'knock' | 'gate' | 'slam' | 'burst' | 'rustle' | 'whoosh';
+          name:
+              | 'knock'
+              | 'gate'
+              | 'slam'
+              | 'burst'
+              | 'rustle'
+              | 'whoosh'
+              | 'ding'
+              | 'notice'
+              | 'found'
+              | 'scrape'
+              | 'search'
+              | 'rip'
+              | 'zip';
           at: Spot;
       }
     | { type: 'refuse'; id: GateId }
@@ -95,7 +124,11 @@ const wrap = (a: number) => Math.atan2(Math.sin(a), Math.cos(a));
 
 export type Run = ReturnType<typeof createRun>;
 
-export function createRun(start: rules.Mission, emit: (event: Event) => void) {
+export function createRun(
+    start: rules.Mission,
+    emit: (event: Event) => void,
+    random: () => number = Math.random,
+) {
     let mission = start;
     const spots = RESUME[mission.segment];
     const at = spots[Math.min(mission.fork, spots.length - 1)];
@@ -120,13 +153,31 @@ export function createRun(start: rules.Mission, emit: (event: Event) => void) {
     let hit = false;
     let greeted = mission.solved.length > 0;
     let callIn = 0;
+    let watch: shop.Watch = { phase: 'work', left: 4, post: 'counter' };
+    let hunt = shop.untouched();
+    /** What you search right now, with your paws in it. */
+    let searching: ItemId | undefined;
+    /** He has told you off: let go of E first. */
+    let spent = false;
+    let level = 0;
+    /** Seconds until you stand outside. */
+    let out: number | undefined;
+    let limit: shop.Limit | undefined;
+    let timed = true;
+    let slow = 0;
+    let noise = 0;
+    /** Somebody says something. The game tells. */
+    let talks = false;
+    let toldHigh = -Infinity;
+    /** Along the wall. */
+    let box: number = BOX.from;
     /** What you ask about, and for how long the camera stays close if you stay too. */
     let asking: ItemId | undefined;
     let close = 0;
     let inWrong: Branch | undefined;
 
     const nam = {
-        ...rounds[1],
+        ...posts.counter,
         y: 0,
         air: 0,
         rise: 0,
@@ -137,8 +188,6 @@ export function createRun(start: rules.Mission, emit: (event: Event) => void) {
         /** Looks at you while he talks, or when you come near. */
         listens: 0,
         jolt: 0,
-        round: 1,
-        wait: 1.5,
         /** Which rest he is on the way to or waits at, and the next point on that way. */
         rest: 0,
         point: 0,
@@ -148,11 +197,13 @@ export function createRun(start: rules.Mission, emit: (event: Event) => void) {
     };
     /** After a reload in the chase he waits where he would be. */
     function placeNam() {
-        const { segment, solved, fork } = mission;
+        const { segment, fork } = mission;
         if (segment === 'shop' || segment === 'trail') {
-            nam.mood = moodAfter(solved.length);
-            if (solved.length >= questions.length - 1)
+            nam.mood = moodNow();
+            if (rules.guards(mission)) {
                 Object.assign(nam, CORNER);
+                watch = { ...watch, phase: 'guard', left: 0 };
+            } else if (segment === 'shop') toWork();
             return;
         }
         nam.mood = 'nervous';
@@ -164,9 +215,9 @@ export function createRun(start: rules.Mission, emit: (event: Event) => void) {
         door = DOOR + 1;
         fleeing = true;
     }
-    const moodAfter = (solved: number): Face =>
-        solved >= 4 ? 'nervous' : solved >= 2 ? 'cross' : 'calm';
-    placeNam();
+    /** Cross when he has seen something; else in a hurry, more and more. */
+    const moodNow = (): Face =>
+        level ? 'cross' : mission.solved.length >= 4 ? 'nervous' : 'calm';
 
     function change(next: rules.Mission) {
         if (next === mission) return;
@@ -186,6 +237,18 @@ export function createRun(start: rules.Mission, emit: (event: Event) => void) {
         if (segment === 'trail') boxes.push(shut.shop);
         if (!fleeing || door < DOOR) boxes.push(shut.backDoor);
         if (!fleeing) boxes.push(shut.plaza);
+        if (segment === 'shop') {
+            if (asking || out !== undefined) boxes.push(shut.inside);
+            if (!rules.guards(mission)) boxes.push(BAG_BOX);
+        }
+        if (searching !== 'clock')
+            boxes.push([
+                box - BOX.half,
+                box + BOX.half,
+                BOX.z - BOX.half,
+                BOX.z + BOX.half,
+                BOX.h,
+            ]);
         if (you.air < 0.26)
             boxes.push(...crates.filter((_, i) => i || fleeing));
         return boxes;
@@ -215,12 +278,14 @@ export function createRun(start: rules.Mission, emit: (event: Event) => void) {
                     y: 1.4,
                 };
         }
-        if (segment === 'shop' && inShop(you)) {
+        if (segment === 'shop' && inShop(you) && !asking && !out) {
             for (const [id, spot] of Object.entries(items))
                 if (rules.canAsk(mission, id as ItemId))
                     yield { kind: 'item', id: id as ItemId, ...spot };
             if (rules.canAsk(mission, 'ribbon'))
-                yield { kind: 'item', id: 'ribbon', x: nam.x, z: nam.z, y: 1 };
+                yield { kind: 'item', id: 'ribbon', ...GUARDED, y: 0.5 };
+            if (mission.solved.includes('bell') && watch.phase !== 'lured')
+                yield { kind: 'lure', id: 'bell', ...items.bell };
         }
         for (const { id, kind, x, z, y } of toys)
             yield { kind: 'toy', id, toy: kind, x, z, y };
@@ -263,8 +328,20 @@ export function createRun(start: rules.Mission, emit: (event: Event) => void) {
                 });
             }
         } else if (near.kind === 'item') {
-            asking = near.id;
-            emit({ type: 'open', item: near.id });
+            // Everything else is searched by holding the key.
+            if (near.id === 'bell') {
+                emit({ type: 'effect', name: 'ding', at: near });
+                found('bell');
+            } else if (near.id === 'clock' && !reachesClock()) {
+                if (clock - toldHigh < 5) return;
+                toldHigh = clock;
+                emit({ type: 'say', lines: [said.high] });
+            }
+        } else if (near.kind === 'lure') {
+            emit({ type: 'effect', name: 'ding', at: near });
+            emit({ type: 'say', lines: [said.coming] });
+            watch = { phase: 'lured', left: shop.TIMES.lured, post: 'counter' };
+            nam.listens = 0;
         } else if (near.kind === 'toy') {
             const { id, toy, x, z, y } = near;
             emit({ type: 'toy', id, toy, at: { x, z } });
@@ -302,28 +379,192 @@ export function createRun(start: rules.Mission, emit: (event: Event) => void) {
         nam.pace += -nam.pace * ease(12, dt);
     }
 
+    const reachesClock = () => box < BOX.to + 0.06;
+    /** Against the box from one side, and it slides along the wall. */
+    function push(input: Input, dt: number) {
+        const far = you.x - box;
+        const way = Math.sign(input.x);
+        if (!way || way === Math.sign(far) || you.air > 0.1) return;
+        if (Math.abs(you.z - BOX.z) > BOX.half + 0.18) return;
+        if (Math.abs(far) > BOX.half + 0.25) return;
+        const to = Math.max(BOX.to, Math.min(BOX.from, box + way * 1.15 * dt));
+        if (to === box) return;
+        box = to;
+        noise -= dt;
+        if (noise > 0) return;
+        noise = 0.28;
+        emit({ type: 'effect', name: 'scrape', at: { x: box, z: BOX.z } });
+    }
+
+    const seesYou = () => nam.listens > 0 || shop.sees(watch.phase, nam, you);
+    /** He believes you a little less, or more. At the end of it you have to go. */
+    function believe(by: 1 | -1, caught = false) {
+        level = shop.doubt(level, by);
+        nam.mood = moodNow();
+        const enough = level === shop.MOST_DOUBT;
+        if (enough) {
+            // What you had in your paws goes back.
+            if (asking) hunt = { ...hunt, done: { ...hunt.done, [asking]: 0 } };
+            asking = undefined;
+            limit = undefined;
+            searching = undefined;
+            out = OUT.most;
+        }
+        emit({ type: 'doubt', level, caught });
+        return enough;
+    }
+    /** Your paws have it, he turns round, and only a question helps. */
+    function found(id: ItemId) {
+        searching = undefined;
+        asking = id;
+        slow = SLOW;
+        nam.jolt = 0.6;
+        const first = !mission.solved.length;
+        limit = shop.limitOf(questionOf(id), first, timed);
+        emit({ type: 'effect', name: 'found', at: you });
+        emit({ type: 'open', item: id });
+        emit({
+            type: 'say',
+            lines: id === 'ribbon' ? [said.ribbon, said.hey] : [said.hey],
+        });
+    }
+    /** Holding E at something. */
+    function rummage(holds: boolean, dt: number) {
+        if (!holds) spent = false;
+        const id = near?.kind === 'item' ? near.id : undefined;
+        const can =
+            holds &&
+            !spent &&
+            id &&
+            id !== 'bell' &&
+            (id !== 'clock' || reachesClock());
+        if (!can) {
+            searching = undefined;
+            hunt = shop.letGo(hunt);
+            return;
+        }
+        if (searching !== id) noise = 0;
+        searching = id;
+        noise -= dt;
+        if (noise <= 0) {
+            noise = 0.34;
+            emit({
+                type: 'effect',
+                name:
+                    id === 'tape' ? 'rip' : id === 'ribbon' ? 'zip' : 'search',
+                at: you,
+            });
+        }
+        const { search, result } = shop.search(hunt, id, seesYou(), dt);
+        hunt = search;
+        if (result === 'found') found(id);
+        if (result === 'loud') turnRound();
+        if (result === 'caught') {
+            spent = true;
+            searching = undefined;
+            nam.jolt = 0.6;
+            watch = { ...watch, phase: 'look', left: shop.TIMES.look };
+            const enough = believe(1, true);
+            if (enough) emit({ type: 'say', lines: [said.out] });
+        }
+    }
+    function turnRound() {
+        const next = shop.hear(watch);
+        if (next === watch) return;
+        watch = next;
+        emit({ type: 'effect', name: 'notice', at: nam });
+    }
+
+    /** Something you still need is behind his back there. */
+    const frees = (post: shop.Post) =>
+        Object.entries(stands).some(
+            ([id, spot]) =>
+                rules.canAsk(mission, id as ItemId) &&
+                (id === 'bell' || !shop.sees('work', posts[post], spot)),
+        );
+    const world = (there: boolean) => ({
+        there,
+        talks: talks || !inShop(you),
+        guards: rules.guards(mission),
+        frees,
+        random,
+    });
+
+    /** Off to work, away from something you need. */
+    function toWork() {
+        const post = shop.pickPost(watch.post, world(true));
+        watch = { phase: 'walk', left: 0, post };
+    }
+
     function work(dt: number) {
         nam.listens = Math.max(0, nam.listens - dt);
-        const hides = mission.solved.length >= questions.length - 1;
-        if (asking && asking !== 'ribbon' && !hides) {
+        if (out !== undefined) return lookAtYou(dt);
+        if (asking) {
             // He comes over, so you talk to his face.
-            if (walkNam(meets[asking], NAM.work * 2.2, dt)) lookAtYou(dt);
+            if (walkNam(meets[asking], 2.9, dt)) lookAtYou(dt);
             return;
         }
         if (nam.listens > 0) return lookAtYou(dt);
-        if (hides) {
-            if (walkNam(CORNER, NAM.work * 1.6, dt)) lookAtYou(dt);
-            return;
-        }
-        const to = rounds[nam.round];
-        if (nam.wait > 0) {
-            nam.wait -= dt;
+        const { phase, post } = watch;
+        const goes = phase === 'walk' || phase === 'lured';
+        const to =
+            goes && rules.guards(mission) && phase === 'walk'
+                ? CORNER
+                : posts[post];
+        const there = goes
+            ? walkNam(to, phase === 'lured' ? 2.6 : NAM.work, dt)
+            : true;
+        if (there) {
             nam.pace += -nam.pace * ease(12, dt);
-            nam.face += wrap(to.face - nam.face) * ease(8, dt);
-        } else if (walkNam(to, NAM.work, dt)) {
-            nam.wait = 2.2;
-            // He goes on to the next one when that is over.
-            nam.round = (nam.round + 1) % rounds.length;
+            if (phase === 'look' || phase === 'guard') lookAtYou(dt);
+            else if (phase !== 'notice')
+                nam.face += wrap(to.face - nam.face) * ease(8, dt);
+        }
+        const shines =
+            searching === 'phone' && away(nam, you) < shop.SHINE.near;
+        const next = shop.tick(
+            watch,
+            dt * (shines && phase === 'work' ? shop.SHINE.quicker : 1),
+            world(there),
+        );
+        if (next.phase !== phase) {
+            if (next.phase === 'notice')
+                emit({ type: 'effect', name: 'notice', at: nam });
+            if (phase === 'walk' && next.phase === 'work')
+                emit({ type: 'arrived', post });
+            if (
+                next.phase === 'walk' &&
+                next.post !== post &&
+                !rules.guards(mission) &&
+                inShop(you) &&
+                !talks
+            )
+                emit({ type: 'say', lines: [said.goes[next.post]] });
+        }
+        watch = next;
+    }
+    /** The last second before you stand in the yard, and the limit of your question. */
+    function wait(dt: number) {
+        slow = Math.max(0, slow - dt);
+        if (out !== undefined) {
+            out -= dt;
+            if (out > 0) return;
+            out = undefined;
+            level = 0;
+            nam.mood = moodNow();
+            nam.listens = 0;
+            Object.assign(you, { ...YARD, speed: 0, face: 0 });
+            you.y = street.groundAt(YARD.x, YARD.z);
+            emit({ type: 'doubt', level });
+            emit({ type: 'out' });
+        } else if (asking && !talks) {
+            const { limit: next, over } = shop.count(limit, dt);
+            limit = next;
+            if (over)
+                emit({
+                    type: 'say',
+                    lines: [believe(1) ? said.out : said.hey],
+                });
         }
     }
 
@@ -424,6 +665,8 @@ export function createRun(start: rules.Mission, emit: (event: Event) => void) {
         }
     }
 
+    placeNam();
+
     return {
         you,
         nam,
@@ -456,9 +699,54 @@ export function createRun(start: rules.Mission, emit: (event: Event) => void) {
         get close() {
             return close > 0 && !fleeing && inShop(you);
         },
-        /** You put the thing back. */
-        leave() {
-            asking = undefined;
+        get watch() {
+            return watch;
+        },
+        /** How suspicious Nam is, from 0 to 3. */
+        get doubt() {
+            return level;
+        },
+        get asking() {
+            return asking;
+        },
+        /** Time for the question, when there is a limit. */
+        get limit() {
+            return limit;
+        },
+        get searching() {
+            return searching;
+        },
+        get slow() {
+            return slow > 0;
+        },
+        /** Where the box is that you stand on. */
+        get box() {
+            return box;
+        },
+        /** How much of a thing is searched, from 0 to 1. */
+        part: (id: ItemId) => hunt.done[id] ?? 0,
+        /** How near the tape is to being heard, from 0 to 1. */
+        get strain() {
+            return searching === 'tape'
+                ? Math.min(1, hunt.pull / shop.TIMES.tape)
+                : 0;
+        },
+        /** Whether he would catch you if you touched something here. */
+        watched: () => seesYou() || watch.phase === 'notice',
+        timed(value: boolean) {
+            timed = value;
+            if (!value) limit = undefined;
+        },
+        talks(value: boolean) {
+            talks = value;
+        },
+        /** He has said it all and goes back to work. */
+        resume() {
+            nam.listens = 0;
+        },
+        /** He says that you must go. */
+        sendOut() {
+            if (out !== undefined) out = Math.min(out, OUT.after);
         },
         toggleTorch() {
             torch = !torch;
@@ -472,8 +760,14 @@ export function createRun(start: rules.Mission, emit: (event: Event) => void) {
             const cos = Math.cos(wrap(angle(you, spot) - you.face));
             return far < 0.7 || cos > TORCH.wide ? 1 : 0;
         },
-        step(input: Input, dt: number) {
+        step(keys: Input & { hold?: boolean }, dt: number) {
             const time = Math.min(dt, 0.05);
+            // Busy paws, or on the way out: Bu stays where it is.
+            const input =
+                searching || out !== undefined
+                    ? { ...keys, x: 0, z: 0, jump: false, use: false }
+                    : keys;
+            push(input, time);
             clock += time;
             if (mission.segment !== 'done')
                 mission = { ...mission, time: mission.time + time };
@@ -503,6 +797,21 @@ export function createRun(start: rules.Mission, emit: (event: Event) => void) {
             if (stepped || landed)
                 emit({ type: 'step', wet: water, run: input.run || landed });
             if (input.use) act();
+            const upon = searching === 'clock';
+            if (mission.segment === 'shop' && !asking && out === undefined)
+                rummage(!!keys.hold, time);
+            else if (!keys.hold) spent = false;
+            else spent = true;
+            if (searching === 'clock')
+                Object.assign(you, {
+                    x: box,
+                    z: BOX.z,
+                    y: BOX.h,
+                    face: Math.PI,
+                });
+            // Down again, in front of it
+            else if (upon) you.z = BOX.z + BOX.half + 0.21;
+            wait(time);
 
             nam.jolt = Math.max(0, nam.jolt - time);
             if (mission.segment === 'trail') trail();
@@ -510,8 +819,12 @@ export function createRun(start: rules.Mission, emit: (event: Event) => void) {
                 work(time);
             if (mission.segment === 'shop' && !greeted && inShop(you)) {
                 greeted = true;
-                nam.listens = 8;
-                emit({ type: 'say', lines: [said.gone, said.hello] });
+                toWork();
+                nam.listens = 20;
+                emit({
+                    type: 'say',
+                    lines: [said.gone, said.hello, said.rule, said.wait],
+                });
             }
             if (fleeing) {
                 if (mission.segment === 'chase') chase(time);
@@ -537,25 +850,32 @@ export function createRun(start: rules.Mission, emit: (event: Event) => void) {
             const next = result.mission;
             hit = result.right;
             change(next);
-            nam.listens = 5;
+            nam.listens = 12;
             const lines = [bu, result.reply];
-            if (next.solved.length === questions.length - 1 && result.right)
-                lines.push(said.ribbon);
+            if (result.right) {
+                asking = undefined;
+                limit = undefined;
+                believe(-1);
+                if (rules.guards(next)) {
+                    watch = { ...watch, phase: 'walk', left: 0 };
+                    if (next.segment === 'shop') lines.push(said.guard);
+                } else {
+                    toWork();
+                    lines.push(said.goes[watch.post]);
+                }
+            } else if (believe(1)) lines.push(said.out);
             emit({ type: 'say', lines });
             look();
             return result;
         },
         /** Nam starts to answer. True when your question hit him. */
         answered() {
-            const { length } = mission.solved;
-            nam.mood = moodAfter(length);
+            nam.mood = moodNow();
             const shaken = hit;
             if (shaken) nam.jolt = 0.6;
             hit = false;
-            nam.listens = Math.min(nam.listens, 3);
             if (mission.segment === 'chase' && !fleeing) flight();
             return shaken;
         },
-        bag: () => (mission.solved.length >= questions.length - 1 ? nam : BAG),
     };
 }

@@ -6862,7 +6862,8 @@
             "key": {
                 "take": "Pick up",
                 "knock": "Knock",
-                "look": "Look",
+                "ring": "Ring",
+                "hold": "Hold to search",
                 "touch": "Touch",
                 "talk": "Talk",
                 "torch": "Torch on",
@@ -6891,8 +6892,9 @@
                 "case": "Find Bu's birthday present",
                 "prints": "Follow the muddy footprints",
                 "shop": "Find the shop of Nam, who brought the present",
-                "ask": "Ask Nam about 8:05 · {n}/5",
-                "bag": "Ask Nam what is in his bag",
+                "ask": "Search while Nam's back is turned · {n}/5",
+                "cover": "Ask a question now, or he will know!",
+                "bag": "Find a way into Nam's bag",
                 "chase": "Nam is running. After him!"
             },
             "film": {
@@ -6905,6 +6907,8 @@
                 "delivered": "Delivery app"
             },
             "meanings": "Vietnamese (T)",
+            "doubt": "Nam caught you {n} of 3 times",
+            "untimed": "No time limit",
             "timeline": "What happened tonight",
             "timelineNote": "Lines marked \"Nam says\" are only his words. They may be wrong.",
             "namSays": "Nam says",

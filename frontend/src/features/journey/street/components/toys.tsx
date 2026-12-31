@@ -15,7 +15,7 @@ import { warp } from '@/features/town/engine/batch';
 import { buildCat } from '@/features/town/engine/cat';
 import { C } from '@/features/town/engine/palette';
 import type { ItemId } from '../data/mission';
-import { items, SHOP, SLIP, toys } from '../data/map';
+import { BOX, items, SHOP, SLIP, toys } from '../data/map';
 import * as rules from '../logic/mission';
 import { buildItems, heart, make } from '../engine/models';
 import type { StreetState } from '../engine/state';
@@ -157,6 +157,8 @@ function Items({ street }: Props) {
     );
     const edges = useRef<Partial<Record<ItemId, Mesh | null>>>({});
     const slip = useRef<Mesh>(null);
+    const box = useRef<Mesh>(null);
+    const shine = useRef<Mesh>(null);
     const [frames] = useState(() => ({
         // Where the bend of the wall has put them
         clockAt: warp(new Vector3(items.clock.x, 1.825, SHOP[2] + 0.11)),
@@ -170,6 +172,13 @@ function Items({ street }: Props) {
         map: make((b) => {
             b.box(1.36, 1.04, 0.04, YELLOW, 0, -0.52, 0);
         }),
+        box: make((b) => {
+            const w = BOX.half * 2;
+            b.box(w, BOX.h, w, '#d9a066', 0, 0, 0);
+            b.box(0.1, BOX.h + 0.01, w + 0.01, '#f6d98f', 0, 0, 0);
+            b.box(0.16, 0.1, 0.01, '#fffaf7', -0.14, 0.2, BOX.half + 0.004);
+        }),
+        shine: new SphereGeometry(0.36, 24, 16),
         slip: make((b) => {
             b.box(0.46, 0.01, 0.58, YELLOW, 0, 0, 0);
         }),
@@ -181,8 +190,17 @@ function Items({ street }: Props) {
         for (const id of Object.keys(items) as (keyof typeof items)[]) {
             const mesh = edges.current[id];
             if (!mesh) continue;
-            const here = near?.kind === 'item' && near.id === id;
-            mesh.visible = rules.canAsk(mission, id) && (here || beat > 0.35);
+            const here =
+                (near?.kind === 'item' || near?.kind === 'lure') &&
+                near.id === id;
+            // The bell again, when the bag cannot be reached without it
+            const lure =
+                id === 'bell' &&
+                mission.segment === 'shop' &&
+                rules.guards(mission) &&
+                run.watch.phase === 'guard';
+            mesh.visible =
+                (rules.canAsk(mission, id) || lure) && (here || beat > 0.35);
             const thick = here ? 1.3 : 1.1 + beat * 0.06;
             mesh.scale.setScalar(
                 id === 'clock' || id === 'map'
@@ -190,6 +208,8 @@ function Items({ street }: Props) {
                     : thick * 1.35,
             );
         }
+        box.current?.position.set(run.box, 0.02, BOX.z);
+        if (shine.current) shine.current.visible = run.searching === 'phone';
         if (slip.current) {
             slip.current.visible = !mission.slip;
             slip.current.scale.setScalar(0.95 + beat * 0.12);
@@ -242,6 +262,21 @@ function Items({ street }: Props) {
                 layers={1}
                 position={frames.mapAt}
             />
+            <mesh ref={box} geometry={frames.box} material={toon} />
+            <mesh
+                ref={shine}
+                geometry={frames.shine}
+                layers={1}
+                position={[items.phone.x, items.phone.y + 0.15, items.phone.z]}
+                visible={false}
+            >
+                <meshBasicMaterial
+                    color="#a9d8ff"
+                    transparent
+                    opacity={0.4}
+                    depthWrite={false}
+                />
+            </mesh>
             <mesh
                 ref={slip}
                 geometry={frames.slip}

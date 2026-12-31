@@ -16,7 +16,6 @@ import {
     forks,
     nudges,
     questionOf,
-    questions,
     said as words,
     timeline,
     type ItemId,
@@ -31,12 +30,16 @@ import {
     goalOf,
     isPuzzle,
     keepFilm,
+    guards,
     loadMeanings,
+    loadTimed,
     save,
     saveMeanings,
+    saveTimed,
     sawFilm,
     type Mission,
 } from '../logic/mission';
+import { MOST_DOUBT, POSTS } from '../logic/shop';
 import { placeBubble, tail, type Round } from '../logic/bubble';
 import { Actors } from './actors';
 import { Blocks } from './blocks';
@@ -45,6 +48,7 @@ import { Light } from './light';
 import { Notebook, Slip } from './notebook';
 import { Props } from './props';
 import { Result } from './result';
+import { Eyes, HoldKey, Limit } from './watch';
 import { Key, WordBar } from './word-bar';
 import '../../components/journey.css';
 
@@ -55,8 +59,8 @@ import '../../components/journey.css';
 const PIXELS = 2_600_000;
 const sharp = () =>
     MathUtils.clamp(Math.sqrt(PIXELS / (innerWidth * innerHeight)), 1, 2);
-/** How far you may walk while you think about a question. */
-const LEAVE = 3.4;
+/** Metres above the floor, over his helmet. */
+const OVER_NAM = 1.72;
 /** Seconds without anything new before Bu thinks aloud. */
 const NUDGE = 22;
 /** Milliseconds you see only the theatre before the card with the case comes. */
@@ -141,6 +145,11 @@ function Play({ small, onAgain }: PlayProps) {
     const [meanings, setMeanings] = useState(loadMeanings);
     const [news, setNews] = useState<News>();
     const [hidden, setHidden] = useState(false);
+    const [timed, setTimed] = useState(loadTimed);
+    /** How often Nam has sent you out. */
+    const [outs, setOuts] = useState(0);
+    /** Where Nam said he goes, and whether you got the meaning of it already. */
+    const plans = useRef<Record<string, 'said' | 'told'>>({});
     const busy = useRef(0);
 
     const [talk] = useState(() =>
@@ -151,7 +160,10 @@ function Play({ small, onAgain }: PlayProps) {
             },
             (line) =>
                 reading(line, loadMeanings() && !isPuzzle(run.mission, line)),
-            setSaid,
+            (now) => {
+                run.talks(!!now);
+                setSaid(now);
+            },
             (line) => {
                 street.speak(line.who, 0.8 + line.en.length * 0.06);
                 if (line.who === 'nam' && run.answered()) {
@@ -163,6 +175,11 @@ function Play({ small, onAgain }: PlayProps) {
                         setNews({ kind: 'row', row, n: run.clock });
                     }
                 }
+                const post = POSTS.find((each) => words.goes[each] === line);
+                if (post) plans.current[post] ??= 'said';
+                if (post || line === words.wait || line === words.guard)
+                    run.resume();
+                if (line === words.out) run.sendOut();
                 if (line === words.start || line === words.ribbon)
                     street.feel('surprised', 1.6);
                 if (line === words.why) {
@@ -192,7 +209,27 @@ function Play({ small, onAgain }: PlayProps) {
                 break;
             case 'open':
                 setAsking(event.item);
+                setNews(undefined);
                 setPicked([]);
+                break;
+            case 'doubt':
+                if (event.caught) {
+                    noise.play('jolt');
+                    street.feel('surprised', 1.2);
+                }
+                if (event.level === MOST_DOUBT) setAsking(undefined);
+                break;
+            case 'out':
+                setOuts(outs + 1);
+                break;
+            case 'arrived':
+                if (plans.current[event.post] !== 'said') break;
+                plans.current[event.post] = 'told';
+                setNews({
+                    kind: 'call',
+                    line: words.goes[event.post],
+                    n: run.clock,
+                });
                 break;
             case 'slip':
                 setSlip(true);
@@ -289,9 +326,7 @@ function Play({ small, onAgain }: PlayProps) {
         sound.hold(still);
         noise.hold(still);
     }, [street, talk, sound, noise, waits, still]);
-    useEffect(() => {
-        if (!asking) run.leave();
-    }, [run, asking]);
+    useEffect(() => run.timed(timed), [run, timed]);
 
     /** A new game opens with a look down the street. */
     function begin() {
@@ -361,7 +396,6 @@ function Play({ small, onAgain }: PlayProps) {
             if (open === 'notebook') setHelp(undefined);
         } else if (code === 'Escape') {
             if (open) setOpen(undefined);
-            else if (asking) setAsking(undefined);
             else if (slip) setSlip(false);
             else if (!done) setOpen('pause');
         } else if (open || done) return;
@@ -385,15 +419,10 @@ function Play({ small, onAgain }: PlayProps) {
         return () => window.removeEventListener('keydown', listen);
     }, []);
 
-    /** Slow things: leaving a question behind, and a word when you are stuck. */
+    /** Slow things: the rain, and a word when you are stuck. */
     const look = useEffectEvent(() => {
         if (film) return;
         sound.weather(inShop(run.you) ? 0.35 : 1);
-        if (asking) {
-            const at = asking === 'ribbon' ? run.nam : items[asking];
-            if (Math.hypot(run.you.x - at.x, run.you.z - at.z) > LEAVE)
-                setAsking(undefined);
-        }
         if (waits || done || asking || said || !moved) return;
         if (run.clock - busy.current < NUDGE) return;
         busy.current = run.clock;
@@ -416,7 +445,7 @@ function Play({ small, onAgain }: PlayProps) {
         return () => window.removeEventListener('mousemove', show);
     }, []);
     const clicks = asking || waits || done;
-    const goal = done ? undefined : goalOf(mission);
+    const goal = done ? undefined : goalOf(mission, !!asking);
 
     function toggleMute() {
         sound.start();
@@ -432,8 +461,8 @@ function Play({ small, onAgain }: PlayProps) {
             ? 'take'
             : near.kind === 'gate'
               ? 'knock'
-              : near.kind === 'item'
-                ? 'look'
+              : near.kind === 'item' || near.kind === 'lure'
+                ? 'ring'
                 : near.kind === 'toy' && near.toy === 'vendor'
                   ? 'talk'
                   : 'touch');
@@ -462,22 +491,40 @@ function Play({ small, onAgain }: PlayProps) {
             {near && label && !asking && !open && !done && (
                 <Pin
                     street={street}
-                    at={() =>
-                        near.kind === 'item' && near.id === 'ribbon'
-                            ? { x: run.nam.x, z: run.nam.z, y: 0.25 }
-                            : // Over a toy, not on it
-                              {
-                                  ...near,
-                                  y: near.y + (near.kind === 'toy' ? 0.55 : 0),
-                              }
-                    }
+                    // Over it, not on it
+                    at={() => ({
+                        ...near,
+                        y:
+                            near.y +
+                            (near.kind === 'toy'
+                                ? 0.55
+                                : near.kind === 'item'
+                                  ? 0.3
+                                  : 0),
+                    })}
                 >
-                    <span
-                        className={`${plate} flex items-center gap-1.5 bg-[#fbd452] px-2 py-1.5 text-[15px]`}
-                    >
-                        <Key>E</Key>
-                        {!taught.E && t(`key.${label}`)}
-                    </span>
+                    {near.kind === 'item' && near.id !== 'bell' ? (
+                        <HoldKey street={street} id={near.id}>
+                            {!mission.solved.length && t('key.hold')}
+                        </HoldKey>
+                    ) : (
+                        <span
+                            className={`${plate} flex items-center gap-1.5 bg-[#fbd452] px-2 py-1.5 text-[15px]`}
+                        >
+                            <Key>E</Key>
+                            {(!taught.E || near.kind === 'lure') &&
+                                t(`key.${label}`)}
+                        </span>
+                    )}
+                </Pin>
+            )}
+            {mission.segment === 'shop' && !done && !film && (
+                <Pin
+                    street={street}
+                    at={() => inShop(run.you) && { ...run.nam, y: OVER_NAM }}
+                    written
+                >
+                    <Eyes street={street} />
                 </Pin>
             )}
             {!moved && !flying && !done && !film && (
@@ -539,7 +586,9 @@ function Play({ small, onAgain }: PlayProps) {
                     onPick={pick}
                     onBack={() => setPicked((now) => now.slice(0, -1))}
                     onAsk={ask}
-                />
+                >
+                    <Limit street={street} />
+                </WordBar>
             )}
 
             <div className="absolute inset-x-4 top-4 z-30 grid grid-cols-[1fr_auto_1fr] items-start gap-2.5 text-[#351d2d]">
@@ -609,6 +658,12 @@ function Play({ small, onAgain }: PlayProps) {
                 </div>
             </div>
 
+            {outs > 0 && (
+                <div
+                    key={outs}
+                    className="journey-blink pointer-events-none absolute inset-0 z-20 bg-[#1c1236]"
+                />
+            )}
             {open === 'notebook' && (
                 <Notebook
                     mission={mission}
@@ -646,6 +701,18 @@ function Play({ small, onAgain }: PlayProps) {
                             className={`${button} bg-white`}
                         >
                             {t('film.again')}
+                        </button>
+                        <button
+                            type="button"
+                            aria-pressed={!timed}
+                            onClick={() => {
+                                saveTimed(!timed);
+                                setTimed(!timed);
+                            }}
+                            className={`${button} ${timed ? 'bg-white' : 'bg-[#fbd452]'}`}
+                        >
+                            {t('untimed')}
+                            {!timed && ' ✓'}
                         </button>
                         <button
                             type="button"
@@ -716,13 +783,11 @@ function Play({ small, onAgain }: PlayProps) {
 }
 
 function nudgeFor({ run }: StreetState): Line {
-    const { segment, slip, solved } = run.mission;
+    const { segment, slip } = run.mission;
     if (segment === 'trail')
         return slip ? nudges.gate : run.torch ? nudges.prints : nudges.dark;
     if (segment === 'shop')
-        return solved.length >= questions.length - 1 && inShop(run.you)
-            ? nudges.bag
-            : nudges.shop;
+        return guards(run.mission) ? words.guard : nudges.shop;
     return nudges.chase;
 }
 
@@ -730,17 +795,26 @@ function nudgeFor({ run }: StreetState): Line {
 function Pin({
     street,
     at,
+    written,
     children,
 }: {
     street: StreetState;
-    at: () => { x: number; y: number; z: number };
+    /** Nothing while it must not be seen. */
+    at: () => { x: number; y: number; z: number } | false;
+    /** Bubbles stay away from it. */
+    written?: boolean;
     children: React.ReactNode;
 }) {
     const box = useRef<HTMLDivElement>(null);
     const place = useEffectEvent(() => {
-        const spot = street.project(at());
+        const where = at();
+        const spot = where && street.project(where);
         const own = box.current;
-        if (!own || !spot) return;
+        if (!own) return;
+        if (!spot) {
+            own.style.visibility = 'hidden';
+            return;
+        }
         const half = own.offsetWidth / 2 + 8;
         const x = MathUtils.clamp(spot.x, half, innerWidth - half);
         const y = MathUtils.clamp(
@@ -763,6 +837,7 @@ function Pin({
     return (
         <div
             ref={box}
+            data-written={written}
             className="pointer-events-none invisible absolute top-0 left-0 z-10 text-[#351d2d]"
         >
             {children}
@@ -938,6 +1013,12 @@ function Probe({ street, asking }: { street: StreetState; asking?: ItemId }) {
                 clock,
                 asking,
                 mission,
+                watch: street.run.watch,
+                doubt: street.run.doubt,
+                box: street.run.box,
+                limit: street.run.limit,
+                searching: street.run.searching,
+                watched: street.run.watched(),
                 scene: street.scene,
                 heads: [
                     { ...you, y: you.y + you.air + 0.69 },

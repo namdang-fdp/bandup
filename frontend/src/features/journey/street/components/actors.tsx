@@ -4,7 +4,8 @@ import { Vector3, type Group, type Mesh, type PerspectiveCamera } from 'three';
 import { Disc } from '@/features/town/components/disc';
 import { ease } from '@/features/town/engine/player';
 import type { ItemId } from '../data/mission';
-import { rests } from '../data/map';
+import { BAG, GUARDED, rests } from '../data/map';
+import { guards } from '../logic/mission';
 import { BU, buildBu, buildItems, buildNam, make, NAM } from '../engine/models';
 import { VIEW } from '../engine/camera';
 import { Picture } from './details';
@@ -27,7 +28,13 @@ export function Actors({ street, holds }: ActorProps) {
     useFrame(({ camera, size }, dt) => {
         const input = controls.read();
         if (!street.paused)
-            run.step(street.scene === 'play' ? input : STILL, dt);
+            run.step(
+                street.scene === 'play'
+                    ? { ...input, hold: controls.holds('KeyE') }
+                    : STILL,
+                // The moment he finds you
+                dt * (run.slow && !street.calm ? 0.35 : 1),
+            );
         const there = street.camera.follow(
             camera as PerspectiveCamera,
             run,
@@ -126,6 +133,12 @@ function Bu({ street, holds }: ActorProps) {
             0.35 - up * 0.2 + air + (surprised ? 1.2 : 0),
         );
         if (run.torch && !up) right?.rotation.set(-1.25, 0, 0.1);
+        if (run.searching) {
+            // Both paws in it
+            const dig = calm ? 0 : Math.sin(time * 19) * 0.35;
+            left?.rotation.set(-1.5 + dig, 0, 0.15);
+            right?.rotation.set(-1.5 - dig, 0, -0.15);
+        }
         // A paw to the chin
         if (mood === 'thinks') left?.rotation.set(-2.1, 0.5, 0.35);
         legLeft?.rotation.set(air ? 0.7 : swing, 0, 0);
@@ -277,7 +290,7 @@ function Nam({ street }: { street: StreetState }) {
         if (!bag.current || !scooter.current) return;
         const { nam, you, mission } = run;
         const time = clock.elapsedTime;
-        const { segment, solved } = mission;
+        const { segment } = mission;
         const last = rests.at(-1)!.way.at(-1)!;
         const rides = street.ride !== undefined;
         const gone = rides ? run.clock - street.ride! : 0;
@@ -335,13 +348,19 @@ function Nam({ street }: { street: StreetState }) {
                 (calm ? 0 : 1);
 
         const works = segment !== 'chase' && segment !== 'done';
-        const hides = works && solved.length >= 5;
+        const { phase } = run.watch;
+        const still = nam.listens <= 0 && !run.asking;
+        const labours = works && still && phase === 'work' && pace < 0.2;
         // Your question hits him, and he lets go of what he holds.
         if (jolt > lastJolt.current) droppedAt.current = run.clock;
         lastJolt.current = jolt;
         const fall = run.clock - droppedAt.current;
         const dropped = works && fall < 2.8;
-        const carries = works && !hides && !dropped;
+        const carries =
+            works &&
+            !guards(mission) &&
+            !dropped &&
+            (phase === 'walk' || !still);
         const [armLeft, armRight, legLeft, legRight] = limbs.current;
         const reach = carries ? -1.15 : 0;
         armLeft?.rotation.set(
@@ -359,10 +378,12 @@ function Nam({ street }: { street: StreetState }) {
             armLeft?.rotation.set(-0.95, 0.4, 0.75);
             armRight?.rotation.set(-0.95, -0.4, -0.75);
         }
-        if (hides) {
-            // Both hands behind him
-            armLeft?.rotation.set(0.75, 0, 0.3);
-            armRight?.rotation.set(0.75, 0, -0.3);
+        if (labours) {
+            // Up to the shelf, or down on the counter
+            const high = run.watch.post === 'shelf' ? -2.3 : -1;
+            const busy = calm ? 0 : Math.sin(time * 5) * 0.25;
+            armLeft?.rotation.set(high + busy, 0, 0.12);
+            armRight?.rotation.set(high - busy, 0, -0.12);
         }
         if (seat) {
             armLeft?.rotation.set(-1.2, 0, 0);
@@ -381,31 +402,31 @@ function Nam({ street }: { street: StreetState }) {
             parcel.current.rotation.z = down * 0.25;
         }
 
-        // On the floor of the shop, then behind his back
-        const worn = hides || !works;
+        // On the floor of the shop, then on his back
+        const worn = !works;
         if (worn) {
             const sin = Math.sin(root.current.rotation.y);
             const cos = Math.cos(root.current.rotation.y);
             const back = 0.3;
             bag.current.position.set(
                 root.current.position.x - sin * back,
-                root.current.position.y + (hides ? 0.55 : 0.8),
+                root.current.position.y + 0.8,
                 root.current.position.z - cos * back,
             );
             bag.current.rotation.y = root.current.rotation.y;
-            // He holds it a little to one side, so the ribbon shows.
-            if (hides) {
-                bag.current.position.x += cos * 0.3;
-                bag.current.position.z -= sin * 0.3;
-            }
         } else {
-            const spot = run.bag();
-            bag.current.position.set(spot.x, 0.24, spot.z);
+            const spot = guards(mission) ? GUARDED : BAG;
+            const shakes =
+                run.searching === 'ribbon' && !calm
+                    ? Math.sin(time * 40) * 0.02
+                    : 0;
+            bag.current.position.set(spot.x + shakes, 0.24, spot.z);
             bag.current.rotation.y = Math.PI + 0.4;
         }
         bag.current.visible = root.current.visible;
-        // Nobody sees it before he hides the bag.
-        if (ribbon.current) ribbon.current.visible = worn;
+        // Nobody sees it before you open the bag.
+        if (ribbon.current)
+            ribbon.current.visible = worn || run.part('ribbon') > 0.6;
 
         // Always an eye on the theatre at the end
         const looksAway =
@@ -414,15 +435,31 @@ function Nam({ street }: { street: StreetState }) {
                 : 0;
         const toYou = Math.atan2(you.x - x, you.z - z) - nam.face;
         const glance =
-            works && nam.listens <= 0 ? Math.sin(time * 0.8) * 0.3 : 0;
+            works && still && (phase === 'look' || phase === 'guard')
+                ? Math.sin(time * (calm ? 0.8 : 3)) * 0.45
+                : 0;
+        const busyHead = labours || phase === 'lured';
         head.current.rotation.set(
             // Up a little, or the helmet hides his face from the camera.
-            nam.listens > 0 ? -0.24 : pants && !looksAway ? 0.12 : 0,
+            labours && busyHead
+                ? run.watch.post === 'shelf'
+                    ? -0.3
+                    : 0.3
+                : works && phase !== 'walk'
+                  ? -0.24
+                  : pants && !looksAway
+                    ? 0.12
+                    : 0,
             street.scene === 'end'
                 ? looksAway
                 : seat
                   ? 0
-                  : clampTo(wrapTo(toYou), nam.listens > 0 ? 1 : 0) + glance,
+                  : clampTo(
+                        wrapTo(toYou),
+                        nam.listens > 0 || !!run.asking || phase === 'look'
+                            ? 1
+                            : 0,
+                    ) + glance,
             0,
         );
         (['calm', 'cross', 'nervous'] as const).forEach((name, i) => {

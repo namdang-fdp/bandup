@@ -29,6 +29,13 @@ export type Noise =
     | 'splash'
     | 'dog'
     | 'jolt'
+    | 'ding'
+    | 'notice'
+    | 'found'
+    | 'scrape'
+    | 'search'
+    | 'rip'
+    | 'zip'
     | 'engine'
     | Exclude<Toy, 'vendor'>;
 
@@ -131,6 +138,40 @@ export function createStreetSound() {
         jolt: () => {
             tone(520, 1100, 0, 0.12, 0.1, 'triangle');
             tone(180, 90, 0.16, 0.12, 0.3);
+        },
+        ding: () => {
+            tone(2093, 2093, 0, 1.3, 0.13);
+            tone(5274, 5274, 0, 0.5, 0.03);
+        },
+        // Two plucked notes that ask
+        notice: () => {
+            tone(330, 330, 0, 0.16, 0.2, 'triangle');
+            tone(494, 494, 0.14, 0.45, 0.2, 'triangle');
+        },
+        found: () => {
+            for (const f of [165, 233, 330])
+                tone(f, f * 0.97, 0, 0.7, 0.13, 'sawtooth');
+            tone(110, 50, 0, 0.3, 0.6);
+        },
+        scrape: () => {
+            hiss('lowpass', 700, 420, 0.26, 0.5);
+            tone(95, 80, 0, 0.2, 0.12, 'sawtooth');
+        },
+        search: () => hiss('bandpass', 2200, 1300, 0.16, 0.16),
+        rip: () => {
+            hiss('highpass', 2600, 4200, 0.3, 0.34);
+            hiss('bandpass', 1500, 2400, 0.3, 0.2);
+        },
+        zip: () => {
+            for (let i = 0; i < 6; i++)
+                hiss(
+                    'bandpass',
+                    2400 + i * 300,
+                    2300 + i * 300,
+                    0.04,
+                    0.2,
+                    i * 0.045,
+                );
         },
         engine: () => {
             for (let i = 0; i < 26; i++)

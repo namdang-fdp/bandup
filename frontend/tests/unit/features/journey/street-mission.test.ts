@@ -159,6 +159,7 @@ describe('what you are doing', () => {
         expect(goalOf(fresh())).toBe('prints');
         expect(goalOf(mission)).toBe('shop');
         expect(goalOf(inShop())).toBe('ask');
+        expect(goalOf(inShop(), true)).toBe('cover');
         expect(goalOf(solve(inShop(), ...five))).toBe('bag');
         const running = solve(inShop(), ...five, 'ribbon');
         expect(goalOf(running)).toBe('chase');
@@ -180,4 +181,6 @@ it('gives the meaning of a call only when you have understood it', () => {
     expect(isPuzzle(next, first.call)).toBe(false);
     expect(isPuzzle(next, second.call)).toBe(true);
     expect(isPuzzle(mission, said.linked)).toBe(false);
+    // Where Nam goes is always for you to find out.
+    expect(isPuzzle(mission, said.goes.door)).toBe(true);
 });

@@ -1,6 +1,8 @@
 import { Texture } from 'three';
 import { describe, expect, it, vi } from 'vitest';
 import {
+    BAG_BOX,
+    BOX,
     branches,
     calls,
     CATCH,
@@ -11,11 +13,13 @@ import {
     RESUME,
     shut,
     SLIP,
+    stands,
     START,
     street,
     toys,
     TYRES,
     within,
+    YARD,
     type Spot,
 } from '@/features/journey/street/data/map';
 import { collide, type Place } from '@/features/town/engine/walk';
@@ -30,13 +34,23 @@ const closed = (...boxes: Place['boxes'][number][]): Place => ({
     ...street,
     boxes: [...street.boxes, ...boxes],
 });
-const trail = closed(...Object.values(shut));
-const inShop = closed(shut.backDoor, shut.plaza);
+const trail = closed(shut.shop, shut.backDoor, shut.plaza);
+const boxAt = (x: number) =>
+    [
+        x - BOX.half,
+        x + BOX.half,
+        BOX.z - BOX.half,
+        BOX.z + BOX.half,
+        BOX.h,
+    ] as const;
+const inShop = closed(shut.backDoor, shut.plaza, BAG_BOX, boxAt(BOX.from));
+const pushed = closed(shut.backDoor, shut.plaza, boxAt(BOX.to));
 /** Crates are jumped over. */
 const chase = closed();
 const known = {
     trail: explore(trail),
     shop: explore(inShop),
+    pushed: explore(pushed),
     chase: explore(chase),
 };
 /** As near as you must come to press E. */
@@ -44,13 +58,15 @@ const REACH = 1.2;
 const reached = (name: keyof typeof known, spot: Spot, reach = REACH) =>
     known[name].spots.some((each) => away(spot, each) < reach);
 
-it.each(['trail', 'shop', 'chase'] as const)('has no way out: %s', (name) =>
-    expect(known[name].escape).toBeUndefined(),
+it.each(['trail', 'shop', 'pushed', 'chase'] as const)(
+    'has no way out: %s',
+    (name) => expect(known[name].escape).toBeUndefined(),
 );
 
 it.each([
     ['trail', trail],
     ['shop', inShop],
+    ['pushed', pushed],
     ['chase', chase],
 ] as const)('has no gap to get stuck in: %s', (name, place) =>
     expect(squeezes(place, known[name])).toEqual([]),
@@ -69,6 +85,13 @@ describe('what you must reach', () => {
     it('in the shop', () => {
         for (const [id, spot] of Object.entries(items))
             expect(reached('shop', spot), id).toBe(true);
+        for (const [id, spot] of Object.entries(stands))
+            if (id !== 'clock')
+                expect(reached('shop', spot, 0.3), id).toBe(true);
+        // From its right side, to push it to the left
+        expect(reached('shop', { x: BOX.from + 0.5, z: BOX.z }, 0.2)).toBe(
+            true,
+        );
         // The chase starts when Nam opens the door.
         expect(reached('shop', { x: 32, z: -8 })).toBe(false);
     });
@@ -103,7 +126,7 @@ it('lets Nam run without touching a wall', () => {
 });
 
 it('puts you on free ground after a reload', () => {
-    const list = [START, ...Object.values(RESUME).flat()];
+    const list = [START, YARD, ...Object.values(RESUME).flat()];
     for (const { x, z } of list) {
         const place = closed(...crates.slice(1));
         expect(collide(place, x, z)).toEqual([x, z]);

@@ -42,6 +42,7 @@ export function createControls(yaw: number, fixed?: Fixed) {
     return {
         look,
         lock,
+        holds: (code: string) => held.has(code),
         /** Call it once a frame: it forgets a press of E. */
         read(): Input {
             const use = used;

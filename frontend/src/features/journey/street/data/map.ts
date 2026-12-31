@@ -8,6 +8,7 @@ import type { Box, Circle } from '@/features/town/engine/walk';
 import type { Placed } from '@/features/town/kit';
 import { toPlace } from '@/features/town/kit/assemble';
 import { C } from '@/features/town/kit/draw';
+import type { Post } from '../logic/shop';
 import type { Branch, GateId, ItemId } from './mission';
 import {
     awning,
@@ -77,24 +78,38 @@ export const items: Record<Exclude<ItemId, 'ribbon'>, Spot & { y: number }> = {
     phone: { x: 23.8, z: -7.7, y: 1 },
     tape: { x: 20.5, z: -5.9, y: 0.95 },
 };
-/** Nam goes from one to the next while he works. `face` is where he looks there. */
-export const rounds: readonly (Spot & { face: number })[] = [
-    { x: 20.1, z: -8.6, face: -Math.PI / 2 },
-    { x: 22.6, z: -8.75, face: 0 },
-    { x: 25.1, z: -9.6, face: Math.PI / 2 },
-    { x: 22.6, z: -8.75, face: 0 },
-];
+/** Where Nam works. `face` is where he looks there, so the rest of the shop is yours. */
+export const posts: Record<Post, Spot & { face: number }> = {
+    shelf: { x: 20.1, z: -9, face: -Math.PI / 2 },
+    counter: { x: 22.75, z: -8.5, face: 0 },
+    door: { x: 25.4, z: -8.2, face: Math.PI / 2 },
+};
+/** Where you stand to search something. */
+export const stands: Record<Exclude<ItemId, 'ribbon'>, Spot> = {
+    clock: { x: 20.9, z: -9.95 },
+    map: { x: 23, z: -9.95 },
+    bell: { x: 21.7, z: -7.15 },
+    phone: { x: 23.8, z: -7.15 },
+    tape: { x: 21.35, z: -5.9 },
+};
+/** The box you push along the wall, from under nothing to under the clock. */
+export const BOX = { from: 22.05, to: 20.9, z: -9.98, half: 0.27, h: 0.42 };
 /** Where he stands while you ask about something: over the counter, or next to you. */
-export const meets: Record<Exclude<ItemId, 'ribbon'>, Spot> = {
+export const meets: Record<ItemId, Spot> = {
+    ribbon: { x: 24, z: -8.85 },
     clock: { x: 22.8, z: -8.95 },
     map: { x: 24.6, z: -8.95 },
     bell: { x: 22.75, z: -8.55 },
     phone: { x: 22.75, z: -8.55 },
     tape: { x: 22.75, z: -8.55 },
 };
-/** Where he hides his bag. */
-export const CORNER = { x: 25.1, z: -9, face: 0 };
+/** Where he guards his bag in the end, and where the bag lies until then and from then on. */
+export const CORNER = { x: 24.75, z: -8.95, face: 0 };
 export const BAG = { x: 25.4, z: -6.1 };
+export const BAG_BOX: Box = [25.15, 25.65, -6.3, -5.9, 0.6];
+export const GUARDED = { x: 25.5, z: -9.3 };
+/** Bu waits here when Nam wants to work. */
+export const YARD = { x: 24.2, z: -3.7 };
 
 export const gates: Record<
     GateId,
@@ -347,7 +362,6 @@ const always: Group = {
         solid(19.95, 21.1, -6.2, -5.6, 0.85),
         boxes(25.2, -10.05, 4, 5),
         solid(24.6, 25.8, -10.3, -9.85, 0.8),
-        solid(BAG.x - 0.25, BAG.x + 0.25, BAG.z - 0.2, BAG.z + 0.2, 0.6),
         ceilingLamp(22.6, -6.6),
         ceilingLamp(22.6, -9.2),
 
@@ -456,9 +470,9 @@ export const groups: readonly Group[] = [
             wallX(25.1, SHOP[1], SHOP[3], 2.9),
             wallZ(SHOP[1], SHOP[2], BACK_DOOR[2], 2.9),
             wallZ(SHOP[1], BACK_DOOR[3], SHOP[3], 2.9),
-            roof(...SHOP),
         ],
     },
+    { key: 'roof', list: [roof(...SHOP)] },
     {
         key: 'yard',
         list: [wallZ(23.2, SHOP[3], NORTH, 2), wallZ(25.2, SHOP[3], NORTH, 2)],
@@ -513,7 +527,9 @@ export const street = toPlace(
     groups.flatMap(({ list }) => list),
     START,
 );
-export const shut: Record<'shop' | 'backDoor' | 'plaza', Box> = {
+export const shut: Record<'shop' | 'backDoor' | 'plaza' | 'inside', Box> = {
+    /** Nobody walks away from a question. */
+    inside: [23.3, 25.1, -5.1, -4.9, 2],
     shop: [gates.shop.x - 0.9, gates.shop.x + 0.9, NORTH - 0.2, NORTH, 2],
     backDoor: BACK_DOOR,
     plaza: PLAZA_GATE,
