@@ -80,6 +80,24 @@ class Senses(unittest.TestCase):
         row = made([entry("tide", "noun", *(f"nghĩa {n}" for n in range(9)))])["tide"]
         self.assertEqual(meanings(row), [f"nghĩa {n}" for n in range(8)])
 
+    def test_shares_the_places_between_the_parts_of_speech(self):
+        def kept(**counts):
+            entries = [entry("tide", pos, *(f"{pos} {n}" for n in range(count))) for pos, count in counts.items()]
+            return meanings(made(entries)["tide"])
+
+        # In the order of the source, not one of each in turn.
+        self.assertEqual(kept(noun=9, verb=9), [f"noun {n}" for n in range(4)] + [f"verb {n}" for n in range(4)])
+        # What one does not need goes to the others.
+        self.assertEqual(kept(noun=9, verb=2), [f"noun {n}" for n in range(6)] + ["verb 0", "verb 1"])
+        self.assertEqual(kept(noun=9, verb=9, adj=1), ["noun 0", "noun 1", "noun 2", "noun 3", "verb 0", "verb 1", "verb 2", "adj 0"])
+
+    def test_two_entries_of_one_part_of_speech_share_its_places(self):
+        rows = made([entry("tide", pos, *(f"{pos} {i} {n}" for n in range(5))) for i, pos in enumerate(("noun", "verb", "noun"))])
+        self.assertEqual(
+            meanings(rows["tide"]),
+            ["noun 0 0", "noun 0 1", "noun 0 2", "noun 0 3", "verb 1 0", "verb 1 1", "verb 1 2", "verb 1 3"],
+        )
+
 
 class Bases(unittest.TestCase):
     def test_a_form_points_to_its_base(self):

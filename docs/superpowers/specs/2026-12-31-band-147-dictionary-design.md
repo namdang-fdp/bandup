@@ -77,7 +77,7 @@ CREATE TABLE vocabulary.dictionary_word (
 **Dựng dữ liệu:** `tools/dictionary` có một script đọc ba file nguồn và ghi một file nén, cùng một script nạp file đó vào Postgres.
 
 - Bỏ nghĩa chỉ nói "Quá khứ của…", "Số nhiều của…" và ghi `base` thay vào.
-- Bỏ nghĩa được đánh dấu cổ hoặc hiếm, nghĩa trùng, nghĩa dài quá 200 ký tự. Tối đa 8 nghĩa mỗi từ.
+- Bỏ nghĩa được đánh dấu cổ hoặc hiếm, nghĩa trùng, nghĩa dài quá 200 ký tự. Tối đa 8 nghĩa mỗi từ, chia đều cho các từ loại và giữ thứ tự của nguồn.
 - Phiên âm đổi về cách viết của thẻ BandUp: `/təˈmɑːtəʊ/`, dấu nhấn đứng trước âm tiết, `r` thay `ɹ`, không có khoảng trắng.
 - Từ đọc khác nhau theo nghĩa (record, present, lead, live) thì để trống phiên âm, không đoán. Nhận ra bằng danh sách cố định và khi các nguồn đặt dấu nhấn ở chỗ khác nhau.
 - Nạp lại bao nhiêu lần cũng được, trong một transaction, không khoá người đang đọc.

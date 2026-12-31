@@ -147,6 +147,16 @@ def form_of(sense, terms):
     return key(found[1]) if found and len(found[1]) >= SHORTEST_LIKE and key(found[1]) in terms else None
 
 
+def shared(senses):
+    """At most MOST_SENSES in their order. The parts of speech take turns, so that none is lost to a long one."""
+    turns, taken = [], {}
+    for place, sense in enumerate(senses):
+        part = sense["partOfSpeech"]
+        taken[part] = taken.get(part, 0) + 1
+        turns.append((taken[part], place))
+    return [senses[place] for place in sorted(place for _, place in sorted(turns)[:MOST_SENSES])]
+
+
 def read_wiktionary(lines):
     """The senses of each word, and the base of each word that is a form."""
     entries = []
@@ -170,7 +180,7 @@ def read_wiktionary(lines):
             mine = senses.setdefault(term, [])
             if text and text.lower() not in (known["meaningVi"].lower() for known in mine):
                 mine.append({"partOfSpeech": PARTS[one["pos"]], "meaningVi": text})
-    return {term: found[:MOST_SENSES] for term, found in senses.items() if found}, bases
+    return {term: shared(found) for term, found in senses.items() if found}, bases
 
 
 def sounds(written):
