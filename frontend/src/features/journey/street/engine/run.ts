@@ -485,10 +485,13 @@ export function createRun(
                 (id === 'bell' || !shop.sees('work', posts[post], spot)),
         );
     };
+    const waits = () =>
+        near?.kind === 'item' && near.id !== 'bell' && seesYou();
     const world = (there: boolean) => ({
         there,
-        talks: talks || !inShop(you),
+        talks,
         guards: rules.guards(mission),
+        waits: waits(),
         frees,
         random,
     });
@@ -508,6 +511,11 @@ export function createRun(
             return;
         }
         if (nam.listens > 0) return lookAtYou(dt);
+        // Nobody to watch: he and his noises wait until you are in.
+        if (mission.segment !== 'shop' || !inShop(you)) {
+            nam.pace += -nam.pace * ease(12, dt);
+            return;
+        }
         const { phase, post } = watch;
         const goes = phase === 'walk' || phase === 'lured';
         const to =
@@ -525,8 +533,7 @@ export function createRun(
         }
         const shines =
             searching === 'phone' && away(nam, you) < shop.SHINE.near;
-        const waits = near?.kind === 'item' && near.id !== 'bell' && seesYou();
-        const hurry = waits ? shop.WAITING : shines ? shop.SHINE.quicker : 1;
+        const hurry = waits() ? shop.WAITING : shines ? shop.SHINE.quicker : 1;
         const next = shop.tick(
             watch,
             dt * (phase === 'work' ? hurry : 1),
@@ -541,7 +548,6 @@ export function createRun(
                 next.phase === 'walk' &&
                 next.post !== post &&
                 !rules.guards(mission) &&
-                inShop(you) &&
                 !talks
             )
                 emit({ type: 'say', lines: [said.goes[next.post]] });

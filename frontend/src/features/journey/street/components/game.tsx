@@ -197,8 +197,7 @@ function Play({ small, onAgain }: PlayProps) {
     );
 
     const hear = useEffectEvent((event: Event) => {
-        if (event.type !== 'step' && event.type !== 'near')
-            busy.current = run.clock;
+        if (!isRoutine(event)) busy.current = run.clock;
         switch (event.type) {
             case 'say':
                 if (event.from) street.feel('surprised', 1.1);
@@ -505,7 +504,9 @@ function Play({ small, onAgain }: PlayProps) {
                 >
                     {near.kind === 'item' && near.id !== 'bell' ? (
                         <HoldKey street={street} id={near.id}>
-                            {!mission.solved.length && t('key.hold')}
+                            {/* The bell needs no holding. */}
+                            {mission.solved.every((id) => id === 'bell') &&
+                                t('key.hold')}
                         </HoldKey>
                     ) : (
                         <span
@@ -782,6 +783,16 @@ function Play({ small, onAgain }: PlayProps) {
         </div>
     );
 }
+
+/** Goes on by itself, so it does not mean that you are getting anywhere. */
+const isRoutine = (event: Event) =>
+    event.type === 'step' ||
+    event.type === 'near' ||
+    event.type === 'arrived' ||
+    (event.type === 'effect' && event.name === 'notice') ||
+    (event.type === 'say' &&
+        event.lines.length === 1 &&
+        Object.values<Line>(words.goes).includes(event.lines[0]));
 
 function nudgeFor({ run }: StreetState): Line {
     const { segment, slip } = run.mission;

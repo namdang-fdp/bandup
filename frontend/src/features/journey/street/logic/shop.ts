@@ -71,6 +71,8 @@ type World = {
     guards: boolean;
     /** Somebody talks: he says nothing, so he does not move on either. */
     talks: boolean;
+    /** You stand at something he can see from here. */
+    waits: boolean;
     /** Whether something that is left to search is out of his sight at this post. */
     frees: (post: Post) => boolean;
     random: () => number;
@@ -101,6 +103,9 @@ export function tick(watch: Watch, dt: number, world: World): Watch {
     if (phase === 'lured' && !world.there) return watch;
     const left = watch.left - dt;
     if (left > 0) return { ...watch, left };
+    // Then he just goes: another look round would only make you wait.
+    if (phase === 'work' && world.waits)
+        return { phase: 'walk', left: 0, post: pickPost(post, world) };
     if (phase === 'work' || phase === 'lured')
         return { ...watch, phase: 'notice', left: TIMES.notice };
     if (phase === 'notice')

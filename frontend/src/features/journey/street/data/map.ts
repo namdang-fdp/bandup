@@ -81,7 +81,8 @@ export const items: Record<Exclude<ItemId, 'ribbon'>, Spot & { y: number }> = {
 /** Where Nam works. `face` is where he looks there, so the rest of the shop is yours. */
 export const posts: Record<Post, Spot & { face: number }> = {
     shelf: { x: 20.1, z: -9, face: -Math.PI / 2 },
-    counter: { x: 22.75, z: -8.5, face: 0 },
+    // Close enough to the map to notice you there
+    counter: { x: 22.75, z: -8.75, face: 0 },
     door: { x: 25.4, z: -8.2, face: Math.PI / 2 },
 };
 /** Where you stand to search something. */

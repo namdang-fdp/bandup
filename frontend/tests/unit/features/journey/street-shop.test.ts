@@ -5,6 +5,7 @@ import {
     BOX,
     GUARDED,
     inShop,
+    posts,
     stands,
     YARD,
     type Spot,
@@ -47,6 +48,7 @@ const world = {
     there: true,
     guards: false,
     talks: false,
+    waits: false,
     frees: () => true,
     random: () => 0,
 };
@@ -208,34 +210,54 @@ function play(solved: readonly ItemId[], seed = 1) {
 const hold = () => ({ hold: true });
 
 describe('in the shop', () => {
+    /** Where a player stops: the clock is reached in front of its box. */
+    const stops = { ...stands, clock: { x: 20.95, z: -9.4 } };
     it.each(five.filter((id) => id !== 'bell'))(
-        'you never wait long at one thing: %s',
+        'you never wait long at one thing, whenever you come: %s',
         (id) => {
-            const waits: number[] = [];
+            let longest = 0;
             let [free, all] = [0, 0];
-            // As the last one, and with four of them left
-            for (let seed = 1; seed < 17; seed++) {
+            for (let seed = 1; seed <= 60; seed++) {
+                // As the last one, or with four of them left
                 const { run, step, put } = play(
                     seed % 2 ? five.filter((each) => each !== id) : ['bell'],
                     seed,
                 );
+                for (let time = 0; time < (seed * 1.7) % 23; time += 1 / 30) {
+                    put({ x: 24.2, z: -6 });
+                    step({}, 1 / 30);
+                }
                 let wait = 0;
-                for (let time = 0; time < 120; time += 1 / 60) {
-                    put(stands[id]);
-                    step();
+                for (let time = 0; time < 25; time += 1 / 30) {
+                    put(stops[id]);
+                    step({}, 1 / 30);
                     all++;
-                    if (run.watched()) wait += 1 / 60;
-                    else {
-                        free++;
-                        waits.push(wait);
-                        wait = 0;
-                    }
+                    if (!run.watched()) free++;
+                    wait = run.watched() ? wait + 1 / 30 : 0;
+                    longest = Math.max(longest, wait);
                 }
             }
-            expect(Math.max(...waits)).toBeLessThan(6);
-            expect(free / all).toBeGreaterThan(0.4);
+            expect(longest).toBeLessThan(6);
+            expect(free / all).toBeGreaterThan(0.5);
         },
     );
+
+    it('is quiet until you are in it', () => {
+        const events: Event[] = [];
+        const run = createRun(fresh(), (event) => events.push(event));
+        const still = { x: 0, z: 0, run: false, jump: false, use: false };
+        for (let i = 0; i < 900; i++) run.step(still, 1 / 30);
+        expect(events.map(({ type }) => type)).not.toContain('effect');
+        expect(events.map(({ type }) => type)).not.toContain('say');
+    });
+
+    it('lets him see the map from the counter, but not the clock', () => {
+        const from = (post: 'shelf' | 'counter' | 'door') =>
+            five.filter((id) => !sees('work', posts[post], stands[id]));
+        expect(from('counter')).toEqual(['clock']);
+        expect(from('shelf')).toEqual(['bell', 'phone', 'tape', 'map']);
+        expect(from('door')).toEqual([...five]);
+    });
 
     it('asks you out after three times, and what is done stays done', () => {
         const { run, step, until, put, types } = play(['bell']);
