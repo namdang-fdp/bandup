@@ -122,7 +122,7 @@ export const toys: readonly (Spot & { id: string; kind: Toy; y: number })[] = [
     { id: 'cat', kind: 'cat', x: 6.4, z: 2.3, y: 0.5 },
     { id: 'machine', kind: 'machine', x: 11.9, z: -2.2, y: 1.2 },
     { id: 'radio', kind: 'radio', x: 21.8, z: -2.35, y: 1.3 },
-    { id: 'vendor', kind: 'vendor', x: 29.9, z: -1.6, y: 1.5 },
+    { id: 'vendor', kind: 'vendor', x: 27.87, z: -2.1, y: 1.5 },
     { id: 'bike', kind: 'bike', x: 36, z: 1.9, y: 1 },
     { id: 'lantern', kind: 'lantern', x: 41.5, z: -2.3, y: 1.5 },
     { id: 'machine2', kind: 'machine', x: 47.5, z: -2.2, y: 1.2 },
@@ -211,7 +211,7 @@ export const calls: readonly { area: Area; from: Spot & { y: number } }[] = [
 ];
 /** Who else is out tonight: they saw him run. */
 export const people = {
-    vendor: { x: 29.9, z: -1.6, face: 0.1 },
+    vendor: { x: 27.87, z: -2.1, face: 0.1 },
     vendorBehind: { x: 30.8, z: -5.6, face: Math.PI },
     auntie: { x: 43.6, z: -9.2, face: -0.9 },
     uncle: { x: 46.8, z: -18.5, face: 0.9 },
@@ -364,7 +364,7 @@ const always: Group = {
         scooter(37, -9.2, C.blue),
         scooter(45.95, -9.2, '#e0312f'),
         // Those who saw him
-        round(29.9, -1.6, 0.24),
+        round(27.87, -2.1, 0.2),
         round(43.6, -9.2, 0.24),
         round(46.8, -18.5, 0.24),
         // Under the lights
