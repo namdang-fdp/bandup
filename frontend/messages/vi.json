@@ -2535,6 +2535,14 @@
             "edit": "Sửa nghĩa của {word}",
             "meaning": "Nghĩa",
             "meaningOf": "Nghĩa của {word}",
+            "several": "{count} từ có nhiều nghĩa. Bạn chọn nghĩa đúng trong bài nhé.",
+            "choose": "Chọn nghĩa",
+            "more": "Xem thêm",
+            "moreOf": " nghĩa của {word}",
+            "other": "Nghĩa khác",
+            "otherOf": "Nghĩa khác của {word}",
+            "saveOf": "Lưu nghĩa của {word}",
+            "source": "Nghĩa từ <source>Wiktionary tiếng Việt</source>, <license>CC BY-SA 4.0</license>",
             "save": "Lưu",
             "saveElsewhere": "Lưu {word} vào bộ thẻ khác",
             "newDeck": "Từ trong {title}",
@@ -3117,7 +3125,7 @@
     "privacy": {
         "title": "Chính sách riêng tư",
         "description": "BandUp lưu dữ liệu gì, để làm gì, gửi cho bên nào, giữ bao lâu và cách yêu cầu xoá.",
-        "updated": "Cập nhật lần cuối: 30/12/2026",
+        "updated": "Cập nhật lần cuối: 31/12/2026",
         "summaryLabel": "Tóm tắt:",
         "summary": "BandUp chỉ lưu những gì cần để bạn đăng nhập, học và để cá nhân hoá việc học. Không quảng cáo, không bán dữ liệu, không cookie theo dõi. Muốn xem hay xoá dữ liệu, bạn gửi email cho chúng tôi.",
         "sections": [
@@ -3181,7 +3189,7 @@
                             "Hiện lại bài như lúc bạn làm và gợi ý phần nên luyện. Xoá cùng bài làm"
                         ],
                         [
-                            "Từ bạn lưu khi làm bài đọc và câu chứa từ đó. Khi bạn nộp bài, từ và câu được gửi cho AI để điền nghĩa, không kèm tên hay email",
+                            "Từ bạn lưu khi làm bài đọc và câu chứa từ đó. Khi bạn nộp bài, BandUp tra nghĩa ngay trên máy chủ của mình. Từ và câu không gửi cho AI",
                             "Làm thành thẻ trong bộ thẻ của bạn. Bạn sửa nghĩa và xoá thẻ được bất cứ lúc nào"
                         ],
                         [
@@ -3384,7 +3392,7 @@
                     "rows": [
                         [
                             "Cloudflare",
-                            "Mọi lượt truy cập đi qua Cloudflare, nên họ xử lý được địa chỉ IP và nội dung trao đổi. Bản sao lưu đã mã hoá cũng lưu ở Cloudflare. Lời của đề và bài nghe đã đăng được gửi tới AI của Cloudflare để dịch. Khi bạn nộp bài đọc: từ bạn đã lưu và câu chứa từ đó, để điền nghĩa. Khi Groq không trả lời được câu bạn nói với Tom: chữ của câu đó. Khi bạn gọi nhóm, tiếng, hình và màn hình bạn chia sẻ đi qua Cloudflare Realtime tới người trong phòng. Khi bạn bật mic trong hẻm chung, giọng bạn cũng đi qua đó tới người đứng gần. Chúng tôi không gửi tên, email hay mã tài khoản của bạn, và không nhờ họ ghi lại"
+                            "Mọi lượt truy cập đi qua Cloudflare, nên họ xử lý được địa chỉ IP và nội dung trao đổi. Bản sao lưu đã mã hoá cũng lưu ở Cloudflare. Lời của đề và bài nghe đã đăng được gửi tới AI của Cloudflare để dịch. Khi Groq không trả lời được câu bạn nói với Tom: chữ của câu đó. Khi bạn gọi nhóm, tiếng, hình và màn hình bạn chia sẻ đi qua Cloudflare Realtime tới người trong phòng. Khi bạn bật mic trong hẻm chung, giọng bạn cũng đi qua đó tới người đứng gần. Chúng tôi không gửi tên, email hay mã tài khoản của bạn, và không nhờ họ ghi lại"
                         ],
                         [
                             "Resend",
@@ -3396,7 +3404,7 @@
                         ],
                         [
                             "Microsoft Azure",
-                            "Khi bạn nhờ AI chấm hay góp ý: đề bài và phần bạn viết. Khi bạn luyện nói theo: câu mẫu và bản ghi giọng bạn. Khi người duyệt sinh đề bằng AI: chủ đề họ gõ và chữ của đề mẫu đã đăng. Khi người duyệt cho AI giải lại đề đang chờ duyệt trong một lô: chữ của đề, không kèm đáp án. Khi bạn nhờ BandUp đọc đề: chữ của đề và đáp án, cùng ảnh của những trang chỉ có hình. Khi bạn vào phòng nói hoặc nói lại một câu: giọng bạn trong lượt trả lời, câu hỏi và lời bạn đã nói. Khi Groq và Cloudflare không trả lời được câu bạn nói với Tom: chữ của câu đó. Khi Cloudflare không điền được nghĩa từ bạn đã lưu: từ đó và câu chứa nó. Chúng tôi không gửi kèm tên, email hay mã tài khoản"
+                            "Khi bạn nhờ AI chấm hay góp ý: đề bài và phần bạn viết. Khi bạn luyện nói theo: câu mẫu và bản ghi giọng bạn. Khi người duyệt sinh đề bằng AI: chủ đề họ gõ và chữ của đề mẫu đã đăng. Khi người duyệt cho AI giải lại đề đang chờ duyệt trong một lô: chữ của đề, không kèm đáp án. Khi bạn nhờ BandUp đọc đề: chữ của đề và đáp án, cùng ảnh của những trang chỉ có hình. Khi bạn vào phòng nói hoặc nói lại một câu: giọng bạn trong lượt trả lời, câu hỏi và lời bạn đã nói. Khi Groq và Cloudflare không trả lời được câu bạn nói với Tom: chữ của câu đó. Chúng tôi không gửi kèm tên, email hay mã tài khoản"
                         ],
                         [
                             "Amazon Web Services (Mumbai, Ấn Độ)",
@@ -3446,7 +3454,7 @@
                     "Báo lỗi đề bạn gửi: 90 ngày sau khi được xử lý thì xoá tài khoản đã gửi. Câu bị báo, lý do và ghi chú được giữ lại.",
                     "Bản chia sẻ của bộ thẻ và lịch sử duyệt: đến khi bạn xoá bộ thẻ. Bản người khác đã chép về là của họ. Báo lỗi bộ thẻ bạn gửi: 90 ngày sau khi được xử lý thì xoá tài khoản đã gửi.",
                     "Hồ sơ mua gói: giữ để đối soát và giải quyết hoàn tiền, kể cả sau khi tài khoản bị xoá.",
-                    "Điểm và nhận xét của AI: giữ cùng bài làm của bạn. Nghĩa AI điền cho từ đã lưu: giữ cùng thẻ. Bản tạm ở phần xử lý AI của BandUp được xoá sau 7 ngày. Sau đó phần này chỉ còn ghi tài khoản nào dùng tính năng nào, lúc nào, tốn bao nhiêu, không có nội dung bài.",
+                    "Điểm và nhận xét của AI: giữ cùng bài làm của bạn. Nghĩa AI từng điền cho từ bạn lưu trước đây: giữ cùng thẻ. Bản tạm ở phần xử lý AI của BandUp được xoá sau 7 ngày. Sau đó phần này chỉ còn ghi tài khoản nào dùng tính năng nào, lúc nào, tốn bao nhiêu, không có nội dung bài.",
                     "Bản ghi buổi nói và những câu bạn nói lại: 30 ngày, hoặc đến khi bạn xoá. Chữ, điểm và nhận xét của buổi nói: giữ như bài làm của bạn.",
                     "File đề bạn nhờ BandUp đọc: 30 ngày, hoặc đến khi bạn xoá bản nháp. Chữ lấy ra: đến khi đề được đăng hoặc bị xoá. Lần đọc hỏng thì cả hai giữ 7 ngày, hoặc đến khi bạn chọn đề khác. Bản tạm ở phần xử lý AI cũng xoá sau 7 ngày.",
                     "Lô gửi bằng token: nội dung gốc xoá sau 30 ngày. Tên lô, nguồn, kết quả từng mục và các quyết định được giữ tới khi bạn yêu cầu xoá. Đề, bộ thẻ và bài viết tạo ra từ lô được giữ như những gì bạn tự soạn. File đã tải lên mà không dùng thì xoá sau 1 ngày.",
@@ -3481,6 +3489,12 @@
                 "title": "Người dưới 16 tuổi",
                 "text": [
                     "Nếu bạn dưới 16 tuổi, hãy hỏi cha mẹ hoặc người giám hộ trước khi tạo tài khoản. Cha mẹ hoặc người giám hộ có thể thay bạn yêu cầu xem hoặc xoá dữ liệu."
+                ]
+            },
+            {
+                "title": "Nguồn của nghĩa từ",
+                "text": [
+                    "Một phần nghĩa tiếng Việt của từ trên BandUp, kể cả trong bộ thẻ người học chia sẻ, lấy từ Wiktionary tiếng Việt (https://vi.wiktionary.org) theo giấy phép CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/deed.vi). Chúng tôi có rút gọn và bỏ bớt nghĩa."
                 ]
             },
             {

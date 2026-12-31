@@ -32,3 +32,15 @@ it('draws the purchase policy from its own texts', async () => {
     expect(text()).toContain(site.email);
     expect(text()).not.toContain(messages.privacy.summaryLabel);
 });
+
+it('names the source and the license of word meanings with links', async () => {
+    await screen.render(<PolicyPage language={null} />);
+
+    for (const href of [
+        'https://vi.wiktionary.org',
+        'https://creativecommons.org/licenses/by-sa/4.0/deed.vi',
+    ])
+        expect(document.querySelector(`a[href="${href}"]`)?.textContent).toBe(
+            href,
+        );
+});

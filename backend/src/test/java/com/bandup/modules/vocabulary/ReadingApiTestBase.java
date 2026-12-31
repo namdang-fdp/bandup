@@ -34,6 +34,7 @@ abstract class ReadingApiTestBase extends DeckApiTestBase {
                 List.of("mock_exam_run", "score_result", "answer", "attempt_section", "attempt"))
             jdbc.update("DELETE FROM practice." + table);
         jdbc.update("DELETE FROM vocabulary.saved_word");
+        jdbc.update("DELETE FROM vocabulary.dictionary_word");
         AI.reset();
     }
 
@@ -117,6 +118,26 @@ abstract class ReadingApiTestBase extends DeckApiTestBase {
         mark(user, attempt, testId, marks);
         handIn(user, attempt);
         return attempt;
+    }
+
+    /** Puts a word in the dictionary. */
+    void explain(String term, String ipa, String base, String... partsAndMeanings) {
+        var senses = JSON.createArrayNode();
+        for (int i = 0; i < partsAndMeanings.length; i += 2)
+            senses.addObject()
+                    .put("partOfSpeech", partsAndMeanings[i])
+                    .put("meaningVi", partsAndMeanings[i + 1]);
+        jdbc.update(
+                "INSERT INTO vocabulary.dictionary_word (term, ipa, base, senses) VALUES (?, ?, ?, ?::jsonb)",
+                term,
+                ipa,
+                base,
+                senses.toString());
+    }
+
+    /** With one meaning. */
+    void explain(String term, String meaning) {
+        explain(term, null, null, "noun", meaning);
     }
 
     ObjectNode readingDeck(String title, String source, String... frontsAndBacks) {

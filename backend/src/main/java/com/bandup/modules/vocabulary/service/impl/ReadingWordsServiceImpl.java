@@ -2,12 +2,10 @@ package com.bandup.modules.vocabulary.service.impl;
 
 import com.bandup.common.exception.ApiException;
 import com.bandup.common.exception.CommonError;
-import com.bandup.infrastructure.ai.AiGate;
 import com.bandup.infrastructure.job.JobIds;
 import com.bandup.infrastructure.ratelimit.RateLimit;
 import com.bandup.infrastructure.ratelimit.RateLimiter;
 import com.bandup.modules.content.api.ContentApi;
-import com.bandup.modules.control.api.ControlApi;
 import com.bandup.modules.practice.api.PracticeApi;
 import com.bandup.modules.practice.api.dto.LatestPart;
 import com.bandup.modules.practice.api.dto.SubmittedAttempt;
@@ -23,6 +21,7 @@ import com.bandup.modules.vocabulary.entity.SavedDeck;
 import com.bandup.modules.vocabulary.entity.SavedWord;
 import com.bandup.modules.vocabulary.entity.SubmittedCard;
 import com.bandup.modules.vocabulary.entity.VocabItem;
+import com.bandup.modules.vocabulary.entity.WordEntry;
 import com.bandup.modules.vocabulary.entity.WordMeanings;
 import com.bandup.modules.vocabulary.entity.WordWork;
 import com.bandup.modules.vocabulary.enumType.SavedWordStatus;
@@ -31,7 +30,6 @@ import com.bandup.modules.vocabulary.exception.VocabularyError;
 import com.bandup.modules.vocabulary.job.WordMeaningJob;
 import com.bandup.modules.vocabulary.mapper.DeckMapper;
 import com.bandup.modules.vocabulary.policy.ReadingReturnPolicy;
-import com.bandup.modules.vocabulary.policy.WordMeaningLimitPolicy;
 import com.bandup.modules.vocabulary.policy.WordPlacePolicy;
 import com.bandup.modules.vocabulary.repository.DeckRepository;
 import com.bandup.modules.vocabulary.repository.DeckSubmissionRepository;
@@ -39,6 +37,7 @@ import com.bandup.modules.vocabulary.repository.SavedWordRepository;
 import com.bandup.modules.vocabulary.repository.SubmittedCardRepository;
 import com.bandup.modules.vocabulary.repository.VocabItemRepository;
 import com.bandup.modules.vocabulary.service.DeckService;
+import com.bandup.modules.vocabulary.service.DictionaryService;
 import com.bandup.modules.vocabulary.service.ReadingWordsService;
 
 import jakarta.validation.Validator;
@@ -78,9 +77,8 @@ public class ReadingWordsServiceImpl implements ReadingWordsService {
 
     PracticeApi practice;
     ContentApi content;
-    ControlApi control;
-    AiGate gate;
     DeckService service;
+    DictionaryService dictionary;
     DeckRepository decks;
     DeckSubmissionRepository submissions;
     SubmittedCardRepository cards;
@@ -147,21 +145,38 @@ public class ReadingWordsServiceImpl implements ReadingWordsService {
     private List<SavedWordResponse> saved(SubmittedAttempt attempt, Map<String, VocabItem> own) {
         var rows = rows(attempt.id());
         boolean soon = onItsWay(attempt);
+        // Once for all of them. A word without a row has nothing to choose for.
+        var entries =
+                dictionary.find(
+                        rows.values().stream()
+                                .filter(row -> choosable(status(row, card(row, own), soon)))
+                                .map(SavedWord::getTerm)
+                                .toList());
         List<SavedWordResponse> saved = new ArrayList<>();
         for (var part : attempt.parts())
             for (var word : part.words()) {
                 var row = rows.get(new Spot(part.partCode(), word.start()));
-                var card = row == null ? null : row.getItem();
-                if (card == null) card = own.get(lower(word.text()));
+                var card = row == null ? own.get(lower(word.text())) : card(row, own);
                 saved.add(
                         toWord(
-                                row == null ? null : row.getId(),
+                                row,
                                 part.partCode(),
                                 word,
                                 status(row, card, soon),
-                                card));
+                                card,
+                                entries.getOrDefault(word.text(), WordEntry.UNKNOWN)));
             }
         return saved;
+    }
+
+    /** Its own card, or one that was added by another way since. */
+    private static VocabItem card(SavedWord row, Map<String, VocabItem> own) {
+        return row.getItem() == null ? own.get(lower(row.getTerm())) : row.getItem();
+    }
+
+    /** Whether the learner may say here what the word means. */
+    private static boolean choosable(SavedWordStatus status) {
+        return status != SavedWordStatus.KNOWN_BEFORE;
     }
 
     private static SavedWordStatus status(SavedWord row, VocabItem card, boolean soon) {
@@ -178,14 +193,15 @@ public class ReadingWordsServiceImpl implements ReadingWordsService {
     }
 
     private static SavedWordResponse toWord(
-            UUID id,
+            SavedWord row,
             String partCode,
             SubmittedAttempt.Word word,
             SavedWordStatus status,
-            VocabItem card) {
+            VocabItem card,
+            WordEntry entry) {
         var deck = card == null ? null : card.getDeck();
         return new SavedWordResponse(
-                id,
+                row == null ? null : row.getId(),
                 partCode,
                 word.text(),
                 word.sentence(),
@@ -193,10 +209,18 @@ public class ReadingWordsServiceImpl implements ReadingWordsService {
                 status,
                 card == null ? null : card.getMeaningVi(),
                 card == null ? null : card.getPartOfSpeech(),
-                card == null ? null : card.getIpa(),
+                card == null ? entry.ipa() : card.getIpa(),
                 card != null && card.getSource() == VocabSource.AI,
                 deck == null ? null : deck.getId(),
-                deck == null ? null : deck.getTitle());
+                deck == null ? null : deck.getTitle(),
+                status == SavedWordStatus.READY && row.isNeedsCheck(),
+                entry.senses().stream()
+                        .map(sense ->
+                                new SavedWordResponse.Sense(
+                                        sense.partOfSpeech(),
+                                        sense.meaningVi(),
+                                        sense.fromDictionary()))
+                        .toList());
     }
 
     private static AttemptWordsResponse.PartDeck toDeck(
@@ -245,7 +269,7 @@ public class ReadingWordsServiceImpl implements ReadingWordsService {
         if (request.cardId() != null) addCard(attempt, request.cardId());
         else if (!onItsWay(attempt)) {
             try {
-                transaction.executeWithoutResult(status -> collect(attempt, false));
+                transaction.executeWithoutResult(status -> collect(attempt));
             } catch (DataIntegrityViolationException e) {
                 // Another click was faster, see uq_saved_word_place.
             }
@@ -274,24 +298,34 @@ public class ReadingWordsServiceImpl implements ReadingWordsService {
                 words.findLockedByIdAndOwnerId(wordId, actorId)
                         .orElseThrow(() -> new ApiException(CommonError.NOT_FOUND, null));
         limiter.check(WRITE_LIMIT, actorId);
+        var entry =
+                word.getItem() == null || choosable(word.getStatus())
+                        ? dictionary.find(List.of(word.getTerm())).get(word.getTerm())
+                        : WordEntry.UNKNOWN;
         if (word.getItem() != null) {
             var card = word.getItem();
+            boolean same = request.meaningVi().equals(card.getMeaningVi());
+            // The part of speech was as much of a guess as the meaning it came with.
+            if (request.partOfSpeech() != null || word.isNeedsCheck() && !same)
+                card.setPartOfSpeech(request.partOfSpeech());
             card.setMeaningVi(request.meaningVi());
             if (card.getSource() == VocabSource.AI) card.setSource(VocabSource.MANUAL);
         } else {
-            var card = card(word, request.meaningVi(), null, null);
+            var card = card(word, request.meaningVi(), request.partOfSpeech(), entry.ipa());
             // A term that no card takes, such as one with an invisible letter only.
             if (card == null) throw new ApiException(CommonError.INVALID_REQUEST, null);
             var kept = service.keepWord(actorId, card, VocabSource.MANUAL);
             if (kept.item() == null) throw new ApiException(VocabularyError.DECK_FULL, null);
             word.settle(kept);
         }
+        word.check();
         return toWord(
-                word.getId(),
+                word,
                 word.getPartCode(),
                 new SubmittedAttempt.Word(word.getTerm(), word.getSentence(), word.getStart()),
                 word.getStatus(),
-                word.getItem());
+                word.getItem(),
+                choosable(word.getStatus()) ? entry : WordEntry.UNKNOWN);
     }
 
     @Override
@@ -352,13 +386,10 @@ public class ReadingWordsServiceImpl implements ReadingWordsService {
     @Override
     @Transactional
     public void collect(UUID attemptId) {
-        practice.submitted(attemptId).ifPresent(attempt -> collect(attempt, true));
+        practice.submitted(attemptId).ifPresent(this::collect);
     }
 
-    /**
-     * @param ask whether AI may be asked about what is left
-     */
-    private void collect(SubmittedAttempt attempt, boolean ask) {
+    private void collect(SubmittedAttempt attempt) {
         var ownerId = attempt.userId();
         var before = rows(attempt.id()).keySet();
         var terms =
@@ -369,9 +400,8 @@ public class ReadingWordsServiceImpl implements ReadingWordsService {
         if (terms.isEmpty()) return;
         var own = own(ownerId, terms);
         var shared = shared(attempt);
-        var now = Instant.now();
-        int left = ask ? left(ownerId, now) : 0;
         List<SavedWord> added = new ArrayList<>();
+        List<SavedWord> unknown = new ArrayList<>();
         for (var part : attempt.parts()) {
             var places = part.passage() == null ? null : new WordPlacePolicy(part.passage());
             for (var word : part.words()) {
@@ -392,14 +422,24 @@ public class ReadingWordsServiceImpl implements ReadingWordsService {
                 else if (same != null)
                     row.settle(
                             service.keepWord(ownerId, mapper.toRequest(same), VocabSource.MANUAL));
-                else if (left > 0) {
-                    row.ask(now);
-                    left--;
-                }
+                else unknown.add(row);
             }
         }
+        var entries = dictionary.find(unknown.stream().map(SavedWord::getTerm).toList());
+        for (var row : unknown) explain(row, entries.get(row.getTerm()));
         // At once, so that a second run fails here and not at the end.
         words.saveAllAndFlush(added);
+    }
+
+    /** Makes its card with the first meaning. Without one the word is left to the learner. */
+    private void explain(SavedWord word, WordEntry entry) {
+        if (entry.senses().isEmpty()) return;
+        var first = entry.senses().getFirst();
+        var card = card(word, first.meaningVi(), first.partOfSpeech(), entry.ipa());
+        if (card == null) return;
+        // MANUAL, because the version before knows no other source that fits.
+        word.settle(service.keepWord(word.getOwnerId(), card, VocabSource.MANUAL));
+        if (entry.senses().size() > 1) word.remind();
     }
 
     /** The card of the deck for exactly this word. One that only shares a word with it is not. */
@@ -415,18 +455,6 @@ public class ReadingWordsServiceImpl implements ReadingWordsService {
                         marked.equals(places.find(card.getTerm(), card.getSourceSentence())))
                 .findFirst()
                 .orElse(null);
-    }
-
-    /** How many words AI may be asked about now. */
-    private int left(UUID ownerId, Instant now) {
-        if (!gate.accepting() || !control.open(ControlApi.WORD_MEANINGS, ownerId) || full(ownerId))
-            return 0;
-        var today = WordMeaningLimitPolicy.dayStart(now);
-        // shortcut: attempts handed in at the same moment can pass this together and end a few
-        // words over, count them in one locked row once that costs real money.
-        return WordMeaningLimitPolicy.left(
-                words.countByOwnerIdAndAskedAtGreaterThanEqual(ownerId, today),
-                words.countByAskedAtGreaterThanEqual(today));
     }
 
     @Override
@@ -458,7 +486,12 @@ public class ReadingWordsServiceImpl implements ReadingWordsService {
             var word = waiting.get(work.wordIds().get(i));
             if (word == null) continue;
             var meaning = answer.meanings().get(i);
-            var card = card(word, meaning.meaning(), meaning.partOfSpeech(), meaning.ipa());
+            var card =
+                    card(
+                            word,
+                            meaning.meaning(),
+                            meaning.partOfSpeech(),
+                            meaning.ipa() == null ? null : "/" + meaning.ipa() + "/");
             if (card == null) word.giveUp();
             else word.settle(service.keepWord(word.getOwnerId(), card, VocabSource.AI));
         }
@@ -481,7 +514,7 @@ public class ReadingWordsServiceImpl implements ReadingWordsService {
                         word.getTerm(),
                         meaning,
                         partOfSpeech,
-                        ipa == null ? null : "/" + ipa + "/",
+                        ipa,
                         null,
                         null,
                         null,

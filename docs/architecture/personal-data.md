@@ -176,7 +176,7 @@ Xoá đề, bài viết, phòng của một người thì những gì người k
 | `practice.examiner.source_key` | xoá | file |
 | `practice.mock_exam_run` | xoá | theo bài làm |
 | `practice.score_result` | xoá | theo bài làm |
-| `practice.section_marks` | xoá | theo bài làm: đoạn tô, ghi chú, giấy nháp, dàn ý và từ đã lưu. Chỉ từ đã lưu của bài đọc và câu chứa nó được gửi cho AI, để điền nghĩa (BAND-131) |
+| `practice.section_marks` | xoá | theo bài làm: đoạn tô, ghi chú, giấy nháp, dàn ý và từ đã lưu. Không gửi cho AI, kể cả từ đã lưu và câu chứa nó: nghĩa lấy từ từ điển trên máy chủ (BAND-147) |
 | `practice.sentence_practice.user_id` | xoá | cả dòng và mọi thứ bên trong |
 | `practice.sentence_try.user_id` | xoá | cả dòng và mọi thứ bên trong |
 | `practice.speaking_answer.better_voice_key` | xoá | file |
@@ -230,6 +230,7 @@ Xoá đề, bài viết, phòng của một người thì những gì người k
 | `vocabulary.deck_submission.test_id` | không phải người | mã đề |
 | `vocabulary.saved_word.attempt_id` | không phải người | mã bài làm; dòng đi theo `owner_id` |
 | `vocabulary.saved_word.test_id` | không phải người | mã đề |
+| `vocabulary.dictionary_word` | không phải người | từ điển dùng chung |
 | `vocabulary.idea_exercise.background_job_id` | không phải người | mã việc nền |
 | `vocabulary.idea_question` | không phải người | dữ liệu tham chiếu |
 | `vocabulary.idea_question.intake_item_id` | không phải người | mã mục trong lô |

@@ -2669,7 +2669,7 @@ export interface paths {
         put?: never;
         /**
          * Add words of my attempt to my deck
-         * @description One word of the shared deck of a part, or without cardId the words I saved in an attempt from before they became cards. Those the deck of the part does not have are left for me to explain; none is sent to AI. Safe to repeat. Needs Origin and X-XSRF-TOKEN.
+         * @description One word of the shared deck of a part, or without cardId the words I saved in an attempt from before they became cards. Those that neither the shared decks nor the dictionary have are left for me to explain. Safe to repeat. Needs Origin and X-XSRF-TOKEN.
          */
         post: operations["add"];
         delete?: never;
@@ -6111,7 +6111,7 @@ export interface paths {
         get?: never;
         /**
          * Write what my word means
-         * @description Makes its card, or changes the meaning on the card it has. Needs Origin and X-XSRF-TOKEN.
+         * @description Makes its card, or changes the meaning on the card it has. Either way it is no longer to be checked. Needs Origin and X-XSRF-TOKEN.
          */
         put: operations["saveMeaning"];
         post?: never;
@@ -11790,6 +11790,8 @@ export interface components {
         };
         SaveMeaningRequest: {
             meaningVi: string;
+            /** @description Of that meaning. Left out, the card keeps the one it has */
+            partOfSpeech?: string;
         };
         SavePictureRequest: {
             /** @description The key of the finished upload */
@@ -11895,10 +11897,15 @@ export interface components {
              * @description Null until the word was looked after
              */
             id: string | null;
+            /** @description Of the card, or of the dictionary while there is no card */
             ipa: string | null;
             meaningVi: string | null;
+            /** @description The card has the first of several meanings, and I have not chosen yet */
+            needsCheck: boolean;
             partCode: string;
             partOfSpeech: string | null;
+            /** @description What it can mean, to choose from: first as in the shared decks, then as in the dictionary. Empty for a word I had before and when nothing is known */
+            senses: components["schemas"]["SavedWordSense"][];
             sentence: string;
             /**
              * Format: int32
@@ -11906,11 +11913,17 @@ export interface components {
              */
             start: number;
             /**
-             * @description WAITING for a meaning, READY with a card of its own, NEEDS_MEANING from me, or KNOWN_BEFORE in one of my decks. Null in an attempt from before words became cards, see POST /attempts/{attemptId}/words
+             * @description WAITING to be looked up, READY with a card of its own, NEEDS_MEANING from me, or KNOWN_BEFORE in one of my decks. Null in an attempt from before words became cards, see POST /attempts/{attemptId}/words
              * @enum {string|null}
              */
             status: "WAITING" | "READY" | "NEEDS_MEANING" | "KNOWN_BEFORE" | null;
             term: string;
+        };
+        SavedWordSense: {
+            /** @description From the Vietnamese Wiktionary, which has to be named */
+            fromDictionary: boolean;
+            meaningVi: string;
+            partOfSpeech: string | null;
         };
         ScoreResponse: {
             /** @description True when no official formula exists */

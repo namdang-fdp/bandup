@@ -63,7 +63,10 @@ export const useAddWords = (id: string) =>
 
 export const useSaveMeaning = (id: string) =>
     useWordAction(
-        ({ word, meaning }: { word: string; meaning: string }) =>
+        ({
+            word,
+            ...meaning
+        }: { word: string } & Parameters<typeof saveMeaning>[1]) =>
             saveMeaning(word, meaning),
         (now, saved) => ({
             ...now,

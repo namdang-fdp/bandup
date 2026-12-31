@@ -73,7 +73,7 @@ public class ReadingWordsController {
     @Operation(
             summary = "Add words of my attempt to my deck",
             description =
-                    "One word of the shared deck of a part, or without cardId the words I saved in an attempt from before they became cards. Those the deck of the part does not have are left for me to explain; none is sent to AI. Safe to repeat. Needs Origin and X-XSRF-TOKEN.")
+                    "One word of the shared deck of a part, or without cardId the words I saved in an attempt from before they became cards. Those that neither the shared decks nor the dictionary have are left for me to explain. Safe to repeat. Needs Origin and X-XSRF-TOKEN.")
     @ApiResponses({
         @io.swagger.v3.oas.annotations.responses.ApiResponse(
                 responseCode = "200",
@@ -108,7 +108,7 @@ public class ReadingWordsController {
     @Operation(
             summary = "Write what my word means",
             description =
-                    "Makes its card, or changes the meaning on the card it has. Needs Origin and X-XSRF-TOKEN.")
+                    "Makes its card, or changes the meaning on the card it has. Either way it is no longer to be checked. Needs Origin and X-XSRF-TOKEN.")
     @ApiResponses({
         @io.swagger.v3.oas.annotations.responses.ApiResponse(
                 responseCode = "200",
