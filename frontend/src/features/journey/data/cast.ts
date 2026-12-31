@@ -10,6 +10,9 @@ export const VOICES: Partial<Record<Who, string>> = {
     // Nobody else has this voice, so the caller cannot be told by it.
     caller: 'Gregory',
     tom: 'Matthew',
+    vendor: 'Salli',
+    auntie: 'Kimberly',
+    uncle: 'Joey',
 };
 
 export const NAMES: Record<Who, string> = {
@@ -23,6 +26,9 @@ export const NAMES: Record<Who, string> = {
     shop: 'Parcel shop',
     app: 'App',
     narrator: '',
+    vendor: 'Noodle seller',
+    auntie: 'Auntie',
+    uncle: 'Uncle',
 };
 
 /** Who the Fox blames, by culprit. The one blamed is always innocent. */

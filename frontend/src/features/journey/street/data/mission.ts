@@ -1,0 +1,298 @@
+/** What is said, asked and found in the mission. The questions are those of lesson 3. */
+import { clues, levels } from '../../data/levels';
+import type { Line, Task, Text } from '../../data/types';
+
+const lesson = levels('nam')[2];
+const task = <T extends Task['type']>(id: string, type: T) => {
+    const found = lesson.tasks.find((each) => each.id === id);
+    if (found?.type !== type) throw new Error(`Lesson 3 has no ${type} ${id}`);
+    return found as Extract<Task, { type: T }>;
+};
+const line = (who: Line['who'], en: string, vi: string): Line => ({
+    who,
+    en,
+    vi,
+});
+const nam = (en: string, vi: string) => line('nam', en, vi);
+
+export type ItemId = 'clock' | 'bell' | 'map' | 'phone' | 'tape' | 'ribbon';
+
+export type Question = {
+    id: ItemId;
+    /** What Bu holds. */
+    item: Text;
+    /** What you want to know. */
+    goal: Text;
+    /** The part that is already said. */
+    start?: string;
+    /** The pieces on offer, in the order they lie there. */
+    pieces: readonly string[];
+    answer: readonly string[];
+    reply: Line;
+    /** What Nam makes of a wrong question: the first one whose piece was used. */
+    wrong: readonly { piece?: string; line: Line }[];
+    /** The page of the notebook that helps. */
+    page: number;
+};
+
+function build(
+    id: ItemId,
+    n: number,
+    item: Text,
+    goal: Text,
+    order: readonly number[],
+    extra: readonly string[],
+    page: number,
+    wrong: Line,
+): Question {
+    const { answer, reply } = task(`3-${n}`, 'tiles');
+    const all = [...answer, ...extra];
+    return {
+        id,
+        item,
+        goal,
+        pieces: order.map((i) => all[i]),
+        answer,
+        reply: reply![0],
+        wrong: [{ line: wrong }],
+        page,
+    };
+}
+
+function tag(
+    id: ItemId,
+    n: number,
+    item: Text,
+    wrong: Record<string, Line>,
+): Question {
+    const { prompt, options, answer, reply } = task(`3-${n}`, 'choice');
+    return {
+        id,
+        item,
+        goal: { en: prompt.en, vi: prompt.vi },
+        start: prompt.en.replace(' ___?', ''),
+        pieces: options,
+        answer: [options[answer]],
+        reply: reply![0],
+        wrong: Object.entries(wrong).map(([piece, line]) => ({ piece, line })),
+        page: 2,
+    };
+}
+
+export const questions: readonly Question[] = [
+    build(
+        'clock',
+        1,
+        { en: 'the clock', vi: 'đồng hồ' },
+        { en: 'His time of arrival', vi: 'Hỏi Nam tới nơi lúc mấy giờ' },
+        [2, 0, 3, 1],
+        [],
+        0,
+        nam('Sorry? What about the time?', 'Hả? Giờ giấc làm sao cơ?'),
+    ),
+    build(
+        'bell',
+        2,
+        { en: 'the bell', vi: 'cái chuông' },
+        { en: 'The bell at the door', vi: 'Hỏi Nam có bấm chuông không' },
+        [3, 1, 2, 0],
+        [],
+        0,
+        nam('Sorry? What about the bell?', 'Hả? Cái chuông làm sao cơ?'),
+    ),
+    build(
+        'map',
+        3,
+        { en: 'the map of customers', vi: 'bản đồ khách hàng' },
+        {
+            en: 'Where he went next, politely',
+            vi: 'Hỏi lịch sự xem sau đó Nam đi đâu',
+        },
+        [2, 5, 0, 6, 1, 4, 3],
+        ['did', 'go'],
+        1,
+        nam(
+            'You want to know where I went?',
+            'Bạn muốn biết mình đã đi đâu á?',
+        ),
+    ),
+    tag(
+        'phone',
+        4,
+        { en: 'the delivery photo', vi: 'ảnh giao hàng' },
+        {
+            "don't you": nam(
+                "Don't I what? I leave parcels at a lot of doors.",
+                'Mình không làm gì cơ? Ngày nào mình chẳng để hàng ở cửa nhà người ta.',
+            ),
+            'did you': nam(
+                "I did! Why do you say I didn't?",
+                'Mình có để mà! Sao lại nói là không?',
+            ),
+        },
+    ),
+    tag(
+        'tape',
+        5,
+        { en: 'the roll of tape', vi: 'cuộn băng dính' },
+        {
+            "wasn't it": nam(
+                "Wasn't it what? Who told you it was open?",
+                'Không phải cái gì? Ai bảo bạn là nó bị mở?',
+            ),
+            'is it': nam(
+                "Now? I don't know. I haven't got it!",
+                'Bây giờ á? Mình không biết. Mình có giữ nó đâu!',
+            ),
+        },
+    ),
+    tag(
+        'ribbon',
+        6,
+        { en: 'a ribbon in his bag', vi: 'dải ruy băng trong ba lô' },
+        {
+            "haven't you": nam("Haven't I what?", 'Mình chưa làm gì cơ?'),
+            'did you': nam(
+                "Did I what? You're confusing me.",
+                'Mình đã làm gì cơ? Bạn làm mình rối quá.',
+            ),
+        },
+    ),
+];
+
+export const questionOf = (id: ItemId) =>
+    questions.find((question) => question.id === id)!;
+
+export const said = {
+    start: line(
+        'bu',
+        'Muddy footprints! Somebody walked this way.',
+        'Dấu giày bùn! Có người đã đi lối này.',
+    ),
+    tyres: line(
+        'bu',
+        'Tyre marks. And a piece of paper!',
+        'Vết bánh xe. Và một tờ giấy!',
+    ),
+    notHere: {
+        flowers: line(
+            'auntie',
+            'Not here! Read it again.',
+            'Không phải ở đây! Đọc lại đi.',
+        ),
+        green: line(
+            'uncle',
+            'Not here! Read it again.',
+            'Không phải ở đây! Đọc lại đi.',
+        ),
+    },
+    hello: lesson.intro[0],
+    ribbon: line('bu', 'Is that a ribbon?', 'Kia là dải ruy băng à?'),
+    noodles: line(
+        'vendor',
+        'Hot noodles! Come in from the rain.',
+        'Mì nóng đây! Vào trú mưa đi.',
+    ),
+    away: line('nam', 'Stop following me!', 'Đừng đi theo mình nữa!'),
+    caught: task('3-say', 'speak').reply![0],
+    why: lesson.hook[0],
+} as const;
+
+/** Bu thinks aloud when nothing happens for a while. Only to be read. */
+export const nudges = {
+    dark: line(
+        'bu',
+        'It is dark. I need my torch.',
+        'Tối quá. Phải bật đèn pin (F).',
+    ),
+    prints: line(
+        'bu',
+        'Where do the footprints go?',
+        'Dấu giày đi về đâu nhỉ?',
+    ),
+    gate: line(
+        'bu',
+        'Which gate? The note says it.',
+        'Cổng nào đây? Trong phiếu có ghi (N).',
+    ),
+    shop: line(
+        'bu',
+        'What else is in this shop?',
+        'Trong tiệm còn món gì nữa nhỉ?',
+    ),
+    bag: line(
+        'bu',
+        'Nam is hiding his bag. Why?',
+        'Nam giấu ba lô ra sau. Vì sao nhỉ?',
+    ),
+    chase: line(
+        'bu',
+        'Listen! Somebody saw him.',
+        'Nghe kìa! Có người thấy anh ấy.',
+    ),
+} as const;
+
+export const slip = [
+    { en: 'Delivered 8:05 p.m.', vi: 'Đã giao lúc 8:05 tối.' },
+    { en: 'Driver: Nam', vi: 'Người giao: Nam' },
+    {
+        en: 'Shop: behind the blue gate, next to the noodle stall.',
+        vi: 'Tiệm: sau cánh cổng xanh dương, cạnh quán mì.',
+    },
+] as const satisfies readonly Text[];
+
+export type GateId = 'flowers' | 'shop' | 'green';
+export const RIGHT_GATE: GateId = 'shop';
+
+export type Branch =
+    'lights' | 'stall' | 'blue' | 'red' | 'straight' | 'stairs' | 'gate';
+/** Where Nam is out of sight, and what somebody who saw him calls. */
+export const forks: readonly {
+    call: Line;
+    right: Branch;
+    wrong: readonly Branch[];
+}[] = [
+    {
+        call: line(
+            'vendor',
+            'He ran past the noodle stall, not under the lights!',
+            'Nó chạy qua quán mì, không phải chỗ dây đèn!',
+        ),
+        right: 'stall',
+        wrong: ['lights'],
+    },
+    {
+        call: line(
+            'auntie',
+            'He turned left after the red scooter!',
+            'Nó rẽ trái sau chiếc xe máy đỏ!',
+        ),
+        right: 'red',
+        wrong: ['blue', 'straight'],
+    },
+    {
+        call: line(
+            'uncle',
+            "He didn't go up the stairs. He went through the gate!",
+            'Nó không lên cầu thang. Nó chạy qua cổng!',
+        ),
+        right: 'gate',
+        wrong: ['stairs'],
+    },
+];
+
+const [tags, polite] = lesson.warmup!.explain;
+/** The pages of the notebook. The first is the only one lesson 3 does not explain. */
+export const grammar: readonly { title: Text; note: Text }[] = [
+    {
+        title: { en: 'Questions about the past', vi: 'Hỏi về quá khứ' },
+        note: {
+            en: 'What time did it start? Did you see it?',
+            vi: 'did đứng trước chủ ngữ, động từ giữ nguyên: did + you + see.',
+        },
+    },
+    { title: { en: 'Polite questions', vi: 'Hỏi lịch sự' }, note: polite },
+    { title: { en: 'Question tags', vi: 'Câu hỏi đuôi' }, note: tags },
+];
+
+export const clue = clues('nam')['nam-words'];

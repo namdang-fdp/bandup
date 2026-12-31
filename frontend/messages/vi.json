@@ -6838,6 +6838,50 @@
             "again": "Chơi lại thì thủ phạm sẽ là người khác.",
             "replay": "Chơi lại, vụ án khác",
             "map": "Về đảo"
+        },
+        "street": {
+            "title": "Hỏi cung Nam",
+            "loading": "Đang dựng khu phố…",
+            "needsComputer": "Trò này cần máy tính có chuột, bàn phím và đồ họa 3D.",
+            "back": "Quay lại bản đồ",
+            "notebook": "Sổ tay",
+            "notebookKey": "Sổ tay (N)",
+            "clues": "Manh mối",
+            "grammar": "Ngữ pháp",
+            "noClues": "Chưa có gì. Lần theo dấu giày trước đã.",
+            "slip": "Phiếu giao hàng",
+            "close": "Đóng",
+            "paused": "Tạm dừng",
+            "resume": "Chơi tiếp",
+            "restart": "Chơi lại từ đầu",
+            "ask": "Hỏi",
+            "clear": "Xóa mảnh cuối",
+            "piece": "Mảnh {n}: {text}",
+            "yourQuestion": "Câu hỏi của bạn",
+            "picks": "Bấm số hoặc bấm chuột để ghép",
+            "meaning": "Xem nghĩa",
+            "found": "Đã hỏi {n}/6",
+            "move": "đi",
+            "key": {
+                "take": "Nhặt",
+                "knock": "Gõ cửa",
+                "look": "Xem",
+                "touch": "Chạm",
+                "talk": "Nói chuyện",
+                "torch": "Bật đèn pin",
+                "run": "Giữ để chạy",
+                "jump": "Nhảy"
+            },
+            "done": {
+                "title": "Đã có lời của Nam",
+                "time": "Thời gian",
+                "items": "Món đồ tìm được",
+                "again": "Câu phải hỏi lại",
+                "none": "Không có câu nào",
+                "lost": "Nhầm đường, nhầm cổng"
+            },
+            "soundOn": "Bật tiếng",
+            "soundOff": "Tắt tiếng"
         }
     }
 }

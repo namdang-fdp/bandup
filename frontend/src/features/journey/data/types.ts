@@ -2,7 +2,18 @@
 export const SUSPECTS = ['nam', 'hoa', 'tu'] as const;
 export type Suspect = (typeof SUSPECTS)[number];
 export type Who =
-    Suspect | 'bu' | 'fox' | 'caller' | 'tom' | 'shop' | 'app' | 'narrator';
+    | Suspect
+    | 'bu'
+    | 'fox'
+    | 'caller'
+    | 'tom'
+    | 'shop'
+    | 'app'
+    | 'narrator'
+    /** The people of the street you can walk through. */
+    | 'vendor'
+    | 'auntie'
+    | 'uncle';
 
 /** A sentence in English with its meaning in Vietnamese. */
 export type Text = { en: string; vi: string };

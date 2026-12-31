@@ -87,6 +87,8 @@ export function stepPlayer(
     yaw: number,
     elapsed: number,
     place: Place,
+    /** How many times the usual speed: less in a puddle. */
+    quick = 1,
 ): {
     stepped: boolean;
     landed: boolean;
@@ -122,7 +124,7 @@ export function stepPlayer(
         return { stepped: false, landed: false, offer: 'stand' };
     }
 
-    const topSpeed = input.run ? RUN : WALK;
+    const topSpeed = (input.run ? RUN : WALK) * quick;
     player.speed +=
         ((going ? topSpeed : 0) - player.speed) * ease(going ? 9 : 13, dt);
     if (going) {

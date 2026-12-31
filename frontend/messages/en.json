@@ -6838,6 +6838,50 @@
             "again": "Play again and somebody else will have done it.",
             "replay": "Play another case",
             "map": "Back to the island"
+        },
+        "street": {
+            "title": "Questions for Nam",
+            "loading": "Building the street…",
+            "needsComputer": "This game needs a computer with a mouse, a keyboard and 3D graphics.",
+            "back": "Back to the map",
+            "notebook": "Notebook",
+            "notebookKey": "Notebook (N)",
+            "clues": "Clues",
+            "grammar": "Grammar",
+            "noClues": "Nothing yet. Follow the footprints first.",
+            "slip": "Delivery note",
+            "close": "Close",
+            "paused": "Paused",
+            "resume": "Play on",
+            "restart": "Start again",
+            "ask": "Ask",
+            "clear": "Remove the last piece",
+            "piece": "Piece {n}: {text}",
+            "yourQuestion": "Your question",
+            "picks": "Press a number or click to build it",
+            "meaning": "Show the meaning",
+            "found": "Asked {n}/6",
+            "move": "move",
+            "key": {
+                "take": "Pick up",
+                "knock": "Knock",
+                "look": "Look",
+                "touch": "Touch",
+                "talk": "Talk",
+                "torch": "Torch on",
+                "run": "Hold to run",
+                "jump": "Jump"
+            },
+            "done": {
+                "title": "You have Nam's words",
+                "time": "Time",
+                "items": "Things found",
+                "again": "Questions asked again",
+                "none": "None",
+                "lost": "Wrong turns and gates"
+            },
+            "soundOn": "Turn sound on",
+            "soundOff": "Turn sound off"
         }
     }
 }
