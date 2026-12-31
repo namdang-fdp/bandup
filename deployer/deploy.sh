@@ -66,11 +66,22 @@ containers() { # side [app], also those that stopped
 }
 
 healthy() { # side
-  local app id
+  local app ids id
   for app in "${apps[@]}"; do
-    id="$(containers "$1" "$app")"
-    [[ -n "$id" && "$(docker inspect -f '{{.State.Health.Status}}' "$id")" == healthy ]] || return 1
+    # The frontend has several containers.
+    ids="$(containers "$1" "$app")"
+    [[ -n "$ids" ]] || return 1
+    for id in $ids; do
+      [[ "$(docker inspect -f '{{.State.Health.Status}}' "$id")" == healthy ]] || return 1
+    done
   done
+}
+
+# The image of the frontend. All its containers have the same one.
+frontend_image() { # side
+  local ids
+  ids="$(containers "$1" frontend)"
+  docker inspect -f '{{.Config.Image}}' "${ids%%$'\n'*}" 2>/dev/null || true
 }
 
 # Asks a service by its name on the shared network.
@@ -185,7 +196,7 @@ retire() { # side
   local ai image
   step="stopping $(name_of "$1")"
   [[ -n "$(containers "$1")" ]] || return 0
-  image="$(docker inspect -f '{{.Config.Image}}' "$(containers "$1" frontend)" 2>/dev/null || true)"
+  image="$(frontend_image "$1")"
   [[ -z "$image" ]] || echo "$(date +%s) $image" >>"$state/retired"
   # Connections that nginx had open before the reload may still bring a request.
   sleep "${GRACE:-7}"
@@ -224,12 +235,13 @@ keep_old_static() {
   touch "$state/retired"
   awk -v since="$since" '$1 >= since' "$state/retired" >"$state/recent"
   mv "$state/recent" "$state/retired"
-  to="$(containers "$new" frontend)"
   # The one that serves is not retired yet.
-  for image in $( (cut -d' ' -f2 "$state/retired"; docker inspect -f '{{.Config.Image}}' "$(containers "$old" frontend)" 2>/dev/null || true) | sort -u); do
+  for image in $( (cut -d' ' -f2 "$state/retired"; frontend_image "$old") | sort -u); do
     [[ "$image" != "$FRONTEND_IMAGE" ]] || continue
     if from="$(docker create "$image" 2>/dev/null)"; then
-      docker cp "$from:/app/.next/static" - | docker cp - "$to:/app/.next" || log "The files of an older page were not copied"
+      for to in $(containers "$new" frontend); do
+        docker cp "$from:/app/.next/static" - | docker cp - "$to:/app/.next" || log "The files of an older page were not copied"
+      done
       docker rm "$from" >/dev/null
     else
       log "An older frontend image is gone, so its open tabs have to load again"

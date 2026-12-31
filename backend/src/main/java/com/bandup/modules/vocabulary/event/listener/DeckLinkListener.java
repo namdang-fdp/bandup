@@ -1,6 +1,7 @@
 package com.bandup.modules.vocabulary.event.listener;
 
 import com.bandup.infrastructure.job.JobIds;
+import com.bandup.infrastructure.side.WorkStarted;
 import com.bandup.modules.vocabulary.event.DeckPublishedEvent;
 import com.bandup.modules.vocabulary.job.DeckLinkJob;
 
@@ -9,7 +10,6 @@ import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 
 import org.jobrunr.scheduling.JobScheduler;
-import org.springframework.boot.context.event.ApplicationReadyEvent;
 import org.springframework.context.event.EventListener;
 import org.springframework.modulith.events.ApplicationModuleListener;
 import org.springframework.stereotype.Component;
@@ -21,7 +21,7 @@ import org.springframework.stereotype.Component;
 public class DeckLinkListener {
     JobScheduler jobs;
 
-    @EventListener(ApplicationReadyEvent.class)
+    @EventListener(WorkStarted.class)
     public void plan() {
         jobs.<DeckLinkJob>enqueue(job -> job.run());
     }

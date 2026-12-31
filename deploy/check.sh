@@ -76,8 +76,9 @@ if [[ -f "$side" ]] && grep -q '^  bandup-deployer:' "$deployer"; then
     # An empty one is the same as none.
     settings() { # compose file, side
       config "$1" | jq -r --arg side "$2" '.services | to_entries[] | (.key | sub("bandup-\($side)"; "")) as $name |
-        .value.environment // {} | to_entries[] | select(.key != "BANDUP_SIDE" and .key != "AI_SIDE" and .value != "") |
-        "\($name) \(.key) \(.value | sub("(__SIDE__|{side})-"; "") | @json)"' | sort
+        "\($name) scale \(.value.scale // .value.deploy.replicas // 1)",
+        (.value.environment // {} | to_entries[] | select(.key != "BANDUP_SIDE" and .key != "AI_SIDE" and .value != "") |
+        "\($name) \(.key) \(.value | sub("(__SIDE__|{side})-"; "") | @json)")' | sort
     }
     jq -r '.services["bandup-deployer"].environment | to_entries[] | "\(.key)=\(.value)"' "$work/project" >"$work/env"
     settings "$compose" "" >"$work/before"

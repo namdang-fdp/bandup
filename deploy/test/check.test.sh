@@ -109,6 +109,9 @@ if [[ -f "$real/deploy/compose.deployer.yaml" ]]; then
   copy
   sed -i 's/^      AWS_POLLY_VOICE: .*/      AWS_POLLY_VOICE: ""/' "$dir/compose.deployer.yaml"
   expect "names a setting that is empty for the sides" 1 "ai AWS_POLLY_VOICE"
+  copy
+  sed -i 's/^    scale: .*/    scale: 9/' "$dir/compose.prod.yaml"
+  expect "names a service that runs another number of times" 1 "frontend scale"
 fi
 
 setup

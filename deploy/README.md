@@ -49,7 +49,7 @@ A deploy that fails sends a message to Discord, and the side that served goes on
 | Try a failed deploy again | `docker start -a bandup-prod-bandup-deployer-1`. It is safe at any moment, also after a kill or a restart of the server. |
 | Release while people talk | Just merge. The second release in a row waits for them. |
 
-**Memory.** Both sides run for about a minute. In the rehearsal the app containers took 1.1 GB with one side and 2.3 GB at the peak.
+**Memory.** Both sides run for about a minute. In the rehearsal the app containers took 1.1 GB with one side and 2.3 GB at the peak. That was with one frontend container per side. There are three now, of up to 512 MB each.
 
 **Never set `worker_shutdown_timeout` in nginx.** It would cut speaking sessions off at every release.
 

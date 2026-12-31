@@ -99,6 +99,8 @@ services:
 
   bandup-__SIDE__-frontend:
     logging: *logging
+    # One Node process renders about 19 pages a second. nginx spreads requests over the addresses.
+    scale: 3
     image: "${FRONTEND_IMAGE:?Required}"
     environment:
       AUTH_INTERNAL_URL: http://bandup-__SIDE__-auth:3001
