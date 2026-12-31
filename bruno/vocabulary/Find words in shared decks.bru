@@ -1,0 +1,15 @@
+meta {
+  name: Find words in shared decks
+  type: http
+  seq: 906
+}
+
+get {
+  url: http://localhost:3000/api/v1/shared-decks/words?query=invoice
+  body: none
+  auth: none
+}
+
+docs {
+  Needs a session. At most 20 words of the decks everybody can copy, the closest first, each with the deck it is in.
+}

@@ -12,14 +12,17 @@ import com.bandup.modules.vocabulary.dto.response.DeckReviewResponse;
 import com.bandup.modules.vocabulary.dto.response.DeckSummaryResponse;
 import com.bandup.modules.vocabulary.dto.response.SharedDeckResponse;
 import com.bandup.modules.vocabulary.dto.response.SharedDeckSummaryResponse;
+import com.bandup.modules.vocabulary.dto.response.SharedWordResponse;
 import com.bandup.modules.vocabulary.dto.response.VocabItemResponse;
 import com.bandup.modules.vocabulary.dto.response.WaitingDeckResponse;
 import com.bandup.modules.vocabulary.entity.Deck;
 import com.bandup.modules.vocabulary.entity.DeckReview;
 import com.bandup.modules.vocabulary.entity.DeckSubmission;
+import com.bandup.modules.vocabulary.entity.KnownCard;
 import com.bandup.modules.vocabulary.entity.OpenDeckFlag;
 import com.bandup.modules.vocabulary.entity.SubmittedCard;
 import com.bandup.modules.vocabulary.entity.VocabItem;
+import com.bandup.modules.vocabulary.enumType.WordLevel;
 import com.bandup.modules.vocabulary.policy.WordSoundPolicy;
 
 import org.mapstruct.Context;
@@ -65,7 +68,9 @@ public interface DeckMapper {
 
     @Mapping(target = "id", source = "submission.deck.id")
     SharedDeckSummaryResponse toSharedSummary(
-            DeckSubmission submission, String coverUrl, UUID savedDeckId);
+            DeckSubmission submission, WordLevel level, String coverUrl, UUID savedDeckId);
+
+    SharedWordResponse toResponse(KnownCard card);
 
     /** The same words for a new card. */
     VocabItemRequest toRequest(SubmittedCard card);

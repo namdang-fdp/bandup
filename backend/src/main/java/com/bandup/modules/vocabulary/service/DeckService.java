@@ -3,6 +3,7 @@ package com.bandup.modules.vocabulary.service;
 import com.bandup.modules.vocabulary.dto.request.AddVocabItemsRequest;
 import com.bandup.modules.vocabulary.dto.request.CreateDeckCoverUploadRequest;
 import com.bandup.modules.vocabulary.dto.request.CreateDeckRequest;
+import com.bandup.modules.vocabulary.dto.request.FindSharedWordsRequest;
 import com.bandup.modules.vocabulary.dto.request.ListDecksRequest;
 import com.bandup.modules.vocabulary.dto.request.ListSharedDecksRequest;
 import com.bandup.modules.vocabulary.dto.request.ReviewItemsRequest;
@@ -16,6 +17,7 @@ import com.bandup.modules.vocabulary.dto.response.DeckSummaryResponse;
 import com.bandup.modules.vocabulary.dto.response.MatchRecordResponse;
 import com.bandup.modules.vocabulary.dto.response.SharedDeckResponse;
 import com.bandup.modules.vocabulary.dto.response.SharedDeckSummaryResponse;
+import com.bandup.modules.vocabulary.dto.response.SharedWordResponse;
 import com.bandup.modules.vocabulary.dto.response.VocabItemResponse;
 import com.bandup.modules.vocabulary.entity.KeptWord;
 import com.bandup.modules.vocabulary.enumType.VocabSource;
@@ -66,6 +68,9 @@ public interface DeckService {
 
     /** Newest first. */
     Page<SharedDeckSummaryResponse> listShared(UUID actorId, ListSharedDecksRequest request);
+
+    /** Words of the library with this in them, the closest first. */
+    List<SharedWordResponse> findSharedWords(FindSharedWordsRequest request);
 
     SharedDeckResponse getShared(UUID actorId, UUID deckId);
 

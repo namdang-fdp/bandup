@@ -200,6 +200,7 @@ public class DeckReviewServiceImpl implements DeckReviewService {
                 copy.getDescription(),
                 copy.getKind(),
                 copy.getTopic(),
+                copy.getShelf(),
                 copy.getSource(),
                 copy.getTestId(),
                 copy.getTestId() == null

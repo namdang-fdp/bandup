@@ -4,12 +4,14 @@ import com.bandup.common.config.ApiConfiguration;
 import com.bandup.common.response.ApiResponse;
 import com.bandup.common.response.PageResponse;
 import com.bandup.common.security.SessionAuthenticator.Principal;
+import com.bandup.modules.vocabulary.dto.request.FindSharedWordsRequest;
 import com.bandup.modules.vocabulary.dto.request.ListSharedDecksRequest;
 import com.bandup.modules.vocabulary.dto.request.ReportDeckRequest;
 import com.bandup.modules.vocabulary.dto.response.DeckFlagReceiptResponse;
 import com.bandup.modules.vocabulary.dto.response.DeckResponse;
 import com.bandup.modules.vocabulary.dto.response.SharedDeckResponse;
 import com.bandup.modules.vocabulary.dto.response.SharedDeckSummaryResponse;
+import com.bandup.modules.vocabulary.dto.response.SharedWordResponse;
 import com.bandup.modules.vocabulary.service.DeckFlagService;
 import com.bandup.modules.vocabulary.service.DeckReviewService;
 import com.bandup.modules.vocabulary.service.DeckService;
@@ -78,6 +80,27 @@ public class SharedDeckController {
         return ApiResponse.ok(
                 found.getContent(),
                 new PageResponse(request.page(), request.size(), found.getTotalElements()));
+    }
+
+    @GetMapping("/words")
+    @Operation(
+            summary = "Find words in shared decks",
+            description =
+                    "At most 20, the closest first. A word is there once for each deck it is in.")
+    @ApiResponses({
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                responseCode = "200",
+                description = "The words, each with its deck"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                responseCode = "400",
+                description = "No query, or an invalid one"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                responseCode = "401",
+                description = "Invalid session")
+    })
+    public ApiResponse<List<SharedWordResponse>> findWords(
+            @Valid @ModelAttribute @ParameterObject FindSharedWordsRequest request) {
+        return ApiResponse.ok(decks.findSharedWords(request));
     }
 
     @GetMapping("/{deckId}")

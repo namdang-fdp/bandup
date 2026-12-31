@@ -70,6 +70,7 @@ public class DeckToolServiceImpl implements DeckToolService {
                             deck.description(),
                             deck.kind(),
                             deck.topic(),
+                            deck.shelf(),
                             deck.source(),
                             deck.testId(),
                             deck.partCode(),

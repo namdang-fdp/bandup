@@ -27259,6 +27259,68 @@
         "tags" : [ "Shared decks" ]
       }
     },
+    "/api/v1/shared-decks/words" : {
+      "get" : {
+        "description" : "At most 20, the closest first. A word is there once for each deck it is in.",
+        "operationId" : "findWords",
+        "parameters" : [ {
+          "description" : "Part of an English word or phrase, in any case",
+          "in" : "query",
+          "name" : "query",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "maxLength" : 200,
+            "minLength" : 0,
+            "pattern" : "[^\\x00\\p{Cs}]*"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListSharedWordResponse"
+                }
+              }
+            },
+            "description" : "The words, each with its deck"
+          },
+          "400" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListSharedWordResponse"
+                }
+              }
+            },
+            "description" : "No query, or an invalid one"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListSharedWordResponse"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListSharedWordResponse"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
+          }
+        },
+        "summary" : "Find words in shared decks",
+        "tags" : [ "Shared decks" ]
+      }
+    },
     "/api/v1/shared-decks/{deckId}" : {
       "delete" : {
         "description" : "At once. My deck stays with me, and copies stay with their learners. Reviewers use /admin/decks. Needs Origin and X-XSRF-TOKEN.",
@@ -32750,6 +32812,24 @@
           }
         }
       },
+      "ApiResponseListSharedWordResponse" : {
+        "type" : "object",
+        "properties" : {
+          "data" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/SharedWordResponse"
+            }
+          },
+          "error" : {
+            "$ref" : "#/components/schemas/ApiError"
+          },
+          "meta" : { },
+          "success" : {
+            "type" : "boolean"
+          }
+        }
+      },
       "ApiResponseListSpeakingSummaryResponse" : {
         "type" : "object",
         "properties" : {
@@ -35455,6 +35535,11 @@
             "maxLength" : 50,
             "minLength" : 0,
             "pattern" : "[^\\x00\\p{Cs}]*"
+          },
+          "shelf" : {
+            "type" : "string",
+            "description" : "Where the deck stands in the library: whom it is for, then what it is about. Leave it out for the words of a book, which kind sorts, and when none fits",
+            "enum" : [ "BEGINNER_PEOPLE", "BEGINNER_FOOD", "BEGINNER_HOME", "BEGINNER_DAILY", "BEGINNER_OUTSIDE", "BEGINNER_LEISURE", "WORK_OFFICE", "WORK_HIRING", "WORK_BUSINESS", "WORK_MONEY", "WORK_SERVICE", "WORK_TRADES", "EXAM_WRITING", "EXAM_ACADEMIC", "EXAM_PHRASES", "EXAM_TOPICS", "B1_TOPICS" ]
           },
           "source" : {
             "type" : "string",
@@ -42305,10 +42390,20 @@
             "type" : [ "string", "null" ],
             "enum" : [ "READING", "COLLOCATION", "PARAPHRASE", "SPELLING" ]
           },
+          "level" : {
+            "type" : [ "string", "null" ],
+            "description" : "The level most of its cards have; null when none has one",
+            "enum" : [ "A1", "A2", "B1", "B2", "C1", "C2" ]
+          },
           "savedDeckId" : {
             "type" : [ "string", "null" ],
             "format" : "uuid",
             "description" : "The newest deck I saved from it"
+          },
+          "shelf" : {
+            "type" : [ "string", "null" ],
+            "description" : "Its place in the library; null when it has none",
+            "enum" : [ "BEGINNER_PEOPLE", "BEGINNER_FOOD", "BEGINNER_HOME", "BEGINNER_DAILY", "BEGINNER_OUTSIDE", "BEGINNER_LEISURE", "WORK_OFFICE", "WORK_HIRING", "WORK_BUSINESS", "WORK_MONEY", "WORK_SERVICE", "WORK_TRADES", "EXAM_WRITING", "EXAM_ACADEMIC", "EXAM_PHRASES", "EXAM_TOPICS", "B1_TOPICS" ]
           },
           "title" : {
             "type" : "string"
@@ -42318,7 +42413,7 @@
             "enum" : [ "EDUCATION", "ENVIRONMENT", "TECHNOLOGY", "HEALTH", "TRAVEL", "FAMILY", "WORK", "SOCIETY", "CULTURE", "SCIENCE", "HISTORY", "NATURE", "OTHER" ]
           }
         },
-        "required" : [ "coverTerm", "coverUrl", "description", "id", "itemCount", "kind", "savedDeckId", "title", "topic" ]
+        "required" : [ "coverTerm", "coverUrl", "description", "id", "itemCount", "kind", "level", "savedDeckId", "shelf", "title", "topic" ]
       },
       "SharedTaskResponse" : {
         "type" : "object",
@@ -42342,6 +42437,25 @@
           }
         },
         "required" : [ "displayName", "done", "id", "title", "userId" ]
+      },
+      "SharedWordResponse" : {
+        "type" : "object",
+        "properties" : {
+          "deckId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "meaningVi" : {
+            "type" : "string"
+          },
+          "term" : {
+            "type" : "string"
+          },
+          "title" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "deckId", "meaningVi", "term", "title" ]
       },
       "SignUpResponse" : {
         "type" : "object",
@@ -43617,6 +43731,11 @@
             "type" : "boolean",
             "description" : "Learners see a copy now, maybe an older one"
           },
+          "shelf" : {
+            "type" : [ "string", "null" ],
+            "description" : "Its place in the library; null when it has none",
+            "enum" : [ "BEGINNER_PEOPLE", "BEGINNER_FOOD", "BEGINNER_HOME", "BEGINNER_DAILY", "BEGINNER_OUTSIDE", "BEGINNER_LEISURE", "WORK_OFFICE", "WORK_HIRING", "WORK_BUSINESS", "WORK_MONEY", "WORK_SERVICE", "WORK_TRADES", "EXAM_WRITING", "EXAM_ACADEMIC", "EXAM_PHRASES", "EXAM_TOPICS", "B1_TOPICS" ]
+          },
           "source" : {
             "type" : [ "string", "null" ],
             "description" : "Where the words come from"
@@ -43650,7 +43769,7 @@
             "enum" : [ "EDUCATION", "ENVIRONMENT", "TECHNOLOGY", "HEALTH", "TRAVEL", "FAMILY", "WORK", "SOCIETY", "CULTURE", "SCIENCE", "HISTORY", "NATURE", "OTHER" ]
           }
         },
-        "required" : [ "copies", "coverUrl", "description", "history", "id", "items", "kind", "own", "ownerName", "partCode", "shared", "source", "status", "submissionId", "submittedAt", "testId", "testTitle", "title", "topic" ]
+        "required" : [ "copies", "coverUrl", "description", "history", "id", "items", "kind", "own", "ownerName", "partCode", "shared", "shelf", "source", "status", "submissionId", "submittedAt", "testId", "testTitle", "title", "topic" ]
       },
       "SubscribeRequest" : {
         "type" : "object",

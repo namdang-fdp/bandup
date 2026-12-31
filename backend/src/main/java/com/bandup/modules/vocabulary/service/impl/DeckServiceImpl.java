@@ -10,6 +10,7 @@ import com.bandup.modules.identity.api.IdentityApi;
 import com.bandup.modules.vocabulary.dto.request.AddVocabItemsRequest;
 import com.bandup.modules.vocabulary.dto.request.CreateDeckCoverUploadRequest;
 import com.bandup.modules.vocabulary.dto.request.CreateDeckRequest;
+import com.bandup.modules.vocabulary.dto.request.FindSharedWordsRequest;
 import com.bandup.modules.vocabulary.dto.request.ListDecksRequest;
 import com.bandup.modules.vocabulary.dto.request.ListSharedDecksRequest;
 import com.bandup.modules.vocabulary.dto.request.ReviewItemsRequest;
@@ -24,12 +25,14 @@ import com.bandup.modules.vocabulary.dto.response.DeckSummaryResponse;
 import com.bandup.modules.vocabulary.dto.response.MatchRecordResponse;
 import com.bandup.modules.vocabulary.dto.response.SharedDeckResponse;
 import com.bandup.modules.vocabulary.dto.response.SharedDeckSummaryResponse;
+import com.bandup.modules.vocabulary.dto.response.SharedWordResponse;
 import com.bandup.modules.vocabulary.dto.response.VocabItemResponse;
 import com.bandup.modules.vocabulary.entity.Deck;
 import com.bandup.modules.vocabulary.entity.DeckCount;
 import com.bandup.modules.vocabulary.entity.DeckCover;
 import com.bandup.modules.vocabulary.entity.DeckSubmission;
 import com.bandup.modules.vocabulary.entity.KeptWord;
+import com.bandup.modules.vocabulary.entity.LevelCount;
 import com.bandup.modules.vocabulary.entity.ReviewLog;
 import com.bandup.modules.vocabulary.entity.SavedDeck;
 import com.bandup.modules.vocabulary.entity.VocabItem;
@@ -39,6 +42,7 @@ import com.bandup.modules.vocabulary.enumType.ReviewDirection;
 import com.bandup.modules.vocabulary.enumType.ReviewRating;
 import com.bandup.modules.vocabulary.enumType.SubmissionStatus;
 import com.bandup.modules.vocabulary.enumType.VocabSource;
+import com.bandup.modules.vocabulary.enumType.WordLevel;
 import com.bandup.modules.vocabulary.event.WordsReviewedEvent;
 import com.bandup.modules.vocabulary.exception.VocabularyError;
 import com.bandup.modules.vocabulary.mapper.DeckMapper;
@@ -59,6 +63,7 @@ import lombok.experimental.FieldDefaults;
 import lombok.extern.slf4j.Slf4j;
 
 import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.data.domain.Limit;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
@@ -71,6 +76,7 @@ import java.time.temporal.ChronoUnit;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.Comparator;
 import java.util.Deque;
 import java.util.HashSet;
 import java.util.List;
@@ -80,6 +86,7 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicReference;
+import java.util.function.BinaryOperator;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
@@ -95,6 +102,7 @@ public class DeckServiceImpl implements DeckService {
                     "deck-cover", Set.of("image/png", "image/jpeg", "image/webp"), 5L << 20);
     private static final Duration READ_TTL = Duration.ofHours(1);
     private static final int MAX_DECKS = 100;
+    private static final int MAX_FOUND_WORDS = 20;
     static final int MAX_ITEMS = 500;
 
     DeckRepository decks;
@@ -199,6 +207,7 @@ public class DeckServiceImpl implements DeckService {
         deck.setDescription(request.description());
         deck.setKind(request.kind());
         deck.setTopic(request.topic());
+        deck.setShelf(request.shelf());
         deck.setSource(request.source());
         deck.link(request.testId(), request.partCode());
         return deck;
@@ -238,6 +247,7 @@ public class DeckServiceImpl implements DeckService {
         deck.setDescription(data.description());
         deck.setKind(data.kind());
         deck.setTopic(data.topic());
+        deck.setShelf(data.shelf());
         if (data.testId() != null) {
             if (!data.testId().equals(deck.getTestId())
                     || !data.partCode().equals(deck.getPartCode())) requireReading(data);
@@ -517,11 +527,38 @@ public class DeckServiceImpl implements DeckService {
                         .findSaved(actorId, found.map(shared -> shared.getDeck().getId()).toList())
                         .stream()
                         .collect(Collectors.toMap(SavedDeck::sharedId, SavedDeck::deckId));
+        var levels = levels(found.map(DeckSubmission::getId).toList());
         return found.map(shared ->
                 mapper.toSharedSummary(
                         shared,
+                        levels.get(shared.getId()),
                         coverUrl(shared.getCoverObjectKey()),
                         saved.get(shared.getDeck().getId())));
+    }
+
+    /** The level most cards of a submission have, the lower one of two that are even. */
+    private Map<UUID, WordLevel> levels(Collection<UUID> submissionIds) {
+        var most =
+                Comparator.comparingLong(LevelCount::cards)
+                        .thenComparing(LevelCount::level, Comparator.reverseOrder());
+        return cards.countLevels(submissionIds).stream()
+                .collect(
+                        Collectors.groupingBy(
+                                LevelCount::submissionId,
+                                Collectors.collectingAndThen(
+                                        Collectors.reducing(BinaryOperator.maxBy(most)),
+                                        count -> count.orElseThrow().level())));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<SharedWordResponse> findSharedWords(FindSharedWordsRequest request) {
+        // shortcut: reads every shared card, add a trigram index once there are many thousands.
+        return cards
+                .findSharedWith(request.query().toLowerCase(Locale.ROOT), Limit.of(MAX_FOUND_WORDS))
+                .stream()
+                .map(mapper::toResponse)
+                .toList();
     }
 
     @Override
@@ -546,6 +583,8 @@ public class DeckServiceImpl implements DeckService {
                         shared.getDescription(),
                         shared.getKind(),
                         shared.getTopic(),
+                        // Only what is made for the library has a place there.
+                        null,
                         shared.getSource(),
                         shared.getTestId(),
                         shared.getPartCode(),

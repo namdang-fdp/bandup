@@ -1,7 +1,9 @@
 package com.bandup.modules.vocabulary.dto.response;
 
 import com.bandup.modules.vocabulary.enumType.DeckKind;
+import com.bandup.modules.vocabulary.enumType.DeckShelf;
 import com.bandup.modules.vocabulary.enumType.DeckTopic;
+import com.bandup.modules.vocabulary.enumType.WordLevel;
 
 import java.util.UUID;
 
@@ -14,6 +16,14 @@ public record SharedDeckSummaryResponse(
         @Schema(types = {"string", "null"}) String description,
         @Schema(types = {"string", "null"}) DeckKind kind,
         @Schema(types = {"string", "null"}) DeckTopic topic,
+        @Schema(
+                        types = {"string", "null"},
+                        description = "Its place in the library; null when it has none")
+                DeckShelf shelf,
+        @Schema(
+                        types = {"string", "null"},
+                        description = "The level most of its cards have; null when none has one")
+                WordLevel level,
         long itemCount,
         @Schema(
                         types = {"string", "null"},

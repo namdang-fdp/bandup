@@ -6141,6 +6141,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/shared-decks/words": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Find words in shared decks
+         * @description At most 20, the closest first. A word is there once for each deck it is in.
+         */
+        get: operations["findWords"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/shared-decks/{deckId}": {
         parameters: {
             query?: never;
@@ -7821,6 +7841,12 @@ export interface components {
             meta?: unknown;
             success?: boolean;
         };
+        ApiResponseListSharedWordResponse: {
+            data?: components["schemas"]["SharedWordResponse"][];
+            error?: components["schemas"]["ApiError"];
+            meta?: unknown;
+            success?: boolean;
+        };
         ApiResponseListSpeakingSummaryResponse: {
             data?: components["schemas"]["SpeakingSummaryResponse"][];
             error?: components["schemas"]["ApiError"];
@@ -8982,6 +9008,11 @@ export interface components {
              * @example READING_PASSAGE_1
              */
             partCode?: string | null;
+            /**
+             * @description Where the deck stands in the library: whom it is for, then what it is about. Leave it out for the words of a book, which kind sorts, and when none fits
+             * @enum {string}
+             */
+            shelf?: "BEGINNER_PEOPLE" | "BEGINNER_FOOD" | "BEGINNER_HOME" | "BEGINNER_DAILY" | "BEGINNER_OUTSIDE" | "BEGINNER_LEISURE" | "WORK_OFFICE" | "WORK_HIRING" | "WORK_BUSINESS" | "WORK_MONEY" | "WORK_SERVICE" | "WORK_TRADES" | "EXAM_WRITING" | "EXAM_ACADEMIC" | "EXAM_PHRASES" | "EXAM_TOPICS" | "B1_TOPICS";
             /**
              * @description The book and part the words come from. Learners see it as a small line inside the deck, so keep it out of the title: the title says what the words are about
              * @example Cambridge 18 Test 1 – P1
@@ -12206,10 +12237,20 @@ export interface components {
             /** @enum {string|null} */
             kind: "READING" | "COLLOCATION" | "PARAPHRASE" | "SPELLING" | null;
             /**
+             * @description The level most of its cards have; null when none has one
+             * @enum {string|null}
+             */
+            level: "A1" | "A2" | "B1" | "B2" | "C1" | "C2" | null;
+            /**
              * Format: uuid
              * @description The newest deck I saved from it
              */
             savedDeckId: string | null;
+            /**
+             * @description Its place in the library; null when it has none
+             * @enum {string|null}
+             */
+            shelf: "BEGINNER_PEOPLE" | "BEGINNER_FOOD" | "BEGINNER_HOME" | "BEGINNER_DAILY" | "BEGINNER_OUTSIDE" | "BEGINNER_LEISURE" | "WORK_OFFICE" | "WORK_HIRING" | "WORK_BUSINESS" | "WORK_MONEY" | "WORK_SERVICE" | "WORK_TRADES" | "EXAM_WRITING" | "EXAM_ACADEMIC" | "EXAM_PHRASES" | "EXAM_TOPICS" | "B1_TOPICS" | null;
             title: string;
             /** @enum {string|null} */
             topic: "EDUCATION" | "ENVIRONMENT" | "TECHNOLOGY" | "HEALTH" | "TRAVEL" | "FAMILY" | "WORK" | "SOCIETY" | "CULTURE" | "SCIENCE" | "HISTORY" | "NATURE" | "OTHER" | null;
@@ -12222,6 +12263,13 @@ export interface components {
             title: string;
             /** Format: uuid */
             userId: string;
+        };
+        SharedWordResponse: {
+            /** Format: uuid */
+            deckId: string;
+            meaningVi: string;
+            term: string;
+            title: string;
         };
         SignUpResponse: {
             open: boolean;
@@ -12816,6 +12864,11 @@ export interface components {
             partCode: string | null;
             /** @description Learners see a copy now, maybe an older one */
             shared: boolean;
+            /**
+             * @description Its place in the library; null when it has none
+             * @enum {string|null}
+             */
+            shelf: "BEGINNER_PEOPLE" | "BEGINNER_FOOD" | "BEGINNER_HOME" | "BEGINNER_DAILY" | "BEGINNER_OUTSIDE" | "BEGINNER_LEISURE" | "WORK_OFFICE" | "WORK_HIRING" | "WORK_BUSINESS" | "WORK_MONEY" | "WORK_SERVICE" | "WORK_TRADES" | "EXAM_WRITING" | "EXAM_ACADEMIC" | "EXAM_PHRASES" | "EXAM_TOPICS" | "B1_TOPICS" | null;
             /** @description Where the words come from */
             source: string | null;
             /** @enum {string} */
@@ -35800,6 +35853,56 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["ApiResponseListSharedDeckSummaryResponse"];
+                };
+            };
+        };
+    };
+    findWords: {
+        parameters: {
+            query: {
+                /** @description Part of an English word or phrase, in any case */
+                query: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The words, each with its deck */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListSharedWordResponse"];
+                };
+            };
+            /** @description No query, or an invalid one */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListSharedWordResponse"];
+                };
+            };
+            /** @description Invalid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListSharedWordResponse"];
+                };
+            };
+            /** @description RATE_LIMITED with details.retryAfterSeconds */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListSharedWordResponse"];
                 };
             };
         };

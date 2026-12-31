@@ -1,6 +1,7 @@
 package com.bandup.modules.vocabulary.dto.request;
 
 import com.bandup.modules.vocabulary.enumType.DeckKind;
+import com.bandup.modules.vocabulary.enumType.DeckShelf;
 import com.bandup.modules.vocabulary.enumType.DeckTopic;
 
 import jakarta.validation.Valid;
@@ -27,6 +28,10 @@ public record CreateDeckRequest(
                         description =
                                 "What most of the words are about. Leave it out when they are about several things")
                 DeckTopic topic,
+        @Schema(
+                        description =
+                                "Where the deck stands in the library: whom it is for, then what it is about. Leave it out for the words of a book, which kind sorts, and when none fits")
+                DeckShelf shelf,
         @Size(max = 200)
                 @Pattern(regexp = VocabItemRequest.TEXT)
                 @Schema(
