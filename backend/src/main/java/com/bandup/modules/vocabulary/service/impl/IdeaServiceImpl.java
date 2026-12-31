@@ -275,6 +275,7 @@ public class IdeaServiceImpl implements IdeaService {
                                                         null,
                                                         null,
                                                         null,
+                                                        null,
                                                         null))
                                         .id());
         var request = asCard(new IdeaResult.Missing(term.getTermVi(), term.getSuggestedEn()));

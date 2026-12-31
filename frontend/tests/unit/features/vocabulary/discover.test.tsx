@@ -5,14 +5,14 @@ import SharedPage from '@/app/(identity)/(workspace)/(menu)/decks/shared/page';
 import * as api from '@/features/vocabulary/api/decks';
 import { Decks } from '@/features/vocabulary/components/decks';
 import {
-    shelfOf,
+    goalOf,
     suggestions,
     withOwn,
 } from '@/features/vocabulary/utils/shelves';
 import { ApiError } from '@/lib/api/errors';
 import messages from '../../../../messages/vi.json';
 import { router } from '../../navigation';
-import { button, click, settle, setup, text, write } from '../../render';
+import { button, click, settle, setup, text } from '../../render';
 import { card, deck, sharedSummary, summary } from './fixtures';
 
 const redirect = vi.hoisted(() => vi.fn());
@@ -27,7 +27,6 @@ vi.mock('@/components/ui/goey-toaster', () => ({
 }));
 
 const t = messages.vocabulary.discover;
-const list = messages.vocabulary.list;
 const screen = setup();
 const lists = (mine: api.DeckSummary[], shared: api.SharedDeckSummary[]) => {
     vi.mocked(api.listDecks).mockResolvedValue({
@@ -133,12 +132,15 @@ describe('what to study next', () => {
         expect(own.savedDeckId).toBe('d-1');
     });
 
-    it('puts every other kind on the last shelf', () => {
-        expect(
-            (['PARAPHRASE', 'SPELLING', null] as const).map((kind) =>
-                shelfOf({ kind }),
-            ),
-        ).toEqual(['PARAPHRASE', 'OTHER', 'OTHER']);
+    it('finds the goal of a deck, and keeps what it does not know', () => {
+        const goal = (shelf: unknown, kind: unknown = null) =>
+            goalOf({ shelf, kind } as Parameters<typeof goalOf>[0]);
+        expect(goal('WORK_MONEY')).toBe('WORK');
+        expect(goal('B1_TOPICS')).toBe('B1');
+        expect(goal('EXAM_TOPICS', 'READING')).toBe('EXAM');
+        expect(goal(null, 'SPELLING')).toBe('BOOKS');
+        expect(goal(null)).toBe('OTHER');
+        expect(goal('FROM_A_NEWER_SERVER')).toBe('OTHER');
     });
 });
 
@@ -161,13 +163,99 @@ it('suggests a deck with its reason, and another one until it starts again', asy
     expect(today()).toBe('Của tôi a');
 });
 
-it('shows only shelves that hold something', async () => {
-    lists([], [sharedSummary('a'), sharedSummary('b', { kind: 'SPELLING' })]);
-    await screen.render(<Decks />);
-    expect(headings()).toEqual([t.today, t.kind.READING, t.kind.OTHER]);
-    expect(button(`Xem tất cả: ${t.kind.READING}`)!.getAttribute('href')).toBe(
-        '/decks?kind=READING',
+const doors = () =>
+    [...document.querySelectorAll('a[href*="goal="]')].map((door) => [
+        door.getAttribute('href'),
+        door.closest('article')!.textContent,
+    ]);
+
+it('says how big the library is and has a door for each goal with decks', async () => {
+    lists(
+        [studied('mine', 28), studied('new', 28, { lastStudiedAt: null })],
+        [
+            sharedSummary('a', { shelf: 'WORK_MONEY', kind: null }),
+            sharedSummary('b', {
+                shelf: 'WORK_OFFICE',
+                kind: null,
+                savedDeckId: 'mine',
+            }),
+            sharedSummary('c', { savedDeckId: 'new' }),
+            sharedSummary('d', { kind: null }),
+        ],
     );
+    await screen.render(<Decks />);
+    expect(text()).toContain('4 bộ · 52 thẻ');
+    const [work, books, other] = doors();
+    expect(doors()).toHaveLength(3);
+    expect(work[0]).toBe('/decks?goal=WORK');
+    expect(work[1]).toContain('2 bộ');
+    expect(work[1]).toContain('Đã học 1/2 bộ');
+    expect(books[1]).toContain(t.goal.BOOKS);
+    // Saved, but not studied.
+    expect(books[1]).not.toContain('Đã học');
+    expect(other[1]).toContain(t.goal.OTHER);
+});
+
+it('reads every page of the library, and no deck twice', async () => {
+    const all = Array.from({ length: 161 }, (_, i) => sharedSummary(`${i}`));
+    lists([], all);
+    vi.mocked(api.listSharedDecks).mockImplementation(
+        async ({ page = 0, size = 20 }) => ({
+            // One more was published between the two requests.
+            data: all.slice(page * size - page, (page + 1) * size - page),
+            meta: { total: all.length },
+        }),
+    );
+    await screen.render(<Decks />);
+    expect(api.listSharedDecks).toHaveBeenCalledTimes(2);
+    expect(doors()[0][1]).toContain('161 bộ');
+});
+
+it('finds decks by name and words with the deck they are in', async () => {
+    lists(
+        [],
+        [
+            sharedSummary('a', { title: 'Invoice và hợp đồng' }),
+            sharedSummary('b', { title: 'Tiền bạc' }),
+            sharedSummary('c', { title: 'Kế toán', savedDeckId: 'mine' }),
+        ],
+    );
+    const word = (deckId: string, title: string) => ({
+        term: `invoice ${deckId}`,
+        meaningVi: 'hoá đơn',
+        deckId,
+        title,
+    });
+    vi.mocked(api.findSharedWords).mockResolvedValue([
+        word('b', 'Tiền bạc'),
+        word('c', 'Kế toán'),
+        word('new', 'Vừa đăng'),
+    ]);
+    history.replaceState(null, '', '/decks?title=invoice');
+    await screen.render(<Decks />);
+    expect(api.findSharedWords).toHaveBeenCalledExactlyOnceWith('invoice');
+    expect(headings()).toEqual([t.decks, t.wordList]);
+    expect(button('Invoice và hợp đồng')).toBeTruthy();
+    expect(text()).toContain('hoá đơn');
+    expect(button('Kế toán')!.getAttribute('href')).toBe('/decks/mine');
+    expect(button('Vừa đăng')!.getAttribute('href')).toBe('/decks/shared/new');
+    await click('Tiền bạc');
+    expect(document.querySelector('[role=dialog]')!.textContent).toContain(
+        'Tiền bạc',
+    );
+});
+
+it('says when no deck has the word, and does not ask for one letter', async () => {
+    lists([], [sharedSummary('a')]);
+    vi.mocked(api.findSharedWords).mockResolvedValue([]);
+    history.replaceState(null, '', '/decks?title=x');
+    await screen.render(<Decks />);
+    expect(api.findSharedWords).not.toHaveBeenCalled();
+    expect(headings()).toContain(t.goals);
+    history.replaceState(null, '', '/decks?title=xyz');
+    await screen.render(<Decks key="none" />);
+    expect(text()).toContain(t.nothing);
+    expect(headings()).toEqual([]);
 });
 
 it('gives somebody new a deck to start with, or says the library is empty', async () => {
@@ -182,6 +270,7 @@ it('gives somebody new a deck to start with, or says the library is empty', asyn
 
 it('opens my copy of a deck that was saved', async () => {
     lists([], [sharedSummary('a', { savedDeckId: 'mine' })]);
+    history.replaceState(null, '', '/decks?goal=BOOKS');
     await screen.render(<Decks />);
     expect(text()).toContain(t.saved);
     expect(button('Bộ a')!.getAttribute('href')).toBe('/decks/mine');
@@ -189,6 +278,7 @@ it('opens my copy of a deck that was saved', async () => {
 
 it('goes from the library to studying in two presses, and copies once', async () => {
     lists([], [sharedSummary('a')]);
+    history.replaceState(null, '', '/decks?goal=BOOKS');
     await screen.render(<Decks />);
     await click('Bộ a');
     const dialog = document.querySelector('[role=dialog]')!;
@@ -224,48 +314,93 @@ it('still shows the library when my decks cannot be read', async () => {
     );
     await screen.render(<Decks />);
     expect(text()).toContain(messages.errors.NETWORK_ERROR);
-    expect(headings()).toContain(t.kind.READING);
+    expect(headings()).toContain(t.goals);
 });
 
-it('filters one whole shelf by topic and name', async () => {
+const sections = () =>
+    [...document.querySelectorAll('section:has(h2)')].map((section) => [
+        section.querySelector('h2')!.textContent,
+        ...[...section.querySelectorAll('h3')].map((h3) => h3.textContent),
+    ]);
+
+it('shows the decks for a goal in groups and filters them by level', async () => {
+    const work = (
+        id: string,
+        shelf: 'WORK_MONEY' | 'WORK_OFFICE',
+        level: 'B1' | 'B2' | null,
+    ) => sharedSummary(id, { shelf, level, kind: null });
     lists(
         [],
         [
-            sharedSummary('a', { title: 'Green roofs', topic: 'ENVIRONMENT' }),
-            sharedSummary('b', { title: 'Palm oil', topic: 'ENVIRONMENT' }),
-            sharedSummary('c', { title: 'Space junk', topic: 'SCIENCE' }),
-            sharedSummary('d', { title: 'Sách', kind: 'PARAPHRASE' }),
+            work('a', 'WORK_MONEY', 'B2'),
+            work('b', 'WORK_OFFICE', 'B1'),
+            work('c', 'WORK_OFFICE', 'B2'),
+            work('d', 'WORK_OFFICE', null),
+            sharedSummary('e'),
         ],
     );
-    history.replaceState(null, '', '/decks?kind=READING');
+    history.replaceState(null, '', '/decks?goal=WORK');
     await screen.render(<Decks />);
-    const names = () =>
-        [...document.querySelectorAll('article h2')].map(
-            (h2) => h2.textContent,
-        );
-    expect(names()).toEqual(['Green roofs', 'Palm oil', 'Space junk']);
+    expect(document.querySelector('h1')!.textContent).toBe(t.goal.WORK);
+    expect(text()).toContain(`4 bộ · ${t.goalText.WORK}`);
+    expect(sections()).toEqual([
+        [t.shelf.WORK_OFFICE, 'Bộ b', 'Bộ c', 'Bộ d'],
+        [t.shelf.WORK_MONEY, 'Bộ a'],
+    ]);
     const chips = [...document.querySelectorAll('[role=radio]')];
     expect(chips.map((chip) => chip.textContent)).toEqual([
-        'Môi trường',
-        'Khoa học',
+        t.allLevels,
+        'B1 · 1',
+        'B2 · 2',
     ]);
     // The mock changes the address without telling anybody, so it is read again.
-    await click('Môi trường');
-    expect(location.search).toBe('?kind=READING&topic=ENVIRONMENT');
-    await screen.render(<Decks key="topic" />);
-    expect(names()).toEqual(['Green roofs', 'Palm oil']);
-    history.replaceState(
-        null,
-        '',
-        '/decks?kind=READING&topic=ENVIRONMENT&title=space',
+    await click('B1 · 1');
+    expect(location.search).toBe('?goal=WORK&level=B1');
+    await screen.render(<Decks key="level" />);
+    expect(sections()).toEqual([[t.shelf.WORK_OFFICE, 'Bộ b']]);
+    await click(t.allLevels);
+    expect(location.search).toBe('?goal=WORK');
+    await screen.render(<Decks key="all" />);
+    expect(sections()).toHaveLength(2);
+});
+
+it('sorts the words of books by kind and filters them by topic', async () => {
+    lists(
+        [],
+        [
+            sharedSummary('a', { topic: 'ENVIRONMENT' }),
+            sharedSummary('b', { topic: 'SCIENCE' }),
+            sharedSummary('c', { kind: 'SPELLING' }),
+        ],
     );
-    await screen.render(<Decks key="title" />);
-    expect(text()).toContain(list.noMatch);
-    await click(list.clear);
-    expect(location.search).toBe('?kind=READING');
-    const search = document.querySelector<HTMLInputElement>('[type=search]')!;
-    await write(search, 'palm');
-    expect(search.value).toBe('palm');
+    history.replaceState(null, '', '/decks?goal=BOOKS');
+    await screen.render(<Decks />);
+    expect(sections()).toEqual([
+        [t.kind.READING, 'Bộ a', 'Bộ b'],
+        [t.kind.SPELLING, 'Bộ c'],
+    ]);
+    await click('Khoa học');
+    expect(location.search).toBe('?goal=BOOKS&topic=SCIENCE');
+    await screen.render(<Decks key="topic" />);
+    expect(sections()).toEqual([[t.kind.READING, 'Bộ b']]);
+});
+
+it('has no groups or chips where there is only one', async () => {
+    lists(
+        [],
+        [
+            sharedSummary('a', {
+                title: 'B1 · Du lịch',
+                shelf: 'B1_TOPICS',
+                kind: null,
+                level: 'B1',
+            }),
+        ],
+    );
+    history.replaceState(null, '', '/decks?goal=B1');
+    await screen.render(<Decks />);
+    expect(headings()).toEqual(['Du lịch']);
+    expect(document.querySelector('[role=radio]')).toBeNull();
 });
 
 it('sends the old address of the library to the decks', () => {

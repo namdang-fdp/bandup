@@ -36,6 +36,7 @@ const submitted = (
     title: 'Môi trường',
     description: null,
     kind: null,
+    shelf: null,
     topic: null,
     source: null,
     coverUrl: null,
@@ -79,6 +80,7 @@ it('publishes the copy that was read, and goes on in its package', async () => {
 it('says what the deck is about and where its words come from', async () => {
     vi.mocked(api.getSubmitted).mockResolvedValue(
         submitted({
+            shelf: 'WORK_OFFICE',
             kind: 'READING',
             topic: 'ENVIRONMENT',
             source: 'Cambridge 18, Test 1',
@@ -86,7 +88,7 @@ it('says what the deck is about and where its words come from', async () => {
     );
     await screen.render(<DeckReview id="d-1" />, staff);
     expect(text()).toContain(
-        `${t.discover.kind.READING} · ${messages.content.topic.ENVIRONMENT} · Cambridge 18, Test 1`,
+        `${t.discover.shelf.WORK_OFFICE} · ${t.discover.kind.READING} · ${messages.content.topic.ENVIRONMENT} · Cambridge 18, Test 1`,
     );
 });
 

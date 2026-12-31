@@ -81,6 +81,7 @@ public class DeckIntakeServiceImpl implements IntakeEditor<CreateDeckRequest> {
                 "Từ hay gặp khi đi tàu",
                 DeckKind.READING,
                 DeckTopic.TRAVEL,
+                null,
                 "Written for this example",
                 null,
                 null,

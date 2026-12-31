@@ -239,6 +239,68 @@ class SharedDeckTest extends DeckApiTestBase {
         assertThat(call("PUT", "learner", DECKS + "/" + deck, change).status()).isEqualTo(400);
     }
 
+    @Test
+    void aDeckHasItsShelfAndTheLevelOfMostOfItsCards() {
+        var deck = deck("Ăn uống").put("shelf", "BEGINNER_FOOD");
+        for (var level : new String[] {"B1", "A1", "B1", "A1", null}) {
+            var card = card("food " + deck.path("items").size(), "món");
+            if (level != null) card.put("level", level);
+            deck.withArray("items").add(card);
+        }
+        String shared = id(created("reviewer", deck));
+        submit("reviewer", shared);
+        assertThat(submitted("boss", shared).path("shelf").asString()).isEqualTo("BEGINNER_FOOD");
+        share("reviewer", id(created("reviewer", deck("Khác", "oak", "sồi"))));
+        var submission = submitted("boss", shared).path("submissionId").asString();
+        assertThat(decide("boss", shared, "publish", submission, null).status()).isEqualTo(200);
+
+        var listed = listed("stranger", "");
+        assertThat(listed.at("/0/shelf").asString()).isEqualTo("BEGINNER_FOOD");
+        assertThat(listed.at("/0/level").asString()).as("the lower of two").isEqualTo("A1");
+        assertThat(listed.at("/1/shelf").isNull()).isTrue();
+        assertThat(listed.at("/1/level").isNull()).isTrue();
+
+        String copy = id(call("POST", "stranger", SHARED + "/" + shared + "/copy", null).data());
+        assertThat(shelf(copy)).as("only the library has shelves").isNull();
+        var change = JSON.createObjectNode().put("title", "Đồ ăn");
+        assertThat(call("PUT", "reviewer", DECKS + "/" + shared, change).status()).isEqualTo(200);
+        assertThat(shelf(shared)).as("the web does not show it").isEqualTo("BEGINNER_FOOD");
+        assertThat(call("POST", "learner", DECKS, deck.put("shelf", "SPORT")).status())
+                .isEqualTo(400);
+    }
+
+    private String shelf(String deck) {
+        return jdbc.queryForObject(
+                "SELECT shelf FROM vocabulary.deck WHERE id = ?::uuid", String.class, deck);
+    }
+
+    @Test
+    void aWordLeadsToTheDecksItIsIn() {
+        var office =
+                created(
+                        "reviewer",
+                        deck("Văn phòng", "price list", "bảng giá", "50% off", "giảm một nửa"));
+        share("reviewer", id(office));
+        share("reviewer", id(created("reviewer", deck("Mua sắm", "Price", "giá", "rice", "gạo"))));
+        created("reviewer", deck("Riêng", "price tag", "thẻ giá"));
+
+        var words = call("GET", "stranger", SHARED + "/words?query=%20RICE%20", null).data();
+        assertThat(words.valueStream().map(word -> word.path("term").asString()))
+                .containsExactly("rice", "Price", "price list");
+        assertThat(words.at("/2/meaningVi").asString()).isEqualTo("bảng giá");
+        assertThat(words.at("/2/title").asString()).isEqualTo("Văn phòng");
+        assertThat(words.at("/2/deckId").asString()).isEqualTo(id(office));
+        assertThat(call("GET", "stranger", SHARED + "/words?query=%25", null).data())
+                .as("a sign, not a pattern")
+                .hasSize(1);
+
+        for (var query : List.of("", "?query=", "?query=%20", "?query=" + "x".repeat(201)))
+            assertThat(call("GET", "stranger", SHARED + "/words" + query, null).status())
+                    .as(query)
+                    .isEqualTo(400);
+        assertThat(call("GET", null, SHARED + "/words?query=rice", null).status()).isEqualTo(401);
+    }
+
     private String kindAndSource(String deck) {
         return jdbc.queryForObject(
                 "SELECT kind || ' ' || source FROM vocabulary.deck WHERE id = ?::uuid",

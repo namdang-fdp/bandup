@@ -6,9 +6,12 @@ import { cn } from '@/lib/utils';
 
 export function DeckSearch({
     filters: { typed, search },
+    label,
     className,
 }: {
     filters: ReturnType<typeof useListFilters>;
+    /** What it searches, when that is not only the names of decks. */
+    label?: string;
     className?: string;
 }) {
     const t = useTranslations('vocabulary.list');
@@ -28,8 +31,8 @@ export function DeckSearch({
                 type="search"
                 value={typed}
                 maxLength={200}
-                aria-label={t('search')}
-                placeholder={t('search')}
+                aria-label={label ?? t('search')}
+                placeholder={label ?? t('search')}
                 className="h-full border-0 bg-transparent px-3 focus-visible:ring-0"
                 onChange={({ target }) => search(target.value)}
             />

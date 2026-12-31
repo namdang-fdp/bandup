@@ -1,17 +1,53 @@
 import { topics, type TestTopic } from '@/lib/exam/exam-structure';
 import type { DeckSummary, SharedDeckSummary } from '../api/decks';
 
-/** Every kind without a shelf of its own is on the last one. */
-export const shelves = [
-    'READING',
-    'COLLOCATION',
-    'PARAPHRASE',
-    'OTHER',
-] as const;
-export type ShelfName = (typeof shelves)[number];
+type Placed = Pick<SharedDeckSummary, 'shelf' | 'kind'>;
+export type Group = NonNullable<Placed['shelf'] | Placed['kind']>;
 
-export const shelfOf = ({ kind }: Pick<SharedDeckSummary, 'kind'>): ShelfName =>
-    shelves.find((shelf) => shelf === kind) ?? 'OTHER';
+/** What a learner comes for, and the groups of decks it has, both in the order of the page. */
+export const goals = {
+    BEGINNER: [
+        'BEGINNER_PEOPLE',
+        'BEGINNER_FOOD',
+        'BEGINNER_HOME',
+        'BEGINNER_DAILY',
+        'BEGINNER_OUTSIDE',
+        'BEGINNER_LEISURE',
+    ],
+    WORK: [
+        'WORK_OFFICE',
+        'WORK_HIRING',
+        'WORK_BUSINESS',
+        'WORK_MONEY',
+        'WORK_SERVICE',
+        'WORK_TRADES',
+    ],
+    EXAM: ['EXAM_WRITING', 'EXAM_ACADEMIC', 'EXAM_PHRASES', 'EXAM_TOPICS'],
+    B1: ['B1_TOPICS'],
+    BOOKS: ['READING', 'COLLOCATION', 'PARAPHRASE', 'SPELLING'],
+    OTHER: [],
+} satisfies Record<string, Group[]>;
+export type Goal = keyof typeof goals;
+export const goalNames = Object.keys(goals) as Goal[];
+export const groupsOf = (goal: Goal): Group[] => goals[goal];
+
+/** The words of a book have a kind, what is made for the library has a shelf. */
+export const groupOf = ({ shelf, kind }: Placed) => shelf ?? kind;
+
+/** A group this page does not know yet is among the other decks. */
+export const goalOf = (deck: Placed): Goal => {
+    const group = groupOf(deck);
+    return (
+        goalNames.find((goal) => group && groupsOf(goal).includes(group)) ??
+        'OTHER'
+    );
+};
+
+/** The levels some of these decks have, the easiest first. */
+export const levelsOf = (decks: Pick<SharedDeckSummary, 'level'>[]) =>
+    (['A1', 'A2', 'B1', 'B2', 'C1', 'C2'] as const).filter((level) =>
+        decks.some((deck) => deck.level === level),
+    );
 
 /** Nobody needs a copy of their own deck, so in the library it counts as saved. */
 export function withOwn(shared: SharedDeckSummary[], mine: DeckSummary[]) {

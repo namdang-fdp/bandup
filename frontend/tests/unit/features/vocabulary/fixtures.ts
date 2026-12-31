@@ -101,6 +101,8 @@ export const sharedSummary = (
     description: null,
     kind: 'READING',
     topic: null,
+    shelf: null,
+    level: null,
     itemCount: 13,
     coverTerm: 'crop',
     coverUrl: null,

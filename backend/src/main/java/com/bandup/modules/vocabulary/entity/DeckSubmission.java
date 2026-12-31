@@ -2,6 +2,7 @@ package com.bandup.modules.vocabulary.entity;
 
 import com.bandup.infrastructure.persistence.BaseEntity;
 import com.bandup.modules.vocabulary.enumType.DeckKind;
+import com.bandup.modules.vocabulary.enumType.DeckShelf;
 import com.bandup.modules.vocabulary.enumType.DeckTopic;
 import com.bandup.modules.vocabulary.enumType.SubmissionStatus;
 
@@ -50,6 +51,10 @@ public class DeckSubmission extends BaseEntity {
     @Enumerated(EnumType.STRING)
     private DeckTopic topic;
 
+    /** Null for a deck that has no place of its own in the library. */
+    @Enumerated(EnumType.STRING)
+    private DeckShelf shelf;
+
     /** Where the words come from. Learners see it inside the deck, not in lists. */
     private String source;
 
@@ -73,6 +78,7 @@ public class DeckSubmission extends BaseEntity {
         description = deck.getDescription();
         kind = deck.getKind();
         topic = deck.getTopic();
+        shelf = deck.getShelf();
         source = deck.getSource();
         link(deck.getTestId(), deck.getPartCode());
         coverObjectKey = deck.getCoverObjectKey();

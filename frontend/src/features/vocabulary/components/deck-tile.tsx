@@ -1,15 +1,16 @@
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
-import type { ReactNode } from 'react';
+import type { ComponentProps, ReactNode } from 'react';
 import { Progress } from '@/components/ui/progress';
 import { cn } from '@/lib/utils';
 import type { DeckSummary, SharedDeckSummary } from '../api/decks';
-import { DeckCover } from './deck-cover';
+import { DeckCover, shelfLook } from './deck-cover';
 
 /** One deck of a list. The whole tile opens it, except for its menu. */
 export function DeckTile({
     deck: { id, title, topic, coverTerm, coverUrl },
     open,
+    look,
     saved,
     heading: Heading = 'h2',
     menu,
@@ -21,6 +22,7 @@ export function DeckTile({
     >;
     /** An address, or what to do. */
     open: string | (() => void);
+    look?: ComponentProps<typeof DeckCover>['look'];
     saved?: boolean;
     heading?: 'h2' | 'h3';
     menu?: ReactNode;
@@ -35,6 +37,7 @@ export function DeckTile({
                 term={coverTerm}
                 url={coverUrl}
                 topic={topic}
+                look={look}
                 saved={saved}
             />
             <div className="grid grid-cols-[minmax(0,1fr)_auto] content-start items-start gap-x-2 px-5 pt-3 pb-5">
@@ -101,6 +104,7 @@ export function SharedDeckTile({
         <DeckTile
             deck={deck}
             heading={heading}
+            look={shelfLook(deck)}
             saved={!!deck.savedDeckId}
             open={
                 deck.savedDeckId

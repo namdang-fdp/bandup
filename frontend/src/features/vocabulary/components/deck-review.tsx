@@ -71,9 +71,14 @@ export function DeckReview({ id }: { id: string }) {
                                     className="aspect-video w-full max-w-md rounded-3xl object-cover"
                                 />
                             )}
-                            {(data.kind || data.topic || data.source) && (
+                            {(data.shelf ||
+                                data.kind ||
+                                data.topic ||
+                                data.source) && (
                                 <p className="font-semibold break-words">
                                     {[
+                                        data.shelf &&
+                                            t(`discover.shelf.${data.shelf}`),
                                         data.kind &&
                                             t(`discover.kind.${data.kind}`),
                                         data.topic &&
