@@ -43,8 +43,14 @@ export const useVoice = () =>
         () => undefined,
     );
 
+/** One player for the page: a phone that let it play once lets it play again by itself. */
+let player: HTMLAudioElement | undefined;
+
 /** Ends whatever is being read out. */
-export const hush = () => window.speechSynthesis.cancel();
+export const hush = () => {
+    player?.pause();
+    window.speechSynthesis?.cancel();
+};
 
 export function speak(text: string, voice: SpeechSynthesisVoice) {
     const words = new SpeechSynthesisUtterance(text);
@@ -53,4 +59,30 @@ export function speak(text: string, voice: SpeechSynthesisVoice) {
     // A second click starts over instead of waiting for the first to end.
     hush();
     window.speechSynthesis.speak(words);
+}
+
+/**
+ * Reads a word from its file, or with the voice of this browser when it has no file or the file
+ * does not load. False when neither can read it.
+ */
+export async function say(
+    text: string,
+    sound: string | null | undefined,
+    voice: SpeechSynthesisVoice | undefined,
+) {
+    hush();
+    if (sound) {
+        player ??= new Audio();
+        player.src = sound;
+        try {
+            await player.play();
+            return true;
+        } catch (error) {
+            // A browser that waits for a click, or the next word already: the file is fine.
+            if ((error as Error).name !== 'NotSupportedError') return true;
+        }
+    }
+    if (!voice) return false;
+    speak(text, voice);
+    return true;
 }

@@ -128,6 +128,8 @@ This needs an age private key that matches `.sops.yaml`. Commit the file and ope
 
 Amazon Polly costs 16 USD per million characters, about 0.04 USD for a long answer of three minutes. Each answer is read once, when somebody first wants to hear it. Another voice only counts for answers that nobody has heard yet.
 
+**The words of public decks** are read by Amy (`AWS_POLLY_WORD_VOICE` on `bandup-deployer`, same region, same key). The backend makes the files by itself: five minutes after it starts and then every five minutes, at most 100 words at a time, so the first 1,800 words take about an hour and a half and 0.30 USD. It stops at 1.60 USD (100,000 characters) in a month and at the shared AI limit. An empty value stops it; files that exist are still played, and another voice replaces them one by one.
+
 **Switch it off.** With two sides see below, "Turn it off for learners": the service then has nothing to do. With one stack set `scale: 0` on `bandup-ai`.
 
 **A failed AI migration** stops the release with two sides, and the side that serves goes on. With one stack it stops nothing: read the log of `bandup-ai-migrate`.

@@ -29,6 +29,7 @@ export const card = (
     meaningVi,
     partOfSpeech: null,
     ipa: null,
+    sound: null,
     exampleEn: null,
     exampleVi: null,
     collocations: [],

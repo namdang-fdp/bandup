@@ -16,6 +16,11 @@ public record VocabItemResponse(
         String meaningVi,
         @Schema(types = {"string", "null"}) String partOfSpeech,
         @Schema(types = {"string", "null"}) String ipa,
+        @Schema(
+                        types = {"string", "null"},
+                        description =
+                                "Address of a file that reads the word; null when there is none")
+                String sound,
         @Schema(types = {"string", "null"}) String exampleEn,
         @Schema(types = {"string", "null"}) String exampleVi,
         List<String> collocations,

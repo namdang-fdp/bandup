@@ -135,7 +135,11 @@ export function TypeQuestion({
                 })}
                 {/* It is written for the word itself, not for another form. */}
                 {word === card.term && card.ipa && ` ${card.ipa}`}
-                <SpeakButton text={word} className="-my-2 ml-1" />
+                <SpeakButton
+                    text={word}
+                    sound={word === card.term ? card.sound : null}
+                    className="-my-2 ml-1"
+                />
             </p>
             <Example card={card} />
             {(!right || days) && (

@@ -51,6 +51,7 @@ import com.bandup.modules.vocabulary.repository.VocabItemRepository;
 import com.bandup.modules.vocabulary.service.DeckReadingService;
 import com.bandup.modules.vocabulary.service.DeckService;
 import com.bandup.modules.vocabulary.service.ReviewService;
+import com.bandup.modules.vocabulary.service.WordSoundService;
 
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
@@ -97,6 +98,7 @@ public class DeckServiceImpl implements DeckService {
     static final int MAX_ITEMS = 500;
 
     DeckRepository decks;
+    WordSoundService sounds;
     VocabItemRepository items;
     DeckSubmissionRepository submissions;
     SubmittedCardRepository cards;
@@ -163,12 +165,14 @@ public class DeckServiceImpl implements DeckService {
         }
         // Flushed, so the reply has its creation time.
         decks.saveAndFlush(deck);
+        var added = add(deck, request.items());
         return mapper.toResponse(
                 deck,
-                add(deck, request.items()),
+                added,
                 false,
                 coverUrl(deck.getCoverObjectKey()),
-                reading(deck));
+                reading(deck),
+                sounds.of(added));
     }
 
     private void requireReading(CreateDeckRequest request) {
@@ -303,7 +307,7 @@ public class DeckServiceImpl implements DeckService {
         limiter.check(WRITE_LIMIT, actorId);
         if (items.countByDeckId(deckId) + request.items().size() > MAX_ITEMS)
             throw new ApiException(VocabularyError.DECK_FULL, null);
-        return add(deck, request.items()).stream().map(mapper::toResponse).toList();
+        return responses(add(deck, request.items()));
     }
 
     @Override
@@ -314,7 +318,8 @@ public class DeckServiceImpl implements DeckService {
         // What the learner wrote is no longer the word of AI.
         if (item.getSource() == VocabSource.AI && !request.meaningVi().equals(item.getMeaningVi()))
             item.setSource(VocabSource.MANUAL);
-        return mapper.toResponse(fill(item, request));
+        var changed = fill(item, request);
+        return mapper.toResponse(changed, sounds.of(List.of(changed)));
     }
 
     @Override
@@ -401,10 +406,7 @@ public class DeckServiceImpl implements DeckService {
         }
         if (!added.isEmpty())
             events.publishEvent(new WordsReviewedEvent(UUID.randomUUID(), actorId, added));
-        return found.stream()
-                .filter(item -> answered.contains(item.getId()))
-                .map(mapper::toResponse)
-                .toList();
+        return responses(found.stream().filter(item -> answered.contains(item.getId())).toList());
     }
 
     @Override
@@ -472,15 +474,22 @@ public class DeckServiceImpl implements DeckService {
         }
     }
 
+    private List<VocabItemResponse> responses(List<VocabItem> cards) {
+        var files = sounds.of(cards);
+        return cards.stream().map(card -> mapper.toResponse(card, files)).toList();
+    }
+
     private DeckResponse response(Deck deck) {
+        var cards = items.findByDeckIdOrderById(deck.getId());
         return mapper.toResponse(
                 deck,
-                items.findByDeckIdOrderById(deck.getId()),
+                cards,
                 submissions
                         .findByDeckIdAndStatus(deck.getId(), SubmissionStatus.IN_REVIEW)
                         .isPresent(),
                 coverUrl(deck.getCoverObjectKey()),
-                reading(deck));
+                reading(deck),
+                sounds.of(cards));
     }
 
     private String coverUrl(String key) {

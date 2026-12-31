@@ -88,6 +88,21 @@ async def test_errors_of_polly(
         assert secret not in str(error.value) + caplog.text
 
 
+async def test_polly_is_told_how_to_say_a_word() -> None:
+    async with answering(200, b"mp3") as (adapter, asked):
+        await adapter.synthesize(SpeechText("R&D <x>", "Amy", ipa='ˈɹɛkɔːd"'))
+    [(_, sent)] = asked
+    assert json.loads(sent) == {
+        "Engine": "neural",
+        "VoiceId": "Amy",
+        "TextType": "ssml",
+        "Text": (
+            '<speak><phoneme alphabet="ipa" ph=\'ˈɹɛkɔːd"\'>R&amp;D &lt;x&gt;</phoneme></speak>'
+        ),
+        "OutputFormat": "mp3",
+    }
+
+
 async def test_nothing_to_hear_is_no_answer() -> None:
     async with answering(200, b"") as (adapter, _):
         with pytest.raises(ProviderUnclear):

@@ -33,7 +33,7 @@ from bandup_ai.listening import (
 from bandup_ai.media import MediaStore, decode
 from bandup_ai.operations import OperationRunner, UseCase
 from bandup_ai.providers import FakeLlm, FakeSpeech, LlmReply, LlmRequest
-from bandup_ai.reading import Reading
+from bandup_ai.reading import Reading, WordReading
 from bandup_ai.room.explain import Unclear
 from bandup_ai.room.follow_up import Answered
 from bandup_ai.room.speech import _unset
@@ -169,6 +169,9 @@ SAMPLES: dict[str, BaseModel] = {
     ),
 }
 # The same work for a test of a package, under its own name in the ledger.
+SAMPLES["word-sound"] = WordReading.model_validate(
+    {"text": MARK, "uploadUrl": "http://x/y", "voice": "Amy"}
+)
 SAMPLES["test-intake-solution"] = SAMPLES["test-generation-solution"]
 # These send text to a speech service only, never to a language model.
 WITHOUT_MODEL = {
@@ -178,6 +181,7 @@ WITHOUT_MODEL = {
     "test-generation-speech",
     "speaking-voice-sample",
     "speaking-better-voice",
+    "word-sound",
 }
 
 

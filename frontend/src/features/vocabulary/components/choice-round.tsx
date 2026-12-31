@@ -109,7 +109,11 @@ function Question({
                     </h2>
                     {(direction === 'EN_VI' || picked) && (
                         <div className="text-muted-foreground flex items-center gap-1">
-                            <SpeakButton text={card.term} className="-ml-2" />
+                            <SpeakButton
+                                text={card.term}
+                                sound={card.sound}
+                                className="-ml-2"
+                            />
                             {card.ipa}
                         </div>
                     )}

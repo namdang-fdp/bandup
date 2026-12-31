@@ -69,6 +69,14 @@ public class SecurityConfiguration {
                             .matcher(ApiConfiguration.V1 + "/intake/**"),
                     MCP);
 
+    /**
+     * The words of public decks, which browsers and the proxy keep. No session is read and no
+     * cookie is set, because a response with a cookie is not kept.
+     */
+    static final RequestMatcher WORD_SOUNDS =
+            PathPatternRequestMatcher.withDefaults()
+                    .matcher(HttpMethod.GET, ApiConfiguration.V1 + "/word-sounds/{soundId}.mp3");
+
     ObjectMapper mapper;
 
     /** What ai-service calls. It uses the key that also opens ai-service to us. */
@@ -86,6 +94,18 @@ public class SecurityConfiguration {
                         new InternalKeyFilter(serviceKey, this),
                         AnonymousAuthenticationFilter.class)
                 .authorizeHttpRequests(auth -> auth.anyRequest().authenticated())
+                .build();
+    }
+
+    @Bean
+    @Order(2)
+    SecurityFilterChain wordSounds(HttpSecurity http) throws Exception {
+        return errors(http)
+                .securityMatcher(WORD_SOUNDS)
+                .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+                // Only reads, and nothing about who asks.
+                .csrf(AbstractHttpConfigurer::disable)
+                .authorizeHttpRequests(auth -> auth.anyRequest().permitAll())
                 .build();
     }
 

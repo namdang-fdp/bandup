@@ -7,7 +7,7 @@ import type { Deck, Direction } from '../api/decks';
 import { usePlayable } from '../hooks/use-decks';
 import { directionQuery } from '../hooks/use-direction';
 import { useVoice } from '../hooks/use-voice';
-import type { Need } from '../utils/playable';
+import { audible, type Need } from '../utils/playable';
 
 const bar = 'bg-card h-2.5 w-16 rounded-full';
 const modes: {
@@ -125,19 +125,25 @@ export function ModeTiles({
 }) {
     const t = useTranslations('vocabulary.modes');
     const voice = useVoice();
+    const letters = usePlayable(cards, direction, 'letters');
     const counts = {
         options: usePlayable(cards, direction, 'options').size,
         example: usePlayable(cards, direction, 'example').size,
         pairs: usePlayable(cards, direction, 'pairs').size,
-        letters: usePlayable(cards, direction, 'letters').size,
+        letters: audible(
+            cards.filter(({ id }) => letters.has(id)),
+            voice,
+        ).length,
     };
     return (
         <ul className="grid grid-cols-2 gap-3">
             {modes.map(({ mode, need, oneWay, art }) => {
-                if (mode === 'listen' && !voice) return null;
                 const closed = need !== undefined && !counts[need];
                 const text = closed
-                    ? t(`locked.${need}`)
+                    ? // There are words to write down, but nothing here reads them.
+                      t(
+                          `locked.${need === 'letters' && letters.size ? 'voice' : need}`,
+                      )
                     : (mode === 'cloze' || mode === 'listen') &&
                         need &&
                         counts[need] < cards.length

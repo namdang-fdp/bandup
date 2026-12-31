@@ -10,7 +10,8 @@ import type { VocabCard } from '../api/decks';
 import type { NewAnswer } from '../hooks/use-answer-queue';
 import { useAnswerTime } from '../hooks/use-answer-time';
 import { useRound } from '../hooks/use-round';
-import { hush, speak, useVoice } from '../hooks/use-voice';
+import { hush, say, useVoice } from '../hooks/use-voice';
+import { audible } from '../utils/playable';
 import { pickRound } from '../utils/progress';
 import { differences, judgeHeard, type Part } from '../utils/text';
 import { AnswerForm } from './answer-form';
@@ -27,23 +28,30 @@ const voiceWaitMs = 1_000;
 
 /** Writing down a word that is read aloud. */
 export function ListenRound({ id }: { id: string }) {
+    // Looked up here, so that the voices are known once the deck has come.
     const voice = useVoice();
-    if (!voice) return <NoVoice id={id} />;
+    const [waited, setWaited] = useState(false);
+    useEffect(() => {
+        const timer = setTimeout(() => setWaited(true), voiceWaitMs);
+        return () => clearTimeout(timer);
+    }, []);
     return (
         <StudyPage id={id} direction="VI_EN" need="letters">
-            {(study) => <Listening study={study} voice={voice} />}
+            {(study) => {
+                // Only the words that can be heard here are asked.
+                const cards = audible(study.cards, voice);
+                // The round is picked once, so a voice that is about to come is waited for.
+                if (cards.length < study.cards.length && !waited)
+                    return <main aria-busy className="min-h-svh" />;
+                if (!cards.length) return <NoVoice id={id} />;
+                return <Listening study={{ ...study, cards }} voice={voice} />;
+            }}
         </StudyPage>
     );
 }
 
 function NoVoice({ id }: { id: string }) {
     const t = useTranslations('vocabulary');
-    const [waited, setWaited] = useState(false);
-    useEffect(() => {
-        const timer = setTimeout(() => setWaited(true), voiceWaitMs);
-        return () => clearTimeout(timer);
-    }, []);
-    if (!waited) return <main aria-busy className="min-h-svh" />;
     return (
         <StatusScreen
             mood="sad"
@@ -62,11 +70,16 @@ function Listening({
     voice,
 }: {
     study: Study;
-    voice: SpeechSynthesisVoice;
+    voice: SpeechSynthesisVoice | undefined;
 }) {
     const { deck, cards, direction, queue } = study;
     const round = useRound(cards, () => pickRound(cards, direction));
     const { card, step } = round;
+    // The next word waits in the browser, so that it is heard at once.
+    const next = round.upcoming?.sound;
+    useEffect(() => {
+        if (next) void fetch(next).catch(() => {});
+    }, [next]);
     if (!card) return <RoundDone study={study} round={round} />;
     return (
         <StudyFrame study={study} progress={round}>
@@ -92,7 +105,7 @@ function ListenQuestion({
 }: {
     card: VocabCard;
     cards: VocabCard[];
-    voice: SpeechSynthesisVoice;
+    voice: SpeechSynthesisVoice | undefined;
     onAnswer: (answer: NewAnswer) => void;
     onNext: (right: boolean) => void;
 }) {
@@ -101,10 +114,14 @@ function ListenQuestion({
     const [typed, type] = useState('');
     const [hinted, hint] = useState(false);
     const [right, setRight] = useState<boolean>();
+    const [silent, setSilent] = useState(false);
     const time = useAnswerTime();
     const answered = right !== undefined;
 
-    const play = () => speak(card.term, voice);
+    const play = () =>
+        void say(card.term, card.sound, voice).then((heard) =>
+            setSilent(!heard),
+        );
     // A browser that wants a click first stays silent, and the button still works.
     const start = useEffectEvent(play);
     useEffect(() => {
@@ -150,6 +167,11 @@ function ListenQuestion({
                     >
                         <Volume2 className="size-9 md:size-11" />
                     </Button>
+                    {silent && !answered && (
+                        <p role="alert" className="text-destructive text-sm">
+                            {t('dictation.failed')}
+                        </p>
+                    )}
                     {/* Always there, so a screen reader hears the meaning when it comes. */}
                     <div aria-live="polite" className="empty:hidden">
                         {hinted && !answered && (
@@ -208,7 +230,11 @@ function ListenQuestion({
                     term: card.term,
                 })}
                 {card.ipa && ` ${card.ipa}`}
-                <SpeakButton text={card.term} className="-my-2 ml-1" />
+                <SpeakButton
+                    text={card.term}
+                    sound={card.sound}
+                    className="-my-2 ml-1"
+                />
             </p>
             <p lang="vi" className="whitespace-pre-line">
                 {card.meaningVi}

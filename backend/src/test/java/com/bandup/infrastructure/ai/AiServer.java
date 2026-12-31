@@ -29,6 +29,9 @@ public final class AiServer {
     /** Requests in order. */
     public final List<Call> calls = new CopyOnWriteArrayList<>();
 
+    /** The rows of the ledger about this month, as JSON. */
+    public volatile String usage;
+
     /** Runs while the caller waits. */
     public volatile Function<Call, Reply> answer;
 
@@ -50,6 +53,7 @@ public final class AiServer {
 
     public void reset() {
         calls.clear();
+        usage = "[]";
         answer = call -> error(503, "AI_UNAVAILABLE");
     }
 
@@ -80,10 +84,12 @@ public final class AiServer {
                             ex.getRequestHeaders().getFirst("Authorization"),
                             JSON.readTree(ex.getRequestBody().readAllBytes()));
             // The gates read the ledger whenever they like, so nobody counts these.
-            boolean usage = call.path().equals("/internal/v1/usage");
-            if (!usage) calls.add(call);
+            boolean ledger = call.path().equals("/internal/v1/usage");
+            if (!ledger) calls.add(call);
             var reply =
-                    usage ? new Reply(200, "{\"success\":true,\"data\":[]}") : answer.apply(call);
+                    ledger
+                            ? new Reply(200, "{\"success\":true,\"data\":" + usage + "}")
+                            : answer.apply(call);
             byte[] bytes = reply.body().getBytes(StandardCharsets.UTF_8);
             ex.getResponseHeaders().add("Content-Type", "application/json");
             ex.sendResponseHeaders(reply.status(), bytes.length);

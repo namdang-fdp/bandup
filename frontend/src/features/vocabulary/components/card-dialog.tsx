@@ -109,6 +109,13 @@ export function CardDialog({
                                             {name === 'term' && (
                                                 <SpeakButton
                                                     text={field.value}
+                                                    // The file is of the word as saved.
+                                                    sound={
+                                                        field.value ===
+                                                        card.term
+                                                            ? card.sound
+                                                            : null
+                                                    }
                                                     className="-my-2"
                                                 />
                                             )}

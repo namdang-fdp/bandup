@@ -60,6 +60,7 @@ export function FlipCard({
             {(direction === 'EN_VI' || flipped) && (
                 <SpeakButton
                     text={card.term}
+                    sound={card.sound}
                     className="absolute top-3 right-3"
                 />
             )}
