@@ -156,9 +156,6 @@ export function SavedWords({
     const add = useAddWords(id);
     const old = saved.some(({ status }) => status === null);
     const unsure = saved.filter(({ needsCheck }) => needsCheck);
-    const fromDictionary = saved.some(({ senses }) =>
-        senses.some((sense) => sense.fromDictionary),
-    );
     return (
         <section aria-labelledby={heading}>
             <h3 id={heading} className="font-sans text-base font-extrabold">
@@ -183,22 +180,6 @@ export function SavedWords({
                     />
                 ))}
             </ul>
-            {fromDictionary && (
-                <p className="text-muted-foreground mt-1 text-sm">
-                    {t.rich('source', {
-                        source: (chunks) => (
-                            <SourceLink href="https://vi.wiktionary.org/">
-                                {chunks}
-                            </SourceLink>
-                        ),
-                        license: (chunks) => (
-                            <SourceLink href="https://creativecommons.org/licenses/by-sa/4.0/">
-                                {chunks}
-                            </SourceLink>
-                        ),
-                    })}
-                </p>
-            )}
             <FormError>{add.error && message(add.error)}</FormError>
             {old && (
                 <MorphButton
@@ -211,19 +192,6 @@ export function SavedWords({
                 </MorphButton>
             )}
         </section>
-    );
-}
-
-function SourceLink({ href, children }: { href: string; children: ReactNode }) {
-    return (
-        <a
-            href={href}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="focus-visible:ring-ring/50 rounded-sm underline underline-offset-2 outline-none focus-visible:ring-[3px]"
-        >
-            {children}
-        </a>
     );
 }
 
