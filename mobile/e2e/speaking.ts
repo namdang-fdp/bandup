@@ -1,5 +1,6 @@
 import type { components } from '~/lib/api/schema';
 import type { Answer, Request } from './routes';
+import { essayUses } from './tests';
 
 type Schemas = components['schemas'];
 type Session = Schemas['SpeakingSessionResponse'];
@@ -185,6 +186,7 @@ export function speakingRoutes(
                         bonus: 0,
                         resetsAt: null,
                     },
+                    essayUses(),
                 ],
             } satisfies Schemas['MyPlanResponse']);
         case 'GET /tests':

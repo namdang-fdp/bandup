@@ -682,6 +682,16 @@ const taken = (): Schemas['AttemptPartResponse'][] =>
             }),
         );
 
+/** What the plan of the learner has left for grading essays. The plan itself is in speaking.ts. */
+export const essayUses = (): Schemas['MyPlanResponse']['features'][number] => ({
+    feature: 'AI_WRITING_GRADING',
+    status: used < quota ? 'AVAILABLE' : 'EXHAUSTED',
+    quota,
+    used,
+    bonus: 0,
+    resetsAt: '2027-01-31T17:00:00Z',
+});
+
 /** What Spring would answer. Undefined for an address that is about something else. */
 export function takeTests(
     method: string,
@@ -698,23 +708,6 @@ export function takeTests(
             return list(query);
         case 'POST /attempts':
             return start(body as Schemas['StartAttemptRequest'], request);
-        case 'GET /billing/me':
-            return data({
-                planCode: 'FREE',
-                planName: 'Free',
-                startsAt: null,
-                endsAt: null,
-                features: [
-                    {
-                        feature: 'AI_WRITING_GRADING',
-                        status: used < quota ? 'AVAILABLE' : 'EXHAUSTED',
-                        quota,
-                        used,
-                        bonus: 0,
-                        resetsAt: '2027-01-31T17:00:00Z',
-                    },
-                ],
-            } satisfies Schemas['MyPlanResponse']);
     }
     const [, attemptId, action = ''] =
         path.match(/^\/attempts\/([^/]+)(?:\/(.+))?$/) ?? [];
