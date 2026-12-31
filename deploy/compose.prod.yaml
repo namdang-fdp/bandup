@@ -1,11 +1,11 @@
-# release: run-429 sha-add085d2fdb56c527f5720c746023dd90a10efb3
+# release: run-439 sha-e26a415cbb3a6d739ab9eedcbc63690f2018f2d3
 # The release bot rewrites the line above and every image digest. See README.md.
 
 services:
   # Starts the release on the side that does not serve, moves nginx to it and lets the old side
   # finish. What it starts is in deployer/compose.side.yaml.
   bandup-deployer:
-    image: ghcr.io/namdang-fdp/bandup-deployer@sha256:3ea82d0c57dc50bc94bfbe9268d1f7a3db77491e4ccedb17f6ceae4aa3da9099
+    image: ghcr.io/namdang-fdp/bandup-deployer@sha256:677f32fdcef8badf637420352a37f1c49a3fb9eacd6fe8ef5f6fb055c8a1c8d4
     labels:
       # doco-cd waits for it, and a deploy fails when it does.
       cd.doco.deployment.one_shot: "true"
@@ -14,9 +14,9 @@ services:
     user: "0"
     environment:
       AUTH_IMAGE: ghcr.io/namdang-fdp/bandup-auth@sha256:ddf2a8538ca9d3465b42ec6f0348269ba56f530c4a6b428353250e5911030219
-      BACKEND_IMAGE: ghcr.io/namdang-fdp/bandup-backend@sha256:96e05d669b572346477ff3cb4fda4c51ecd16e480709ffe424aaba09297b858a
-      FRONTEND_IMAGE: ghcr.io/namdang-fdp/bandup-frontend@sha256:15ac22ff6a8295fd13fffbae315bf2db31451a7950aa419b67beb1d51da0b583
-      AI_IMAGE: ghcr.io/namdang-fdp/bandup-ai@sha256:414cf65ed99d7f28793fae91288609922e4ddb60083977316a354f9bdf5d09e5
+      BACKEND_IMAGE: ghcr.io/namdang-fdp/bandup-backend@sha256:ed704d72d9cd724e2dab30ab57fb65e31169f86b5210dcce6fc6f636d1b87cfe
+      FRONTEND_IMAGE: ghcr.io/namdang-fdp/bandup-frontend@sha256:e05a4a657f245514e7bd07ca5f58b5ec88c4628ec3102df5b392e0413c961ed2
+      AI_IMAGE: ghcr.io/namdang-fdp/bandup-ai@sha256:201bd86274fe649810a9fe2645aee15cba239963862cde88984fac15499f17b0
       AVATAR_IMAGE: ghcr.io/namdang-fdp/bandup-avatar@sha256:6bb12e08ea890b5ef01e15f290de0ba3946a80aee8a68dc764a173c808832c40
       # Set it to "" to turn every AI feature off for learners.
       AI_ENABLED: "true"
