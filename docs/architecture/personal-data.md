@@ -176,7 +176,7 @@ Xoá đề, bài viết, phòng của một người thì những gì người k
 | `practice.examiner.source_key` | xoá | file |
 | `practice.mock_exam_run` | xoá | theo bài làm |
 | `practice.score_result` | xoá | theo bài làm |
-| `practice.section_marks` | xoá | theo bài làm: đoạn tô, ghi chú, giấy nháp, dàn ý và từ đã lưu |
+| `practice.section_marks` | xoá | theo bài làm: đoạn tô, ghi chú, giấy nháp, dàn ý và từ đã lưu. Chỉ từ đã lưu của bài đọc và câu chứa nó được gửi cho AI, để điền nghĩa (BAND-131) |
 | `practice.sentence_practice.user_id` | xoá | cả dòng và mọi thứ bên trong |
 | `practice.sentence_try.user_id` | xoá | cả dòng và mọi thứ bên trong |
 | `practice.speaking_answer.better_voice_key` | xoá | file |
@@ -217,6 +217,7 @@ Xoá đề, bài viết, phòng của một người thì những gì người k
 | `vocabulary.missing_term` | xoá | theo bài biến ý thành câu |
 | `vocabulary.review_log` | xoá | theo lịch ôn |
 | `vocabulary.review_state.user_id` | xoá | cả dòng và mọi thứ bên trong; thẻ người khác đã chép là dòng của họ |
+| `vocabulary.saved_word.owner_id` | xoá | cả dòng: từ, câu chứa nó và trạng thái |
 | `vocabulary.vocab_import.object_key` | xoá | file, khi không còn dòng nào khác dùng |
 | `vocabulary.vocab_import.user_id` | xoá | cả dòng và mọi thứ bên trong; thẻ người khác đã chép là dòng của họ |
 | `vocabulary.vocab_item.audio_key` | xoá | file, khi không còn dòng nào khác dùng |
@@ -225,6 +226,10 @@ Xoá đề, bài viết, phòng của một người thì những gì người k
 | `vocabulary.deck_flag.resolved_by` | bỏ mã | cách xử lý báo cáo ở lại |
 | `vocabulary.deck_review.actor_id` | bỏ mã | bước duyệt bộ thẻ của người khác ở lại |
 | `vocabulary.deck.intake_item_id` | không phải người | mã mục trong lô |
+| `vocabulary.deck.test_id` | không phải người | mã đề |
+| `vocabulary.deck_submission.test_id` | không phải người | mã đề |
+| `vocabulary.saved_word.attempt_id` | không phải người | mã bài làm; dòng đi theo `owner_id` |
+| `vocabulary.saved_word.test_id` | không phải người | mã đề |
 | `vocabulary.idea_exercise.background_job_id` | không phải người | mã việc nền |
 | `vocabulary.idea_question` | không phải người | dữ liệu tham chiếu |
 | `vocabulary.idea_question.intake_item_id` | không phải người | mã mục trong lô |

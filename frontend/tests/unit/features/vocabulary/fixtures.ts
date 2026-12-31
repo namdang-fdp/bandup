@@ -68,6 +68,8 @@ export const deck = (items = words(), changes: Partial<Deck> = {}): Deck => ({
     createdAt: '2026-12-24T01:00:00Z',
     matchBestMs: null,
     coverUrl: null,
+    source: null,
+    reading: null,
     items,
     ...changes,
 });

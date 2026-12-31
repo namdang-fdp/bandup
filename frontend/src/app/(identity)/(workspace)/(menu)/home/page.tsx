@@ -10,6 +10,7 @@ import { ContinueAttempt } from '@/features/practice/components/continue-attempt
 import { LatestAttempts } from '@/features/practice/components/latest-attempts';
 import { DueWords } from '@/features/vocabulary/components/due-words';
 import { RecentMissing } from '@/features/vocabulary/components/recent-missing';
+import { Texts } from '@/i18n/texts';
 
 export async function generateMetadata() {
     return { title: (await getTranslations('home'))('title') };
@@ -17,20 +18,62 @@ export async function generateMetadata() {
 
 export default function Page() {
     return (
-        <HomePage
-            scores={<SkillScores />}
-            tasks={[
-                <ContinueAttempt key="open" />,
-                <DueWords key="words" />,
-                <NextPractice key="next" />,
+        <Texts
+            names={[
+                'identity.setGoal',
+                'identity.daysLeft',
+                'home',
+                'practice.today',
+                'practice.onDay',
+                'practice.marks',
+                'practice.estimate',
+                'practice.notGraded',
+                'practice.history.emptyTitle',
+                'practice.history.recent',
+                'practice.history.all',
+                'practice.removed.title',
+                'engagement',
+                'achievements.title',
+                'achievements.xp.title',
+                'achievements.xp.amount',
+                'achievements.badges',
+                'analytics.goal.noScore',
+                'analytics.progress',
+                'league.gap',
+                'league.lead',
+                'league.begin',
+                'league.out.join',
+                'league.waiting.text',
+                'league.placing.title',
+                'league.yours',
+                'league.row',
+                'league.failed',
+                'league.open',
+                'league.place',
+                'league.invite',
+                'ideas.missing',
+                'ideas.save',
+                'ideas.saving',
+                'ideas.saved',
+                'ideas.saveTerm',
+                'ideas.openDeck',
             ]}
-            today={<TodayCard linked />}
-            weak={<WeakParts />}
-            league={<LeagueCard />}
-            attempts={<LatestAttempts />}
-            achievements={<AchievementsTile />}
         >
-            <RecentMissing />
-        </HomePage>
+            <HomePage
+                scores={<SkillScores />}
+                tasks={[
+                    <ContinueAttempt key="open" />,
+                    <DueWords key="words" />,
+                    <NextPractice key="next" />,
+                ]}
+                today={<TodayCard linked />}
+                weak={<WeakParts />}
+                league={<LeagueCard />}
+                attempts={<LatestAttempts />}
+                achievements={<AchievementsTile />}
+            >
+                <RecentMissing />
+            </HomePage>
+        </Texts>
     );
 }

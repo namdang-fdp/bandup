@@ -1,8 +1,9 @@
 import type { Metadata } from 'next';
 import { Baloo_2, Geist_Mono, Nunito } from 'next/font/google';
 import { NextIntlClientProvider } from 'next-intl';
-import { getLocale, getMessages, getTranslations } from 'next-intl/server';
+import { getLocale, getTranslations } from 'next-intl/server';
 import { site } from '@/config/site';
+import { Texts } from '@/i18n/texts';
 import { hasSessionCookie } from '@/lib/auth/session';
 import { LocaleSync } from '@/features/identity/components/locale-sync';
 import { AppProviders } from '@/providers/app-providers';
@@ -37,12 +38,6 @@ export default async function RootLayout({
     children: React.ReactNode;
 }) {
     const signedIn = await hasSessionCookie();
-    // These long texts are printed on the server, so no page has to download them.
-    const messages = {
-        ...(await getMessages()),
-        landing: undefined,
-        privacy: undefined,
-    };
     return (
         // Browser extensions write attributes here before React starts.
         <html
@@ -51,11 +46,14 @@ export default async function RootLayout({
             className={`${nunito.variable} ${baloo.variable} ${geistMono.variable} antialiased`}
         >
             <body>
-                <NextIntlClientProvider messages={messages}>
-                    <AppProviders>
-                        {signedIn && <LocaleSync />}
-                        {children}
-                    </AppProviders>
+                {/* The browser downloads only the texts named here and in the routes. */}
+                <NextIntlClientProvider messages={{}}>
+                    <Texts names={['errors', 'status', 'locale']}>
+                        <AppProviders>
+                            {signedIn && <LocaleSync />}
+                            {children}
+                        </AppProviders>
+                    </Texts>
                 </NextIntlClientProvider>
             </body>
         </html>

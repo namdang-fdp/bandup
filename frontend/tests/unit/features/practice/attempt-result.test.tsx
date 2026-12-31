@@ -218,3 +218,36 @@ it('keeps the scores and the answers when the test is gone', async () => {
     expect(button(t.again)).toBeUndefined();
     expect(button(t.report)).toBeUndefined();
 });
+
+it('compares with the last time at the same part, also when it was better', async () => {
+    const of = paper();
+    const { id } = of.sections[1];
+    const scores = (rawScore: number) => [
+        score({ rawScore, maxScore: 2 }),
+        score({ rawScore, maxScore: 2, sectionId: id }),
+    ];
+    vi.mocked(api.getResult).mockResolvedValue(
+        result({
+            scores: scores(1),
+            previous: [
+                {
+                    sectionId: id,
+                    rawScore: 2,
+                    submittedAt: '2026-12-01T01:00:00Z',
+                },
+            ],
+        }),
+    );
+    await open();
+    expect(text()).toContain('Lần trước 2/2 · Lần này 1/2');
+    vi.mocked(api.getResult).mockResolvedValue(result({ scores: scores(1) }));
+    await screen.render(<AttemptResult key="2" id="a-1" />);
+    expect(text()).not.toContain('Lần trước');
+});
+
+it('puts the words right below the parts', async () => {
+    await screen.render(
+        <AttemptResult id="a-1" words={(title) => <p>Từ của {title}</p>} />,
+    );
+    expect(text()).toContain('Từ của Chuyến tàu sớm');
+});

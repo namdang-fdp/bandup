@@ -6,6 +6,7 @@ import com.bandup.modules.content.api.dto.FlagReceipt;
 import com.bandup.modules.content.api.dto.ListeningClip;
 import com.bandup.modules.content.api.dto.ListeningSource;
 import com.bandup.modules.content.api.dto.TestKey;
+import com.bandup.modules.content.api.dto.TestName;
 import com.bandup.modules.content.api.dto.TestOutline;
 import com.bandup.modules.content.api.dto.TestPaper;
 import com.bandup.modules.content.api.dto.WritingTask;
@@ -49,6 +50,9 @@ public interface ContentApi {
 
     /** Unknown ids are absent from the result. */
     Map<UUID, String> titles(Collection<UUID> testIds);
+
+    /** Every published or archived test, oldest first. For jobs that look one up by its name. */
+    List<TestName> testNames();
 
     /** False once the account of whoever made the test was deleted. */
     boolean exists(UUID testId);

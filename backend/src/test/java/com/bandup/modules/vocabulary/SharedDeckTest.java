@@ -155,12 +155,12 @@ class SharedDeckTest extends DeckApiTestBase {
         assertThat(before.path("kind").asString()).isEqualTo("READING");
         assertThat(before.path("topic").asString()).isEqualTo("NATURE");
         assertThat(before.path("savedDeckId").isNull()).isTrue();
-        assertThat(call("GET", "stranger", SHARED + "/" + shared, null).body().toString())
-                .doesNotContain("Book X");
+        assertThat(call("GET", "stranger", SHARED + "/" + shared, null).data().path("source"))
+                .as("inside the deck, not on the shelf")
+                .isEqualTo(JSON.valueToTree("Book X, test 1"));
 
         String copy = SHARED + "/" + shared + "/copy";
         var first = call("POST", "stranger", copy, null);
-        assertThat(first.body().toString()).doesNotContain("Book X");
         assertThat(first.data().path("topic").asString()).isEqualTo("NATURE");
         assertThat(listed("stranger", "").at("/0/savedDeckId").asString())
                 .isEqualTo(id(first.data()));

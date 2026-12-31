@@ -6,6 +6,7 @@ import com.bandup.infrastructure.ratelimit.RateLimit;
 import com.bandup.infrastructure.ratelimit.RateLimiter;
 import com.bandup.infrastructure.storage.ObjectStorage;
 import com.bandup.infrastructure.storage.UploadPolicy;
+import com.bandup.modules.identity.api.IdentityApi;
 import com.bandup.modules.vocabulary.dto.request.AddVocabItemsRequest;
 import com.bandup.modules.vocabulary.dto.request.CreateDeckCoverUploadRequest;
 import com.bandup.modules.vocabulary.dto.request.CreateDeckRequest;
@@ -17,6 +18,7 @@ import com.bandup.modules.vocabulary.dto.request.SaveMatchRecordRequest;
 import com.bandup.modules.vocabulary.dto.request.UpdateDeckRequest;
 import com.bandup.modules.vocabulary.dto.request.VocabItemRequest;
 import com.bandup.modules.vocabulary.dto.response.DeckCoverUploadResponse;
+import com.bandup.modules.vocabulary.dto.response.DeckReadingResponse;
 import com.bandup.modules.vocabulary.dto.response.DeckResponse;
 import com.bandup.modules.vocabulary.dto.response.DeckSummaryResponse;
 import com.bandup.modules.vocabulary.dto.response.MatchRecordResponse;
@@ -27,6 +29,7 @@ import com.bandup.modules.vocabulary.entity.Deck;
 import com.bandup.modules.vocabulary.entity.DeckCount;
 import com.bandup.modules.vocabulary.entity.DeckCover;
 import com.bandup.modules.vocabulary.entity.DeckSubmission;
+import com.bandup.modules.vocabulary.entity.KeptWord;
 import com.bandup.modules.vocabulary.entity.ReviewLog;
 import com.bandup.modules.vocabulary.entity.SavedDeck;
 import com.bandup.modules.vocabulary.entity.VocabItem;
@@ -34,6 +37,7 @@ import com.bandup.modules.vocabulary.enumType.DeckVisibility;
 import com.bandup.modules.vocabulary.enumType.ReviewActivity;
 import com.bandup.modules.vocabulary.enumType.ReviewRating;
 import com.bandup.modules.vocabulary.enumType.SubmissionStatus;
+import com.bandup.modules.vocabulary.enumType.VocabSource;
 import com.bandup.modules.vocabulary.event.WordsReviewedEvent;
 import com.bandup.modules.vocabulary.exception.VocabularyError;
 import com.bandup.modules.vocabulary.mapper.DeckMapper;
@@ -43,6 +47,7 @@ import com.bandup.modules.vocabulary.repository.DeckSubmissionRepository;
 import com.bandup.modules.vocabulary.repository.ReviewLogRepository;
 import com.bandup.modules.vocabulary.repository.SubmittedCardRepository;
 import com.bandup.modules.vocabulary.repository.VocabItemRepository;
+import com.bandup.modules.vocabulary.service.DeckReadingService;
 import com.bandup.modules.vocabulary.service.DeckService;
 import com.bandup.modules.vocabulary.service.ReviewService;
 
@@ -69,6 +74,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicReference;
@@ -95,6 +101,8 @@ public class DeckServiceImpl implements DeckService {
     SubmittedCardRepository cards;
     ReviewLogRepository logs;
     ReviewService schedules;
+    DeckReadingService readings;
+    IdentityApi identity;
     DeckMapper mapper;
     RateLimiter limiter;
     ApplicationEventPublisher events;
@@ -135,27 +143,48 @@ public class DeckServiceImpl implements DeckService {
     @Override
     @Transactional
     public DeckResponse create(UUID actorId, CreateDeckRequest request) {
-        return create(actorId, request, null, null);
+        requireReading(request);
+        return create(actorId, request, null);
     }
 
-    private DeckResponse create(
-            UUID actorId, CreateDeckRequest request, UUID copiedFrom, String coverKey) {
+    /**
+     * @param shared the shared deck it is a copy of, or null
+     */
+    private DeckResponse create(UUID actorId, CreateDeckRequest request, DeckSubmission shared) {
         limiter.check(WRITE_LIMIT, actorId);
         requireRoom(actorId);
         var deck = deck(actorId, request);
-        deck.setCopiedFrom(copiedFrom);
-        deck.setCoverObjectKey(coverKey);
+        if (shared != null) {
+            deck.setCopiedFrom(shared.getDeck().getId());
+            deck.setCoverObjectKey(shared.getCoverObjectKey());
+            if (shared.getDeck().isReadingChosen())
+                deck.choose(shared.getTestId(), shared.getPartCode());
+        }
         // Flushed, so the reply has its creation time.
         decks.saveAndFlush(deck);
-        return mapper.toResponse(deck, add(deck, request.items()), false, coverUrl(coverKey));
+        return mapper.toResponse(
+                deck,
+                add(deck, request.items()),
+                false,
+                coverUrl(deck.getCoverObjectKey()),
+                reading(deck));
+    }
+
+    private void requireReading(CreateDeckRequest request) {
+        if (request.testId() != null && !readings.exists(request.testId(), request.partCode()))
+            throw new ApiException(CommonError.INVALID_REQUEST, null);
+    }
+
+    private DeckReadingResponse reading(Deck deck) {
+        return readings.reading(deck.getOwnerId(), deck.getTestId(), deck.getPartCode());
     }
 
     private void requireRoom(UUID actorId) {
         // shortcut: requests at the same moment can pass this together and end a few decks over the
         // limit, lock the owner once that matters.
         // Shared decks do not count: whoever fills the library needs more than a learner.
-        if (decks.countByOwnerIdAndVisibility(actorId, DeckVisibility.PRIVATE) >= MAX_DECKS)
-            throw new ApiException(VocabularyError.TOO_MANY_DECKS, null);
+        if (decks.countByOwnerIdAndVisibilityAndSavedWordsFalse(actorId, DeckVisibility.PRIVATE)
+                >= MAX_DECKS) throw new ApiException(VocabularyError.TOO_MANY_DECKS, null);
     }
 
     private static Deck deck(UUID ownerId, CreateDeckRequest request) {
@@ -166,6 +195,7 @@ public class DeckServiceImpl implements DeckService {
         deck.setKind(request.kind());
         deck.setTopic(request.topic());
         deck.setSource(request.source());
+        deck.link(request.testId(), request.partCode());
         return deck;
     }
 
@@ -174,6 +204,7 @@ public class DeckServiceImpl implements DeckService {
     public void createFromIntake(
             UUID ownerId, boolean limited, UUID itemId, CreateDeckRequest request) {
         if (decks.existsByIntakeItemId(itemId)) return;
+        requireReading(request);
         if (limited) requireRoom(ownerId);
         var deck = deck(ownerId, request);
         deck.setIntakeItemId(itemId);
@@ -202,6 +233,13 @@ public class DeckServiceImpl implements DeckService {
         deck.setDescription(data.description());
         deck.setKind(data.kind());
         deck.setTopic(data.topic());
+        if (data.testId() != null) {
+            if (!data.testId().equals(deck.getTestId())
+                    || !data.partCode().equals(deck.getPartCode())) requireReading(data);
+            deck.link(data.testId(), data.partCode());
+        } else if (!Objects.equals(data.source(), deck.getSource()) && !deck.isReadingChosen())
+            // Another passage, which the job looks up. Otherwise what is left out stays linked.
+            deck.link(null, null);
         deck.setSource(data.source());
         Map<String, Deque<VocabItem>> old =
                 items.findByDeckIdOrderById(deckId).stream()
@@ -271,7 +309,11 @@ public class DeckServiceImpl implements DeckService {
     @Transactional
     public VocabItemResponse updateItem(
             UUID actorId, UUID deckId, UUID itemId, VocabItemRequest request) {
-        return mapper.toResponse(fill(item(actorId, deckId, itemId), request));
+        var item = item(actorId, deckId, itemId);
+        // What the learner wrote is no longer the word of AI.
+        if (item.getSource() == VocabSource.AI && !request.meaningVi().equals(item.getMeaningVi()))
+            item.setSource(VocabSource.MANUAL);
+        return mapper.toResponse(fill(item, request));
     }
 
     @Override
@@ -429,7 +471,8 @@ public class DeckServiceImpl implements DeckService {
                 submissions
                         .findByDeckIdAndStatus(deck.getId(), SubmissionStatus.IN_REVIEW)
                         .isPresent(),
-                coverUrl(deck.getCoverObjectKey()));
+                coverUrl(deck.getCoverObjectKey()),
+                reading(deck));
     }
 
     private String coverUrl(String key) {
@@ -466,12 +509,13 @@ public class DeckServiceImpl implements DeckService {
 
     @Override
     @Transactional(readOnly = true)
-    public SharedDeckResponse getShared(UUID deckId) {
+    public SharedDeckResponse getShared(UUID actorId, UUID deckId) {
         var shared = shared(deckId);
         return mapper.toShared(
                 shared,
                 cards.findBySubmissionIdOrderById(shared.getId()),
-                coverUrl(shared.getCoverObjectKey()));
+                coverUrl(shared.getCoverObjectKey()),
+                readings.reading(actorId, shared.getTestId(), shared.getPartCode()));
     }
 
     @Override
@@ -486,11 +530,39 @@ public class DeckServiceImpl implements DeckService {
                         shared.getKind(),
                         shared.getTopic(),
                         shared.getSource(),
+                        shared.getTestId(),
+                        shared.getPartCode(),
                         cards.findBySubmissionIdOrderById(shared.getId()).stream()
                                 .map(mapper::toRequest)
                                 .toList()),
-                deckId,
-                shared.getCoverObjectKey());
+                shared);
+    }
+
+    @Override
+    @Transactional
+    public KeptWord keepWord(UUID ownerId, VocabItemRequest card, VocabSource source) {
+        var before = own(ownerId, card);
+        if (before != null) return before;
+        decks.addSavedWords(ownerId, savedWordsTitle(ownerId));
+        var deck = decks.findLockedByOwnerIdAndSavedWordsTrue(ownerId).orElseThrow();
+        // Behind the lock: another click may have been faster.
+        before = own(ownerId, card);
+        if (before != null) return before;
+        if (items.countByDeckId(deck.getId()) >= MAX_ITEMS) return new KeptWord(null, false);
+        var item = fill(new VocabItem(deck), card);
+        item.setSource(source);
+        return new KeptWord(items.saveAndFlush(item), false);
+    }
+
+    private KeptWord own(UUID ownerId, VocabItemRequest card) {
+        return items.findByTerms(ownerId, List.of(card.term().toLowerCase(Locale.ROOT))).stream()
+                .findFirst()
+                .map(item -> new KeptWord(item, true))
+                .orElse(null);
+    }
+
+    private String savedWordsTitle(UUID ownerId) {
+        return identity.explanationLocale(ownerId).equals("en") ? "Words I saved" : "Từ tôi đã lưu";
     }
 
     private DeckSubmission shared(UUID deckId) {

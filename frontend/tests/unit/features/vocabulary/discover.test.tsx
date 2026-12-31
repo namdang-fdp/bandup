@@ -65,6 +65,8 @@ beforeEach(() => {
         title: 'Urban farming',
         description: null,
         coverUrl: null,
+        source: 'Sách mẫu Test 3 – P2',
+        reading: null,
         items: Array.from({ length: 6 }, (_, i) =>
             card(`word${i}`, `nghĩa ${i}`),
         ),
@@ -190,7 +192,9 @@ it('goes from the library to studying in two presses, and copies once', async ()
     await screen.render(<Decks />);
     await click('Bộ a');
     const dialog = document.querySelector('[role=dialog]')!;
-    expect(dialog.textContent).toContain('13 từ');
+    // Only here, not on the shelf behind it.
+    expect(dialog.textContent).toContain('13 từ · Sách mẫu Test 3, bài đọc 2');
+    expect(text().split('Sách mẫu')).toHaveLength(2);
     expect(dialog.textContent).toContain('word4');
     expect(dialog.textContent).not.toContain('word5');
     expect(button(t.all)!.getAttribute('href')).toBe('/decks/shared/a');

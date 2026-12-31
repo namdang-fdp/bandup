@@ -1,5 +1,6 @@
 import { getTranslations } from 'next-intl/server';
 import { Dictation } from '@/features/practice/components/dictation';
+import { Texts } from '@/i18n/texts';
 
 export async function generateMetadata() {
     return {
@@ -12,5 +13,18 @@ export default async function Page({
 }: {
     params: Promise<{ clipId: string }>;
 }) {
-    return <Dictation {...await params} />;
+    return (
+        <Texts
+            names={[
+                'content.cancel',
+                'practice.audio',
+                'practice.dictation',
+                'practice.shortcuts',
+                'practice.player',
+                'practice.shadowing',
+            ]}
+        >
+            <Dictation {...await params} />
+        </Texts>
+    );
 }

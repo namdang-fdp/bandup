@@ -10,6 +10,7 @@ import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
 import jakarta.persistence.Table;
 
+import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -32,8 +33,23 @@ public class Deck extends BaseEntity {
     @Enumerated(EnumType.STRING)
     private DeckTopic topic;
 
-    /** Where the words come from. Only for the sender and reviewers. */
+    /** Where the words come from. Learners see it inside the deck, not in lists. */
     private String source;
+
+    /** The part of a test the words come from, in the content module. Both or neither. */
+    @Setter(AccessLevel.NONE)
+    private UUID testId;
+
+    @Setter(AccessLevel.NONE)
+    private String partCode;
+
+    /** A person said which part it is, or that there is none, so the job must not. */
+    @Setter(AccessLevel.NONE)
+    private boolean readingChosen;
+
+    /** Holds what its owner saved while reading. One for each owner. */
+    @Setter(AccessLevel.NONE)
+    private boolean savedWords;
 
     /** The shared deck it was saved from; null for any other, and once that one is deleted. */
     private UUID copiedFrom;
@@ -50,4 +66,15 @@ public class Deck extends BaseEntity {
 
     /** The owner's fastest matching game; null before the first. */
     private Integer matchBestMs;
+
+    public void link(UUID testId, String partCode) {
+        this.testId = testId;
+        this.partCode = partCode;
+    }
+
+    /** Remembers that a person decided. */
+    public void choose(UUID testId, String partCode) {
+        link(testId, partCode);
+        readingChosen = true;
+    }
 }

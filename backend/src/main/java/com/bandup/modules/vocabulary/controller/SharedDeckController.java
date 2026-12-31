@@ -81,7 +81,10 @@ public class SharedDeckController {
     }
 
     @GetMapping("/{deckId}")
-    @Operation(summary = "Read a shared deck", description = "With all its cards.")
+    @Operation(
+            summary = "Read a shared deck",
+            description =
+                    "With all its cards, where they come from, and the part of a test I can read them in.")
     @ApiResponses({
         @io.swagger.v3.oas.annotations.responses.ApiResponse(
                 responseCode = "200",
@@ -93,8 +96,10 @@ public class SharedDeckController {
                 responseCode = "404",
                 description = "Unknown deck, or not shared")
     })
-    public ApiResponse<SharedDeckResponse> read(@PathVariable UUID deckId) {
-        return ApiResponse.ok(decks.getShared(deckId));
+    public ApiResponse<SharedDeckResponse> read(
+            @Parameter(hidden = true) @AuthenticationPrincipal Principal actor,
+            @PathVariable UUID deckId) {
+        return ApiResponse.ok(decks.getShared(actor.id(), deckId));
     }
 
     @PostMapping("/{deckId}/copy")

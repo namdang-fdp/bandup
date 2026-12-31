@@ -48,7 +48,7 @@ export function createService(c: Config, pool: Pool, send: Send) {
       enabled: true,
       customRules: {
         "/password-login": { window: 60, max: 10 }, // public name: sign-in/email
-        "/sign-up/email": { window: 60, max: 5 },
+        "/sign-up/email": { window: 60, max: 30 }, // a whole class behind one network
         "/two-factor/verify": { window: 60, max: 5 },
         "/manage/*": { window: 60, max: 20 },
         "/get-session": false, // Spring calls it on every request, without a client IP

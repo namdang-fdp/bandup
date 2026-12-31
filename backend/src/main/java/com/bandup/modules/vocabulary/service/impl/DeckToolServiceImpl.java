@@ -71,6 +71,8 @@ public class DeckToolServiceImpl implements DeckToolService {
                             deck.kind(),
                             deck.topic(),
                             deck.source(),
+                            deck.testId(),
+                            deck.partCode(),
                             all);
                 });
         return result.get();

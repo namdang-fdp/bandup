@@ -25,6 +25,12 @@ export type FlagReason = Schemas['FlagTestRequest']['reason'];
 export type AnswerItem = Schemas['AnswerItemRequest'];
 export type SectionMarks = Schemas['SectionMarksResponse'];
 export type SaveMarks = Schemas['SaveMarksRequest'];
+export type AttemptWords = Schemas['AttemptWordsResponse'];
+export type SavedWord = Schemas['SavedWordResponse'];
+export type PartDeck = Schemas['PartDeck'];
+export type DeckWord = Schemas['PartDeckWord'];
+export type ReadingReturn = Schemas['ReadingReturnResponse'];
+export type DeckReading = Schemas['DeckReadingResponse'];
 
 export type TestFilter = NonNullable<
     paths['/api/v1/tests']['get']['parameters']['query']
@@ -171,3 +177,24 @@ export const reportActivity = (attemptId: string, events: ActivityEvent[]) =>
         { attemptId, events },
         { timeout: 30_000 },
     );
+
+/** What there is to learn from a submitted attempt. */
+export const getWords = (id: string) =>
+    apiClient.get<{ data: AttemptWords }>(`${at(id)}/words`).then(unwrap);
+
+/** One card of the deck of a part, or without one the words of an old attempt. */
+export const addWords = (id: string, cardId?: string) =>
+    apiClient
+        .post<{ data: AttemptWords }>(`${at(id)}/words`, { cardId })
+        .then(unwrap);
+
+export const saveMeaning = (word: string, meaningVi: string) =>
+    apiClient
+        .put<{ data: SavedWord }>(`/saved-words/${encodeURIComponent(word)}`, {
+            meaningVi,
+        })
+        .then(unwrap);
+
+/** Parts worth doing again, because their words are known now. */
+export const listReturns = () =>
+    apiClient.get<{ data: ReadingReturn[] }>('/reading-returns').then(unwrap);

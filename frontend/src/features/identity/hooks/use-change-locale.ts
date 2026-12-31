@@ -3,12 +3,12 @@ import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { writeLocaleCookie, type Locale } from '@/i18n/locale';
 import { ApiError } from '@/lib/api/errors';
+import { useErrorToast } from './use-error-toast';
 import { useUpdateUiLocale } from './use-identity';
-import { useToast } from './use-toast';
 
 export function useChangeLocale(signedIn: boolean) {
     const router = useRouter();
-    const toast = useToast();
+    const showError = useErrorToast();
     const { mutate, isPending } = useUpdateUiLocale();
     const locale = useLocale();
     const [chosen, setChosen] = useState<Locale | null>(null);
@@ -33,7 +33,7 @@ export function useChangeLocale(signedIn: boolean) {
                         changeHere(next);
                     } else {
                         setChosen(null);
-                        toast.error(error);
+                        showError(error);
                     }
                 },
             });

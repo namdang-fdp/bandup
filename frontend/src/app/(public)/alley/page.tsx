@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
 import { QueueLive } from '@/features/speaking/queue/queue-live';
 import { Town } from '@/features/town/components/town';
+import { Texts } from '@/i18n/texts';
 import { hasSessionCookie } from '@/lib/auth/session';
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -13,9 +14,20 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function Page() {
     const signedIn = await hasSessionCookie();
     return (
-        <>
-            <Town signedIn={signedIn} />
-            {signedIn && <QueueLive />}
-        </>
+        <Texts
+            names={[
+                'town',
+                'speaking.queue',
+                'community.failed',
+                'community.gone',
+                'room.toast',
+                'room.report',
+            ]}
+        >
+            <>
+                <Town signedIn={signedIn} />
+                {signedIn && <QueueLive />}
+            </>
+        </Texts>
     );
 }

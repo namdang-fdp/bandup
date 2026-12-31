@@ -15,6 +15,7 @@ import { useErrorMessage } from '@/lib/hooks/use-error-message';
 import type { SharedDeckSummary } from '../api/decks';
 import { useCopyDeck } from '../hooks/use-copy-deck';
 import { useSharedDeck } from '../hooks/use-decks';
+import { useSource } from '../hooks/use-source';
 
 const previewSize = 5;
 
@@ -30,6 +31,8 @@ export function DeckPreview({
     const content = useTranslations('content');
     const message = useErrorMessage();
     const copy = useCopyDeck(id);
+    const deck = useSharedDeck(id);
+    const from = useSource(deck.data?.source);
     // No DialogTrigger opens this, so the card that did is remembered here.
     const [opener] = useState(() => document.activeElement as HTMLElement);
     return (
@@ -46,10 +49,12 @@ export function DeckPreview({
                         {title}
                     </DialogTitle>
                     <DialogDescription className="font-semibold">
-                        {t('words', { count: itemCount })}
+                        {[t('words', { count: itemCount }), from]
+                            .filter(Boolean)
+                            .join(' · ')}
                     </DialogDescription>
                 </div>
-                <ListState query={useSharedDeck(id)}>
+                <ListState query={deck}>
                     {({ items }) => (
                         <ul className="divide-y">
                             {items.slice(0, previewSize).map((card) => (

@@ -3,7 +3,9 @@ package com.bandup.modules.practice.attempt.mapper;
 import com.bandup.modules.content.api.dto.FlagReceipt;
 import com.bandup.modules.content.api.dto.TestKey;
 import com.bandup.modules.practice.api.dto.AttemptReport;
+import com.bandup.modules.practice.api.dto.LatestPart;
 import com.bandup.modules.practice.attempt.dto.response.AttemptFlagResponse;
+import com.bandup.modules.practice.attempt.dto.response.AttemptPartResponse;
 import com.bandup.modules.practice.attempt.dto.response.AttemptResponse;
 import com.bandup.modules.practice.attempt.dto.response.AttemptResultResponse;
 import com.bandup.modules.practice.attempt.dto.response.AttemptSummaryResponse;
@@ -33,6 +35,9 @@ public interface AttemptMapper {
 
     AttemptFlagResponse toResponse(FlagReceipt receipt);
 
+    @Mapping(target = "testId", source = "openTestId")
+    AttemptPartResponse toResponse(LatestPart part);
+
     @Mapping(target = "partCodes", source = "attempt.sections")
     AttemptSummaryResponse toSummary(Attempt attempt, String testTitle, List<ScoreResponse> scores);
 
@@ -45,6 +50,7 @@ public interface AttemptMapper {
     AttemptResultResponse toResult(
             Attempt attempt,
             List<ScoreResponse> scores,
+            List<AttemptResultResponse.Previous> previous,
             List<Skill> ungradedSkills,
             List<AttemptResultResponse.Section> graded);
 

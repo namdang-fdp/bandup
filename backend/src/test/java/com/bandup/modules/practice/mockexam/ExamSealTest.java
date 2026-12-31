@@ -113,6 +113,8 @@ class ExamSealTest extends MockExamTestBase {
 
         sealed(read("learner", attempt, ""));
         sealed(read("learner", attempt, "/result"));
+        sealed(read("learner", attempt, "/words"));
+        sealed(api.send("POST", ATTEMPTS + "/" + attempt + "/words", "learner", "{}"));
         sealed(post("learner", attempt, "answers/" + UUID.randomUUID() + "/grading"));
         open(read("someone", others, "/result"));
 

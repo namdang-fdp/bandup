@@ -65,6 +65,7 @@ function PartRow({
 }) {
     const t = useTranslations('practice');
     const score = result.scores.find((one) => one.sectionId === section.id);
+    const before = result.previous.find((one) => one.sectionId === section.id);
     const items = questionsOf(section);
     if (section.skill === 'WRITING')
         return <EssayRow {...{ section, name, result, offline, hrefOf }} />;
@@ -78,6 +79,14 @@ function PartRow({
                 <p className="font-extrabold tabular-nums">
                     {t('marks', {
                         marks: `${plain(score.rawScore)}/${plain(score.maxScore)}`,
+                    })}
+                </p>
+            )}
+            {score && before && (
+                <p className="text-muted-foreground order-last col-span-full text-sm font-semibold tabular-nums">
+                    {t('result.before', {
+                        before: `${plain(before.rawScore)}/${plain(score.maxScore)}`,
+                        now: `${plain(score.rawScore)}/${plain(score.maxScore)}`,
                     })}
                 </p>
             )}

@@ -33,10 +33,13 @@ import { Submitted } from './submitted';
 /** What an attempt scored, and the way to each question of it. */
 export function AttemptResult({
     id,
+    words,
     below,
     children,
 }: {
     id: string;
+    /** Shown below the parts, about the words of this test. */
+    words?: (title: string) => ReactNode;
     /** Shown last, for the test this was an attempt at. */
     below?: (testId: string) => ReactNode;
     /** Shown below the scores. */
@@ -56,6 +59,7 @@ export function AttemptResult({
                     result={result}
                     paper={paper}
                     offline={offline}
+                    words={words}
                     below={below}
                 >
                     {children}
@@ -69,12 +73,14 @@ function Marked({
     result,
     paper,
     offline,
+    words,
     below,
     children,
 }: {
     result: Result;
     paper: Paper;
     offline: boolean;
+    words?: (title: string) => ReactNode;
     below?: (testId: string) => ReactNode;
     children?: ReactNode;
 }) {
@@ -160,6 +166,7 @@ function Marked({
                 offline={offline}
                 marks={marks}
             />
+            {words?.(paper.title)}
             {writing && (
                 <>
                     <GradingUses result={result} />

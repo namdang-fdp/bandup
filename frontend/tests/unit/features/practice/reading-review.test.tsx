@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { act } from 'react';
 import { beforeEach, expect, it, vi } from 'vitest';
 import * as api from '@/features/practice/api/attempts';
 import { AttemptReview } from '@/features/practice/components/attempt-review';
@@ -6,13 +7,17 @@ import { ReadingHint } from '@/features/practice/components/reading-hint';
 import { noMarks, type MarkContent } from '@/features/practice/utils/reader';
 import { ApiError } from '@/lib/api/errors';
 import messages from '../../../../messages/vi.json';
-import { button, click, setup, text, write } from '../../render';
+import { button, click, setup, text } from '../../render';
 import {
     attempt,
+    attemptWords,
+    deckWord,
     group,
     paper,
+    partDeck,
     question,
     result,
+    savedWord,
     section,
     wrong,
 } from './fixtures';
@@ -22,6 +27,7 @@ vi.mock('@/features/practice/api/attempts');
 
 const t = messages.practice.review;
 const reader = messages.practice.reader;
+const wordText = messages.practice.words;
 const screen = setup();
 const filler = ' Rain fell on the quiet town.'.repeat(6);
 const test = paper({
@@ -75,6 +81,8 @@ const open = () => screen.render(<AttemptReview id="a-1" />);
 
 beforeEach(() => {
     vi.resetAllMocks();
+    localStorage.clear();
+    vi.mocked(api.getWords).mockResolvedValue(attemptWords());
     // jsdom draws nothing, so it has no places either.
     Range.prototype.getBoundingClientRect = () => new DOMRect();
     vi.mocked(api.getResult).mockResolvedValue(outcome);
@@ -147,17 +155,127 @@ it('shows both answers in the blank of the sentence', async () => {
     expect(at('q-4').textContent).toContain(t.look);
 });
 
-it('offers saved words with a meaning to a deck', async () => {
-    marks({ words: [{ text: 'ferry', sentence: 'It sank.', start: 8 }] });
-    await open();
-    expect(button('vào bộ thẻ')).toBeUndefined();
-    await write(
-        document.querySelector<HTMLInputElement>(
-            'input[aria-label="Nghĩa của ferry"]',
-        )!,
-        'phà',
+/** Which words the passage lets the learner open. */
+const dotted = () =>
+    [...document.querySelectorAll<HTMLElement>('mark[role=button]')].map(
+        (mark) => mark.textContent,
     );
-    expect(button('Thêm 1 từ vào bộ thẻ')).toBeDefined();
+const words = (list: ReturnType<typeof deckWord>[]) =>
+    vi
+        .mocked(api.getWords)
+        .mockResolvedValue(
+            attemptWords({ decks: [partDeck({ words: list })] }),
+        );
+/** What a mark of the passage opened. */
+const box = () => document.querySelector('[role=group].grid.gap-2');
+const press = (element: HTMLElement, key: string) =>
+    act(async () => {
+        element.dispatchEvent(
+            new KeyboardEvent('keydown', { key, bubbles: true }),
+        );
+    });
+
+it('shows at most three words of the sentence under a wrong answer, those not known first', async () => {
+    words([
+        deckWord('The', 0, { known: true }),
+        deckWord('old', 4),
+        deckWord('ferry', 8),
+        deckWord('sank', 14),
+        deckWord('Rain', 20),
+    ]);
+    await open();
+    const shown = [...at('q-1').querySelectorAll('li [lang=en]:first-child')];
+    expect(shown.map((one) => one.textContent)).toEqual([
+        'old',
+        'ferry',
+        'sank',
+    ]);
+    // Right answers need none.
+    expect(at('q-3').textContent).not.toContain(wordText.ofAnswer);
+});
+
+it('keeps a word from under an answer, and leaves the focus there', async () => {
+    words([deckWord('ferry', 8)]);
+    const after = attemptWords({
+        decks: [partDeck({ words: [deckWord('ferry', 8, { saved: true })] })],
+    });
+    vi.mocked(api.addWords).mockImplementation(async () => {
+        vi.mocked(api.getWords).mockResolvedValue(after);
+        return after;
+    });
+    await open();
+    const keep = at('q-1').querySelector<HTMLElement>(
+        'button[aria-label="Lưu ferry"]',
+    )!;
+    keep.focus();
+    await click(keep);
+    expect(api.addWords).toHaveBeenCalledWith('a-1', 'k-ferry');
+    expect(keep.getAttribute('aria-label')).toBe('Đã lưu ferry');
+    expect(document.activeElement).toBe(keep);
+    await click(keep);
+    expect(api.addWords).toHaveBeenCalledOnce();
+});
+
+it('opens a word of the passage with a click and with Enter', async () => {
+    words([deckWord('ferry', 8), deckWord('absent', null)]);
+    await open();
+    expect(dotted()).toEqual(['ferry']);
+    const mark = document.querySelector<HTMLElement>('mark[role=button]')!;
+    await click(mark);
+    expect(box()?.textContent).toContain('/ferry/ · noun');
+    expect(box()?.textContent).toContain('nghĩa ferry');
+    await press(document.body, 'Escape');
+    expect(box()).toBeNull();
+    mark.focus();
+    await press(mark, 'Enter');
+    // Where a screen reader goes on, and back again.
+    expect(box()?.contains(document.activeElement)).toBe(true);
+    await press(document.activeElement as HTMLElement, 'Escape');
+    expect(box()).toBeNull();
+    expect(document.activeElement).toBe(mark);
+});
+
+it('hides the words of the passage, and remembers that', async () => {
+    words([deckWord('ferry', 8)]);
+    await open();
+    await click(reader.vocabulary);
+    expect(dotted()).toEqual([]);
+    expect(localStorage.getItem('bandup.vocabulary')).toBe('off');
+    expect(at('q-1').textContent).toContain(wordText.ofAnswer);
+    await screen.render(<AttemptReview key="2" id="a-1" />);
+    expect(dotted()).toEqual([]);
+    expect(button(reader.vocabulary)!.getAttribute('aria-pressed')).toBe(
+        'false',
+    );
+});
+
+it('shows a highlight, its note and a word that share letters', async () => {
+    words([deckWord('ferry', 8)]);
+    marks({ highlights: [highlight(4, 13, 'chiếc phà')] });
+    await open();
+    const [old, , ferry] = document.querySelectorAll<HTMLElement>('mark');
+    expect([old.textContent, ferry.textContent]).toEqual(['old', 'ferry']);
+    expect(ferry.className).toContain('bg-mark-yellow');
+    await click(ferry);
+    expect(box()?.textContent).toContain('/ferry/');
+    expect(box()?.textContent).toContain('chiếc phà');
+    await click(old);
+    expect(box()?.textContent).not.toContain('/ferry/');
+    expect(box()?.textContent).toContain('chiếc phà');
+});
+
+it('lists the saved words of the part under the passage', async () => {
+    vi.mocked(api.getWords).mockResolvedValue(
+        attemptWords({
+            saved: [
+                savedWord('ferry'),
+                savedWord('museum', { partCode: 'READING_PASSAGE_2' }),
+            ],
+        }),
+    );
+    await open();
+    expect(text()).toContain('nghĩa ferry');
+    expect(text()).not.toContain('nghĩa museum');
 });
 
 it('still shows the review when the marks cannot be read', async () => {

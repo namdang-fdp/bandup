@@ -2006,7 +2006,8 @@
             "another": "Another one",
             "reasonWeak": "You got {right}/{total} right in Part {part}",
             "reasonNever": "You have not practised {skill} yet",
-            "reasonLongAgo": "You last practised {skill} on {date}"
+            "reasonLongAgo": "You last practised {skill} on {date}",
+            "allDone": "You have done every {exam} part"
         },
         "marks": "{marks} correct",
         "estimate": "estimate",
@@ -2152,6 +2153,10 @@
             "fullWords": {
                 "title": "That is 100 words",
                 "text": "Remove one to save another."
+            },
+            "wordNotKept": {
+                "title": "Word not saved",
+                "text": "Try again in a moment."
             }
         },
         "result": {
@@ -2177,7 +2182,8 @@
                 "blank": "Left blank"
             },
             "report": "Report a mistake",
-            "testRemoved": "This test was removed"
+            "testRemoved": "This test was removed",
+            "before": "Last time {before} · This time {now}"
         },
         "review": {
             "title": "Review",
@@ -2502,11 +2508,6 @@
             "scratch": "Scratch pad",
             "outline": "Outline",
             "close": "Close",
-            "words": "Saved words",
-            "meaning": "Meaning",
-            "meaningOf": "Meaning of {word}",
-            "saveWords": "{count, plural, one {Add # word to a deck} other {Add # words to a deck}}",
-            "deckTitle": "Words from {title}",
             "hint": {
                 "found": {
                     "title": "You often find the right sentence, then trip over the paraphrase.",
@@ -2516,7 +2517,36 @@
                     "title": "Many answers went wrong before you found where they are.",
                     "link": "Practise more reading"
                 }
-            }
+            },
+            "deckWord": "Word from the deck",
+            "vocabulary": "Vocabulary"
+        },
+        "words": {
+            "title": "Words from this test",
+            "saved": "Words you saved",
+            "decks": "Decks for this test",
+            "known": "{count, plural, one {# word} other {# words}} · {known} known",
+            "studyOf": "Study {title}",
+            "highlights": "{count, plural, one {# highlight} other {# highlights}}",
+            "notes": "{count, plural, one {# note} other {# notes}}",
+            "byBu": "Bu wrote this",
+            "waiting": "Bu is writing the meaning",
+            "before": "Already in {deck}",
+            "edit": "Edit the meaning of {word}",
+            "meaning": "Meaning",
+            "meaningOf": "Meaning of {word}",
+            "save": "Save",
+            "saveElsewhere": "Save {word} to another deck",
+            "newDeck": "Words from {title}",
+            "add": "Add to a deck",
+            "adding": "Adding",
+            "keep": "Save {word}",
+            "kept": "{word} saved",
+            "ofAnswer": "Words in this sentence",
+            "ready": "You know {known} of the {count} words in this one",
+            "open": "Read this passage",
+            "openListening": "Listen to this part",
+            "review": "Review the test"
         }
     },
     "mockExam": {
@@ -3147,8 +3177,12 @@
                             "To show you results and progress"
                         ],
                         [
-                            "Your marks on a reading passage or a writing task: highlights, notes, scratch pad, outline, options you ruled out and words you saved. They are not sent to AI, and admins have no page to read them",
+                            "Your marks on a reading passage or a writing task: highlights, notes, scratch pad, outline and options you ruled out. They are not sent to AI, and admins have no page to read them",
                             "To show the test again as you left it and suggest what to practise. Deleted together with the attempt"
+                        ],
+                        [
+                            "Words you save while reading a passage, and the sentence each stands in. When you hand in the test, the words and sentences are sent to AI to fill in the meaning, without your name or email",
+                            "To make cards in your own deck. You can change a meaning or delete a card at any time"
                         ],
                         [
                             "Mistakes you report in a test: the test, the question, the reason, your note, the account that sent it and what the reviewer decided",
@@ -3350,7 +3384,7 @@
                     "rows": [
                         [
                             "Cloudflare",
-                            "Every visit goes through Cloudflare, so they can process your IP address and what is exchanged. Encrypted backups are also stored with Cloudflare. The transcripts of published tests and listening lessons are sent to Cloudflare's AI for translation. When Groq cannot answer what you say to Tom: the text of it. In a group call, your voice, picture and shared screen go through Cloudflare Realtime to the people in the room. In the shared alley, your voice goes the same way to the people near you while your microphone is on. We do not send your name, email or account id, and do not ask them to record anything"
+                            "Every visit goes through Cloudflare, so they can process your IP address and what is exchanged. Encrypted backups are also stored with Cloudflare. The transcripts of published tests and listening lessons are sent to Cloudflare's AI for translation. When you hand in a reading test: the words you saved and the sentence each stands in, to fill in the meaning. When Groq cannot answer what you say to Tom: the text of it. In a group call, your voice, picture and shared screen go through Cloudflare Realtime to the people in the room. In the shared alley, your voice goes the same way to the people near you while your microphone is on. We do not send your name, email or account id, and do not ask them to record anything"
                         ],
                         [
                             "Resend",
@@ -3362,7 +3396,7 @@
                         ],
                         [
                             "Microsoft Azure",
-                            "When you ask AI to grade or comment: the task and what you wrote. When you practise shadowing: the model sentence and the recording of your voice. When a reviewer generates a test with AI: the topic they typed and the text of published sample tests. When a reviewer lets AI solve tests of a package that wait for review: the text of the test, without its answers. When BandUp reads a test for you: the text of the test and its answers, and pictures of pages that are only pictures. When you use the speaking room or say a question again: your voice while you answer, the questions and what you said. When Groq and Cloudflare cannot answer what you say to Tom: the text of it. We do not send your name, email or account number with them"
+                            "When you ask AI to grade or comment: the task and what you wrote. When you practise shadowing: the model sentence and the recording of your voice. When a reviewer generates a test with AI: the topic they typed and the text of published sample tests. When a reviewer lets AI solve tests of a package that wait for review: the text of the test, without its answers. When BandUp reads a test for you: the text of the test and its answers, and pictures of pages that are only pictures. When you use the speaking room or say a question again: your voice while you answer, the questions and what you said. When Groq and Cloudflare cannot answer what you say to Tom: the text of it. When Cloudflare cannot fill in the meaning of a word you saved: that word and its sentence. We do not send your name, email or account number with them"
                         ],
                         [
                             "Amazon Web Services (Mumbai, India)",
@@ -3412,7 +3446,7 @@
                     "Mistakes you report in a test: the account that sent one is removed 90 days after it is closed. The question, the reason and your note stay.",
                     "The shared copy of a deck and the history of its review: until you delete the deck. Copies other people made are theirs. Reports about decks: the account that sent one is removed 90 days after it is closed.",
                     "Purchase records: kept to check payments and settle refunds, also after the account is deleted.",
-                    "Scores and comments from AI: kept with your attempt. The temporary copy in the part of BandUp that handles AI is deleted after 7 days. After that, this part only records which account used which feature, when and at what cost, not what you wrote.",
+                    "Scores and comments from AI: kept with your attempt. Meanings AI writes for words you saved: kept with the card. The temporary copy in the part of BandUp that handles AI is deleted after 7 days. After that, this part only records which account used which feature, when and at what cost, not what you wrote.",
                     "Recordings of speaking sessions and of questions you say again: 30 days, or until you delete them. Their words, scores and comments: kept like your attempts.",
                     "Test files BandUp reads for you: 30 days, or until you delete the draft. The text taken from them: until the test is published or deleted. After a failed reading both are kept for 7 days, or until you choose another test. The temporary copy in the part that handles AI is deleted after 7 days too.",
                     "Packages sent with a token: the original content is deleted after 30 days. The title, source, result of each item and the decisions stay until you ask us to delete them. Tests, decks and articles made from a package are kept like those you write yourself. Files that were uploaded but not used are deleted after 1 day.",
@@ -3838,6 +3872,15 @@
                 "REQUEST_CHANGES": "{name} returned it",
                 "PUBLISH": "{name} published it",
                 "ARCHIVE": "{name} took it down"
+            },
+            "reading": {
+                "title": "Test of this deck",
+                "none": "Not linked to a test",
+                "change": "Choose a test",
+                "test": "Test",
+                "part": "Part",
+                "remove": "Unlink",
+                "save": "Save"
             }
         },
         "flags": {
@@ -3883,7 +3926,8 @@
                 "SPELLING": "Spelling",
                 "OTHER": "Other"
             }
-        }
+        },
+        "source": "{book}, passage {number}"
     },
     "engagement": {
         "title": "Study habit",
@@ -5720,6 +5764,7 @@
             "DUPLICATE_OWN": "Much like something you have already. {text}",
             "SENDER_NOTE": "Note from the sender: {text}",
             "DUPLICATE_IN_PACKAGE": "Much like another item of the same package. {text}",
+            "UNKNOWN_READING": "There is no such test or part to link. {text}",
             "DUPLICATE_TERM": "This word is in the deck more than once: {text}",
             "DECK_EMPTY": "A deck to be shared needs at least one card.",
             "SUBMIT_REQUIRED": "This type can only ask to be published (submit: true).",
@@ -6022,6 +6067,7 @@
                 "TEST_IMPORT": "Reading tests from files",
                 "TEST_GENERATION": "Making tests with AI",
                 "TRANSCRIPT_DRAFT": "Drafting transcripts",
+                "WORD_MEANINGS": "Meanings of saved words",
                 "TOM": "Talking with Tom",
                 "MOCK_EXAM": "Mock exams",
                 "SIGN_UP": "Sign-ups"
@@ -6038,6 +6084,7 @@
                 "TEST_IMPORT": "People send files, BandUp copies them into a draft.",
                 "TEST_GENERATION": "For content reviewers.",
                 "TRANSCRIPT_DRAFT": "Writes down the audio of a listening lesson.",
+                "WORD_MEANINGS": "Writes what the words learners save while reading mean. Turn on once the new privacy page is live.",
                 "TOM": "Tom in the café alley answers with AI. One visit per person and day.",
                 "MOCK_EXAM": "Whole tests with all four skills. An exam under way can still finish.",
                 "SIGN_UP": "While off, nobody can make a new account. Everybody else still signs in."
