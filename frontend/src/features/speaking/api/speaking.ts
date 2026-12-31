@@ -59,8 +59,7 @@ export const getTicket = (id: string) =>
                 timeout: 10_000,
             },
         )
-        .then(unwrap)
-        .then(({ ticket }) => ticket);
+        .then(unwrap);
 
 /** Gives the use back. Does nothing once the room was entered. */
 export const cancelSession = (id: string) => apiClient.post(`${at(id)}/cancel`);

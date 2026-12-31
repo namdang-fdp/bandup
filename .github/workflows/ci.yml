@@ -49,7 +49,7 @@ jobs:
             range="$BASE...$HEAD_SHA"
           fi
           git diff --no-renames --name-only -z "$range" > "$RUNNER_TEMP/paths"
-          frontend=false auth=false backend=false ai=false avatar=false workflow=false
+          frontend=false auth=false backend=false ai=false avatar=false deployer=false workflow=false
           while IFS= read -r -d '' file; do
             case "$file" in
               frontend/*) frontend=true ;;
@@ -60,6 +60,7 @@ jobs:
               ai-service/tests/contract/*) ai=true; backend=true ;; # Both sides test them.
               ai-service/*) ai=true ;;
               avatar-service/*) avatar=true ;;
+              deployer/*) deployer=true ;;
               # The frontend generates types from the document and translates every error code.
               backend/openapi.json|backend/src/main/java/*Error.java) frontend=true; auth=true; backend=true ;;
               backend/src/test/resources/passage-texts.json) frontend=true; auth=true; backend=true ;; # Both sides test it.
@@ -68,9 +69,9 @@ jobs:
             esac
           done < "$RUNNER_TEMP/paths"
           echo "auth=$auth" >> "$GITHUB_OUTPUT"
-          # A release is one commit, so any application change gives all five images its tag.
+          # A release is one commit, so any application change gives all six images its tag.
           app=false
-          if [[ "$frontend$auth$backend$ai$avatar" == *true* ]]; then app=true; fi
+          if [[ "$frontend$auth$backend$ai$avatar$deployer" == *true* ]]; then app=true; fi
           echo "app=$app" >> "$GITHUB_OUTPUT"
           printf 'frontend=%s\nbackend=%s\nai=%s\navatar=%s\nworkflow=%s\n' "$frontend" "$backend" "$ai" "$avatar" "$workflow" >> "$GITHUB_OUTPUT"
           areas=
@@ -502,7 +503,7 @@ jobs:
       packages: write
     strategy:
       matrix:
-        component: [auth, backend, frontend, ai, avatar]
+        component: [auth, backend, frontend, ai, avatar, deployer]
     env:
       IMAGE: ghcr.io/namdang-fdp/bandup-${{ matrix.component }}
     steps:

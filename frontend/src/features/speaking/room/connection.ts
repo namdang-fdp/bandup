@@ -14,9 +14,12 @@ export type Trouble =
     /** The session is over, or cannot be reached any more. */
     | 'gone';
 
+/** The room of a session stays where it was opened, also while a release moves the rest. */
+type Pass = { ticket: string; path?: string };
+
 type Options = {
     /** Works once, so every try needs a new one. */
-    ticket: () => Promise<string>;
+    ticket: () => Promise<Pass>;
     onMessage: (message: ServerMessage) => void;
     /** Null when everything works. */
     onTrouble: (trouble: Trouble | null) => void;
@@ -29,8 +32,8 @@ const PING = 20_000;
 const FIRST_WAIT = 500;
 const LONGEST_WAIT = 5_000;
 
-const address = () =>
-    `${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/ws/speaking`;
+const address = (path = '/ws/speaking') =>
+    `${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}${path}`;
 
 /** Keeps one session connected: a lost connection is opened again with a new ticket. */
 export function connect({ ticket, onMessage, onTrouble, open }: Options) {
@@ -79,7 +82,7 @@ export function connect({ ticket, onMessage, onTrouble, open }: Options) {
     }
 
     async function enter() {
-        let pass: string;
+        let pass: Pass;
         try {
             pass = await ticket();
         } catch (error) {
@@ -92,10 +95,10 @@ export function connect({ ticket, onMessage, onTrouble, open }: Options) {
         if (closed) return;
         const line = (
             open ?? ((url, protocol) => new WebSocket(url, protocol))
-        )(address(), SUBPROTOCOL);
+        )(address(pass.path), SUBPROTOCOL);
         socket = line;
         line.onopen = () =>
-            line.send(JSON.stringify({ type: 'join', ticket: pass }));
+            line.send(JSON.stringify({ type: 'join', ticket: pass.ticket }));
         line.onmessage = ({ data }: MessageEvent<string>) => {
             if (socket !== line || closed) return;
             const message = JSON.parse(data) as ServerMessage;

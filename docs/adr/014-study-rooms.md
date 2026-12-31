@@ -18,7 +18,7 @@ VPS chỉ đi ra ngoài qua Cloudflare Tunnel, không có cổng UDP công khai,
 - Kết nối không phụ thuộc công tắc phòng học (từ 29/12/2026), vì tính năng khác cũng dùng nó. Ai đã đăng nhập đều nối được. Kênh `room:` vẫn hỏi công tắc và tư cách thành viên. Trình duyệt giữ một kết nối cho mỗi tab, xem `frontend/src/lib/live/live.ts`.
 - Socket chỉ **đẩy xuống**. Mọi thao tác ghi (tin nhắn, đồng hồ, mời ra) đi qua HTTP, nên dùng chung phiên, CSRF, giới hạn tần suất và tài liệu API. Chiều lên chỉ có vào kênh, rời kênh, đang gõ, đang làm gì và nhịp báo còn sống. Không khung nào chứa danh tính.
 - Quyền kiểm khi vào kênh, khi gửi, và mỗi 60 giây cùng với phiên. Bị mời ra, bị chủ phòng chặn, đăng xuất, khoá tài khoản thì cắt kênh và video ngay.
-- Danh sách kết nối nằm trong bộ nhớ của tiến trình. **Giới hạn:** chạy backend thứ hai thì phải chuyển phần phát tin sang Redis pub/sub trước, cùng lúc với bộ đếm tần suất (ADR-002).
+- Danh sách kết nối nằm trong bộ nhớ của tiến trình. **Giới hạn:** chạy backend thứ hai thì phải chuyển phần phát tin sang Redis pub/sub trước, cùng lúc với bộ đếm tần suất (ADR-002). Lúc deploy có hai backend chạy (BAND-133) nhưng chỉ một cái có người: cái cũ đóng mọi kết nối bằng mã 1012, trang tự nối sang cái mới sau 0,5–1,5 giây.
 
 **Hẻm nhiều người** (29/12/2026, [thiết kế](../superpowers/specs/2026-12-29-shared-alley-design.md)). Hẻm là một `room` loại `ALLEY`, dùng lại tư cách thành viên, chat, cuộc gọi và báo cáo. Công tắc `ALLEY` riêng, mặc định tắt. Kênh là `alley:{id}`, và là ngoại lệ của luật "chỉ đẩy xuống":
 

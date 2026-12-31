@@ -56,6 +56,16 @@ def test_an_origin_is_optional_and_only_an_origin(name: str, field: str) -> None
             Settings.from_env(ENV | {name: bad})
 
 
+def test_the_backend_can_be_whoever_serves() -> None:
+    url = "http://bandup-{side}-backend:8080"
+    settings = Settings.from_env(ENV | {"AI_BACKEND_URL": url, "AI_SIDE": "a"})
+    assert (settings.backend_url, settings.side) == (url, "a")
+    assert Settings.from_env(ENV | {"AI_SIDE": ""}).side is None
+    for bad in ({"AI_SIDE": "c"}, {"AI_BACKEND_URL": "http://{other}:8080"}):
+        with pytest.raises(ValidationError):
+            Settings.from_env(ENV | bad)
+
+
 def test_the_address_of_the_site_may_end_with_a_slash() -> None:
     """The other services accept it, and an origin that never matches would close the room."""
     settings = Settings.from_env(ENV | {"AI_APP_ORIGIN": "https://bandup.example/"})

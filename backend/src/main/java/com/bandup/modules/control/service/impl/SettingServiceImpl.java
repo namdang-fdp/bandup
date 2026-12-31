@@ -89,7 +89,7 @@ public class SettingServiceImpl implements SettingService {
     }
 
     private Map<Setting, SettingValue> rows() {
-        return settings.findAll().stream()
+        return settings.findAllById(List.of(Setting.values())).stream()
                 .collect(Collectors.toMap(SettingValue::getCode, row -> row));
     }
 

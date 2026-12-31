@@ -44,20 +44,24 @@ async function applied(db: Pool | PoolClient) {
   );
   if (
     !files.length ||
-    rows.some(
-      (r, i) => files[i]?.name !== r.name || files[i]?.checksum !== r.checksum,
+    // A newer release may have added files after ours: they only add to the schema.
+    files.some(
+      (f, i) =>
+        rows[i] && (rows[i].name !== f.name || rows[i].checksum !== f.checksum),
     )
   )
     throw Error("Migration history mismatch");
   return rows.length;
 }
-export const ready = async (db: Pool) => (await applied(db)) === files.length;
+export const ready = async (db: Pool) => (await applied(db)) >= files.length;
 export function migrate(pool: Pool) {
   return transaction(pool, async (db) => {
     await db.query("select pg_advisory_xact_lock(130013)");
     await db.query(
       "create table if not exists auth.migration_history(name text primary key, checksum text not null, applied_at timestamptz default now())",
     );
+    // The previous version still serves. Better to fail than to make it wait behind us.
+    await db.query("set local lock_timeout = '5s'");
     for (const f of files.slice(await applied(db))) {
       await db.query(f.sql);
       await db.query(

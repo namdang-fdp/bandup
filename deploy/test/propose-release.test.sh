@@ -216,7 +216,7 @@ commit migration
 digests 18
 release "$sha" 18
 check "succeeds" succeeded
-check "warns" has "$(body)" "cannot be rolled back"
+check "says what a revert does" has "$(body)" "keeps the new schema"
 check "names the file" has "$(body)" "auth/migrations/004_x.sql"
 
 echo "release with an AI migration"
@@ -227,8 +227,6 @@ digests 19
 release "$sha" 19
 check "succeeds" succeeded
 check "names the file" has "$(body)" "ai-service/migrations/004_x.sql"
-check "warns about the AI service" has "$(body)" "bandup-ai-migrate"
-check "does not block a rollback" lacks "$(body)" "cannot be rolled back"
 
 echo "release with the avatar service"
 setup
@@ -247,6 +245,31 @@ digest 5 11 >"$FAKE/digest-avatar"
 release "$sha" 11
 check "succeeds" succeeded
 check "pins it" has "$(proposed)" "$image-avatar@$(digest 5 11)"
+
+echo "release through the deploy tool"
+setup
+cat >"$repo/$file" <<YAML
+# release: run-0 sha-$(printf '0%.0s' {1..40})
+services:
+  bandup-deployer:
+    image: $image-deployer@sha256:$zeros
+    environment:
+      AUTH_IMAGE: $image-auth@sha256:$zeros
+      BACKEND_IMAGE: $image-backend@sha256:$zeros
+      FRONTEND_IMAGE: $image-frontend@sha256:$zeros
+      AI_IMAGE: $image-ai@sha256:$zeros
+      AVATAR_IMAGE: $image-avatar@sha256:$zeros
+YAML
+commit deployer
+digests 11
+digest 5 11 >"$FAKE/digest-avatar"
+digest 6 11 >"$FAKE/digest-deployer"
+release "$sha" 11
+check "succeeds" succeeded
+check "says that everything starts again" has "$(cat "$FAKE"/* 2>/dev/null)" "All of them start again"
+check "pins the tool" has "$(proposed)" "    image: $image-deployer@$(digest 6 11)"
+check "pins what it starts" has "$(proposed)" "      BACKEND_IMAGE: $image-backend@$(digest 2 11)"
+check "leaves no placeholder" lacks "$(proposed)" "$zeros"
 
 echo "missing image"
 setup

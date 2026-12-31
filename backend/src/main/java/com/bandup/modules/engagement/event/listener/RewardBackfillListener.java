@@ -1,5 +1,6 @@
 package com.bandup.modules.engagement.event.listener;
 
+import com.bandup.infrastructure.side.WorkStarted;
 import com.bandup.modules.engagement.job.RewardBackfillJob;
 
 import lombok.AccessLevel;
@@ -7,7 +8,6 @@ import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 
 import org.jobrunr.scheduling.JobScheduler;
-import org.springframework.boot.context.event.ApplicationReadyEvent;
 import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Component;
 
@@ -22,7 +22,7 @@ public class RewardBackfillListener {
 
     JobScheduler jobs;
 
-    @EventListener(ApplicationReadyEvent.class)
+    @EventListener(WorkStarted.class)
     public void plan() {
         jobs.<RewardBackfillJob>enqueue(ID, job -> job.run());
     }

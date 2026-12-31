@@ -120,6 +120,11 @@ public abstract class SpeakingTestBase extends PracticeApiTestBase {
         return room("/tickets/exchange", Map.of("ticket", ticket));
     }
 
+    /** From the ai-service of one side. */
+    protected Reply exchange(String ticket, String side) {
+        return room("/tickets/exchange", Map.of("ticket", ticket, "side", side));
+    }
+
     /** Enters the room. */
     protected JsonNode entered(String session) {
         var reply = exchange(ticket(session));

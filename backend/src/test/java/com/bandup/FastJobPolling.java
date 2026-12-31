@@ -2,6 +2,8 @@ package com.bandup;
 
 import static org.awaitility.Awaitility.await;
 
+import com.bandup.infrastructure.side.WorkStarted;
+
 import org.jobrunr.jobs.RecurringJob;
 import org.jobrunr.jobs.states.StateName;
 import org.jobrunr.server.BackgroundJobServer;
@@ -9,7 +11,6 @@ import org.jobrunr.server.tasks.steward.OnboardNewWorkTask;
 import org.jobrunr.storage.StorageException;
 import org.jobrunr.storage.StorageProvider;
 import org.springframework.beans.factory.ObjectProvider;
-import org.springframework.boot.context.event.ApplicationReadyEvent;
 import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.context.SmartLifecycle;
 import org.springframework.context.annotation.Bean;
@@ -33,15 +34,19 @@ import java.util.concurrent.TimeUnit;
 public class FastJobPolling {
     private static final Duration INTERVAL = Duration.ofMillis(200);
 
-    @EventListener(ApplicationReadyEvent.class)
-    void waitForRecurringJobs(ApplicationReadyEvent ready) {
-        BackgroundJobServer server =
-                ready.getApplicationContext()
-                        .getBeanProvider(BackgroundJobServer.class)
-                        .getIfAvailable();
+    private final ObjectProvider<BackgroundJobServer> servers;
+
+    FastJobPolling(ObjectProvider<BackgroundJobServer> servers) {
+        this.servers = servers;
+    }
+
+    /**
+     * JobServerConfiguration has started the server by then. A side that waits has none running.
+     */
+    @EventListener(WorkStarted.class)
+    void waitForRecurringJobs() {
+        BackgroundJobServer server = servers.getIfAvailable();
         if (server == null) return;
-        // JobRunr starts it on the same event, before or after this. A second start does nothing.
-        server.start();
         StorageProvider store = server.getStorageProvider();
         await("the first plan of the recurring jobs")
                 .atMost(Duration.ofSeconds(30))
@@ -56,7 +61,7 @@ public class FastJobPolling {
 
     /** Does nothing in a context that runs without a job server. */
     @Bean
-    SmartLifecycle fastJobPoller(ObjectProvider<BackgroundJobServer> servers) {
+    SmartLifecycle fastJobPoller() {
         return new Poller(servers.getIfAvailable());
     }
 

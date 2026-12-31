@@ -10,7 +10,7 @@ from functools import wraps
 from typing import Any, cast
 from uuid import UUID
 
-from sqlalchemy import CursorResult, Date, DateTime, ForeignKey, case, func, select, update
+from sqlalchemy import CursorResult, Date, DateTime, ForeignKey, case, func, select, text, update
 from sqlalchemy import cast as cast_column
 from sqlalchemy.dialects.postgresql import JSONB, distinct_on, insert
 from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, async_sessionmaker
@@ -176,6 +176,13 @@ def _bounded[**P, R](
 class Ledger:
     def __init__(self, engine: AsyncEngine) -> None:
         self._session = async_sessionmaker(engine, expire_on_commit=False)
+
+    @_bounded
+    async def serving(self) -> str:
+        """The backend that serves now. Spring owns the row and lets this service read it."""
+        async with self._session() as db:
+            side = await db.scalar(text("SELECT serving FROM platform.deployment"))
+        return str(side or "")
 
     @_bounded
     async def ping(self) -> None:

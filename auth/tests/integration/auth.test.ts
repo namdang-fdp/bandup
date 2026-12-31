@@ -563,6 +563,16 @@ it("replays migrations safely, rejects checksum drift and expires only old audit
       rows[0].name,
     ]);
   }
+  // A newer release has been here, and this version is what it was rolled back to.
+  await db.query(
+    "insert into migration_history(name,checksum) values('999_later.sql','later')",
+  );
+  try {
+    await migrate(db);
+    expect(await ready(db)).toBe(true);
+  } finally {
+    await db.query("delete from migration_history where name='999_later.sql'");
+  }
   const event = randomUUID();
   await db.query(
     "insert into audit_log(event_type,outcome,created_at) values($1,'success',now()-interval '91 days'),($1,'success',now()-interval '89 days')",

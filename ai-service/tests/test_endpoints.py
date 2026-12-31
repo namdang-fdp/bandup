@@ -162,6 +162,7 @@ async def test_every_internal_route_needs_the_key(database_url: str) -> None:
         "/internal/v1/part-checks",
         "/internal/v1/part-solutions",
         "/internal/v1/readings",
+        "/internal/v1/rooms",
         SMOKE,
         "/internal/v1/speaking-gradings",
         "/internal/v1/speaking-tries",

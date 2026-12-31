@@ -6,6 +6,7 @@ import com.bandup.infrastructure.ai.AiGate;
 import com.bandup.infrastructure.ai.SpeechGate;
 import com.bandup.infrastructure.ratelimit.RateLimit;
 import com.bandup.infrastructure.ratelimit.RateLimiter;
+import com.bandup.infrastructure.side.Side;
 import com.bandup.infrastructure.storage.ObjectStorage;
 import com.bandup.modules.billing.api.BillingApi;
 import com.bandup.modules.billing.api.dto.FeatureAccess;
@@ -80,12 +81,15 @@ public class SpeakingServiceImpl implements SpeakingService {
     private static final List<SpeakingStatus> OPEN =
             List.of(SpeakingStatus.CREATED, SpeakingStatus.LIVE);
 
+    private static final String ROOM_PATH = "/ws/speaking";
+
     static final int MAX_SECONDS = 15 * 60;
     static final int TRIAL_SECONDS = 4 * 60;
 
     ControlApi control;
     AiGate gate;
     SpeechGate speech;
+    Side side;
     SpeakingSessionRepository sessions;
     SpeakingAnswerRepository answers;
     SpeakingGradingService gradings;
@@ -257,17 +261,22 @@ public class SpeakingServiceImpl implements SpeakingService {
         String loginId = identity.loginId(login);
         String ticket = RoomTicketPolicy.create();
         var expiresAt = Instant.now().plus(RoomTicketPolicy.LIFETIME);
-        transaction.executeWithoutResult(status -> {
-            queue.lock();
-            var session = locked(actorId, sessionId);
-            requireOpen(session);
-            if (session.getStatus() == SpeakingStatus.CREATED)
-                queue.keepPlace(sessionId, expiresAt);
-            session.setTicketHash(RoomTicketPolicy.hash(ticket));
-            session.setTicketExpiresAt(expiresAt);
-            session.setLoginId(loginId);
-        });
-        return new RoomTicketResponse(ticket, expiresAt);
+        String room =
+                transaction.execute(status -> {
+                    queue.lock();
+                    var session = locked(actorId, sessionId);
+                    requireOpen(session);
+                    if (session.getStatus() == SpeakingStatus.CREATED)
+                        queue.keepPlace(sessionId, expiresAt);
+                    session.setTicketHash(RoomTicketPolicy.hash(ticket));
+                    session.setTicketExpiresAt(expiresAt);
+                    session.setLoginId(loginId);
+                    return session.getStatus() == SpeakingStatus.LIVE
+                            ? session.getSide()
+                            : side.serving();
+                });
+        return new RoomTicketResponse(
+                ticket, room == null ? ROOM_PATH : ROOM_PATH + "/" + room, expiresAt);
     }
 
     /** A session of an exam shows nothing before its turn comes, and others show the questions. */

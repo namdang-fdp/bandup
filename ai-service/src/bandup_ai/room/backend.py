@@ -99,9 +99,20 @@ class Backend(Protocol):
 
 
 class SpringBackend:
-    def __init__(self, url: str, key: str) -> None:
+    """With {side} in the url, every call goes to the backend that serves at that moment. A room can
+    outlive the one that let its learner in."""
+
+    def __init__(
+        self,
+        url: str,
+        key: str,
+        side: str | None = None,
+        serving: Callable[[], Awaitable[str]] | None = None,
+    ) -> None:
+        self._url = f"{url}/internal/v1/speaking"
+        self._side = side
+        self._serving = serving
         self._client = httpx2.AsyncClient(
-            base_url=f"{url}/internal/v1/speaking",
             headers={"Authorization": f"Bearer {key}"},
             trust_env=False,
             timeout=httpx2.Timeout(SECONDS, connect=3),
@@ -111,7 +122,8 @@ class SpringBackend:
         await self._client.aclose()
 
     async def exchange(self, ticket: str) -> Plan:
-        return await self._post("/tickets/exchange", {"ticket": ticket}, Plan)
+        side = {"side": self._side} if self._side else {}
+        return await self._post("/tickets/exchange", {"ticket": ticket, **side}, Plan)
 
     async def allowed(self, session: UUID) -> bool:
         return (await self._post(f"/sessions/{session}/check", {}, _Check)).allowed
@@ -125,9 +137,18 @@ class SpringBackend:
     async def end(self, session: UUID, end: End) -> None:
         await self._post(f"/sessions/{session}/end", _json(end), None)
 
+    async def _base(self) -> str:
+        if self._serving is None:
+            return self._url
+        try:
+            return self._url.replace("{side}", await self._serving())
+        except Exception as error:  # The database is away, and may be back for the next try.
+            log.warning("Nobody could say who serves: %s", type(error).__name__)
+            raise Unreachable from None
+
     async def _post[T: RoomModel](self, path: str, body: Any, shape: type[T] | None) -> T:
         try:
-            response = await self._client.post(path, json=body)
+            response = await self._client.post(await self._base() + path, json=body)
         except httpx2.HTTPError:  # The message could quote the address, never the body.
             raise Unreachable from None
         if response.status_code in FINAL:

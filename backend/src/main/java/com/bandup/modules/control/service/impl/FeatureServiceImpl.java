@@ -60,7 +60,7 @@ public class FeatureServiceImpl implements FeatureService {
                 people.countRunning(Instant.now()).stream()
                         .collect(Collectors.toMap(FeatureCount::feature, FeatureCount::people));
         var rows =
-                switches.findAll().stream()
+                switches.findAllById(List.of(Feature.values())).stream()
                         .collect(Collectors.toMap(FeatureSwitch::getCode, row -> row));
         return Arrays.stream(Feature.values())
                 .map(feature -> {

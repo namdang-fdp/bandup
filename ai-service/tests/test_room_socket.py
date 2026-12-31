@@ -8,6 +8,7 @@ from dataclasses import replace
 from typing import Any, cast
 from uuid import uuid4
 
+import httpx2
 import pytest
 import uvicorn
 from fake_azure import http_server
@@ -23,6 +24,7 @@ from bandup_ai.config import Settings
 from bandup_ai.main import create_app
 from bandup_ai.media import MediaStore
 from bandup_ai.room import socket as room_socket
+from bandup_ai.room.backend import SpringBackend, Unreachable
 from bandup_ai.room.lobby import Lobby
 from bandup_ai.room.protocol import SUBPROTOCOL
 from bandup_ai.room.script import Plan
@@ -47,7 +49,7 @@ async def listening(app: FastAPI) -> AsyncIterator[str]:
 
 
 class House:
-    def __init__(self, rooms: int = 5) -> None:
+    def __init__(self, rooms: int = 5, side: str | None = None) -> None:
         self.accounts: list[Account] = []
 
         def speech(_: Plan, account: Account) -> Speech:
@@ -63,7 +65,7 @@ class House:
             replace(FAST, away=1),
         )
         self.app = FastAPI()
-        self.app.include_router(speaking_socket(self.lobby, SITE))
+        self.app.include_router(speaking_socket(self.lobby, SITE, side))
 
     def ticket(self, **changes: Any) -> str:
         ticket = uuid4().hex + "a" * 11
@@ -294,6 +296,51 @@ async def test_stopping_the_service_tells_spring() -> None:
     assert [end.reason for end in house.spring.ends] == ["FAILED"]
 
 
+async def test_a_side_answers_to_its_own_name_and_counts_its_rooms() -> None:
+    house = House(side="a")
+    house.spring.wait = asyncio.Event()
+    async with listening(house.app) as url:
+        for path in (url, f"{url}/a"):
+            async with browser(path) as socket:
+                await send(socket, "join", ticket=house.ticket())
+                assert json.loads(await socket.recv())["type"] == "sync"
+                assert house.lobby.busy == 1
+                await send(socket, "leave")
+                await closes(socket)
+                # Spring does not know the end yet, so a stop would lose it.
+                assert house.lobby.busy == 1
+                house.spring.wait.set()
+                while house.lobby.busy:
+                    await asyncio.sleep(0.01)
+                house.spring.wait.clear()
+        with pytest.raises(InvalidStatus):
+            async with browser(f"{url}/b"):
+                pass
+
+
+async def test_calls_go_to_the_backend_that_serves_at_that_moment() -> None:
+    calls: list[Any] = []
+
+    async def spring(request: Request) -> Response:
+        calls.append(await request.json())
+        return JSONResponse({"data": plan().model_dump(mode="json", by_alias=True)})
+
+    who: list[str] = ["", "1"]
+
+    async def serving() -> str:
+        if not (side := who.pop(0)):
+            raise OSError("no database")
+        return side
+
+    async with http_server(spring) as origin:
+        backend = SpringBackend(origin.replace("0.0.1", "0.0.{side}"), KEY, "b", serving)
+        with pytest.raises(Unreachable):
+            await backend.exchange("t")
+        await backend.exchange("t")
+        await backend.close()
+    assert calls == [{"ticket": "t", "side": "b"}]
+
+
 @pytest.mark.usefixtures("engine")
 async def test_the_whole_service_with_a_spring_that_speaks_http(
     database_url: str, caplog: pytest.LogCaptureFixture
@@ -342,6 +389,11 @@ async def test_the_whole_service_with_a_spring_that_speaks_http(
             await send(socket, "join", ticket=ticket)
             code, told = await talk(socket)
             assert code == 1000
+            async with httpx2.AsyncClient() as client:
+                rooms = url.replace("ws:", "http:").replace("/ws/speaking", "/internal/v1/rooms")
+                assert (await client.get(rooms)).status_code == 401
+                known = await client.get(rooms, headers={"Authorization": f"Bearer {KEY}"})
+                assert known.json()["data"]["rooms"] in (0, 1)
         paths = [path for path, _ in calls]
     assert paths == ["/internal/v1/speaking/tickets/exchange", "/recordings", "/answers", "/end"]
     answer = calls[2][1]

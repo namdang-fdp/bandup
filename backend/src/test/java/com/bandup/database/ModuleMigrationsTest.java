@@ -100,6 +100,22 @@ class ModuleMigrationsTest {
                 .hasMessageContaining("control");
     }
 
+    @Test
+    void aMigrationDoesNotWaitLongForALockAndLeavesNothingBehind() throws Exception {
+        DataSource ds = PostgresTestBase.freshDatabase("mm_lock");
+        ModuleMigrations.migrate(ds, OK, false);
+        var jdbc = new JdbcTemplate(ds);
+        try (var busy = ds.getConnection()) {
+            busy.setAutoCommit(false);
+            busy.createStatement().execute("SELECT * FROM control.probe");
+            assertThatThrownBy(() -> ModuleMigrations.migrate(ds, "classpath:db/test/lock", false))
+                    .hasStackTraceContaining("lock timeout");
+            busy.rollback();
+        }
+        assertThat(jdbc.queryForObject("SHOW lock_timeout", String.class)).isEqualTo("0");
+        ModuleMigrations.migrate(ds, "classpath:db/test/lock", false);
+    }
+
     /** Checksums plus every column, so any drift after a re-run shows up. */
     private static String snapshot(JdbcTemplate jdbc) {
         var parts = new ArrayList<String>();

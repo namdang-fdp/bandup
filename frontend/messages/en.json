@@ -443,6 +443,7 @@
         "SPEAKING_RUNNING": "You have a speaking session that is not finished.",
         "SESSION_OVER": "This speaking session is over.",
         "NOTHING_TO_GRADE": "This session has nothing to score again.",
+        "WRONG_SIDE": "The room is somewhere else. Please enter again.",
         "NOT_GRADED": "This session has no score yet.",
         "NO_TRIES_LEFT": "You have used every try for this question.",
         "TICKET_INVALID": "The ticket for the room has expired. Please enter again.",

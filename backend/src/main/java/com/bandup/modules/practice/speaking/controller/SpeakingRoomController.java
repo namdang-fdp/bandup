@@ -44,7 +44,7 @@ public class SpeakingRoomController {
     @PostMapping("/tickets/exchange")
     public ApiResponse<RoomPlanResponse> exchange(
             @Valid @RequestBody ExchangeTicketRequest request) {
-        return ApiResponse.ok(room.exchange(request.ticket()));
+        return ApiResponse.ok(room.exchange(request.ticket(), request.side()));
     }
 
     @PostMapping("/sessions/{sessionId}/check")

@@ -9,14 +9,14 @@
 set -euo pipefail
 
 image=ghcr.io/namdang-fdp/bandup
-components=(auth backend frontend ai avatar)
+components=(auth backend frontend ai avatar deployer)
 # Tags are looked up one by one. Further back than this, building is quicker than looking.
 max_commits=100
 
 directory() {
   case "$1" in
     ai | avatar) echo "$1-service" ;;
-    auth | backend | frontend) echo "$1" ;;
+    auth | backend | frontend | deployer) echo "$1" ;;
     *) echo "unknown image: $1" >&2; exit 2 ;;
   esac
 }

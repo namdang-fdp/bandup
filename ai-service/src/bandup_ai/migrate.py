@@ -31,9 +31,12 @@ def migrate(url: str, directory: Path) -> list[str]:
             db.execute("SELECT name, checksum FROM ai_cost.migration_history").fetchall()
         )
         for name, checksum in applied.items():
-            if checksums.get(name) != checksum:
+            # A newer release may have added files after ours: they only add to the schema.
+            if checksums.get(name) != checksum and name <= files[-1][0]:
                 raise MigrationError(f"{name} was changed or removed after it was applied")
         pending = [(name, sql) for name, sql in files if name not in applied]
+        # The previous version still serves. Better to fail than to make it wait behind us.
+        db.execute("SET LOCAL lock_timeout = '5s'")
         for name, sql in pending:
             db.execute(sql.encode())
             db.execute(

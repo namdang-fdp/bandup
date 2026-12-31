@@ -65,6 +65,7 @@ Xoá đề, bài viết, phòng của một người thì những gì người k
 
 | Cột hoặc bảng | Cách | Lý do |
 |---|---|---|
+| `platform.deployment` | không phải người | phía nào đang phục vụ |
 | `platform.erased_object.object_key` | xoá | như trên |
 | `platform.erased_object.user_id` | xoá | ghi tạm file phải xoá, hết việc thì dòng cũng hết |
 | `platform.event_publication.serialized_event` | xoá | event nào có mã người đó |

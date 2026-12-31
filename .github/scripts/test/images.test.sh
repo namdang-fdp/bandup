@@ -52,12 +52,12 @@ setup() { # one commit with every directory, whose images are published
   mkdir -p "$FAKE/tags"
   repo="$dir/repo"
   git init -q -b main "$repo"
-  for component in auth backend frontend ai-service avatar-service; do
+  for component in auth backend frontend ai-service avatar-service deployer; do
     mkdir "$repo/$component"
     echo 1 >"$repo/$component/code"
   done
   commit
-  for component in auth backend frontend ai avatar; do
+  for component in auth backend frontend ai avatar deployer; do
     publish "$component" "$number"
     number=$((number + 1))
   done
@@ -86,7 +86,7 @@ reuse frontend
 check "builds the frontend" built
 check "does not tag it" test "$(tag frontend)" = none
 number=1
-for component in auth backend frontend ai avatar; do
+for component in auth backend frontend ai avatar deployer; do
   if [[ "$component" != frontend ]]; then
     reuse "$component"
     check "keeps $component" kept "$number"
@@ -182,9 +182,9 @@ check "nothing outside of the directories" test "$out" = '[]'
 changed "backend/a b.java" backend/c.java ai-service/x.py
 check "the images that changed, once each" test "$out" = '["backend","ai"]'
 changed .github/workflows/ci.yml
-check "all of them when CI itself changes" test "$out" = '["auth","backend","frontend","ai","avatar"]'
+check "all of them when CI itself changes" test "$out" = '["auth","backend","frontend","ai","avatar","deployer"]'
 changed .github/scripts/images.sh
-check "all of them when this script changes" test "$out" = '["auth","backend","frontend","ai","avatar"]'
+check "all of them when this script changes" test "$out" = '["auth","backend","frontend","ai","avatar","deployer"]'
 
 echo "wrong use"
 setup

@@ -3,11 +3,13 @@ package com.bandup.modules.room;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.bandup.SocketClient;
+import com.bandup.infrastructure.realtime.RealtimeHub;
 import com.bandup.modules.identity.event.AccountLockedEvent;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.test.util.ReflectionTestUtils;
 import org.springframework.transaction.support.TransactionTemplate;
 
 import tools.jackson.databind.JsonNode;
@@ -21,6 +23,7 @@ import java.util.stream.IntStream;
 class RoomSocketTest extends RoomTestBase {
     @Autowired ApplicationEventPublisher events;
     @Autowired TransactionTemplate transaction;
+    @Autowired RealtimeHub hub;
 
     private static Predicate<JsonNode> part(String part) {
         return frame -> frame.path("part").asString().equals(part);
@@ -46,6 +49,14 @@ class RoomSocketTest extends RoomTestBase {
         assertThat(SocketClient.refused(port, ORIGIN, null)).isEqualTo(401);
         ENDED.add("an");
         assertThat(SocketClient.refused(port, ORIGIN, "an")).isEqualTo(401);
+    }
+
+    @Test
+    void aBackendThatStopsSendsEverybodyToTheNextOne() {
+        var an = connect("an");
+        ReflectionTestUtils.invokeMethod(hub, "sendAway");
+        // The page connects again by itself after this code.
+        assertThat(an.awaitClose()).isEqualTo(1012);
     }
 
     @Test

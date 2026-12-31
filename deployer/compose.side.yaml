@@ -1,0 +1,188 @@
+# One side of the site. deploy.sh writes a or b for __SIDE__, so every service has a name of its own on
+# the shared network, and calls within a side stay within it. Both sides share the database and MinIO.
+
+# One line per call: the oldest go when 100 MB are full.
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: 20m
+    max-file: "5"
+
+services:
+  bandup-__SIDE__-migrate:
+    # deploy.sh runs it before anything else of this side starts.
+    profiles: [migrate]
+    image: "${AUTH_IMAGE:?Required}"
+    command: ["bun", "dist/migrate.js"]
+    environment:
+      BETTER_AUTH_DATABASE_URL: "${BETTER_AUTH_DATABASE_URL:?Required}"
+    networks: [infrastructure]
+    healthcheck:
+      disable: true
+    mem_limit: 256m
+    restart: "no"
+
+  bandup-__SIDE__-auth:
+    logging: *logging
+    image: "${AUTH_IMAGE:?Required}"
+    environment:
+      APP_URL: "${APP_URL:?Required}"
+      AUTH_SERVICE_KEY: "${AUTH_SERVICE_KEY:?Required}"
+      BETTER_AUTH_SECRET: "${BETTER_AUTH_SECRET:?Required}"
+      # Asked whether new accounts are open. While it does not answer nobody can sign up.
+      BACKEND_URL: http://bandup-__SIDE__-backend:8080
+      BETTER_AUTH_DATABASE_URL: "${BETTER_AUTH_DATABASE_URL:?Required}"
+      EMAIL_FROM: "${EMAIL_FROM:?Required}"
+      RESEND_API_KEY: "${RESEND_API_KEY:?Required}"
+      GOOGLE_CLIENT_ID: "${GOOGLE_CLIENT_ID:-}"
+      GOOGLE_CLIENT_SECRET: "${GOOGLE_CLIENT_SECRET:-}"
+      GITHUB_CLIENT_ID: "${GITHUB_CLIENT_ID:-}"
+      GITHUB_CLIENT_SECRET: "${GITHUB_CLIENT_SECRET:-}"
+      FACEBOOK_CLIENT_ID: "${FACEBOOK_CLIENT_ID:-}"
+      FACEBOOK_CLIENT_SECRET: "${FACEBOOK_CLIENT_SECRET:-}"
+    networks: [infrastructure]
+    mem_limit: 256m
+    restart: unless-stopped
+
+  bandup-__SIDE__-backend:
+    logging: *logging
+    image: "${BACKEND_IMAGE:?Required}"
+    labels:
+      # What this side was started from, so that a run without a change does nothing.
+      bandup.release: "${RELEASE:-}"
+    environment:
+      APP_URL: "${APP_URL:?Required}"
+      AUTH_UPSTREAM_URL: http://bandup-__SIDE__-auth:3001
+      AUTH_SERVICE_KEY: "${AUTH_SERVICE_KEY:?Required}"
+      BANDUP_SIDE: __SIDE__
+      BANDUP_DB_URL: "${BANDUP_DB_URL:?Required}"
+      BANDUP_DB_USER: "${BANDUP_DB_USER:?Required}"
+      BANDUP_DB_PASSWORD: "${BANDUP_DB_PASSWORD:?Required}"
+      INITIAL_ADMIN_EMAIL: "${INITIAL_ADMIN_EMAIL:-}"
+      STORAGE_ENDPOINT: http://minio:9000
+      STORAGE_PUBLIC_URL: "${STORAGE_PUBLIC_URL:?Required}"
+      STORAGE_ACCESS_KEY: "${STORAGE_ACCESS_KEY:?Required}"
+      STORAGE_SECRET_KEY: "${STORAGE_SECRET_KEY:?Required}"
+      PAYOS_CLIENT_ID: "${PAYOS_CLIENT_ID:?Required}"
+      PAYOS_API_KEY: "${PAYOS_API_KEY:?Required}"
+      PAYOS_CHECKSUM_KEY: "${PAYOS_CHECKSUM_KEY:?Required}"
+      # Without this address every AI feature is off for learners.
+      AI_SERVICE_URL: "${AI_ENABLED:+http://bandup-__SIDE__-ai:8000}"
+      AVATAR_SERVICE_URL: http://bandup-__SIDE__-avatar:8000
+      AI_SERVICE_KEY: "${AI_SERVICE_KEY:?Required}"
+      # The first budget of a new database, then the admin pages keep it.
+      AI_MONTHLY_ALERT_USD: "${AI_MONTHLY_ALERT_USD:?Required}"
+      # The Discord webhook of every alert, not only those about AI.
+      AI_ALERT_WEBHOOK_URL: "${AI_ALERT_WEBHOOK_URL:?Required}"
+      SPEAKING_ROOMS: "${SPEAKING_ROOMS:?Required}"
+      SPEAKING_READ_ALOUD: "${SPEAKING_READ_ALOUD:?Required}"
+      ROOM_ENABLED: "${ROOM_ENABLED:?Required}"
+      ROOM_VIDEO_ENABLED: "${ROOM_VIDEO_ENABLED:?Required}"
+      CLOUDFLARE_SFU_APP_ID: "${CLOUDFLARE_SFU_APP_ID:?Required}"
+      CLOUDFLARE_SFU_APP_TOKEN: "${CLOUDFLARE_SFU_APP_TOKEN:?Required}"
+      CLOUDFLARE_TURN_KEY_ID: "${CLOUDFLARE_TURN_KEY_ID:?Required}"
+      CLOUDFLARE_TURN_TOKEN: "${CLOUDFLARE_TURN_TOKEN:?Required}"
+      CLOUDFLARE_ANALYTICS_ACCOUNT_ID: "${CLOUDFLARE_ANALYTICS_ACCOUNT_ID:?Required}"
+      CLOUDFLARE_ANALYTICS_TOKEN: "${CLOUDFLARE_ANALYTICS_TOKEN:?Required}"
+      JAVA_TOOL_OPTIONS: -XX:MaxRAMPercentage=45
+      MALLOC_ARENA_MAX: "2"
+    networks: [infrastructure]
+    # MinIO rejects a Host header with an underscore, so core_minio needs an alias.
+    external_links: ["core_minio:minio"]
+    depends_on:
+      bandup-__SIDE__-auth:
+        condition: service_healthy
+    mem_limit: 1536m
+    # Jobs that run get 10 seconds, requests and tasks 20 more.
+    stop_grace_period: 60s
+    restart: unless-stopped
+
+  bandup-__SIDE__-frontend:
+    logging: *logging
+    # One Node process renders about 19 pages a second. nginx spreads requests over the addresses.
+    scale: 3
+    image: "${FRONTEND_IMAGE:?Required}"
+    environment:
+      AUTH_INTERNAL_URL: http://bandup-__SIDE__-auth:3001
+      SPRING_INTERNAL_URL: http://bandup-__SIDE__-backend:8080
+    networks: [infrastructure]
+    depends_on:
+      bandup-__SIDE__-backend:
+        condition: service_healthy
+    mem_limit: 512m
+    restart: unless-stopped
+
+  bandup-__SIDE__-ai-migrate:
+    # deploy.sh runs it before anything else of this side starts.
+    profiles: [migrate]
+    image: "${AI_IMAGE:?Required}"
+    command: ["python", "-m", "bandup_ai.migrate"]
+    environment:
+      AI_DATABASE_URL: "${AI_DATABASE_URL:?Required}"
+    networks: [infrastructure]
+    healthcheck:
+      disable: true
+    mem_limit: 256m
+    restart: "no"
+
+  # No ports. Its only public route is /ws/speaking, see deploy/README.md. No other service may depend on it.
+  bandup-__SIDE__-ai:
+    logging: *logging
+    image: "${AI_IMAGE:?Required}"
+    environment:
+      AI_PROVIDER: real
+      AI_DATABASE_URL: "${AI_DATABASE_URL:?Required}"
+      AI_SERVICE_KEY: "${AI_SERVICE_KEY:?Required}"
+      AZURE_FOUNDRY_ENDPOINT: "${AZURE_FOUNDRY_ENDPOINT:?Required}"
+      AZURE_FOUNDRY_API_KEY: "${AZURE_FOUNDRY_API_KEY:?Required}"
+      AZURE_SPEECH_REGION: "${AZURE_SPEECH_REGION:?Required}"
+      AZURE_SPEECH_KEY: "${AZURE_SPEECH_KEY:?Required}"
+      AZURE_SPEECH_REGION_S0: "${AZURE_SPEECH_REGION_S0:?Required}"
+      AZURE_SPEECH_KEY_S0: "${AZURE_SPEECH_KEY_S0:?Required}"
+      AWS_TRANSCRIBE_REGION: ap-south-1
+      # Empty: nothing is read aloud.
+      AWS_POLLY_REGION: "${AWS_POLLY_REGION:-}"
+      AWS_POLLY_VOICE: "${AWS_POLLY_VOICE:-}"
+      AWS_ACCESS_KEY_ID: "${AWS_ACCESS_KEY_ID:?Required}"
+      AWS_SECRET_ACCESS_KEY: "${AWS_SECRET_ACCESS_KEY:?Required}"
+      GROQ_API_KEY: "${GROQ_API_KEY:?Required}"
+      CLOUDFLARE_ACCOUNT_ID: "${CLOUDFLARE_ACCOUNT_ID:?Required}"
+      CLOUDFLARE_AI_API_TOKEN: "${CLOUDFLARE_AI_API_TOKEN:?Required}"
+      AI_MEDIA_ORIGIN: http://minio:9000
+      # The speaking room: where sessions are kept, and the only site that may open it.
+      # {side} is whoever serves: a room can outlive the backend of its own side.
+      AI_BACKEND_URL: http://bandup-{side}-backend:8080
+      AI_SIDE: __SIDE__
+      AI_APP_ORIGIN: "${APP_URL:?Required}"
+      SPEAKING_ROOMS: "${SPEAKING_ROOMS:?Required}"
+    networks: [infrastructure]
+    # The backend signs links to this name.
+    external_links: ["core_minio:minio"]
+    # Recordings of 10 minutes are decoded in memory, and five speaking rooms take 15 MB each.
+    mem_limit: 768m
+    # 25 seconds for requests, then up to 10 for a speech call that hangs.
+    stop_grace_period: 40s
+    restart: unless-stopped
+
+  # Blender, for learners who create an examiner. Internal only.
+  bandup-__SIDE__-avatar:
+    logging: *logging
+    image: "${AVATAR_IMAGE:?Required}"
+    environment:
+      AI_SERVICE_KEY: "${AI_SERVICE_KEY:?Required}"
+      AI_MEDIA_ORIGIN: http://minio:9000
+    networks: [infrastructure]
+    # The backend signs links to this name.
+    external_links: ["core_minio:minio"]
+    read_only: true
+    tmpfs: ["/tmp:size=256m"]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 1g
+    cpus: 1
+    restart: unless-stopped
+
+networks:
+  infrastructure:
+    external: true
+    name: "${INFRA_NETWORK:?Required}"
