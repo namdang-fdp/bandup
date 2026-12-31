@@ -1,5 +1,6 @@
 import { Pencil } from 'lucide-react';
 import { useTranslations } from 'next-intl';
+import Image from 'next/image';
 import Link from 'next/link';
 import {
     useEffect,
@@ -17,6 +18,7 @@ import { Input } from '@/components/ui/input';
 import { MorphButton } from '@/components/ui/morph-button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useErrorMessage } from '@/lib/hooks/use-error-message';
+import { cn } from '@/lib/utils';
 import type { PartDeck, SavedWord } from '../api/attempts';
 import { useAttemptText } from '../hooks/use-attempt-text';
 import {
@@ -24,6 +26,7 @@ import {
     useAttemptWords,
     useSaveMeaning,
 } from '../hooks/use-attempt-words';
+import { ChooseMeaning, focusMeaning } from './choose-meaning';
 
 /** The words of what was just read: those that were saved, and the deck of each part. */
 export function AttemptWords({
@@ -152,11 +155,21 @@ export function SavedWords({
     const heading = useId();
     const add = useAddWords(id);
     const old = saved.some(({ status }) => status === null);
+    const unsure = saved.filter(({ needsCheck }) => needsCheck);
+    const fromDictionary = saved.some(({ senses }) =>
+        senses.some((sense) => sense.fromDictionary),
+    );
     return (
         <section aria-labelledby={heading}>
             <h3 id={heading} className="font-sans text-base font-extrabold">
                 {t('saved')}
             </h3>
+            {unsure.length > 0 && (
+                <Reminder
+                    count={unsure.length}
+                    onChoose={() => focusMeaning(unsure[0])}
+                />
+            )}
             <ul className="divide-y">
                 {saved.map((word) => (
                     <SavedRow
@@ -170,6 +183,22 @@ export function SavedWords({
                     />
                 ))}
             </ul>
+            {fromDictionary && (
+                <p className="text-muted-foreground mt-1 text-sm">
+                    {t.rich('source', {
+                        source: (chunks) => (
+                            <SourceLink href="https://vi.wiktionary.org/">
+                                {chunks}
+                            </SourceLink>
+                        ),
+                        license: (chunks) => (
+                            <SourceLink href="https://creativecommons.org/licenses/by-sa/4.0/">
+                                {chunks}
+                            </SourceLink>
+                        ),
+                    })}
+                </p>
+            )}
             <FormError>{add.error && message(add.error)}</FormError>
             {old && (
                 <MorphButton
@@ -182,6 +211,39 @@ export function SavedWords({
                 </MorphButton>
             )}
         </section>
+    );
+}
+
+function SourceLink({ href, children }: { href: string; children: ReactNode }) {
+    return (
+        <a
+            href={href}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="focus-visible:ring-ring/50 rounded-sm underline underline-offset-2 outline-none focus-visible:ring-[3px]"
+        >
+            {children}
+        </a>
+    );
+}
+
+/** Once for the whole list, however many words there are. */
+function Reminder({
+    count,
+    onChoose,
+}: {
+    count: number;
+    onChoose: () => void;
+}) {
+    const t = useTranslations('practice.words');
+    return (
+        <div className="bg-brand-soft my-2 flex flex-wrap items-center gap-x-4 gap-y-2 rounded-2xl px-4 py-3">
+            <Image src="/bu-hello.svg" width={48} height={48} alt="" />
+            <p role="status" className="min-w-0 flex-1 basis-48 font-bold">
+                {t('several', { count })}
+            </p>
+            <Button onClick={onChoose}>{t('choose')}</Button>
+        </div>
     );
 }
 
@@ -211,15 +273,19 @@ function SavedRow({
     const asks =
         word.id !== null &&
         (editing ||
+            word.needsCheck ||
             status === 'NEEDS_MEANING' ||
             (status === 'WAITING' && late));
     let state: ReactNode = null;
+    const chooses = asks && word.senses.length > 0;
+    const Form = chooses ? ChooseMeaning : MeaningForm;
     if (asks)
         state = (
-            <MeaningForm
+            <Form
                 attempt={attempt}
                 word={word}
-                elsewhere={editing ? null : elsewhere}
+                // A word with a card only gets another meaning.
+                elsewhere={meaningVi ? null : elsewhere}
                 focus={editing}
                 onDone={() => {
                     back.current = true;
@@ -238,7 +304,12 @@ function SavedRow({
         state = (
             <div className="flex min-w-0 flex-1 items-center justify-between gap-2">
                 <p className="min-w-0 break-words">
-                    <span lang="vi">{meaningVi}</span>
+                    <span lang="vi">{meaningVi}</span>{' '}
+                    {word.partOfSpeech && (
+                        <span className="text-muted-foreground ml-1 text-sm font-semibold">
+                            {word.partOfSpeech}
+                        </span>
+                    )}
                     {status === 'READY' && word.byAi && (
                         <span className="bg-brand-soft text-brand-text ml-2 inline-block rounded-full px-2 py-0.5 text-xs font-extrabold">
                             {t('byBu')}
@@ -268,16 +339,23 @@ function SavedRow({
             </div>
         );
     return (
-        <li className="grid items-center gap-x-4 gap-y-1 py-2.5 sm:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
-            <div className="min-w-0 break-words">
+        <li
+            className={cn(
+                'grid items-center gap-x-4 gap-y-1 py-2.5 sm:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]',
+                chooses && 'sm:items-start',
+            )}
+        >
+            <div className={cn('min-w-0 break-words', chooses && 'sm:pt-2.5')}>
                 <p lang="en" className="font-extrabold">
-                    {term}
+                    {term}{' '}
+                    {word.ipa && (
+                        <span className="text-muted-foreground ml-1 text-sm font-semibold">
+                            {word.ipa}
+                        </span>
+                    )}
                 </p>
-                {!meaningVi && (
-                    <p
-                        lang="en"
-                        className="text-muted-foreground line-clamp-2 text-sm"
-                    >
+                {(asks || !meaningVi) && (
+                    <p lang="en" className="text-muted-foreground text-sm">
                         {word.sentence}
                     </p>
                 )}
@@ -310,7 +388,10 @@ function MeaningForm({
     function submit(event: FormEvent) {
         event.preventDefault();
         if (!meaning || save.isPending || elsewhere !== null) return;
-        save.mutate({ word: word.id!, meaning }, { onSuccess: onDone });
+        save.mutate(
+            { word: word.id!, meaningVi: meaning },
+            { onSuccess: onDone },
+        );
     }
     return (
         <form onSubmit={submit} className="grid min-w-0 gap-2">
@@ -347,6 +428,7 @@ function MeaningForm({
                                 {
                                     term: word.term,
                                     meaningVi: meaning,
+                                    ipa: word.ipa ?? undefined,
                                     sourceSentence: word.sentence,
                                 },
                             ]}
