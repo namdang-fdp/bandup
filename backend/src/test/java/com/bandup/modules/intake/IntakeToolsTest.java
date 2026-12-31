@@ -12,7 +12,6 @@ import org.junit.jupiter.api.Test;
 import tools.jackson.databind.node.ObjectNode;
 
 import java.io.IOException;
-import java.util.UUID;
 
 /** What an AI gets from the MCP endpoint, over HTTP as it calls it. */
 class IntakeToolsTest extends McpTestBase {
@@ -76,7 +75,7 @@ class IntakeToolsTest extends McpTestBase {
         var sent = used(token, "send_package", deck("a", "Trees"));
         String id = sent.path("id").asString();
         assertThat(sent.path("url").asString()).endsWith("/my/packages/" + id);
-        packageJob.run(UUID.fromString(id));
+        takeIn(id);
         done(token, id);
         var read = used(token, "read_package", none.deepCopy().put("id", id));
         assertThat(read.at("/items/0/content/state").asString()).isEqualTo("DRAFT");
@@ -124,7 +123,7 @@ class IntakeToolsTest extends McpTestBase {
         var notes = ((ObjectNode) request.at("/items/0")).putArray("notes");
         notes.addObject().put("text", "The page was cut off");
         var id = used(token, "send_package", request).path("id").asString();
-        packageJob.run(UUID.fromString(id));
+        takeIn(id);
         var finding = done(token, id).at("/items/0/findings/0");
         assertThat(finding.path("code").asString()).isEqualTo("SENDER_NOTE");
         assertThat(finding.path("text").asString()).isEqualTo("The page was cut off");
@@ -139,7 +138,7 @@ class IntakeToolsTest extends McpTestBase {
         assertThat(used(token, "list_packages", none).path("packages")).isEmpty();
         String id = used(token, "send_package", deck("a", "Trees")).path("id").asString();
         used(token, "send_package", deck("b", "Birds"));
-        packageJob.run(UUID.fromString(id));
+        takeIn(id);
         done(token, id);
 
         var all = used(token, "list_packages", none.deepCopy().put("type", "").put("page", 0));

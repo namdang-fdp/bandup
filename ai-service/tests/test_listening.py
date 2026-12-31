@@ -275,7 +275,8 @@ async def test_the_size_of_a_translation(
     async with service(database_url) as running:
         response = await running.post("clip-translations", {"sentences": sentences})
     assert response.status_code == status
-    assert "aaa" not in response.text
+    # Long enough that a random request id cannot hold it.
+    assert "a" * 20 not in response.text
 
 
 def test_the_backend_waits_long_enough_for_a_translation() -> None:
