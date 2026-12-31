@@ -171,14 +171,26 @@ Không trau chuốt hình khi bước 1 chưa chơi trôi.
 
 Owner chơi bản đầu của khu phố và không hiểu cốt truyện. Nguyên nhân: game mở ra khi Bu đã đứng ở cửa. Không chỗ nào nói gói hàng là gì, vì sao phải tìm Nam, và chuyện gì đã rõ sau khi Nam chạy.
 
-**Mức phải đạt:** người chưa biết gì, chơi 30 giây thì trả lời được "Bu mất gì". Ở bất kỳ lúc nào cũng trả lời được "tôi đang làm gì, vì sao".
+**Mức phải đạt:** người chưa biết gì, xem xong mở đầu thì trả lời được "Bu mất gì, và ai đáng nghi". Ở bất kỳ lúc nào cũng trả lời được "tôi đang làm gì, vì sao".
 
-### Mở đầu, dưới 40 giây, bấm để bỏ qua được
+### Mở đầu: đoạn phim ngắn, khoảng 35 giây, bấm để bỏ qua được
 
-1. Khung `room` của truyện mở đầu có sẵn: điện thoại kêu, "Your parcel has been delivered. 8:05 p.m." Bu: "It's here! My birthday present is here!"
-2. Chuyển sang khu phố, 8:20. Cửa mở, Bu bước ra bậc thềm trống: "But... where is it?" Từ đây người chơi điều khiển.
-3. Món đầu tiên phải xem là tấm thảm trống trước cửa. Bấm E: Bu nhặt lá bài úp, "Somebody was here before me." Lá bài vào sổ tay.
-4. Rồi mới tới "Muddy footprints! Somebody walked this way."
+Owner muốn kể như intro của game. Dùng bốn tranh và lời đã thu của bản đầu, tự chạy, không phải bấm từng câu:
+
+1. `room`: điện thoại kêu, "Your parcel has been delivered. 8:05 p.m." Bu: "It's here! My birthday present is here!"
+2. `doorstep`: tiếng cửa mở, mưa to dần. "But... where is it?"
+3. `footprint`: dấu giày và lá bài úp. "Somebody was here before me."
+4. `silhouettes`: ba bóng người lần lượt sáng lên. "One of them isn't telling the truth. Will you help me work it out?"
+
+- Mỗi tranh có camera lướt chậm, lớp trước sau trôi lệch nhau, mưa và ánh đèn động. Nhạc nền nhỏ bằng Web Audio, dừng hẳn ở câu "where is it?".
+- Cảnh cuối hiện tên chương, rồi chuyển thẳng vào khu phố: camera thấp sau lưng Bu, thấy nhà hát sáng đèn cuối phố, rồi bay lên góc chơi. Bu: "Muddy footprints! Somebody walked this way." Người chơi điều khiển được ngay khi camera dừng.
+- Lá bài có sẵn trong sổ tay. Chơi lại thì bỏ qua đoạn phim; xem lại được từ menu tạm dừng.
+- Giảm chuyển động: tranh đứng yên, vẫn đủ lời.
+- Viết sao cho các chương sau dùng lại được: chỉ thay tranh và lời.
+
+### Góc nhìn: giữ góc thứ ba
+
+Lúc đi lại giữ camera chéo từ trên như hiện nay. Khi hỏi Nam thì camera hạ thấp và lại gần để thấy mặt hai người, hỏi xong trở lại. Không làm góc thứ nhất.
 
 ### Mục tiêu luôn hiện
 
@@ -188,8 +200,7 @@ Vụ án: **Tìm quà sinh nhật của Bu**
 
 | Lúc | Việc đang làm |
 |---|---|
-| Mới ra cửa | Xem bậc thềm trước cửa |
-| Sau lá bài | Đi theo dấu giày bùn |
+| Mới ra cửa | Đi theo dấu giày bùn |
 | Sau khi nhặt phiếu | Tìm tiệm của Nam, người giao gói quà |
 | Trong tiệm | Hỏi Nam chuyện lúc 8:05 · 0/5 |
 | Xong năm câu | Hỏi Nam đang giấu gì trong ba lô |
@@ -233,9 +244,9 @@ Tựa: "Vụ án tới đâu rồi?". Ba phần theo thứ tự: **Đã biết**
 
 ### Kiểm lại
 
-- Chơi lại từ đầu, chụp màn hình lúc 30 giây, lúc vào tiệm, lúc rượt và lúc kết. Chỉ nhìn ảnh phải trả lời được: Bu mất gì, đang làm gì, vì sao.
+- Chơi lại từ đầu, chụp màn hình từng cảnh mở đầu, lúc vừa điều khiển được, lúc vào tiệm, lúc rượt và lúc kết. Chỉ nhìn ảnh phải trả lời được: Bu mất gì, đang làm gì, vì sao.
 - Không câu nào làm Nam giống thủ phạm hơn hai người kia.
-- Không quá 10 giây chỉ đọc hay chờ, trừ mở đầu.
+- Không quá 10 giây chỉ đọc hay chờ, trừ đoạn phim mở đầu.
 
 ## Không làm
 
