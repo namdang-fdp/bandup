@@ -3,74 +3,13 @@
 /** The four frames before the first place. */
 import { useTranslations } from 'next-intl';
 import { useEffect, useRef, useState } from 'react';
-import type { BuMood, Line } from '../data/types';
+import { FRAMES } from '../data/story';
+import type { BuMood } from '../data/types';
 import { WORLD, coverView } from '../engine/camera';
 import type { StageBu } from '../engine/stage';
 import { Dialogue } from './dialogue';
 import { InkButton, useGame } from './game';
 import { Stage } from './stage';
-
-type Frame = {
-    background: string;
-    bu?: [number, number, number];
-    lines: Line[];
-};
-
-const FRAMES: Frame[] = [
-    {
-        background: 'room',
-        bu: [0.5, 0.9, 0.38],
-        lines: [
-            {
-                who: 'app',
-                en: 'Your parcel has been delivered. 8:05 p.m.',
-                vi: 'Gói hàng của bạn đã được giao. 20:05.',
-            },
-            {
-                who: 'bu',
-                bu: 'celebrate',
-                en: "It's here! My birthday present is here!",
-                vi: 'Tới rồi! Quà sinh nhật của mình tới rồi!',
-            },
-        ],
-    },
-    {
-        background: 'doorstep',
-        bu: [0.5, 0.94, 0.34],
-        lines: [
-            {
-                who: 'bu',
-                bu: 'confused',
-                en: 'But... where is it?',
-                vi: 'Nhưng... nó đâu rồi?',
-            },
-        ],
-    },
-    {
-        background: 'footprint',
-        bu: [0.34, 0.97, 0.3],
-        lines: [
-            {
-                who: 'bu',
-                bu: 'surprise',
-                en: 'Somebody was here before me.',
-                vi: 'Có người đã ở đây trước mình.',
-            },
-        ],
-    },
-    {
-        background: 'silhouettes',
-        bu: [0.5, 0.99, 0.28],
-        lines: [
-            {
-                who: 'bu',
-                bu: 'think',
-                en: "One of them isn't telling the truth. Will you help me work it out?",
-                vi: 'Một người trong số họ không nói thật. Bạn giúp mình tìm ra nhé?',
-            },
-        ],
-    },
-];
 
 export function Comic({ onDone }: { onDone: () => void }) {
     const t = useTranslations('journey');

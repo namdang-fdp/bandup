@@ -102,7 +102,16 @@ export function Stage({ scene, view, bu, children, className }: StageProps) {
             if (!layer) return;
             layer.style.transform = `translate3d(${-seen.x * scale}px, ${-seen.y * scale}px, 0) scale(${scale})`;
             layer.style.setProperty('--unscale', String(1 / scale));
-            const who = bu(now);
+            let who = bu(now);
+            // A narrow stage crops the sides of a picture; Bu stays in it.
+            if (who && scene.kind === 'level') {
+                const edge = seen.x + who.height * 0.3;
+                const x = Math.max(edge, who.x);
+                who = {
+                    ...who,
+                    x: Math.min(x, seen.x + seen.w - who.height * 0.3),
+                };
+            }
             if (three) three.draw(scene, seen, who, now);
             else if (flatBu.current) {
                 const picture = flatBu.current;

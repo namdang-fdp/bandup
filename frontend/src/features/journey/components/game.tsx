@@ -124,7 +124,7 @@ export function Meaning({
                 setOpen(!open);
             }}
             className={cn(
-                'block w-full cursor-pointer rounded-lg text-left outline-offset-2 focus-visible:outline-3 focus-visible:outline-[#e8468a]',
+                'relative block w-full cursor-pointer rounded-lg pr-5 text-left outline-offset-2 focus-visible:outline-3 focus-visible:outline-[#e8468a]',
                 className,
             )}
         >
@@ -134,7 +134,7 @@ export function Meaning({
             {text.en !== text.vi && (
                 <Languages
                     aria-hidden
-                    className="ml-1.5 inline size-3.5 align-baseline opacity-45"
+                    className="absolute top-1 right-0 size-3.5 opacity-45"
                 />
             )}
             {open && (

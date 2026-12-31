@@ -94,6 +94,11 @@ export function LevelView({
               ? list[at]
               : undefined;
     const talking = phase === 'intro' || phase === 'hook';
+    // Desks made of cards to read get half of a wide screen.
+    const cards =
+        level.desk.type === 'documents' || level.desk.type === 'board';
+    // These need the height of a phone more than the scene does.
+    const tall = task?.type === 'letter' || (boss && phase === 'play');
 
     useEffect(() => {
         sound.weather(level.scene.rain ? 0.6 : 0.15);
@@ -267,7 +272,12 @@ export function LevelView({
                 bu={bu}
                 className={cn(
                     'min-h-0 transition-[height] duration-500',
-                    quiet ? 'flex-1' : 'h-[34%] shrink-0 lg:h-auto lg:flex-1',
+                    quiet
+                        ? 'flex-1'
+                        : cn(
+                              'shrink-0 lg:h-auto lg:flex-1',
+                              tall ? 'h-[22%]' : 'h-[34%]',
+                          ),
                 )}
             />
             <section
@@ -277,12 +287,16 @@ export function LevelView({
                     'relative min-h-0 overflow-y-auto overscroll-contain border-[#3b1d4f] bg-[#2a1745] p-3',
                     quiet
                         ? 'max-h-[60%] shrink-0 border-t-[3px]'
-                        : 'flex-1 lg:w-[30rem] lg:flex-none lg:border-l-[3px] lg:p-5',
+                        : cn(
+                              'flex-1 lg:flex-none lg:border-l-[3px] lg:p-5',
+                              cards ? 'lg:w-1/2' : 'lg:w-[30rem]',
+                          ),
                 )}
             >
                 <div
                     className={cn(
-                        'mx-auto grid max-w-xl gap-3 pt-3',
+                        'mx-auto grid gap-3 pt-3',
+                        cards ? 'max-w-2xl' : 'max-w-xl',
                         quiet ? 'pb-1 lg:max-w-2xl' : 'pb-6 lg:pt-14',
                     )}
                 >

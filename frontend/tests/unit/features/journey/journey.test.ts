@@ -1,4 +1,6 @@
 import { describe, expect, it } from 'vitest';
+import voices from '@/features/journey/data/voices.json';
+import { existsSync } from 'node:fs';
 import { BLAMED, voiceKey, VOICES } from '@/features/journey/data/cast';
 import { clues, levels } from '@/features/journey/data/levels';
 import { sideLevel } from '@/features/journey/data/side';
@@ -156,5 +158,19 @@ describe('progress', () => {
         expect(finish(fresh('tu'), 1, ['a'], 'vocabulary').side).toEqual([]);
         expect(next(game.done, 1)).toBe(2);
         expect(next([1, 2, 3], 1)).toBe(4);
+    });
+});
+
+describe('voices', () => {
+    it('has a file for every listed voice, and one for each line of the story', () => {
+        for (const key of voices)
+            expect(existsSync(`public/journey/voice/${key}.mp3`), key).toBe(
+                true,
+            );
+        const spoken = SUSPECTS.flatMap((culprit) =>
+            levels(culprit).flatMap((level) => [...level.intro, ...level.hook]),
+        ).filter((line) => VOICES[line.who]);
+        for (const line of spoken)
+            expect(voices, line.en).toContain(voiceKey(line.who, line.en));
     });
 });

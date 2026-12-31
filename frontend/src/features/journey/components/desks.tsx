@@ -513,20 +513,7 @@ function CorkBoard({
             lang="en"
             className="relative rounded-xl border-[6px] border-[#7a3b32] bg-[#d9914f] p-2"
         >
-            <div className="grid grid-cols-2 gap-4">
-                {[said, mine, camera, other].map((card, i) => (
-                    <div
-                        key={card.id}
-                        className={cn(pinned, i % 2 ? 'rotate-1' : '-rotate-1')}
-                    >
-                        <span
-                            aria-hidden
-                            className="absolute -top-1.5 left-1/2 size-3 rounded-full bg-[#e8468a] shadow"
-                        />
-                        <Evidence card={card} />
-                    </div>
-                ))}
-            </div>
+            {/* Behind the cards, so that a string never crosses the words. */}
             <svg
                 aria-hidden
                 viewBox="0 0 100 100"
@@ -543,7 +530,7 @@ function CorkBoard({
                                 x2={s.to[0]}
                                 y2={s.to[1]}
                                 stroke="#d61f5f"
-                                strokeWidth="3"
+                                strokeWidth="4"
                                 vectorEffect="non-scaling-stroke"
                                 pathLength="1"
                                 className="journey-string"
@@ -551,6 +538,20 @@ function CorkBoard({
                         ),
                 )}
             </svg>
+            <div className="relative grid grid-cols-2 gap-6">
+                {[said, mine, camera, other].map((card, i) => (
+                    <div
+                        key={card.id}
+                        className={cn(pinned, i % 2 ? 'rotate-1' : '-rotate-1')}
+                    >
+                        <span
+                            aria-hidden
+                            className="absolute -top-1.5 left-1/2 size-3 rounded-full bg-[#e8468a] shadow"
+                        />
+                        <Evidence card={card} />
+                    </div>
+                ))}
+            </div>
         </div>
     );
 }

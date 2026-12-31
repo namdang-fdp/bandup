@@ -43,18 +43,22 @@ export function mixed<T>(list: T[], seed: string): T[] {
     return out;
 }
 
+function Quote({ text }: { text: string }) {
+    return (
+        <p
+            lang="en"
+            className="w-fit rounded-2xl rounded-bl-none bg-[#3b1d4f] px-3 py-1.5 font-bold text-[#fff6e6]"
+        >
+            “{text}”
+        </p>
+    );
+}
+
 function Prompt({ text, quote }: { text?: Text; quote?: string }) {
     if (!text) return null;
     return (
         <div className="grid gap-1.5">
-            {quote && (
-                <p
-                    lang="en"
-                    className="w-fit rounded-2xl rounded-bl-none bg-[#3b1d4f] px-3 py-1.5 font-bold text-[#fff6e6]"
-                >
-                    “{quote}”
-                </p>
-            )}
+            {quote && <Quote text={quote} />}
             <Meaning text={text} className="text-lg leading-snug font-bold" />
         </div>
     );
@@ -145,10 +149,7 @@ function Gap({ task, onAnswer, done }: Props<'gap'>) {
     }
     return (
         <form onSubmit={check} className="grid gap-3">
-            <Prompt
-                quote={task.quote}
-                text={{ en: task.prompt.en, vi: task.prompt.vi }}
-            />
+            {task.quote && <Quote text={task.quote} />}
             <p
                 lang="en"
                 className="flex flex-wrap items-baseline gap-x-1.5 font-bold"
@@ -178,6 +179,10 @@ function Gap({ task, onAnswer, done }: Props<'gap'>) {
                 />
                 <span>{after}</span>
             </p>
+            <Meaning
+                text={{ en: t('tapMeaning'), vi: task.prompt.vi }}
+                className="text-xs font-semibold text-[#8a6a9e]"
+            />
             <div className="flex flex-wrap gap-2">
                 {task.chips.map((chip) => (
                     <InkButton

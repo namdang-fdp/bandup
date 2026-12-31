@@ -3,15 +3,13 @@
 /** The confession, the lights, the party, and the one thing nobody ordered. */
 import { useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
-import { CONFESSION } from '../data/culprit';
-import type { BuMood, Line, Suspect } from '../data/types';
+import { ending, type Act } from '../data/story';
+import type { BuMood, Suspect } from '../data/types';
 import { WORLD, coverView } from '../engine/camera';
 import { Dialogue } from './dialogue';
 import { InkButton, paper, useGame } from './game';
 import { Stage } from './stage';
 import { cn } from '@/lib/utils';
-
-type Act = 'confession' | 'dark' | 'party' | 'box' | 'ticket' | 'after';
 
 const COLOURS = ['#e8468a', '#ffd36b', '#7ad7ff', '#8ee0a8', '#fff6e6'];
 
@@ -118,110 +116,55 @@ export function Ending({
         if (act === 'box' || act === 'ticket') sound.effect('clue');
     }, [act, sound]);
 
-    const line = (
-        who: Line['who'],
-        en: string,
-        vi: string,
-        bu?: BuMood,
-    ): Line => ({ who, en, vi, bu });
-    const scripts: Record<
-        Exclude<Act, 'dark' | 'after'>,
-        { lines: Line[]; next: Act }
-    > = {
-        confession: {
-            lines: [
-                ...CONFESSION[culprit],
-                line(
-                    'bu',
-                    'You could have just told me!',
-                    'Cứ nói với mình là được mà!',
-                    'hold',
-                ),
-                line(
-                    'narrator',
-                    'Then all the lights go out.',
-                    'Rồi đèn tắt phụt.',
-                ),
-            ],
-            next: 'dark',
-        },
-        party: {
-            lines: [
-                line(
-                    'hoa',
-                    'SURPRISE! Happy birthday, Bu!',
-                    'BẤT NGỜ CHƯA! Chúc mừng sinh nhật, Bu!',
-                    'celebrate',
-                ),
-                line(
-                    'fox',
-                    'The theatre is mine. The note was mine too. A party needs a little mystery.',
-                    'Nhà hát là của ta. Mẩu giấy cũng của ta. Tiệc thì phải có chút bí ẩn chứ.',
-                    'happy',
-                ),
-                line(
-                    'bu',
-                    'So that was the phone call... You did all this for me?',
-                    'Thì ra cuộc gọi là vì chuyện này... Mọi người làm tất cả vì mình à?',
-                    'surprise',
-                ),
-            ],
-            next: 'box',
-        },
-        box: {
-            lines: [
-                line(
-                    'bu',
-                    'My detective hat! But the box is still heavy...',
-                    'Mũ thám tử của mình! Nhưng hộp vẫn còn nặng...',
-                    'proud',
-                ),
-            ],
-            next: 'ticket',
-        },
-        ticket: {
-            lines: [
-                line(
-                    'bu',
-                    "I didn't order this.",
-                    'Mình không đặt món này.',
-                    'confused',
-                ),
-                line('nam', "I didn't put it there.", 'Mình không bỏ nó vào.'),
-                line('bu', 'Then who did?', 'Vậy là ai?', 'think'),
-            ],
-            next: 'after',
-        },
-    };
-    const script = act !== 'dark' && act !== 'after' ? scripts[act] : undefined;
+    const script =
+        act !== 'dark' && act !== 'after'
+            ? ending(culprit)[act]
+            : undefined;
 
     return (
-        <div className="absolute inset-0">
-            <Stage
-                scene={{
-                    kind: 'level',
-                    background: `/journey/${party ? 'party' : `end-${culprit}`}.webp`,
-                    actors: [],
-                    rain: false,
-                }}
-                view={(size) => coverView(size)}
-                bu={(now) =>
-                    party
-                        ? {
-                              x: 0.5 * WORLD.w,
-                              y: 0.93 * WORLD.h,
-                              height: 0.4 * WORLD.h,
-                              pose: { mood, t: now, hat: act !== 'party' },
-                          }
-                        : {
-                              x: 0.27 * WORLD.w,
-                              y: 0.96 * WORLD.h,
-                              height: 0.3 * WORLD.h,
-                              pose: { mood, t: now },
-                          }
-                }
-                className="size-full"
-            />
+        <div className="absolute inset-0 flex flex-col">
+            <div className="relative min-h-0 flex-1">
+                <Stage
+                    scene={{
+                        kind: 'level',
+                        background: `/journey/${party ? 'party' : `end-${culprit}`}.webp`,
+                        actors: [],
+                        rain: false,
+                    }}
+                    view={(size) => coverView(size)}
+                    bu={(now) =>
+                        party
+                            ? {
+                                  x: 0.5 * WORLD.w,
+                                  y: 0.93 * WORLD.h,
+                                  height: 0.4 * WORLD.h,
+                                  pose: { mood, t: now, hat: act !== 'party' },
+                              }
+                            : {
+                                  x: 0.27 * WORLD.w,
+                                  y: 0.96 * WORLD.h,
+                                  height: 0.3 * WORLD.h,
+                                  pose: { mood, t: now },
+                              }
+                    }
+                    className="size-full"
+                />
+                {(act === 'box' || act === 'ticket') && (
+                    // Above Bu's head, never over the face.
+                    <div className="pointer-events-none absolute inset-x-0 top-14 grid justify-items-center">
+                        {act === 'box' ? (
+                            // eslint-disable-next-line @next/next/no-img-element
+                            <img
+                                src="/journey/item-parcel-open.webp"
+                                alt=""
+                                className="journey-pop w-28 sm:w-36"
+                            />
+                        ) : (
+                            <Ticket />
+                        )}
+                    </div>
+                )}
+            </div>
             {act === 'dark' && (
                 <div className="journey-night absolute inset-0 grid place-items-center bg-[#05020b]">
                     <p className="font-heading animate-enter text-2xl font-extrabold text-[#8d74b0]">
@@ -236,17 +179,8 @@ export function Ending({
                 </h2>
             )}
             {script && (
-                <div className="absolute inset-x-0 bottom-0 mx-auto grid max-w-2xl justify-items-center gap-3 p-3 pt-6 pb-[max(1rem,env(safe-area-inset-bottom))]">
-                    {act === 'box' && (
-                        // eslint-disable-next-line @next/next/no-img-element
-                        <img
-                            src="/journey/item-parcel-open.webp"
-                            alt=""
-                            className="journey-pop w-32"
-                        />
-                    )}
-                    {act === 'ticket' && <Ticket />}
-                    <div className="w-full">
+                <div className="shrink-0 border-t-[3px] border-[#3b1d4f] bg-[#2a1745] p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+                    <div className="mx-auto max-w-2xl pt-3">
                         <Dialogue
                             key={act}
                             lines={script.lines}
