@@ -40,8 +40,15 @@ export function Actors({ street, holds }: ActorProps) {
         camera.updateMatrixWorld();
         const at = new Vector3();
         street.setProject(({ x, y, z }) => {
-            at.set(x, y, z).project(camera);
+            at.set(x, y, z).applyMatrix4(camera.matrixWorldInverse);
+            const deep = -at.z;
+            if (deep <= 0) return;
+            at.applyMatrix4(camera.projectionMatrix);
             return {
+                metre:
+                    (camera.projectionMatrix.elements[5] * size.height) /
+                    2 /
+                    deep,
                 x: ((at.x + 1) / 2) * size.width,
                 y: ((1 - at.y) / 2) * size.height,
             };
@@ -285,7 +292,8 @@ function Nam({ street }: { street: StreetState }) {
         const seat = rides && gone > 0.35;
 
         const { x, z, air, stride, pace, mood, jolt } = nam;
-        root.current.visible = nam.there && far < 34;
+        const seen = nam.there && far < 34;
+        root.current.visible = seen;
         const swing = Math.sin(stride) * pace * (nam.run ? 1.05 : 0.6);
         if (seat) {
             const hop = Math.min(1, (gone - 0.35) / 0.3);
@@ -299,6 +307,16 @@ function Nam({ street }: { street: StreetState }) {
             root.current.position.set(x, 0.01 + air, z);
             root.current.rotation.y = nam.face;
         }
+        const { position } = root.current;
+        street.setNamHead(
+            seen
+                ? {
+                      x: position.x,
+                      y: position.y + NAM.neck + 0.22,
+                      z: position.z,
+                  }
+                : undefined,
+        );
         const jump = jolt > 0 && !calm ? Math.sin((jolt / 0.6) * Math.PI) : 0;
         const shiver =
             mood === 'nervous' && !calm ? Math.sin(time * 34) * 0.012 : 0;

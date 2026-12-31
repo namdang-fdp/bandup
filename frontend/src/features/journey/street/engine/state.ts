@@ -13,7 +13,10 @@ import { createRun, type Event } from './run';
 /** The camera flies in, you play, or the last picture. */
 export type Scene = 'intro' | 'play' | 'end';
 type Mood = 'surprised' | 'thinks';
-type Project = (spot: Spot & { y: number }) => { x: number; y: number };
+/** `metre` is how many pixels a metre has there; nothing for what is behind the camera. */
+type Project = (
+    spot: Spot & { y: number },
+) => { x: number; y: number; metre: number } | undefined;
 
 /** Everything with state for one visit. `dispose` leaves it usable: React runs effects twice in development. */
 export function createStreet(calm: boolean) {
@@ -43,6 +46,7 @@ export function createStreet(calm: boolean) {
     let ride: number | undefined;
     let theatre = false;
     let project: Project | undefined;
+    let namHead: (Spot & { y: number }) | undefined;
     let feeling: { mood: Mood; until: number } | undefined;
     let speaker: { who: Who; until: number } | undefined;
     const touched = new Map<string, number>();
@@ -110,6 +114,13 @@ export function createStreet(calm: boolean) {
         since: (id: string) => run.clock - (touched.get(id) ?? -Infinity),
         touch(id: string) {
             touched.set(id, run.clock);
+        },
+        /** The middle of Nam's head, or nothing when you cannot see him. */
+        get namHead() {
+            return namHead;
+        },
+        setNamHead(value: typeof namHead) {
+            namHead = value;
         },
         /** Where something is in the picture, in pixels. The scene sets it every frame. */
         project: (spot: Spot & { y: number }) => project?.(spot),

@@ -37,6 +37,7 @@ import {
     sawFilm,
     type Mission,
 } from '../logic/mission';
+import { placeBubble, tail, type Round } from '../logic/bubble';
 import { Actors } from './actors';
 import { Blocks } from './blocks';
 import { Film } from './film';
@@ -524,7 +525,10 @@ function Play({ small, onAgain }: PlayProps) {
             )}
 
             {slip && !open && (
-                <div className="animate-enter absolute bottom-5 left-5 z-10 max-w-sm">
+                <div
+                    data-written
+                    className="animate-enter absolute bottom-5 left-5 z-10 max-w-sm"
+                >
                     <Slip meaning={false} />
                 </div>
             )}
@@ -541,6 +545,7 @@ function Play({ small, onAgain }: PlayProps) {
             <div className="absolute inset-x-4 top-4 z-30 grid grid-cols-[1fr_auto_1fr] items-start gap-2.5 text-[#351d2d]">
                 <Link
                     href="/journey/detective-town"
+                    data-written
                     className={`${button} justify-self-start bg-[#fff4e6] text-[15px]`}
                 >
                     {t('back')}
@@ -549,6 +554,7 @@ function Play({ small, onAgain }: PlayProps) {
                     {goal && (
                         <p
                             key={`${goal} ${mission.solved.length}`}
+                            data-written
                             className={`${plate} journey-flash bg-[#fbd452] px-4 pt-2 pb-2`}
                         >
                             <span className="block text-[13px] font-semibold">
@@ -562,7 +568,10 @@ function Play({ small, onAgain }: PlayProps) {
                         </p>
                     )}
                 </div>
-                <div className="flex items-start justify-end gap-2.5">
+                <div
+                    data-written
+                    className="flex items-start gap-2.5 justify-self-end"
+                >
                     <button
                         type="button"
                         onMouseDown={(event) => event.preventDefault()}
@@ -774,6 +783,7 @@ function Notice({ news, onDone }: { news: News; onDone: () => void }) {
         <div className="pointer-events-none absolute inset-x-4 bottom-6 z-20 grid justify-items-center text-[#351d2d]">
             <div
                 role="status"
+                data-written
                 className={`${plate} max-w-xl bg-[#fff4e6] px-4 py-3 text-center text-lg leading-snug ${news.kind === 'row' ? 'journey-note' : 'journey-pop'}`}
             >
                 {news.kind === 'row' ? (
@@ -803,33 +813,112 @@ type BubbleProps = {
     meaning: boolean;
 };
 
+/** As big as the heads are, in metres. Bu's ears may be covered, the face may not. */
+const HEAD = 0.36;
 function Bubble({ said, street, meaning }: BubbleProps) {
     const { line, from } = said;
     const { run } = street;
-    const at = () => {
-        if (from) return from;
-        const who = line.who === 'nam' ? run.nam : run.you;
-        return { x: who.x, z: who.z, y: 1.65 };
-    };
+    const box = useRef<HTMLDivElement>(null);
+    const point = useRef<SVGPathElement>(null);
+    const last = useRef<number>(undefined);
+    const place = useEffectEvent(() => {
+        const own = box.current;
+        if (!own) return;
+        const round = (
+            spot: { x: number; y: number; z: number } | undefined,
+            size: number,
+        ): Round | undefined => {
+            const at = spot && street.project(spot);
+            return at && { x: at.x, y: at.y, r: at.metre * size };
+        };
+        const bu = round(
+            { ...run.you, y: run.you.y + run.you.air + 0.69 },
+            HEAD,
+        );
+        const nam = round(street.namHead ?? run.nam, HEAD);
+        // A neighbour: `from` is over the head.
+        const other = from && round({ ...from, y: from.y - 0.58 }, HEAD);
+        const speaker = from ? other : line.who === 'nam' ? nam : bu;
+        if (!speaker) {
+            own.style.visibility = 'hidden';
+            return;
+        }
+        const seen = street.namHead ? [bu, nam, other] : [bu, other];
+        const shop = inShop(run.you)
+            ? Object.values(items).map((item) => round(item, 0.25))
+            : [];
+        const rect = placeBubble({
+            bubble: { w: own.offsetWidth, h: own.offsetHeight },
+            view: { w: innerWidth, h: innerHeight },
+            speaker,
+            faces: seen.filter((face) => !!face && face !== speaker) as Round[],
+            // What Bu holds up, and what lies in the shop
+            things: [
+                run.close && round({ ...run.you, y: run.you.y + 1.72 }, 0.3),
+                ...shop,
+            ].filter((thing) => !!thing) as Round[],
+            written: [...document.querySelectorAll('[data-written]')].map(
+                (each) => {
+                    const { left, right, top, bottom } =
+                        each.getBoundingClientRect();
+                    return { x0: left, x1: right, y0: top, y1: bottom };
+                },
+            ),
+            last: last.current,
+        });
+        last.current = rect.spot;
+        own.style.transform = `translate(${rect.x0}px, ${rect.y0}px)`;
+        own.style.visibility = 'visible';
+        point.current?.setAttribute('d', tail(rect, speaker));
+    });
+    useEffect(() => {
+        let frame = 0;
+        const follow = () => {
+            place();
+            frame = requestAnimationFrame(follow);
+        };
+        follow();
+        return () => cancelAnimationFrame(frame);
+    }, []);
+    const color = line.who === 'bu' ? '#ffe3ee' : '#ffffff';
     return (
-        <Pin street={street} at={at}>
-            <p
-                className={`${plate} journey-pop mb-2 w-max max-w-84 px-3 pt-2 pb-2 text-lg leading-snug ${line.who === 'bu' ? 'bg-[#ffe3ee]' : 'bg-white'}`}
-            >
-                <span className="mr-1.5 text-sm text-[#ba4374]">
-                    {NAMES[line.who]}
-                </span>
-                {line.en}
-                {meaning && line.vi && (
-                    <span
-                        lang="vi"
-                        className="mt-0.5 block text-base leading-snug font-medium"
-                    >
-                        {line.vi}
+        <div
+            ref={box}
+            data-bubble={line.who}
+            className="pointer-events-none invisible absolute top-0 left-0 z-10 w-max max-w-84 text-[#351d2d]"
+        >
+            <div className="journey-pop">
+                <p
+                    className={`${plate} px-3 pt-2 pb-2 text-lg leading-snug`}
+                    style={{ background: color }}
+                >
+                    <span className="mr-1.5 text-sm text-[#ba4374]">
+                        {NAMES[line.who]}
                     </span>
-                )}
-            </p>
-        </Pin>
+                    {line.en}
+                    {meaning && line.vi && (
+                        <span
+                            lang="vi"
+                            className="mt-0.5 block text-base leading-snug font-medium"
+                        >
+                            {line.vi}
+                        </span>
+                    )}
+                </p>
+                <svg
+                    aria-hidden
+                    className="absolute top-0 left-0 size-full overflow-visible"
+                >
+                    <path
+                        ref={point}
+                        fill={color}
+                        stroke="#351d2d"
+                        strokeWidth={2}
+                        strokeLinejoin="round"
+                    />
+                </svg>
+            </div>
+        </div>
     );
 }
 
@@ -850,6 +939,10 @@ function Probe({ street, asking }: { street: StreetState; asking?: ItemId }) {
                 asking,
                 mission,
                 scene: street.scene,
+                heads: [
+                    { ...you, y: you.y + you.air + 0.69 },
+                    street.namHead,
+                ].map((head) => head && street.project(head)),
             });
     });
     useEffect(() => {

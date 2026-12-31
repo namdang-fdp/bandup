@@ -35,6 +35,7 @@ export function WordBar({
     return (
         <section
             aria-label={t('yourQuestion')}
+            data-written
             className={`${plate} animate-enter absolute bottom-4 left-1/2 z-20 w-[min(52rem,calc(100%-2rem))] -translate-x-1/2 bg-[#fff4e6] px-4 pt-3 pb-3.5 text-[#351d2d]`}
         >
             <p className="mb-2 flex flex-wrap items-baseline gap-x-3 text-[15px] leading-snug">

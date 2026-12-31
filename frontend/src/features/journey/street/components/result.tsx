@@ -18,6 +18,7 @@ export function Result({
     return (
         <section
             aria-label={t('done.title')}
+            data-written
             className={`${plate} animate-enter absolute top-1/2 right-[6%] z-20 grid max-h-[86%] w-96 -translate-y-1/2 gap-4 overflow-auto bg-[#fff4e6] p-6 leading-snug text-[#351d2d]`}
         >
             <h2 className="text-3xl">{t('done.title')}</h2>
