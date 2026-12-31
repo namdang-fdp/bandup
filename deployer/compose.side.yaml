@@ -143,6 +143,8 @@ services:
       # Empty: nothing is read aloud.
       AWS_POLLY_REGION: "${AWS_POLLY_REGION:-}"
       AWS_POLLY_VOICE: "${AWS_POLLY_VOICE:-}"
+      # Reads the words of public decks. Set to nothing to stop that.
+      AWS_POLLY_WORD_VOICE: "${AWS_POLLY_WORD_VOICE-Amy}"
       AWS_ACCESS_KEY_ID: "${AWS_ACCESS_KEY_ID:?Required}"
       AWS_SECRET_ACCESS_KEY: "${AWS_SECRET_ACCESS_KEY:?Required}"
       GROQ_API_KEY: "${GROQ_API_KEY:?Required}"

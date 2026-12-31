@@ -27,6 +27,8 @@ services:
       # The voice of them. /privacy names Mumbai.
       AWS_POLLY_REGION: ap-south-1
       AWS_POLLY_VOICE: Stephen
+      # The voice of the words of public decks. README.md says what it costs.
+      AWS_POLLY_WORD_VOICE: Amy
       # Study rooms, and calls inside them. README.md says how to turn them off.
       ROOM_ENABLED: "true"
       ROOM_VIDEO_ENABLED: "true"
