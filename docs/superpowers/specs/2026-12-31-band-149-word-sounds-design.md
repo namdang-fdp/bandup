@@ -1,6 +1,6 @@
 # BAND-149: File đọc sẵn cho từ trong bộ thẻ công khai
 
-Trạng thái: chờ owner duyệt. Hướng làm đã được đồng ý ngày 31/12/2026.
+Trạng thái: owner duyệt ngày 31/12/2026, giọng **Amy**.
 
 ## Mục đích
 
@@ -23,13 +23,13 @@ Trước khi trả lời, đường dẫn của file và nội dung trang không
 
 | Cách | Được | Mất |
 |---|---|---|
-| **A. Tự tạo khi bộ thẻ được đăng, lưu ở MinIO (tôi đề xuất)** | Bộ thẻ mới tự có tiếng, bản sao trong tài khoản người học cũng dùng chung file | Thêm một bảng và một việc nền |
+| **A. Tự tạo khi bộ thẻ được đăng, lưu ở MinIO (chọn)** | Bộ thẻ mới tự có tiếng, bản sao trong tài khoản người học cũng dùng chung file | Thêm một bảng và một việc nền |
 | B. Chạy script tay rồi đưa file vào repo | Ít code | Mỗi bộ thẻ mới phải chạy lại và release, Git phình ra |
 | C. Gọi Polly lúc người học bấm loa | Không cần tạo trước | Người đầu tiên phải chờ, từ riêng của người học bị gửi ra ngoài |
 
 ## Giọng
 
-Bốn giọng Anh có ở vùng đang dùng (`ap-south-1`): Amy, Emma, Brian, Arthur. **Owner nghe thử và chọn một.** Đề xuất Amy.
+Bốn giọng Anh có ở vùng đang dùng (`ap-south-1`): Amy, Emma, Brian, Arthur. Owner chọn **Amy**.
 
 Từ có hai cách đọc, như *record*, *live*, *tear*: đọc theo phiên âm trên thẻ, mỗi cách đọc một file. Đã thử, Polly đọc đúng hai trọng âm của *record*. Danh sách từ này lấy từ `SAID_BY_MEANING` của `tools/dictionary`. Thẻ ghi hai phiên âm thì đọc phiên âm đầu. Thẻ không có phiên âm, hoặc phiên âm có ký hiệu lạ, thì không tạo file.
 
@@ -48,7 +48,7 @@ Chỉ gửi từ của bộ thẻ **đã đăng** cho Amazon, không kèm ai đ�
 - **Bảng mới** `vocabulary.word_sound` (V14): khoá là từ đã chuẩn hoá và cách đọc, mã ngẫu nhiên của file, trạng thái, số lần thử. Chuẩn hoá giống nhau ở mọi nơi tra: chữ thường, khoảng trắng, kiểu dấu nháy.
 - **Việc nền** chạy định kỳ: lấy từ đã đăng mà chưa có file, mỗi lượt tối đa 100 từ. Chạy lặp hay chạy cùng lúc không tạo trùng, không trả tiền hai lần. Lỗi tạm thì thử lại, quá 3 lần thì bỏ qua từ đó và ghi log. Lần đầu không cần script riêng.
 - **Bỏ qua** từ có số, dấu gạch chéo hay ngoặc.
-- **ai-service** có địa chỉ mới cho việc này, dùng lại `PollyReader` và bước lưu file của `reading.py`, ghi chi phí dưới tên riêng. Không sửa `/readings`. Cài đặt mới cho giọng đi vào `deployer/compose.side.yaml` và `deploy/compose.prod.yaml`; để trống thì tính năng tắt. Backend mới gặp ai-service cũ thì việc nền dừng yên và thử lại sau, không tính là một lần hỏng của từ.
+- **ai-service** có địa chỉ mới cho việc này, dùng lại `PollyReader` và bước lưu file của `reading.py`, ghi chi phí dưới tên riêng. Không sửa `/readings`. Cài đặt mới `AWS_POLLY_WORD_VOICE` đi vào `deployer/compose.side.yaml` và `deploy/compose.prod.yaml` với giá trị mặc định `Amy`, vì đây không phải bí mật và owner không phải làm thêm bước nào khi release. Dùng chung vùng `AWS_POLLY_REGION`. Để trống giọng hoặc vùng thì tính năng tắt. Backend mới gặp ai-service cũ thì việc nền dừng yên và thử lại sau, không tính là một lần hỏng của từ.
 - **API:** thẻ trả thêm trường tuỳ chọn trỏ tới file. File phát qua một địa chỉ cố định theo mã, cho phép trình duyệt và Cloudflare giữ lâu. Không dùng liên kết ký tạm, vì mỗi lần mở lại phải tải lại. Địa chỉ này chỉ phát được file của `word_sound`.
 - Tra file cho cả bộ thẻ bằng một câu truy vấn, kể cả bộ 500 thẻ.
 - Đổi giọng về sau: file cũ dùng tới khi có file mới. Mã mới thì đường dẫn mới, nên không vướng bộ nhớ đệm.
