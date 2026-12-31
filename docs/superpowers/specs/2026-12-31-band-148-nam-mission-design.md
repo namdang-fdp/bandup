@@ -256,6 +256,79 @@ Owner thấy hình đẹp nhưng đồ vật còn hơi mờ và đơn giản.
 - Không câu nào làm Nam giống thủ phạm hơn hai người kia.
 - Không quá 10 giây chỉ đọc hay chờ, trừ đoạn phim mở đầu.
 
+## Vòng sửa 2: lục đồ lúc Nam không nhìn
+
+Owner chơi vòng 1: truyện dễ hiểu, đoạn rượt vui, đoạn trong tiệm hơi chán. Lý do: sáu món chơi y như nhau (đi tới, bấm E, ghép câu) và Nam không gây chút áp lực nào. Owner duyệt hướng dưới đây ngày 31/12/2026. Phần này **thay cách chơi của mục "2. Lục soát tiệm và hỏi Nam"**. Sáu câu hỏi, đáp án, câu trả lời và phản ứng khi ghép sai giữ nguyên. Đoạn lần dấu, đoạn rượt và màn kết không đổi.
+
+**Mức phải đạt:** người chơi thấy hồi hộp khi Nam sắp quay lại, và thấy câu tiếng Anh vừa cứu mình.
+
+### Một lượt
+
+1. Nam đi làm việc quanh tiệm. Lúc Nam quay lưng, Bu tới một món và **giữ E** để lục, khoảng 2 giây. Có vòng tròn đầy dần. Thả tay thì phần đã lục vẫn còn.
+2. Lục xong thì Nam quay lại: "Hey! What are you doing?" Cảnh chậm lại, camera tới gần, thanh ghép chữ của món đó hiện ra. Người chơi hỏi một câu để khỏi lộ.
+3. Hỏi đúng: Nam trả lời, mốc mới vào sổ tay, bớt một mức nghi. Hỏi sai: Nam phản ứng như bảng cũ, thêm một mức nghi, ghép lại được ngay.
+4. Đang giữ E mà Nam nhìn thấy: thêm một mức nghi, món đó lục lại từ đầu, chưa hiện câu hỏi. Đứng hay đi lại trước mặt Nam mà không đụng đồ thì không sao.
+
+### Nam
+
+- Ba trạng thái, nhìn dáng là biết: **làm việc** (quay lưng, 4 đến 6 giây), **sắp quay lại** (khoảng 1 giây: dừng tay, có dấu hỏi trên đầu và một tiếng nhạc ngắn), **nhìn quanh** (khoảng 2 giây).
+- Quay lưng chiếm ít nhất nửa thời gian. Không lúc nào người chơi phải đợi quá 6 giây.
+- **Trước khi đổi chỗ, Nam lẩm bẩm mình sắp đi đâu.** Hiểu câu đó thì biết món nào sắp trống. Lời chỉ có tiếng Anh, tới nơi rồi mới hiện nghĩa:
+  - "I need a box from the shelf."
+  - "Where's my pen? On the counter, maybe."
+  - "This one goes by the door."
+- Thứ tự các chỗ thay đổi, không lặp một vòng cố định.
+
+### Mức nghi
+
+- Ba mức, hiện bằng ba con mắt nhỏ cạnh Nam và bằng nét mặt. Không dùng thanh máu hay chữ "Sai".
+- Đủ ba: "That's enough. Out, please! I'm working." Bu đứng ngoài sân, cửa vẫn mở, vào lại được ngay. Mức nghi về 0, món đã xong vẫn giữ. Không có màn hình thua.
+
+### Mỗi món một kiểu
+
+| Món | Khác ở chỗ |
+|---|---|
+| Cái chuông | Đụng vào là kêu, Nam quay lại ngay, không cần giữ E. Sau khi hỏi xong, chuông thành **mồi nhử**: bấm thì Nam nói "Coming!" và tới quầy khoảng 6 giây |
+| Ảnh trên điện thoại | Màn hình sáng lên trong lúc lục, Nam ở gần thì để ý sớm hơn |
+| Cuộn băng dính | Kéo băng dính có tiếng. Giữ E liền một hơi thì Nam nghe thấy, phải kéo từng đoạn ngắn |
+| Đồng hồ | Treo cao sau quầy. Phải đẩy một thùng hàng tới, một quãng ngắn, rồi đứng lên |
+| Bản đồ | Nằm sau quầy, trên đường Nam hay đi. Phải chọn đúng lúc |
+| Ba lô (cuối cùng) | Nam để ba lô ở góc và đứng canh. Bấm chuông dụ Nam ra quầy, tới lục ba lô, thấy dải ruy băng, hỏi câu 6. Nam bỏ chạy như cũ |
+
+Năm món đầu vẫn làm theo thứ tự nào cũng được. Chỉ dẫn duy nhất về chuông lúc cuối: Bu nói "He won't leave that bag. How can I make him move?" và viền chuông nhấp nháy.
+
+### Thời gian để ghép câu
+
+- Vòng thời gian quanh thanh chữ: 25 giây cho câu ghép nhiều mảnh, 15 giây cho câu hỏi đuôi. Câu đầu tiên trong tiệm không tính giờ.
+- Hết giờ: thêm một mức nghi, một lần duy nhất, rồi ghép tiếp không tính giờ.
+- Trong lúc ghép, mức nghi không tăng vì lý do nào khác. Menu tạm dừng có nút **Không tính giờ**, nhớ lựa chọn.
+
+### Lời mới và mục tiêu
+
+- Vào tiệm, sau hai câu chào, Nam: "Don't touch anything, please!" Bu: "He won't let me look. I'll wait until he turns around."
+- Việc đang làm trên cùng: "Lục đồ lúc Nam quay lưng · 2/5". Lúc bị hỏi: "Hỏi ngay một câu để khỏi lộ!". Món cuối: "Tìm cách lục ba lô của Nam".
+- Nhãn dạy phím "Giữ E" chỉ hiện ở món đầu tiên.
+- Nam nóng ruột vì vội và vì có chuyện riêng, không vì có tội. Không câu mới nào làm Nam giống thủ phạm hơn hai người kia.
+
+### Giọng của Bu
+
+Owner chọn **Olivia** (Polly, neural, `ap-south-1`) thay cho Ivy. Tạo lại mọi câu của Bu một lần (61 câu, 2.970 ký tự), kể cả ở bản đầu, để Bu chỉ có một giọng. Các file cũ không dùng nữa thì xóa.
+
+**Mỗi câu chỉ gọi Polly một lần, lúc làm game.** File nằm trong repo, lúc chơi không gọi Polly. Tổng cả BAND-148 nâng lên tối đa 12.000 ký tự, đã dùng 7.020.
+
+### Thứ tự làm
+
+1. Trạng thái của Nam, giữ E, mức nghi, bị mời ra. Chơi thử bằng một món. Chưa hồi hộp thì chỉnh thời gian trước khi làm tiếp.
+2. Sáu kiểu món, chuông làm mồi nhử.
+3. Lời mới, giọng Olivia, tiếng động, hình.
+
+### Kiểm lại
+
+- Hàm thuần có test: trạng thái và lúc quay lại, giữ E bị cắt ngang, mức nghi lên xuống, đủ ba thì ra ngoài mà không mất món, hết giờ chỉ phạt một lần, câu 6 chỉ mở sau năm câu, lưu và tải lại giữa chừng. Bản lưu của vòng 1 vẫn mở được.
+- Trình duyệt, phím thật: chơi hết từ đầu tới cuối; bị bắt lúc đang lục từng món; bị mời ra rồi vào lại; hết giờ; dụ bằng chuông; tắt tính giờ; giảm chuyển động.
+- Đo và ghi vào PR: thời gian ở trong tiệm (mong 3 đến 5 phút), lần đợi lâu nhất, tốc độ khung hình.
+- Không thể kẹt: ở mọi trạng thái đều có việc làm được.
+
 ## Không làm
 
 Bốn chương còn lại, mic, điện thoại, lưu trên máy chủ, thay bản đồ đảo, hai nghi phạm kia, chọn thủ phạm.
