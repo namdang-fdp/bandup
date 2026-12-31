@@ -11498,6 +11498,8 @@ export interface components {
              * @description Time the answer took
              */
             durationMs?: number;
+            /** @description The word was read aloud and written down; only for TYPING from VI_EN, and never EASY. No if missing */
+            heard?: boolean;
             /** Format: uuid */
             itemId: string;
             /**

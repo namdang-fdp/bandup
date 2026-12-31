@@ -35,6 +35,7 @@ import com.bandup.modules.vocabulary.entity.SavedDeck;
 import com.bandup.modules.vocabulary.entity.VocabItem;
 import com.bandup.modules.vocabulary.enumType.DeckVisibility;
 import com.bandup.modules.vocabulary.enumType.ReviewActivity;
+import com.bandup.modules.vocabulary.enumType.ReviewDirection;
 import com.bandup.modules.vocabulary.enumType.ReviewRating;
 import com.bandup.modules.vocabulary.enumType.SubmissionStatus;
 import com.bandup.modules.vocabulary.enumType.VocabSource;
@@ -364,13 +365,20 @@ public class DeckServiceImpl implements DeckService {
             if (!counted.add(new Answer(state.getId(), review.answerId()))) continue;
             var answeredAt = answeredAt(review, item, now);
             var before = state.schedule();
-            var after = SchedulePolicy.next(before, review.activity(), review.rating(), answeredAt);
+            var after =
+                    SchedulePolicy.next(
+                            before,
+                            review.activity(),
+                            review.wasHeard(),
+                            review.rating(),
+                            answeredAt);
             state.moveTo(after, SchedulePolicy.VERSION);
             var log = new ReviewLog();
             log.setReviewState(state);
             log.setAnswerId(review.answerId());
             log.setActivity(review.activity());
             log.setRating(review.rating());
+            log.setHeard(review.wasHeard());
             log.setTypedAnswer(review.typedAnswer());
             log.setConfusedItemId(review.confusedItemId());
             log.setDurationMs(review.durationMs());
@@ -579,6 +587,10 @@ public class DeckServiceImpl implements DeckService {
         if (review.typedAnswer() != null
                 && review.activity() != ReviewActivity.TYPING
                 && review.activity() != ReviewActivity.CLOZE) return false;
+        if (review.wasHeard()
+                && (review.activity() != ReviewActivity.TYPING
+                        || review.direction() != ReviewDirection.VI_EN
+                        || review.rating() == ReviewRating.EASY)) return false;
         return review.confusedItemId() == null
                 || review.activity() == ReviewActivity.CHOICE
                         && review.rating() == ReviewRating.AGAIN

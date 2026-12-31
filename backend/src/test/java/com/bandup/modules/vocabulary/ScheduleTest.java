@@ -195,6 +195,27 @@ class ScheduleTest extends DeckApiTestBase {
         assertThat(today("learner")).containsExactly("EN_VI 10 8 0", "VI_EN 10 10 0");
     }
 
+    private static ObjectNode heard(ObjectNode answer) {
+        return answer.put("heard", true);
+    }
+
+    @Test
+    void aWordThatWasHeardIsKnownButComesBackSooner() {
+        var deck = old(deck("Mine", "commute", "đi lại", "landfill", "bãi rác", "crop", "cây"));
+        send(
+                deck,
+                answer(deck, 0, "VI_EN TYPING GOOD", Duration.ZERO),
+                heard(answer(deck, 1, "VI_EN TYPING GOOD", Duration.ZERO)),
+                answer(deck, 2, "VI_EN CHOICE GOOD", Duration.ZERO));
+        var stability =
+                jdbc.queryForList(
+                        "SELECT stability FROM vocabulary.review_log ORDER BY id",
+                        BigDecimal.class);
+        assertThat(stability.get(1)).isLessThan(stability.get(0)).isEqualTo(stability.get(2));
+        assertThat(call("GET", "learner", DECKS, null).data().at("/0/knownCount").asInt())
+                .isEqualTo(3);
+    }
+
     /** What BAND-25 and BAND-64 stored before there was a schedule. */
     private void forgetSchedules() {
         jdbc.update(
@@ -213,6 +234,9 @@ class ScheduleTest extends DeckApiTestBase {
                 answer(deck, 0, "EN_VI CHOICE GOOD", Duration.ofDays(28)),
                 answer(deck, 0, "VI_EN TYPING AGAIN", Duration.ofDays(28)),
                 answer(deck, 0, "VI_EN TYPING GOOD", Duration.ofDays(28)),
+                heard(answer(deck, 0, "VI_EN TYPING GOOD", Duration.ofDays(20))),
+                heard(answer(deck, 0, "VI_EN TYPING HARD", Duration.ofDays(15))),
+                heard(answer(deck, 1, "VI_EN TYPING GOOD", Duration.ofDays(9))),
                 answer(deck, 1, "EN_VI FLASHCARD EASY", Duration.ofDays(9)));
         send(
                 deck,
