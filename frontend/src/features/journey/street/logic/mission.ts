@@ -153,3 +153,41 @@ export function save(mission: Mission) {
         // Private windows: the game lasts as long as the tab.
     }
 }
+
+const FILM = 'bandup.journey.street.film';
+const MEANINGS = 'bandup.journey.street.meanings';
+const read = (key: string) => {
+    try {
+        return localStorage.getItem(key);
+    } catch {
+        return null;
+    }
+};
+const write = (key: string, value: string) => {
+    try {
+        localStorage.setItem(key, value);
+    } catch {
+        // Asked again next time, then.
+    }
+};
+/** The film runs by itself only once. */
+export const sawFilm = () => read(FILM) === '1';
+export const keepFilm = () => write(FILM, '1');
+/** Vietnamese under what is said, until you turn it off. */
+export const loadMeanings = () => read(MEANINGS) !== '0';
+export const saveMeanings = (on: boolean) => write(MEANINGS, on ? '1' : '0');
+
+export type Goal = 'prints' | 'shop' | 'ask' | 'bag' | 'chase';
+/** What you are doing right now, for the line that is always on the screen. */
+export function goalOf({ segment, slip, solved }: Mission): Goal | undefined {
+    if (segment === 'trail') return slip ? 'shop' : 'prints';
+    if (segment === 'shop')
+        return solved.length < questions.length - 1 ? 'ask' : 'bag';
+    return segment === 'chase' ? 'chase' : undefined;
+}
+
+/** A puzzle is only in English until you have got it right. */
+export function isPuzzle({ fork }: Mission, line: Line) {
+    const at = forks.findIndex(({ call }) => call === line);
+    return at >= 0 && at >= fork;
+}

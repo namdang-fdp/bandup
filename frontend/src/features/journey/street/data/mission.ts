@@ -1,5 +1,5 @@
 /** What is said, asked and found in the mission. The questions are those of lesson 3. */
-import { clues, levels } from '../../data/levels';
+import { levels } from '../../data/levels';
 import type { Line, Task, Text } from '../../data/types';
 
 const lesson = levels('nam')[2];
@@ -21,8 +21,10 @@ export type Question = {
     id: ItemId;
     /** What Bu holds. */
     item: Text;
-    /** What you want to know. */
-    goal: Text;
+    /** Why Bu asks this. Never says how. */
+    why: Text;
+    /** The whole question in Vietnamese, once it is said. */
+    meaning: string;
     /** The part that is already said. */
     start?: string;
     /** The pieces on offer, in the order they lie there. */
@@ -39,7 +41,8 @@ function build(
     id: ItemId,
     n: number,
     item: Text,
-    goal: Text,
+    why: Text,
+    meaning: string,
     order: readonly number[],
     extra: readonly string[],
     page: number,
@@ -50,7 +53,8 @@ function build(
     return {
         id,
         item,
-        goal,
+        why,
+        meaning,
         pieces: order.map((i) => all[i]),
         answer,
         reply: reply![0],
@@ -63,13 +67,15 @@ function tag(
     id: ItemId,
     n: number,
     item: Text,
+    why: Text,
     wrong: Record<string, Line>,
 ): Question {
     const { prompt, options, answer, reply } = task(`3-${n}`, 'choice');
     return {
         id,
         item,
-        goal: { en: prompt.en, vi: prompt.vi },
+        why,
+        meaning: prompt.vi,
         start: prompt.en.replace(' ___?', ''),
         pieces: options,
         answer: [options[answer]],
@@ -84,7 +90,11 @@ export const questions: readonly Question[] = [
         'clock',
         1,
         { en: 'the clock', vi: 'đồng hồ' },
-        { en: 'His time of arrival', vi: 'Hỏi Nam tới nơi lúc mấy giờ' },
+        {
+            en: 'The app says 8:05. Is that true? Ask Nam for the time.',
+            vi: 'Ứng dụng ghi 8:05. Hỏi xem Nam tới lúc mấy giờ.',
+        },
+        'Anh tới lúc mấy giờ?',
         [2, 0, 3, 1],
         [],
         0,
@@ -94,7 +104,11 @@ export const questions: readonly Question[] = [
         'bell',
         2,
         { en: 'the bell', vi: 'cái chuông' },
-        { en: 'The bell at the door', vi: 'Hỏi Nam có bấm chuông không' },
+        {
+            en: 'Bu heard no bell. Ask Nam about it.',
+            vi: 'Bu không nghe chuông. Hỏi xem Nam có bấm không.',
+        },
+        'Anh có bấm chuông không?',
         [3, 1, 2, 0],
         [],
         0,
@@ -105,9 +119,10 @@ export const questions: readonly Question[] = [
         3,
         { en: 'the map of customers', vi: 'bản đồ khách hàng' },
         {
-            en: 'Where he went next, politely',
-            vi: 'Hỏi lịch sự xem sau đó Nam đi đâu',
+            en: 'Who was near the door after 8:05? Ask politely about his way.',
+            vi: 'Sau 8:05 ai còn ở gần cửa? Hỏi lịch sự xem sau đó Nam đi đâu.',
         },
+        'Anh cho mình biết sau đó anh đi đâu được không?',
         [2, 5, 0, 6, 1, 4, 3],
         ['did', 'go'],
         1,
@@ -120,6 +135,10 @@ export const questions: readonly Question[] = [
         'phone',
         4,
         { en: 'the delivery photo', vi: 'ảnh giao hàng' },
+        {
+            en: 'The photo shows the parcel at the door. Make sure.',
+            vi: 'Ảnh chụp gói hàng ở cửa. Hỏi lại cho chắc là Nam đã để ở đó.',
+        },
         {
             "don't you": nam(
                 "Don't I what? I leave parcels at a lot of doors.",
@@ -136,6 +155,10 @@ export const questions: readonly Question[] = [
         5,
         { en: 'the roll of tape', vi: 'cuộn băng dính' },
         {
+            en: 'Was the box still closed at 8:05? Make sure.',
+            vi: 'Lúc 8:05 hộp còn dán kín chứ? Hỏi lại cho chắc.',
+        },
+        {
             "wasn't it": nam(
                 "Wasn't it what? Who told you it was open?",
                 'Không phải cái gì? Ai bảo bạn là nó bị mở?',
@@ -151,6 +174,10 @@ export const questions: readonly Question[] = [
         6,
         { en: 'a ribbon in his bag', vi: 'dải ruy băng trong ba lô' },
         {
+            en: 'Nam hides his bag. Ask if there is more to tell.',
+            vi: 'Nam giấu ba lô ra sau. Hỏi xem còn chuyện gì chưa kể.',
+        },
+        {
             "haven't you": nam("Haven't I what?", 'Mình chưa làm gì cơ?'),
             'did you': nam(
                 "Did I what? You're confusing me.",
@@ -162,6 +189,15 @@ export const questions: readonly Question[] = [
 
 export const questionOf = (id: ItemId) =>
     questions.find((question) => question.id === id)!;
+
+/** Bu wonders about the theatre in the first lesson already. */
+function lightsOn(): Line {
+    const found = levels('nam')[0].hook.find(({ en }) =>
+        en.startsWith('Nobody has used that theatre'),
+    );
+    if (!found) throw new Error('Lesson 1 has no line about the theatre');
+    return found;
+}
 
 export const said = {
     start: line(
@@ -186,6 +222,16 @@ export const said = {
             'Không phải ở đây! Đọc lại đi.',
         ),
     },
+    linked: line(
+        'bu',
+        'Nam brought my parcel. Maybe he saw something!',
+        'Nam giao gói hàng của mình. Có khi anh ấy thấy gì đó!',
+    ),
+    gone: line(
+        'bu',
+        'Nam, my parcel is gone. You brought it at 8:05, right?',
+        'Anh Nam, gói hàng của mình mất rồi. Anh giao lúc 8:05, đúng không?',
+    ),
     hello: lesson.intro[0],
     ribbon: line('bu', 'Is that a ribbon?', 'Kia là dải ruy băng à?'),
     noodles: line(
@@ -196,6 +242,7 @@ export const said = {
     away: line('nam', 'Stop following me!', 'Đừng đi theo mình nữa!'),
     caught: task('3-say', 'speak').reply![0],
     why: lesson.hook[0],
+    lights: lightsOn(),
 } as const;
 
 /** Bu thinks aloud when nothing happens for a while. Only to be read. */
@@ -295,4 +342,61 @@ export const grammar: readonly { title: Text; note: Text }[] = [
     { title: { en: 'Question tags', vi: 'Câu hỏi đuôi' }, note: tags },
 ];
 
-export const clue = clues('nam')['nam-words'];
+/**
+ * The evening as far as you know it. What `from` a question comes is only what Nam says; the rest
+ * Bu saw.
+ */
+export const timeline: readonly {
+    time: Text;
+    text: Text;
+    from?: ItemId;
+    /** What nobody knows yet. */
+    open?: true;
+}[] = [
+    {
+        from: 'clock',
+        time: { en: '8:05', vi: '8:05' },
+        text: { en: "Nam came to Bu's house.", vi: 'Nam tới nhà Bu.' },
+    },
+    {
+        from: 'bell',
+        time: { en: '8:05', vi: '8:05' },
+        text: {
+            en: 'He rang the bell. Nobody answered.',
+            vi: 'Nam bấm chuông, không ai ra.',
+        },
+    },
+    {
+        from: 'phone',
+        time: { en: '8:05', vi: '8:05' },
+        text: {
+            en: 'He left the parcel at the door.',
+            vi: 'Nam để gói hàng ở cửa.',
+        },
+    },
+    {
+        from: 'tape',
+        time: { en: '8:05', vi: '8:05' },
+        text: { en: 'The box was still closed.', vi: 'Hộp còn dán kín.' },
+    },
+    {
+        from: 'map',
+        time: { en: 'Then', vi: 'Sau đó' },
+        text: {
+            en: 'He went to a customer across town.',
+            vi: 'Nam đi giao cho khách ở bên kia thành phố.',
+        },
+    },
+    {
+        open: true,
+        time: { en: '8:05 to 8:20', vi: '8:05 đến 8:20' },
+        text: { en: 'Who took the parcel?', vi: 'Ai đã lấy gói hàng?' },
+    },
+    {
+        time: { en: '8:20', vi: '8:20' },
+        text: {
+            en: 'Bu opened the door. The step was empty.',
+            vi: 'Bu mở cửa, bậc thềm trống.',
+        },
+    },
+];

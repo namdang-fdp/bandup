@@ -6848,7 +6848,6 @@
             "notebookKey": "Notebook (N)",
             "clues": "Clues",
             "grammar": "Grammar",
-            "noClues": "Nothing yet. Follow the footprints first.",
             "slip": "Delivery note",
             "close": "Close",
             "paused": "Paused",
@@ -6859,8 +6858,6 @@
             "piece": "Piece {n}: {text}",
             "yourQuestion": "Your question",
             "picks": "Press a number or click to build it",
-            "meaning": "Show the meaning",
-            "found": "Asked {n}/6",
             "move": "move",
             "key": {
                 "take": "Pick up",
@@ -6873,15 +6870,49 @@
                 "jump": "Jump"
             },
             "done": {
-                "title": "You have Nam's words",
+                "title": "Where is the case now?",
+                "known": "What we know",
+                "knownText": "Nam says he came at 8:05, rang the bell, left the closed parcel at the door and went to another customer.",
+                "open": "What we don't know",
+                "open1": "Who took the parcel between 8:05 and 8:20?",
+                "open2": "Why did Nam look at the theatre, and hide a ribbon?",
+                "next": "Who to ask next",
+                "nextText": "These two were near Bu's house tonight too.",
+                "hoa": "Ms. Hoa",
+                "tu": "Mr. Tu",
                 "time": "Time",
-                "items": "Things found",
                 "again": "Questions asked again",
-                "none": "None",
-                "lost": "Wrong turns and gates"
+                "none": "None"
             },
             "soundOn": "Turn sound on",
-            "soundOff": "Turn sound off"
+            "soundOff": "Turn sound off",
+            "small": "Make the window bigger to play on",
+            "goal": {
+                "case": "Find Bu's birthday present",
+                "prints": "Follow the muddy footprints",
+                "shop": "Find the shop of Nam, who brought the present",
+                "ask": "Ask Nam about 8:05 · {n}/5",
+                "bag": "Ask Nam what is in his bag",
+                "chase": "Nam is running. After him!"
+            },
+            "film": {
+                "label": "The opening",
+                "start": "Start",
+                "skip": "Skip (Esc)",
+                "again": "Watch the opening again",
+                "place": "Detective Town",
+                "chapter": "Three Suspects",
+                "delivered": "Delivery app"
+            },
+            "meanings": "Vietnamese (T)",
+            "timeline": "What happened tonight",
+            "timelineNote": "Lines marked \"Nam says\" are only his words. They may be wrong.",
+            "namSays": "Nam says",
+            "buSaw": "Bu saw",
+            "unknown": "Not asked yet",
+            "added": "New in the notebook",
+            "card": "A card, face down",
+            "cardNote": "It lay next to the footprint at Bu's door."
         }
     }
 }

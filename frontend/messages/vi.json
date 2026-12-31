@@ -6848,7 +6848,6 @@
             "notebookKey": "Sổ tay (N)",
             "clues": "Manh mối",
             "grammar": "Ngữ pháp",
-            "noClues": "Chưa có gì. Lần theo dấu giày trước đã.",
             "slip": "Phiếu giao hàng",
             "close": "Đóng",
             "paused": "Tạm dừng",
@@ -6859,8 +6858,6 @@
             "piece": "Mảnh {n}: {text}",
             "yourQuestion": "Câu hỏi của bạn",
             "picks": "Bấm số hoặc bấm chuột để ghép",
-            "meaning": "Xem nghĩa",
-            "found": "Đã hỏi {n}/6",
             "move": "đi",
             "key": {
                 "take": "Nhặt",
@@ -6873,15 +6870,49 @@
                 "jump": "Nhảy"
             },
             "done": {
-                "title": "Đã có lời của Nam",
+                "title": "Vụ án tới đâu rồi?",
+                "known": "Đã biết",
+                "knownText": "Nam kể: tới lúc 8:05, bấm chuông, để gói hàng dán kín ở cửa rồi đi giao cho khách khác.",
+                "open": "Chưa biết",
+                "open1": "Ai đã lấy gói hàng, trong khoảng 8:05 đến 8:20?",
+                "open2": "Vì sao Nam nhìn nhà hát, và giấu dải ruy băng?",
+                "next": "Người cần hỏi tiếp",
+                "nextText": "Hai người này cũng ở gần nhà Bu tối nay.",
+                "hoa": "Cô Hoa",
+                "tu": "Chú Tư",
                 "time": "Thời gian",
-                "items": "Món đồ tìm được",
                 "again": "Câu phải hỏi lại",
-                "none": "Không có câu nào",
-                "lost": "Nhầm đường, nhầm cổng"
+                "none": "Không có câu nào"
             },
             "soundOn": "Bật tiếng",
-            "soundOff": "Tắt tiếng"
+            "soundOff": "Tắt tiếng",
+            "small": "Mở cửa sổ rộng hơn để chơi tiếp",
+            "goal": {
+                "case": "Tìm quà sinh nhật của Bu",
+                "prints": "Đi theo dấu giày bùn",
+                "shop": "Tìm tiệm của Nam, người giao gói quà",
+                "ask": "Hỏi Nam chuyện lúc 8:05 · {n}/5",
+                "bag": "Hỏi Nam đang giấu gì trong ba lô",
+                "chase": "Nam bỏ chạy. Đuổi theo!"
+            },
+            "film": {
+                "label": "Đoạn mở đầu",
+                "start": "Bắt đầu",
+                "skip": "Bỏ qua (Esc)",
+                "again": "Xem lại đoạn mở đầu",
+                "place": "Thành Phố Thám Tử",
+                "chapter": "Ba nghi phạm",
+                "delivered": "Ứng dụng giao hàng"
+            },
+            "meanings": "Nghĩa tiếng Việt (T)",
+            "timeline": "Chuyện tối nay",
+            "timelineNote": "Dòng có chữ \"Nam kể\" là lời của Nam. Lời kể có thể sai.",
+            "namSays": "Nam kể",
+            "buSaw": "Bu thấy",
+            "unknown": "Chưa hỏi",
+            "added": "Ghi vào sổ tay",
+            "card": "Lá bài úp",
+            "cardNote": "Nằm cạnh dấu giày, trước cửa nhà Bu."
         }
     }
 }

@@ -4,6 +4,8 @@ import {
     forks,
     questionOf,
     questions,
+    said,
+    timeline,
     type ItemId,
 } from '@/features/journey/street/data/mission';
 import {
@@ -11,6 +13,8 @@ import {
     canAsk,
     caught,
     fresh,
+    goalOf,
+    isPuzzle,
     knock,
     load,
     readSlip,
@@ -147,4 +151,33 @@ it('is still there after a reload', () => {
     expect(load()).toEqual({ ...mission, time: 80 });
     localStorage.setItem('bandup.journey.street', '{"v":0}');
     expect(load()).toEqual(fresh());
+});
+
+describe('what you are doing', () => {
+    it('is named at every step', () => {
+        const mission = readSlip(fresh());
+        expect(goalOf(fresh())).toBe('prints');
+        expect(goalOf(mission)).toBe('shop');
+        expect(goalOf(inShop())).toBe('ask');
+        expect(goalOf(solve(inShop(), ...five))).toBe('bag');
+        const running = solve(inShop(), ...five, 'ribbon');
+        expect(goalOf(running)).toBe('chase');
+        expect(goalOf({ ...running, segment: 'done' })).toBeUndefined();
+    });
+
+    it('fills the evening with the five answers', () => {
+        const from = timeline.flatMap(({ from }) => from ?? []);
+        expect(from.toSorted()).toEqual([...five].toSorted());
+        expect(timeline.filter(({ open }) => open)).toHaveLength(1);
+    });
+});
+
+it('gives the meaning of a call only when you have understood it', () => {
+    const mission = solve(inShop(), ...five, 'ribbon');
+    const [first, second] = forks;
+    expect(isPuzzle(mission, first.call)).toBe(true);
+    const next = turn(mission, first.right);
+    expect(isPuzzle(next, first.call)).toBe(false);
+    expect(isPuzzle(next, second.call)).toBe(true);
+    expect(isPuzzle(mission, said.linked)).toBe(false);
 });
