@@ -167,6 +167,76 @@ Không trau chuốt hình khi bước 1 chưa chơi trôi.
 - Trong trình duyệt, bằng phím thật, không dịch chuyển Bu bằng code: chơi hết từ đầu tới cuối, gõ nhầm cổng, sai mỗi câu một lần, rẽ nhầm cả ba ngã, tải lại giữa chừng, tắt tiếng, giảm chuyển động.
 - Con hẻm: vào thử, đi lại bình thường.
 
+## Vòng sửa 1: người chơi phải hiểu truyện
+
+Owner chơi bản đầu của khu phố và không hiểu cốt truyện. Nguyên nhân: game mở ra khi Bu đã đứng ở cửa. Không chỗ nào nói gói hàng là gì, vì sao phải tìm Nam, và chuyện gì đã rõ sau khi Nam chạy.
+
+**Mức phải đạt:** người chưa biết gì, chơi 30 giây thì trả lời được "Bu mất gì". Ở bất kỳ lúc nào cũng trả lời được "tôi đang làm gì, vì sao".
+
+### Mở đầu, dưới 40 giây, bấm để bỏ qua được
+
+1. Khung `room` của truyện mở đầu có sẵn: điện thoại kêu, "Your parcel has been delivered. 8:05 p.m." Bu: "It's here! My birthday present is here!"
+2. Chuyển sang khu phố, 8:20. Cửa mở, Bu bước ra bậc thềm trống: "But... where is it?" Từ đây người chơi điều khiển.
+3. Món đầu tiên phải xem là tấm thảm trống trước cửa. Bấm E: Bu nhặt lá bài úp, "Somebody was here before me." Lá bài vào sổ tay.
+4. Rồi mới tới "Muddy footprints! Somebody walked this way."
+
+### Mục tiêu luôn hiện
+
+Ở giữa cạnh trên: dòng nhỏ là vụ án, dòng to là việc đang làm. Đổi việc thì nhấp nháy một lần. Theo ngôn ngữ giao diện.
+
+Vụ án: **Tìm quà sinh nhật của Bu**
+
+| Lúc | Việc đang làm |
+|---|---|
+| Mới ra cửa | Xem bậc thềm trước cửa |
+| Sau lá bài | Đi theo dấu giày bùn |
+| Sau khi nhặt phiếu | Tìm tiệm của Nam, người giao gói quà |
+| Trong tiệm | Hỏi Nam chuyện lúc 8:05 · 0/5 |
+| Xong năm câu | Hỏi Nam đang giấu gì trong ba lô |
+| Rượt | Nam bỏ chạy. Đuổi theo! |
+
+Thay cho nhãn "Đã hỏi n/6".
+
+### Lời nối truyện
+
+- Nhặt phiếu xong, Bu: "Nam brought my parcel. Maybe he saw something!"
+- Vào tiệm, Bu nói trước: "Nam, my parcel is gone. You brought it at 8:05, right?" rồi mới tới "Me? I only deliver parcels..."
+- Thanh ghép chữ ghi **lý do** muốn hỏi, không chỉ ghi câu cần hỏi. Ví dụ cái chuông: "Bu không nghe chuông. Hỏi xem Nam có bấm không."
+- Nam phóng xe đi, Bu nhìn nhà hát: "Why did he look at the theatre when he said that?" rồi câu có sẵn của bài 1: "Nobody has used that theatre for years. So why are the lights on?" Camera cho thấy nhà hát trong lúc này.
+
+### Dòng thời gian trong sổ tay
+
+Thay danh sách lời Nam. Mỗi câu hỏi đúng điền một mốc, và mốc mới bay vào sổ tay để người chơi thấy vụ án rõ dần:
+
+- 8:05 Nam tới nhà Bu, bấm chuông, không ai ra
+- 8:05 Nam để gói hàng ở cửa, hộp còn dán kín
+- Sau đó Nam đi giao cho khách ở bên kia thành phố
+- **8:05 đến 8:20: ai đã lấy gói hàng?**
+- 8:20 Bu mở cửa, bậc thềm trống
+
+Đây là **lời Nam kể**, ghi rõ như vậy, vì lời đó có thể sai.
+
+### Màn kết
+
+Tựa: "Vụ án tới đâu rồi?". Ba phần theo thứ tự: **Đã biết** (Nam kể gì), **Chưa biết** (ai lấy gói hàng, vì sao Nam nhìn nhà hát và giấu ruy băng), **Người cần hỏi tiếp** (cô Hoa và chú Tư, hai người cũng ở gần nhà Bu tối nay). Thời gian và câu phải hỏi lại nằm nhỏ ở dưới.
+
+### Nghĩa tiếng Việt
+
+- Lời truyện hiện nghĩa tiếng Việt ngay dưới câu tiếng Anh. Phím T hoặc nút để tắt, nhớ lựa chọn.
+- Phiếu giao hàng và lời hàng xóm gọi lúc rượt chỉ có tiếng Anh, vì đó là câu đố. Đi đúng rồi mới hiện nghĩa.
+- Bong bóng ở lại đủ lâu để đọc cả hai dòng.
+
+### Lỗi sửa cùng lúc
+
+- Thu nhỏ cửa sổ, kể cả khi hệ thống tự xếp cửa sổ, làm game tắt hẳn rồi Bu quay lại chỗ bắt đầu. Phải tạm dừng và che bằng thông báo "Mở cửa sổ rộng hơn để chơi tiếp", mở rộng lại thì chơi tiếp đúng chỗ.
+- Đồng hồ trong tiệm chỉ 7 giờ. Phải là 8 giờ 25.
+
+### Kiểm lại
+
+- Chơi lại từ đầu, chụp màn hình lúc 30 giây, lúc vào tiệm, lúc rượt và lúc kết. Chỉ nhìn ảnh phải trả lời được: Bu mất gì, đang làm gì, vì sao.
+- Không câu nào làm Nam giống thủ phạm hơn hai người kia.
+- Không quá 10 giây chỉ đọc hay chờ, trừ mở đầu.
+
 ## Không làm
 
 Bốn chương còn lại, mic, điện thoại, lưu trên máy chủ, thay bản đồ đảo, hai nghi phạm kia, chọn thủ phạm.
