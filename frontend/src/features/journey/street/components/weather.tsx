@@ -11,7 +11,7 @@ import {
 } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { createRandom } from '@/features/town/engine/random';
-import { lamps, puddles, roofs, shines } from '../data/map';
+import { lamps, puddles, roofs, SHOP, shines } from '../data/map';
 import type { StreetState } from '../engine/state';
 
 type Props = { street: StreetState };
@@ -20,7 +20,10 @@ const DROPS = { many: 1700, few: 260 };
 /** The box of rain that goes along with you: metres across, high and deep. */
 const BOX = [26, 11, 24] as const;
 
-/** Never under a roof: neither in the shop nor at the stall. */
+/**
+ * Never under a roof: neither in the shop nor at the stall. While you look into the shop from above,
+ * no drop is drawn in front of what is inside either.
+ */
 function Rain({ street }: Props) {
     const lines = useRef<LineSegments>(null);
     const { calm } = street;
@@ -48,12 +51,14 @@ function Rain({ street }: Props) {
                     time: { value: 0 },
                     you: { value: [0, 0] },
                     speed: { value: calm ? 5 : 13 },
+                    open: { value: 0 },
                 },
                 vertexShader: `
                     attribute float end;
                     uniform float time, speed;
                     uniform vec2 you;
                     varying float vEnd;
+                    varying vec3 vAt;
                     const vec3 box = vec3(${BOX.map((n) => n.toFixed(1)).join()});
                     bool under(vec4 r, vec3 p) {
                         return p.x > r.x && p.x < r.y && p.z > r.z && p.z < r.w;
@@ -71,12 +76,29 @@ function Rain({ street }: Props) {
                         p.y += end * .6;
                         p.x -= end * .05;
                         vEnd = end;
+                        vAt = p;
                         gl_Position = dry ? vec4(2., 2., 2., 1.)
                             : projectionMatrix * viewMatrix * vec4(p, 1.);
                     }`,
                 fragmentShader: `
                     varying float vEnd;
+                    varying vec3 vAt;
+                    uniform float open;
+                    const vec3 low = vec3(${[SHOP[0], 0, SHOP[2]].map((n) => n.toFixed(2)).join()});
+                    const vec3 high = vec3(${[SHOP[1], 2.9, SHOP[3]].map((n) => n.toFixed(2)).join()});
+                    /** Behind this drop you see the floor, the back wall or the west wall of the shop. */
+                    bool inside() {
+                        vec3 way = vAt - cameraPosition;
+                        vec3 a = (low - cameraPosition) / way, b = (high - cameraPosition) / way;
+                        vec3 near = min(a, b), far = max(a, b);
+                        float enter = max(max(near.x, near.y), near.z);
+                        float leave = min(min(far.x, far.y), far.z);
+                        // The walls to the east and south are down: past them it is outside again.
+                        bool out_ = leave == far.x && way.x > 0.;
+                        return enter < leave && leave > 1. && !out_;
+                    }
                     void main() {
+                        if (open > .5 && inside()) discard;
                         gl_FragColor = vec4(.8, .85, 1., .62 * (1. - vEnd));
                     }`,
             }),
@@ -85,6 +107,7 @@ function Rain({ street }: Props) {
         const rain = lines.current?.material as ShaderMaterial | undefined;
         if (!rain) return;
         rain.uniforms.time.value = street.run.clock;
+        rain.uniforms.open.value = Number(street.shopOpen);
         rain.uniforms.you.value = [street.run.you.x, street.run.you.z];
     });
     return (

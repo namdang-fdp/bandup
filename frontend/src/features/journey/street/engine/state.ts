@@ -47,6 +47,7 @@ export function createStreet(calm: boolean) {
     let theatre = false;
     let project: Project | undefined;
     let namHead: (Spot & { y: number }) | undefined;
+    let shopOpen = false;
     let feeling: { mood: Mood; until: number } | undefined;
     let speaker: { who: Who; until: number } | undefined;
     const touched = new Map<string, number>();
@@ -121,6 +122,13 @@ export function createStreet(calm: boolean) {
         },
         setNamHead(value: typeof namHead) {
             namHead = value;
+        },
+        /** The roof of the shop is away, so you look inside. */
+        get shopOpen() {
+            return shopOpen;
+        },
+        openShop(value: boolean) {
+            shopOpen = value;
         },
         /** Where something is in the picture, in pixels. The scene sets it every frame. */
         project: (spot: Spot & { y: number }) => project?.(spot),

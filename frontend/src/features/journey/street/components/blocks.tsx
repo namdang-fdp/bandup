@@ -50,6 +50,7 @@ export function Blocks({ street }: { street: StreetState }) {
                             blocks(box, head, camera.position),
                         ),
                     ));
+            if (key === 'shop') street.openShop(hides);
             group.scale.y = MathUtils.lerp(
                 group.scale.y,
                 hides ? LOW : 1,
