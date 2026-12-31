@@ -3,6 +3,7 @@ import { listening } from './listening';
 import { giveTicket } from './room';
 import { speaking, speakingRoutes } from './speaking';
 import { study } from './study';
+import { takeTests } from './tests';
 
 type Schemas = components['schemas'];
 export type Answer = {
@@ -84,6 +85,7 @@ export function routes(
     return (
         listening(method, path, request) ??
         speakingRoutes(method, path, request) ??
+        takeTests(method, path, request) ??
         study(method, path, request)
     );
 }

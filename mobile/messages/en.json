@@ -3,7 +3,8 @@
         "today": "Today",
         "decks": "Decks",
         "me": "Me",
-        "listening": "Listening"
+        "listening": "Listening",
+        "tests": "Tests"
     },
     "language": {
         "vi": "Tiếng Việt",
@@ -57,5 +58,23 @@
         "replacedText": "A session can only be open in one place. Go on there, or move it here.",
         "interrupted": "The microphone went off for a call or another app.",
         "denied": "The app needs the microphone so the examiner can hear you. Try again and allow it."
+    },
+    "tests": {
+        "history": "History",
+        "allParts": "All parts",
+        "minutes": "{minutes} min",
+        "leave": "Leave the test. Your answers are kept",
+        "back": "Back to the tests",
+        "picture": "Picture of the test",
+        "enlarge": "Show the picture larger",
+        "close": "Close",
+        "pictureBroken": "The picture did not load.",
+        "grading": {
+            "disclaimer": "Bu's Writing score is an estimate, not an official one.",
+            "estimate": "Bu's estimate",
+            "unsupported": "Bu cannot grade this kind of task yet",
+            "unknown": "Your writing is saved. Pull the page down to load it again.",
+            "ignored": "What Bu did not grade"
+        }
     }
 }

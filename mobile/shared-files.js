@@ -5,6 +5,7 @@
 module.exports.shared = [
     'lib/api/errors',
     'lib/dates',
+    'lib/exam/exam-structure',
     'features/identity/schemas/identity',
     'features/identity/utils/profile',
     'features/practice/utils/clip-names',
@@ -14,6 +15,8 @@ module.exports.shared = [
     'features/speaking/room/resample',
     'features/speaking/room/state',
     'features/speaking/utils/topic',
+    'features/practice/utils/essay-marks',
+    'features/practice/utils/gradings',
     'features/vocabulary/utils/choices',
     'features/vocabulary/utils/cloze',
     'features/vocabulary/utils/match',

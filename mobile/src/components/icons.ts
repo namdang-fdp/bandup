@@ -50,3 +50,7 @@ export { default as MessagesSquare } from 'lucide-react-native/icons/messages-sq
 export { default as MicOff } from 'lucide-react-native/icons/mic-off';
 export { default as Repeat2 } from 'lucide-react-native/icons/repeat-2';
 export { default as Ticket } from 'lucide-react-native/icons/ticket';
+export { default as ClipboardList } from 'lucide-react-native/icons/clipboard-list';
+export { default as Flag } from 'lucide-react-native/icons/flag';
+export { default as History } from 'lucide-react-native/icons/history';
+export { default as SquareCheck } from 'lucide-react-native/icons/square-check';

@@ -37,6 +37,7 @@ export function connect(
     const calls: Call[] = [];
     const jar = createJar(storage);
     const ended = { count: 0 };
+    const dates: string[] = [];
     const fetch: Fetch = async (url, init) => {
         if (init.credentials !== 'omit' || init.redirect !== 'manual')
             throw new Error('Android would send or follow by itself');
@@ -67,6 +68,7 @@ export function connect(
         userAgent: 'test',
         locale: () => 'vi',
         onSessionEnd: () => ended.count++,
+        onDate: (date) => dates.push(date),
     });
-    return { http, jar, calls, storage, ended };
+    return { http, jar, calls, storage, ended, dates };
 }

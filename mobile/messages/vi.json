@@ -3,7 +3,8 @@
         "today": "Hôm nay",
         "decks": "Bộ thẻ",
         "me": "Tôi",
-        "listening": "Luyện nghe"
+        "listening": "Luyện nghe",
+        "tests": "Đề thi"
     },
     "language": {
         "vi": "Tiếng Việt",
@@ -57,5 +58,23 @@
         "replacedText": "Mỗi buổi chỉ mở được ở một nơi. Nói tiếp ở đó, hoặc chuyển về đây.",
         "interrupted": "Micro đã tắt vì có cuộc gọi hoặc ứng dụng khác.",
         "denied": "App cần micro để giám khảo nghe bạn nói. Bấm lại rồi chọn cho phép nhé."
+    },
+    "tests": {
+        "history": "Bài đã làm",
+        "allParts": "Mọi phần",
+        "minutes": "{minutes} phút",
+        "leave": "Rời bài làm. Câu trả lời vẫn được giữ",
+        "back": "Về danh sách đề",
+        "picture": "Hình trong đề",
+        "enlarge": "Phóng to hình",
+        "close": "Đóng",
+        "pictureBroken": "Không tải được hình.",
+        "grading": {
+            "disclaimer": "Điểm Viết do Bu chấm là ước tính, không phải điểm thi chính thức.",
+            "estimate": "Bu ước tính",
+            "unsupported": "Bu chưa chấm được dạng bài này",
+            "unknown": "Bài viết vẫn được lưu. Bạn kéo trang xuống để tải lại nhé.",
+            "ignored": "Đoạn Bu không chấm"
+        }
     }
 }
