@@ -11,7 +11,7 @@ import {
     type Group,
     type Mesh,
 } from 'three';
-import { Batch, createRandom } from '@/features/town/engine/batch';
+import type { Batch } from '@/features/town/engine/batch';
 import { ease } from '@/features/town/engine/player';
 import {
     BACK_DOOR,
@@ -23,13 +23,8 @@ import {
     sheets,
     SLIP,
 } from '../data/map';
+import { make } from '../engine/models';
 import type { StreetState } from '../engine/state';
-
-export const make = (build: (batch: Batch) => void, seed = 1) => {
-    const batch = new Batch(createRandom(seed), { bend: false });
-    build(batch);
-    return batch.build();
-};
 
 type Props = { street: StreetState };
 

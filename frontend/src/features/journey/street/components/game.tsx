@@ -103,7 +103,12 @@ function Play({ onAgain }: { onAgain: () => void }) {
             setSaid,
             (line) => {
                 if (line.who === 'nam') run.answered();
-                if (line === words.why) street.rideOff();
+                if (line === words.start || line === words.ribbon)
+                    street.feel('surprised', 1.6);
+                if (line === words.why) {
+                    street.rideOff();
+                    street.feel('thinks', 60);
+                }
             },
         ),
     );
@@ -113,6 +118,7 @@ function Play({ onAgain }: { onAgain: () => void }) {
             busy.current = run.clock;
         switch (event.type) {
             case 'say':
+                if (event.from) street.feel('surprised', 1.1);
                 void talk.play(event.lines, event.from);
                 break;
             case 'near':
@@ -290,7 +296,7 @@ function Play({ onAgain }: { onAgain: () => void }) {
                 gl={{ antialias: false }}
                 camera={{ fov: 42, near: 0.5, far: 110 }}
             >
-                <Actors street={street} />
+                <Actors street={street} holds={asking} />
                 <Light street={street} />
                 <Blocks street={street} />
                 <Props street={street} />

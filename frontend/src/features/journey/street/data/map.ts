@@ -7,15 +7,31 @@
 import type { Box, Circle } from '@/features/town/engine/walk';
 import type { Placed } from '@/features/town/kit';
 import { toPlace } from '@/features/town/kit/assemble';
+import { C } from '@/features/town/kit/draw';
 import type { Branch, GateId, ItemId } from './mission';
 import {
-    block,
+    awning,
+    bin,
+    boxes,
+    canal,
+    ceilingLamp,
     counter,
     ground,
     home,
+    lantern,
+    machine,
+    paving,
+    rail,
+    roof,
+    round,
+    scooter,
     shelf,
-    stall,
+    shopWall,
+    solid,
     stairs,
+    stall,
+    theatre,
+    tyres,
     wallX,
     wallZ,
 } from './parts';
@@ -102,9 +118,9 @@ export type Toy =
     'chime' | 'cat' | 'machine' | 'radio' | 'bike' | 'vendor' | 'lantern';
 export const toys: readonly (Spot & { id: string; kind: Toy; y: number })[] = [
     { id: 'chime', kind: 'chime', x: -2.3, z: -2.2, y: 1.9 },
-    { id: 'cat', kind: 'cat', x: 6.2, z: 1.9, y: 0.5 },
+    { id: 'cat', kind: 'cat', x: 6.4, z: 2.3, y: 0.5 },
     { id: 'machine', kind: 'machine', x: 11.9, z: -2.2, y: 1.2 },
-    { id: 'radio', kind: 'radio', x: 21.4, z: -2.35, y: 1.2 },
+    { id: 'radio', kind: 'radio', x: 21.8, z: -2.35, y: 1.3 },
     { id: 'vendor', kind: 'vendor', x: 28, z: -2.7, y: 1.5 },
     { id: 'bike', kind: 'bike', x: 36, z: 1.9, y: 1 },
     { id: 'lantern', kind: 'lantern', x: 41.5, z: -2.3, y: 1.5 },
@@ -133,7 +149,7 @@ export const puddles: readonly Circle[] = [
 ];
 /** Wet sheets on a line: walk around them, or push through. */
 export const sheets: readonly Area[] = [
-    [36.4, 36.8, -9.5, -8],
+    [42, 42.4, -9.5, -8],
     [47.1, 48.5, -12.2, -11.8],
     [54.3, 55.7, -10.4, -10],
 ];
@@ -188,10 +204,17 @@ export const rests: readonly {
 ];
 /** You are at a fork, and somebody calls from `from`. */
 export const calls: readonly { area: Area; from: Spot & { y: number } }[] = [
-    { area: [26.3, 31.5, -15, -6.6], from: { x: 29.4, z: -5.3, y: 1.6 } },
-    { area: [36, 52.6, -14.6, -6.6], from: { x: 43.7, z: -9.9, y: 3.2 } },
-    { area: [46, 53, -27, -14.8], from: { x: 47, z: -17.7, y: 1.6 } },
+    { area: [26.3, 31.5, -15, -6.6], from: { x: 29.4, z: -5.6, y: 1.5 } },
+    { area: [36, 52.6, -14.6, -6.6], from: { x: 43.6, z: -9.2, y: 1.6 } },
+    { area: [46, 53, -27, -14.8], from: { x: 46.6, z: -17.5, y: 1.6 } },
 ];
+/** Who else is out tonight: they saw him run. */
+export const people = {
+    vendor: { x: 28, z: -3.6, face: 0 },
+    vendorBehind: { x: 29.4, z: -5.6, face: Math.PI },
+    auntie: { x: 43.6, z: -9.2, face: -0.9 },
+    uncle: { x: 46.6, z: -17.5, face: 0.9 },
+} as const;
 /** You took this way. */
 export const branches: Record<Branch, Area> = {
     stall: [32, 34, LANE.north, LANE.south],
@@ -210,6 +233,13 @@ export const PLAZA_GATE: Box = [52.9, 53.1, -21.9, -19.7, 2];
 /** Something the camera may have to look through goes in a group of its own. */
 export type Group = { key: string; list: readonly Placed[] };
 
+const pots = (x: number, z: number, n: number, seed: number): Placed => ({
+    piece: 'pots',
+    at: [x, z],
+    seed,
+    options: { n },
+});
+
 const alone = (...list: Placed[]): Group[] =>
     list.map((placed) => ({
         key: `${placed.piece} ${placed.at.join(' ')}`,
@@ -221,76 +251,129 @@ const always: Group = {
     list: [
         ground(WEST, EAST, NORTH, SOUTH + 0.1),
         ground(-2.2, 2.2, NORTH, -1, { h: 0.1, color: '#d9b9a8' }),
+        paving(WEST, EAST, NORTH, SOUTH),
         // The yard and the shop
         ground(23.3, 25.1, SHOP[3], NORTH),
         ground(...SHOP, { h: 0.02, color: '#c79a86' }),
         // Behind them
         ground(SHOP[1], LANE.end, LANE.north, LANE.south),
+        paving(SHOP[1], LANE.end, LANE.north, LANE.south),
         ground(28, 30.6, -15, LANE.north),
         ground(38, 40.4, -14.6, LANE.north),
         ground(46.9, 49.5, PLAZA[3], LANE.north),
         ground(...PLAZA),
+        paving(...PLAZA),
         ground(...BACK_LANE()),
+        paving(...BACK_LANE()),
         // What you see but never stand on
-        ground(-20, 80, -40, 3, {
+        ground(-20, 100, -44, 3, {
             h: -0.03,
             walkable: false,
-            color: '#8d7f9a',
+            color: '#7f7192',
         }),
+        ground(EAST, 96, NORTH, SOUTH, { walkable: false }),
 
-        // The canal side
-        block(WEST, EAST, SOUTH, SOUTH + 0.2, 0.7, '#d8c6d8'),
-        block(WEST - 0.2, WEST, NORTH, SOUTH, 0.8, '#d8c6d8'),
-        block(EAST, EAST + 0.2, NORTH, SOUTH, 0.8, '#d8c6d8'),
+        // The water side
+        rail(WEST, EAST, SOUTH + 0.1),
+        canal(-16, 90, SOUTH + 0.2),
+        wallZ(WEST - 0.1, NORTH, SOUTH, 0.8),
+        wallZ(EAST + 0.1, NORTH, SOUTH, 0.8),
+        { piece: 'pole', at: [2.6, 2.2], options: { r: 0.14 } },
+        { piece: 'pole', at: [30, 2.2], options: { r: 0.14 } },
+        { piece: 'pole', at: [58, 2.2], options: { r: 0.14 } },
+        lantern(9.6, 2.2, { pole: true }),
+        lantern(20.4, 2.2, { pole: true }),
+        lantern(39.3, 2.2, { pole: true }),
+        lantern(50.6, 2.2, { pole: true }),
 
         // Houses along the street
-        home(-3.6, 3.6, NORTH, { floors: 1, wall: '#f6d98f', seed: 1 }),
-        home(WEST, -3.6, NORTH, { floors: 2, wall: '#e9a9bd', seed: 2 }),
-        home(3.6, 7.6, NORTH, { floors: 2, wall: '#9dc3a0', awning: true }),
-        home(7.6, 11.2, NORTH, { floors: 1, wall: '#e08a62', awning: true }),
-        home(11.2, 12.6, NORTH, { floors: 2, wall: '#f3d3cc', plain: true }),
-        home(12.6, 17, NORTH, { floors: 1, wall: '#e9a9bd', shop: 'florist' }),
-        wallX(17, 19.2, NORTH - 0.15, 2.3),
+        home(-3.6, 3.6, NORTH, { floors: 1, wall: C.butter, d: 2.6 }, 4),
+        lantern(2.4, NORTH + 0.4),
+        pots(-2.9, -2.2, 2, 3),
+        home(WEST, -3.6, NORTH, { floors: 2, wall: C.rose }),
+        home(3.6, 7.6, NORTH, { floors: 2, wall: C.sage, front: 'window' }),
+        awning(3.7, 7.5, NORTH, C.teal),
+        home(7.6, 11.2, NORTH, { floors: 1, wall: C.clay, front: 'shutter' }),
+        awning(7.7, 11.1, NORTH, C.pink),
+        home(11.2, 12.6, NORTH, { floors: 2, wall: C.plaster }),
+        machine(11.9, NORTH + 0.3),
+        home(12.6, 17, NORTH, { floors: 1, wall: C.rose, shop: 'florist' }),
+        wallX(17, 17.2, NORTH - 0.15, 2.1),
+        wallX(19, 19.2, NORTH - 0.15, 2.1),
+        home(17, 19.2, -5.2, { floors: 1, wall: C.sky, front: 'window' }),
+        tyres(TYRES.x - 0.4, TYRES.z),
 
         // The gates of the wrong houses stay shut
         ...(['flowers', 'green'] as const).map((id) => {
             const { x, z, w } = gates[id];
-            return block(x - w / 2, x + w / 2, z - 0.3, z, 2.2, null);
+            return solid(x - w / 2, x + w / 2, z - 0.3, z, 2.2);
         }),
 
         // Inside the shop
-        wallZ(SHOP[0], SHOP[2], SHOP[3], 2.9),
-        wallX(SHOP[0], SHOP[1], SHOP[2], 2.9),
+        wallZ(SHOP[0], SHOP[2], SHOP[3], 2.9, '#94638f'),
+        wallX(SHOP[0], SHOP[1], SHOP[2], 2.9, '#94638f'),
+        shopWall(22.5, SHOP[2], items.clock.x, items.map.x),
         shelf(19.15, 19.75, -10.1, -6.9),
         counter(21.2, 24.3, -8.05, -7.4),
-        block(20.1, 20.9, -6.3, -5.5, 0.85, '#d9a066'),
-        block(24.4, 25.7, -10.25, -10, 1.1, '#d9a066'),
-        block(BAG.x - 0.25, BAG.x + 0.25, BAG.z - 0.2, BAG.z + 0.2, 0.6, null),
+        boxes(20.5, -5.9, 5, 2),
+        solid(19.95, 21.1, -6.2, -5.6, 0.85),
+        boxes(25.2, -10.05, 4, 5),
+        solid(24.6, 25.8, -10.3, -9.85, 0.8),
+        solid(BAG.x - 0.25, BAG.x + 0.25, BAG.z - 0.2, BAG.z + 0.2, 0.6),
+        ceilingLamp(22.6, -6.6),
+        ceilingLamp(22.6, -9.2),
 
         // The toys that stand in the way
-        block(11.45, 12.35, NORTH, -1.95, 1.7, null),
-        block(47.05, 47.95, NORTH, -1.95, 1.7, null),
-        block(35.3, 36.7, 1.75, 2.15, 0.9, null),
-        block(6.0, 7.4, 1.8, 2.2, 0.45, '#ecd9cf'),
-        block(54.9, 55.6, -8.8, -8.2, 0.4, '#b87a52'),
+        machine(47.5, NORTH + 0.3),
+        { piece: 'bike', at: [36, 1.95] },
+        { piece: 'bench', at: [6.7, 2.35], turn: 2 },
+        { piece: 'basket', at: [55.3, -8.5] },
 
         // The north side of the lane, too far back to hide anybody
-        home(SHOP[1], 28, LANE.north, { floors: 2, wall: '#f3d3cc' }),
-        home(14, 26, -11, { floors: 2, wall: '#e9a9bd', plain: true }),
+        home(SHOP[1], 28, LANE.north, { floors: 2, wall: C.plaster }),
+        home(8, 14, -7, { floors: 3, wall: C.sky }),
+        home(1, 7, -7, { floors: 3, wall: C.plaster }),
+        home(-6, 0, -7, { floors: 3, wall: C.sage }),
+        home(14, 19, -11, { floors: 3, wall: C.sage }),
+        home(19, 26, -11.2, { floors: 2, wall: C.rose }),
         // Low walls to the south of it
         wallX(SHOP[1] + 0.1, LANE.end, LANE.south, 0.9),
         wallZ(LANE.end + 0.1, LANE.north, LANE.south, 1.6),
+        bin(51.9, -9),
+        // Two motorbikes: one before each way to the left
+        scooter(37, -9.2, C.blue),
+        scooter(45.95, -9.2, '#e0312f'),
+        // Those who saw him
+        round(43.6, -9.2, 0.24),
+        round(46.6, -17.5, 0.24),
+        // Under the lights
+        ...(
+            [
+                [28.2, -9.8, 2.2, -1.6],
+                [30.4, -11.4, -2.2, -1.6],
+                [28.2, -13, 2.2, -1.6],
+            ] as const
+        ).map(([x, z, dx, dz]): Placed => ({
+            piece: 'lights',
+            at: [x, z],
+            options: { to: [dx, dz], h: 2.7, sag: 0.3, pool: true },
+        })),
+        bin(30.1, -14.5),
+        lantern(39.2, -14.3),
         ...stairs(47, 49.4, PLAZA[2]),
         wallX(46, 47, PLAZA[2], 1.6),
         wallX(49.4, BACK.x1, PLAZA[2], 1.6),
         wallZ(46, PLAZA[2], PLAZA[3], 1.6),
-        home(38, 40.4, -14.6, { floors: 1, wall: '#a9cbe0' }),
-        home(28, 30.6, -15, { floors: 1, wall: '#9dc3a0' }),
-        home(43, 47, -23.3, { floors: 2, wall: '#e08a62' }),
-        home(49.4, 55.8, -23.3, { floors: 2, wall: '#f6d98f' }),
+        lantern(46.4, -20.4, { pole: true }),
+        home(38, 40.4, -14.6, { floors: 1, wall: C.sky, front: 'shutter' }),
+        home(28, 30.6, -15, { floors: 1, wall: C.sage }),
+        home(41.5, 46.5, -23.3, { floors: 2, wall: C.clay }),
+        home(49.6, 55.8, -23.3, { floors: 2, wall: C.butter }),
         // The street beyond
-        wallZ(BACK.x1 + 0.1, PLAZA[2], NORTH, 1.5),
-        home(55.9, EAST, NORTH, { floors: 2, wall: '#9dc3a0' }),
+        wallZ(BACK.x1 + 0.1, PLAZA[2], NORTH - 2.6, 1.4),
+        home(55.9, EAST, NORTH, { floors: 2, wall: C.sage }),
+        home(EAST, 67, NORTH, { floors: 1, wall: C.rose }),
+        theatre(92, 0),
     ],
 };
 
@@ -304,13 +387,18 @@ export const groups: readonly Group[] = [
         key: 'shop',
         list: [
             // In front of it, with a radio in the window
-            home(19.2, 23.1, NORTH, { floors: 0, wall: '#a9cbe0', d: 2.3 }),
+            home(
+                19.2,
+                23.1,
+                NORTH,
+                { floors: 0, wall: C.sky, d: 2.3, front: 'radio' },
+                7,
+            ),
             wallX(SHOP[0], 23.3, SHOP[3], 2.9),
             wallX(25.1, SHOP[1], SHOP[3], 2.9),
             wallZ(SHOP[1], SHOP[2], BACK_DOOR[2], 2.9),
             wallZ(SHOP[1], BACK_DOOR[3], SHOP[3], 2.9),
-            // Over the doors, and the roof: nobody bumps into those.
-            block(SHOP[0], SHOP[1], SHOP[2], SHOP[3], 3.1, '#c9645a', 2.9),
+            roof(...SHOP),
         ],
     },
     {
@@ -319,18 +407,35 @@ export const groups: readonly Group[] = [
     },
     { key: 'stall', list: [stall(25.5, 30.4, -4.7, NORTH)] },
     ...alone(
-        wallX(30.4, 32.6, NORTH - 0.15, 2.3),
-        home(32.6, 36.6, NORTH, { floors: 0, wall: '#e9a9bd' }),
-        home(36.6, 40.4, NORTH, { floors: 0, wall: '#f6d98f' }),
-        home(40.4, 44.6, NORTH, { floors: 0, wall: '#9dc3a0' }),
-        home(44.6, 48.8, NORTH, { floors: 0, wall: '#e08a62' }),
-        home(48.8, 52.9, NORTH, { floors: 0, wall: '#a9cbe0' }),
+        wallX(30.4, 30.6, NORTH - 0.15, 2.1),
+        wallX(32.4, 32.6, NORTH - 0.15, 2.1),
+        home(32.6, 36.6, NORTH, { floors: 0, wall: C.rose, front: 'window' }),
+        home(36.6, 40.4, NORTH, { floors: 0, wall: C.butter }),
+        home(40.4, 44.6, NORTH, { floors: 0, wall: C.sage, front: 'shutter' }),
+        home(44.6, 48.8, NORTH, { floors: 0, wall: C.clay, front: 'grille' }),
+        home(48.8, 52.9, NORTH, { floors: 0, wall: C.sky, front: 'window' }),
         // Between the lane and the plaza
-        home(30.6, 34.2, LANE.north, { floors: 1, wall: '#e08a62' }),
-        home(34.2, 38, LANE.north, { floors: 2, wall: '#f6d98f' }),
-        home(40.4, 43.6, LANE.north, { floors: 1, wall: '#e9a9bd' }),
-        home(43.6, 46.9, LANE.north, { floors: 1, wall: '#9dc3a0' }),
-        home(49.5, 52.8, LANE.north, { floors: 0, wall: '#f3d3cc' }),
+        home(30.6, 34.2, LANE.north, { floors: 1, wall: C.clay }),
+        home(34.2, 38, LANE.north, {
+            floors: 2,
+            wall: C.butter,
+            front: 'window',
+        }),
+        home(40.4, 43.6, LANE.north, {
+            floors: 1,
+            wall: C.rose,
+            front: 'shutter',
+        }),
+        home(43.6, 46.9, LANE.north, {
+            floors: 1,
+            wall: C.sage,
+            front: 'window',
+        }),
+        home(49.5, 52.8, LANE.north, {
+            floors: 0,
+            wall: C.plaster,
+            front: 'grille',
+        }),
         wallX(40.4, 46.9, PLAZA[3], 1.2),
         wallX(49.5, BACK.x0, PLAZA[3], 1.2),
         wallZ(28, -15, LANE.north, 1.6),

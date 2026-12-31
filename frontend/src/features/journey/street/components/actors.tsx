@@ -1,101 +1,25 @@
 import { useFrame, useThree } from '@react-three/fiber';
 import { useEffect, useRef, useState } from 'react';
-import { Vector3, type Group, type PerspectiveCamera } from 'three';
+import { Vector3, type Group, type Mesh, type PerspectiveCamera } from 'three';
 import { Disc } from '@/features/town/components/disc';
-import {
-    buildBody,
-    HIP,
-    SHOULDER,
-    type Look,
-} from '@/features/town/engine/body';
-import { limbs } from '@/features/town/engine/figure';
+import { ease } from '@/features/town/engine/player';
+import type { ItemId } from '../data/mission';
+import { rests } from '../data/map';
+import { BU, buildBu, buildItems, buildNam, make, NAM } from '../engine/models';
 import type { StreetState } from '../engine/state';
+import { drawScooter } from '../data/parts';
 
-const BU: Look = {
-    top: '#fff4e6',
-    collar: '#f2a3c0',
-    legs: '#fff4e6',
-    shoes: '#fff4e6',
-    skin: '#fff4e6',
-    hair: '#ba4374',
-};
-const NAM: Look = {
-    top: '#178f86',
-    collar: '#fff4e6',
-    legs: '#4a4250',
-    shoes: '#fff4e6',
-    skin: '#f3c19d',
-    hair: '#fff4e6',
-    short: true,
-    bag: true,
-};
 const STILL = { x: 0, z: 0, run: false, jump: false, use: false };
 
-function Body({
-    look,
-    street,
-    pose,
-}: {
-    look: Look;
+type ActorProps = {
     street: StreetState;
-    pose: () => {
-        x: number;
-        y: number;
-        z: number;
-        face: number;
-        stride: number;
-        pace: number;
-        air: number;
-        run: boolean;
-        shown: boolean;
-    };
-}) {
-    const [body] = useState(() => buildBody(look));
-    const root = useRef<Group>(null);
-    useFrame(() => {
-        const group = root.current;
-        if (!group) return;
-        const { x, y, z, face, stride, pace, air, run, shown } = pose();
-        group.visible = shown;
-        group.position.set(x, y + air, z);
-        group.rotation.y = face;
-        const turns = limbs(
-            { air },
-            Math.sin(stride) * pace * (run ? 0.95 : 0.62),
-        );
-        group.children.slice(2, 6).forEach((limb, i) => {
-            limb.rotation.x = turns[i];
-        });
-    });
-    const { toon } = street.materials;
-    return (
-        <group ref={root}>
-            <mesh geometry={body.torso} material={toon} />
-            <mesh geometry={body.head} material={toon} position-y={0.84} />
-            {[-1, 1].map((s) => (
-                <mesh
-                    key={s}
-                    geometry={body.leg}
-                    material={toon}
-                    position={[s * 0.095, HIP, 0]}
-                />
-            ))}
-            {[-1, 1].map((s) => (
-                <mesh
-                    key={s}
-                    geometry={body.arm}
-                    material={toon}
-                    position={[s * 0.19, SHOULDER, 0]}
-                />
-            ))}
-        </group>
-    );
-}
+    /** What Bu looks at right now. */
+    holds?: ItemId;
+};
 
-/** Moves the mission on, then the camera, then draws both of you. */
-export function Actors({ street }: { street: StreetState }) {
+/** Moves everything on, then the camera. The rest looks at where they are now. */
+export function Actors({ street, holds }: ActorProps) {
     const canvas = useThree(({ gl }) => gl.domElement);
-    const shadow = useRef<import('three').Mesh>(null);
     const { run, controls } = street;
     useEffect(() => controls.connect(canvas), [controls, canvas]);
     useFrame(({ camera, size }, dt) => {
@@ -118,25 +42,399 @@ export function Actors({ street }: { street: StreetState }) {
                 y: ((1 - at.y) / 2) * size.height,
             };
         });
-        shadow.current?.position.set(run.you.x, run.you.y + 0.02, run.you.z);
     });
     return (
         <>
-            <Body
-                look={BU}
-                street={street}
-                pose={() => ({
-                    ...run.you,
-                    run: run.you.speed > 3,
-                    shown: true,
-                })}
-            />
-            <Body
-                look={NAM}
-                street={street}
-                pose={() => ({ ...run.nam, shown: run.nam.there })}
-            />
+            <Bu street={street} holds={holds} />
+            <Nam street={street} />
+        </>
+    );
+}
+
+function Bu({ street, holds }: ActorProps) {
+    const { run, materials, calm } = street;
+    const [parts] = useState(buildBu);
+    const [items] = useState(buildItems);
+    const root = useRef<Group>(null);
+    const rig = useRef<Group>(null);
+    const head = useRef<Group>(null);
+    const limbs = useRef<(Group | null)[]>([]);
+    const ears = useRef<(Mesh | null)[]>([]);
+    const smile = useRef<Mesh>(null);
+    const gasp = useRef<Mesh>(null);
+    const torch = useRef<Mesh>(null);
+    const sheet = useRef<Mesh>(null);
+    const item = useRef<Mesh>(null);
+    const shadow = useRef<Mesh>(null);
+    const flop = useRef(0);
+    const lift = useRef(0);
+
+    useFrame(({ clock }, dt) => {
+        if (!root.current || !rig.current || !head.current) return;
+        const { x, y, z, air, face, stride, pace, speed, rise } = run.you;
+        const time = clock.elapsedTime;
+        const mood = street.mood();
+        const fast = speed > 3.2;
+        const swing = Math.sin(stride) * pace * (fast ? 1.1 : 0.7);
+        const idle = calm ? 0 : 1 - pace;
+
+        root.current.position.set(x, y + air, z);
+        root.current.rotation.y = face;
+        // Hops more than it walks
+        rig.current.position.y =
+            Math.abs(Math.cos(stride)) * (fast ? 0.1 : 0.055) * pace;
+        rig.current.rotation.x = pace * (fast ? 0.24 : 0.08);
+        const squash = air > 0 ? 0.07 * Math.sign(rise) : 0;
+        rig.current.scale.set(
+            1 - squash / 2,
+            1 + squash + Math.sin(time * 2.4) * 0.018 * idle,
+            1 - squash / 2,
+        );
+
+        lift.current +=
+            ((holds ? 1 : 0) - lift.current) * (calm ? 1 : ease(12, dt));
+        const up = lift.current;
+        const [left, right, legLeft, legRight] = limbs.current;
+        const surprised = mood === 'surprised';
+        left?.rotation.set(
+            -swing * 0.9 - up * 1.35 - air * 3,
+            0,
+            -0.35 - air - (surprised ? 1.2 : 0),
+        );
+        right?.rotation.set(
+            swing * 0.9 - up * 1.35 - air * 3,
+            0,
+            0.35 + air + (surprised ? 1.2 : 0),
+        );
+        if (run.torch && !up) right?.rotation.set(-1.25, 0, 0.1);
+        // A paw to the chin
+        if (mood === 'thinks') left?.rotation.set(-2.1, 0.5, 0.35);
+        legLeft?.rotation.set(air ? 0.7 : swing, 0, 0);
+        legRight?.rotation.set(air ? -0.5 : -swing, 0, 0);
+
+        // Ears come after the body does.
+        const want =
+            pace * (fast ? -0.95 : -0.3) + (air > 0 ? rise * -0.16 : 0);
+        flop.current += (want - flop.current) * ease(9, dt);
+        ears.current.forEach((ear, i) => {
+            const side = i ? 1 : -1;
+            ear?.rotation.set(
+                flop.current + Math.sin(stride * 2 + i) * 0.1 * pace,
+                0,
+                side * -(surprised ? 0.02 : 0.12) +
+                    Math.sin(time * 1.7 + i * 2) * 0.04 * idle,
+            );
+        });
+        head.current.rotation.set(
+            up * 0.16,
+            mood === 'thinks'
+                ? 0
+                : Math.sin(time * 0.7) * 0.18 * idle * (1 - up),
+            mood === 'thinks' ? 0.16 : Math.sin(stride) * 0.05 * pace,
+        );
+        if (smile.current) smile.current.visible = !surprised;
+        if (gasp.current) gasp.current.visible = surprised;
+        if (torch.current) torch.current.visible = run.torch && !holds;
+        if (sheet.current) sheet.current.visible = run.covered > 0;
+        if (item.current) {
+            item.current.visible = up > 0.05;
+            item.current.scale.setScalar(Math.max(0.01, up));
+            if (!calm) item.current.rotation.y = Math.sin(time * 1.6) * 0.35;
+        }
+        shadow.current?.position.set(x, y + 0.02, z);
+        shadow.current?.scale.setScalar(1 - Math.min(0.5, air));
+    });
+
+    const white = materials.fur;
+    return (
+        <>
+            <group ref={root}>
+                <group ref={rig} scale={1}>
+                    <mesh geometry={parts.body} material={white} />
+                    {[-1, 1].map((side, i) => (
+                        <group
+                            key={side}
+                            ref={(limb) => {
+                                limbs.current[i] = limb;
+                            }}
+                            position={[side * 0.18, BU.arm, 0]}
+                        >
+                            <mesh geometry={parts.arm} material={white} />
+                            {side > 0 && (
+                                <mesh
+                                    ref={torch}
+                                    geometry={parts.torch}
+                                    material={white}
+                                    position={[0, -0.22, 0.02]}
+                                    rotation-x={1.25}
+                                />
+                            )}
+                        </group>
+                    ))}
+                    {[-1, 1].map((side, i) => (
+                        <group
+                            key={side}
+                            ref={(limb) => {
+                                limbs.current[i + 2] = limb;
+                            }}
+                            position={[side * 0.095, BU.hip, 0]}
+                        >
+                            <mesh geometry={parts.leg} material={white} />
+                        </group>
+                    ))}
+                    <group ref={head} position-y={BU.neck}>
+                        <mesh geometry={parts.head} material={white} />
+                        <mesh
+                            ref={smile}
+                            geometry={parts.smile}
+                            material={white}
+                        />
+                        <mesh
+                            ref={gasp}
+                            geometry={parts.gasp}
+                            material={white}
+                        />
+                        {parts.ears.map((ear, i) => (
+                            <mesh
+                                key={ear.id}
+                                ref={(mesh) => {
+                                    ears.current[i] = mesh;
+                                }}
+                                geometry={ear}
+                                material={white}
+                                position={[i ? 0.13 : -0.13, BU.ear - 0.04, 0]}
+                            />
+                        ))}
+                        <mesh
+                            ref={sheet}
+                            geometry={parts.sheet}
+                            material={white}
+                        />
+                    </group>
+                    <mesh
+                        ref={item}
+                        geometry={items[holds ?? 'clock']}
+                        material={white}
+                        position={[0, 0.52, 0.42]}
+                        visible={false}
+                    />
+                </group>
+            </group>
             <Disc ref={shadow} />
         </>
     );
 }
+
+function Nam({ street }: { street: StreetState }) {
+    const { run, materials, calm } = street;
+    const [parts] = useState(buildNam);
+    const [bike] = useState(() =>
+        make((b) => drawScooter({ inked: b }, '#1d9a90')),
+    );
+    const root = useRef<Group>(null);
+    const rig = useRef<Group>(null);
+    const head = useRef<Group>(null);
+    const bag = useRef<Group>(null);
+    const parcel = useRef<Mesh>(null);
+    const scooter = useRef<Group>(null);
+    const limbs = useRef<(Mesh | null)[]>([]);
+    const faces = useRef<(Mesh | null)[]>([]);
+    const shadow = useRef<Mesh>(null);
+
+    useFrame(({ clock }) => {
+        if (!root.current || !rig.current || !head.current) return;
+        if (!bag.current || !scooter.current) return;
+        const { nam, you, mission } = run;
+        const time = clock.elapsedTime;
+        const { segment, solved } = mission;
+        const last = rests.at(-1)!.way.at(-1)!;
+        const rides = street.ride !== undefined;
+        const gone = rides ? run.clock - street.ride! : 0;
+        // Away from the theatre, past the camera
+        const far = rides ? Math.max(0, gone - 0.5) ** 2 * 3.2 : 0;
+        const parked = { x: last.x + 0.55, z: last.z + 0.75 };
+        const lane = Math.min(1, far / 3) * 0.75;
+        scooter.current.position.set(parked.x - far, 0, parked.z + lane);
+        scooter.current.rotation.y = Math.PI;
+        scooter.current.visible = far < 34;
+        const seat = rides && gone > 0.35;
+
+        const { x, z, air, stride, pace, mood, jolt } = nam;
+        root.current.visible = nam.there && far < 34;
+        const swing = Math.sin(stride) * pace * (nam.run ? 1.05 : 0.6);
+        if (seat) {
+            root.current.position.set(
+                parked.x - far + 0.3,
+                0.38,
+                parked.z + lane,
+            );
+            root.current.rotation.y = -Math.PI / 2;
+        } else {
+            root.current.position.set(x, 0.01 + air, z);
+            root.current.rotation.y = nam.face;
+        }
+        const jump = jolt > 0 && !calm ? Math.sin((jolt / 0.6) * Math.PI) : 0;
+        const shiver =
+            mood === 'nervous' && !calm ? Math.sin(time * 34) * 0.012 : 0;
+        rig.current.position.set(
+            shiver,
+            Math.abs(Math.cos(stride)) * 0.05 * pace + jump * 0.12,
+            0,
+        );
+        rig.current.rotation.x = nam.run ? pace * 0.22 : 0;
+        // Out of breath
+        const pants = nam.waits && segment !== 'shop' && !seat;
+        rig.current.scale.y =
+            1 +
+            Math.sin(time * (pants ? 9 : 2)) *
+                (pants ? 0.025 : 0.01) *
+                (calm ? 0 : 1);
+
+        const works = segment !== 'chase' && segment !== 'done';
+        const hides = works && solved.length >= 5;
+        const carries = works && !hides && nam.listens <= 0;
+        const [armLeft, armRight, legLeft, legRight] = limbs.current;
+        const reach = carries ? -1.15 : 0;
+        armLeft?.rotation.set(
+            reach || -swing * 0.9 - jump * 2,
+            0,
+            carries ? 0.25 : -0.14 - jump,
+        );
+        armRight?.rotation.set(
+            reach || swing * 0.9 - jump * 2,
+            0,
+            carries ? -0.25 : 0.14 + jump,
+        );
+        if (mood === 'cross' && !carries && pace < 0.2) {
+            // Arms folded
+            armLeft?.rotation.set(-0.95, 0.4, 0.75);
+            armRight?.rotation.set(-0.95, -0.4, -0.75);
+        }
+        if (hides) {
+            // Both hands behind him
+            armLeft?.rotation.set(0.75, 0, 0.3);
+            armRight?.rotation.set(0.75, 0, -0.3);
+        }
+        if (seat) {
+            armLeft?.rotation.set(-1.2, 0, 0);
+            armRight?.rotation.set(-1.2, 0, 0);
+        }
+        legLeft?.rotation.set(seat ? -1.2 : air ? 0.6 : swing, 0, 0);
+        legRight?.rotation.set(seat ? -1.2 : air ? -0.6 : -swing, 0, 0);
+        if (parcel.current) parcel.current.visible = carries;
+
+        // On the floor of the shop, then behind his back
+        const worn = hides || !works;
+        if (worn) {
+            const sin = Math.sin(root.current.rotation.y);
+            const cos = Math.cos(root.current.rotation.y);
+            const back = 0.3;
+            bag.current.position.set(
+                root.current.position.x - sin * back,
+                root.current.position.y + (hides ? 0.55 : 0.8),
+                root.current.position.z - cos * back,
+            );
+            bag.current.rotation.y = root.current.rotation.y;
+            // He holds it a little to one side, so the ribbon shows.
+            if (hides) {
+                bag.current.position.x += cos * 0.16;
+                bag.current.position.z -= sin * 0.16;
+            }
+        } else {
+            const spot = run.bag();
+            bag.current.position.set(spot.x, 0.24, spot.z);
+            bag.current.rotation.y = Math.PI + 0.4;
+        }
+        bag.current.visible = root.current.visible;
+
+        // Always an eye on the theatre at the end
+        const looksAway =
+            street.scene === 'end' && !seat
+                ? wrapTo(Math.PI / 2 - nam.face)
+                : 0;
+        const toYou = Math.atan2(you.x - x, you.z - z) - nam.face;
+        const glance =
+            works && nam.listens <= 0 ? Math.sin(time * 0.8) * 0.3 : 0;
+        head.current.rotation.set(
+            pants && !looksAway ? 0.2 : 0,
+            street.scene === 'end'
+                ? looksAway
+                : seat
+                  ? 0
+                  : clampTo(wrapTo(toYou), nam.listens > 0 ? 1 : 0) + glance,
+            0,
+        );
+        (['calm', 'cross', 'nervous'] as const).forEach((name, i) => {
+            const face = faces.current[i];
+            if (face) face.visible = mood === name;
+        });
+        if (shadow.current) {
+            shadow.current.visible = root.current.visible && !seat;
+            shadow.current.position.set(x, 0.035, z);
+        }
+    });
+
+    const { cloth } = materials;
+    return (
+        <>
+            <group ref={root}>
+                <group ref={rig}>
+                    <mesh geometry={parts.torso} material={cloth} />
+                    <group ref={head} position-y={NAM.neck}>
+                        <mesh geometry={parts.head} material={cloth} />
+                        {Object.values(parts.faces).map((face, i) => (
+                            <mesh
+                                key={face.id}
+                                ref={(mesh) => {
+                                    faces.current[i] = mesh;
+                                }}
+                                geometry={face}
+                                material={cloth}
+                            />
+                        ))}
+                    </group>
+                    {[-1, 1].map((side, i) => (
+                        <mesh
+                            key={side}
+                            ref={(limb) => {
+                                limbs.current[i] = limb;
+                            }}
+                            geometry={parts.arm}
+                            material={cloth}
+                            position={[side * 0.23, NAM.arm, 0]}
+                        />
+                    ))}
+                    {[-1, 1].map((side, i) => (
+                        <mesh
+                            key={side}
+                            ref={(limb) => {
+                                limbs.current[i + 2] = limb;
+                            }}
+                            geometry={parts.leg}
+                            material={cloth}
+                            position={[side * 0.11, NAM.hip, 0]}
+                            scale-x={side}
+                        />
+                    ))}
+                    <mesh
+                        ref={parcel}
+                        geometry={parts.parcel}
+                        material={cloth}
+                        position={[0, 0.7, 0.36]}
+                    />
+                </group>
+            </group>
+            <group ref={bag}>
+                <mesh geometry={parts.bag} material={cloth} />
+                <mesh geometry={parts.ribbon} material={cloth} />
+            </group>
+            <group ref={scooter}>
+                <mesh geometry={bike} material={cloth} />
+            </group>
+            <Disc ref={shadow} />
+        </>
+    );
+}
+
+const wrapTo = (a: number) => Math.atan2(Math.sin(a), Math.cos(a));
+const clampTo = (a: number, most: number) => Math.max(-most, Math.min(most, a));
