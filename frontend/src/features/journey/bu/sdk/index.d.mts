@@ -34,7 +34,7 @@ export function drawBuFull(
         prop?: 'box' | 'card' | 'star';
         shadow?: number;
     },
-): unknown;
+): { points: Record<'head' | 'headTop' | 'chest', { x: number; y: number }> };
 /** Adds a thing Bu can hold. */
 export function registerProp(
     name: string,
