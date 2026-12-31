@@ -15,3 +15,7 @@ Port identity → content → practice → các module còn lại. Trước mỗ
 ## Hệ quả và kiểm chứng
 
 Tạm thời có hai cây nguồn. Khi lỗi tắt route và quay về bản v2 tương thích gần nhất. Không mở lại API cũ thiếu phân quyền. Chỉ xoá legacy sau khi owner duyệt bảng đối chiếu và smoke test toàn luồng.
+
+## Cập nhật 2026-12-31 (BAND-30)
+
+Owner quyết định xoá backend-legacy/ khi [bảng đối chiếu](../audit/legacy-endpoints.md) còn 79 trên 147 endpoint chưa điền, không chờ smoke test toàn luồng. Không code, build hay deploy nào dùng thư mục này. Cần đối chiếu lại thì đọc từ lịch sử Git.

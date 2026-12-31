@@ -7,8 +7,8 @@ project (IELTS trial tests) and is now maintained as an independent project.
 
 > **Status: work in progress.** The v2 backend skeleton exists in `backend/`
 > (health, database schema and session verification). `frontend/` holds the v2
-> structure and a placeholder page; the v1 screens were removed in BAND-38. The code in
-> `backend-legacy/` is the v1 implementation, which is being ported module by module and then removed.
+> structure and a placeholder page; the v1 screens were removed in BAND-38. The v1
+> backend was removed in BAND-30.
 
 ## Target stack
 
@@ -42,7 +42,6 @@ by tests. See [`docs/architecture/modules.md`](docs/architecture/modules.md).
 |---|---|
 | [auth/](auth/README.md) | Better Auth, provider callbacks, MFA and auth migrations |
 | `backend/` | v2 Spring Boot skeleton (Java 25, Spring Boot 4) |
-| `backend-legacy/` | Read-only v1 Spring Boot backend, kept only for comparison while porting |
 | [frontend/](frontend/README.md) | v2 Next.js app: structure and shared UI, screens to come |
 | [ai-service/](ai-service/README.md) | Python AI service: provider layer and cost ledger, with a fake provider for now |
 | [design/](design/README.md) | UI reference: screens, tokens, logo and mascot (written in Vietnamese) |
@@ -50,7 +49,8 @@ by tests. See [`docs/architecture/modules.md`](docs/architecture/modules.md).
 | `tools/` | Developer tooling, such as the ER diagram generator |
 
 The v1 AWS Terraform and Lambda sources were removed in BAND-9. Their
-history is available via `git log -- aws-infrastructure/`.
+history is available via `git log -- aws-infrastructure/`. The same goes for the
+v1 backend, `git log -- backend-legacy/`.
 
 ## Documentation
 
