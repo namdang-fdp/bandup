@@ -6,7 +6,7 @@ import type { Out } from '../engine/asr.worker';
 import { pick } from '../logic/grade';
 
 /** Where the model lies; see scripts/journey-asr.sh. */
-const BASE = process.env.NEXT_PUBLIC_ASR_BASE || '/asr';
+const BASE = '/asr';
 const LONGEST_MS = 8000;
 
 export type SpeechState = 'idle' | 'loading' | 'listening' | 'thinking' | 'off';

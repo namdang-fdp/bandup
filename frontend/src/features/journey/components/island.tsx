@@ -316,8 +316,9 @@ export function Island({
             className="absolute inset-0 touch-none bg-[linear-gradient(#2b1259,#453aa0)]"
             onPointerDown={(e) => {
                 sound.start();
-                if (flying) {
-                    // A tap skips the flight.
+                if (flying && !(e.target as Element).closest('button')) {
+                    // A tap on the sky skips the flight; a place must not move away
+                    // from under the finger that opens it.
                     state.current!.look = { ...state.current!.aim };
                     setFlying(false);
                 }

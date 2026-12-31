@@ -198,8 +198,8 @@ places and the text and buttons are HTML above it. Three scripts make what is no
 - `scripts/journey-art.py <folder>` cuts and shrinks the drawings into `public/journey`.
 - `scripts/journey-voices.ts` then `journey-voices.py` make the Amazon Polly voices of changed
   sentences. Run them after changing a spoken line; a line without a file uses the voice of the device.
-- `scripts/journey-asr.sh` downloads the TinyASR model (35 MB, not in Git) into `public/asr`, or
-  point `NEXT_PUBLIC_ASR_BASE` somewhere else. Without it the player chooses the sentence instead.
+- `scripts/journey-asr.sh` downloads the TinyASR model (35 MB, not in Git) into `public/asr`.
+  Without it the player chooses the sentence instead.
 
 ## The privacy policy
 
