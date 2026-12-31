@@ -3955,8 +3955,53 @@
                 "READING": "Từ trong bài đọc",
                 "COLLOCATION": "Cụm từ cho Viết và Nói",
                 "PARAPHRASE": "Paraphrase",
-                "SPELLING": "Chính tả",
-                "OTHER": "Khác"
+                "SPELLING": "Chính tả"
+            },
+            "search": "Tìm bộ thẻ hoặc một từ, ví dụ: invoice",
+            "cards": "{count, number} thẻ",
+            "decks": "Bộ thẻ",
+            "wordList": "Từ",
+            "found": "Tìm thấy {decks} bộ thẻ và {words} từ",
+            "nothing": "Chưa có bộ nào chứa từ này.",
+            "goals": "Chọn theo mục tiêu",
+            "done": "Đã học {done}/{count} bộ",
+            "level": "Cấp độ",
+            "allLevels": "Mọi cấp",
+            "allTopics": "Mọi chủ đề",
+            "goal": {
+                "BEGINNER": "Mới bắt đầu",
+                "WORK": "Đi làm",
+                "EXAM": "Luyện thi",
+                "B1": "B1 theo chủ đề",
+                "BOOKS": "Theo sách",
+                "OTHER": "Bộ khác"
+            },
+            "goalText": {
+                "BEGINNER": "Chào hỏi, ăn uống, nhà cửa, đi lại",
+                "WORK": "Họp, email, phỏng vấn, từng ngành nghề",
+                "EXAM": "Bài Viết, từ học thuật, chủ đề hay ra thi",
+                "B1": "Từ cần có để vững trình độ B1",
+                "BOOKS": "Cambridge 17, 18 và VSTEP Collection",
+                "OTHER": "Bộ thẻ do người học chia sẻ"
+            },
+            "shelf": {
+                "BEGINNER_PEOPLE": "Làm quen và trò chuyện",
+                "BEGINNER_FOOD": "Ăn uống",
+                "BEGINNER_HOME": "Nhà cửa và đồ dùng",
+                "BEGINNER_DAILY": "Mỗi ngày",
+                "BEGINNER_OUTSIDE": "Đi ra ngoài",
+                "BEGINNER_LEISURE": "Vui chơi và sức khoẻ",
+                "WORK_OFFICE": "Ở văn phòng",
+                "WORK_HIRING": "Tìm việc và nhân sự",
+                "WORK_BUSINESS": "Kinh doanh và quản lý",
+                "WORK_MONEY": "Tiền bạc",
+                "WORK_SERVICE": "Dịch vụ và du lịch",
+                "WORK_TRADES": "Kỹ thuật và chuyên môn",
+                "EXAM_WRITING": "Bài Viết",
+                "EXAM_ACADEMIC": "Từ học thuật",
+                "EXAM_PHRASES": "Cụm từ và thành ngữ",
+                "EXAM_TOPICS": "Chủ đề hay ra thi",
+                "B1_TOPICS": "B1 theo chủ đề"
             }
         },
         "source": "{book}, bài đọc {number}"

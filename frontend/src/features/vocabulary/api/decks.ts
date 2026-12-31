@@ -17,6 +17,7 @@ export type Direction = Answer['direction'];
 export type DeckFilter = NonNullable<
     paths['/api/v1/decks']['get']['parameters']['query']
 >;
+export type SharedWord = Schemas['SharedWordResponse'];
 export type SharedDeckFilter = NonNullable<
     paths['/api/v1/shared-decks']['get']['parameters']['query']
 >;
@@ -97,6 +98,14 @@ export const listSharedDecks = (params: SharedDeckFilter) =>
             { params },
         )
         .then(({ data }) => data);
+
+/** At most 20 words with this in them, the closest first. */
+export const findSharedWords = (query: string) =>
+    apiClient
+        .get<{ data: SharedWord[] }>('/shared-decks/words', {
+            params: { query },
+        })
+        .then(unwrap);
 
 export const getSharedDeck = (id: string) =>
     apiClient.get<{ data: SharedDeck }>(shared(id)).then(unwrap);

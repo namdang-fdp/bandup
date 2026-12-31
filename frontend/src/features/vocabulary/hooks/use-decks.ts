@@ -6,6 +6,7 @@ import {
 } from '@tanstack/react-query';
 import { useMemo } from 'react';
 import {
+    findSharedWords,
     getDeck,
     getSharedDeck,
     listDecks,
@@ -13,7 +14,6 @@ import {
     type Deck,
     type DeckFilter,
     type Direction,
-    type SharedDeckFilter,
     type VocabCard,
 } from '../api/decks';
 import { useAccount } from '@/lib/auth/use-account';
@@ -32,12 +32,45 @@ export const useDecks = (filter: DeckFilter) =>
         placeholderData: keepPreviousData,
     });
 
-/** Among the decks, because it says which of them are saved copies. */
-export const useSharedDecks = (filter: SharedDeckFilter) =>
+/**
+ * Every page of a list.
+ *
+ * shortcut: one request after another for each 100 decks. Past a thousand, let the server count
+ * each goal and read only the one that is open.
+ */
+async function everyPage<Item extends { id: string }>(
+    read: (filter: {
+        page: number;
+        size: number;
+    }) => Promise<{ data: Item[]; meta: { total: number } }>,
+) {
+    // By id: a deck that is added meanwhile moves the last one to the next page.
+    const items = new Map<string, Item>();
+    const size = 100;
+    for (let page = 0; ; page++) {
+        const { data, meta } = await read({ page, size });
+        for (const item of data) items.set(item.id, item);
+        if ((page + 1) * size >= meta.total) return [...items.values()];
+    }
+}
+
+export const useAllDecks = () =>
     useQuery({
-        queryKey: [...decksKey, 'shared', filter],
-        queryFn: () => listSharedDecks(filter),
-        placeholderData: keepPreviousData,
+        queryKey: [...decksKey, 'all'],
+        queryFn: () => everyPage(listDecks),
+    });
+
+/** Among the decks, because it says which of them are saved copies. */
+export const useSharedDecks = () =>
+    useQuery({
+        queryKey: [...decksKey, 'shared'],
+        queryFn: () => everyPage(listSharedDecks),
+    });
+
+export const useSharedWords = (query: string) =>
+    useQuery({
+        queryKey: [...sharedKey, 'words', query],
+        queryFn: () => findSharedWords(query),
     });
 
 export const useSharedDeck = (id: string) =>

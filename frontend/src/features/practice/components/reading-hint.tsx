@@ -8,7 +8,7 @@ import { useSavedMarks } from '../hooks/use-marks';
 import { findingsOf, mainFinding } from '../utils/findings';
 
 const ways = {
-    found: '/decks?kind=PARAPHRASE',
+    found: '/decks?goal=BOOKS&group=PARAPHRASE',
     missed: '/practice?skill=READING',
 };
 

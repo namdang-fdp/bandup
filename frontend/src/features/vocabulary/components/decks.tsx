@@ -14,22 +14,23 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Workspace } from '@/components/workspace';
 import { useAnswerQueue } from '../hooks/use-answer-queue';
 import { useDecks } from '../hooks/use-decks';
-import { shelves } from '../utils/shelves';
+import { goalNames } from '../utils/shelves';
 import { DeckDialog } from './deck-dialog';
 import { DeckMenu } from './deck-menu';
 import { DeckSearch } from './deck-search';
 import { DeckProgress, DeckTile } from './deck-tile';
-import { Discover, WholeShelf } from './discover';
+import { Discover } from './discover';
+import { GoalPage } from './goal-page';
 
 const pageSize = 20;
 
-/** What to study next, or one whole shelf of the library, or my own decks. */
+/** What to study next, or the decks for one goal, or my own decks. */
 export function Decks() {
     const t = useTranslations('vocabulary');
     const router = useRouter();
     const params = useSearchParams();
-    const shelf = known(params.get('kind'), shelves);
-    if (shelf) return <WholeShelf key={shelf} shelf={shelf} />;
+    const goal = known(params.get('goal'), goalNames);
+    if (goal) return <GoalPage key={goal} goal={goal} />;
     return (
         <Workspace title={t('title')} intro="DECKS">
             <Tabs

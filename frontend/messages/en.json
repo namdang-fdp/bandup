@@ -3955,8 +3955,53 @@
                 "READING": "Words from reading passages",
                 "COLLOCATION": "Phrases for Writing and Speaking",
                 "PARAPHRASE": "Paraphrase",
-                "SPELLING": "Spelling",
-                "OTHER": "Other"
+                "SPELLING": "Spelling"
+            },
+            "search": "Find a deck or a word, such as invoice",
+            "cards": "{count, plural, one {# card} other {# cards}}",
+            "decks": "Decks",
+            "wordList": "Words",
+            "found": "Found {decks, plural, one {# deck} other {# decks}} and {words, plural, one {# word} other {# words}}",
+            "nothing": "No deck has this word yet.",
+            "goals": "Choose a goal",
+            "done": "{done} of {count, plural, one {# deck} other {# decks}} studied",
+            "level": "Level",
+            "allLevels": "All levels",
+            "allTopics": "All topics",
+            "goal": {
+                "BEGINNER": "Just starting",
+                "WORK": "At work",
+                "EXAM": "Exam practice",
+                "B1": "B1 by topic",
+                "BOOKS": "From books",
+                "OTHER": "Other decks"
+            },
+            "goalText": {
+                "BEGINNER": "Greetings, food, home, getting around",
+                "WORK": "Meetings, emails, interviews, different jobs",
+                "EXAM": "Writing, academic words, common exam topics",
+                "B1": "The words you need for a solid B1",
+                "BOOKS": "Cambridge 17, 18 and VSTEP Collection",
+                "OTHER": "Decks shared by learners"
+            },
+            "shelf": {
+                "BEGINNER_PEOPLE": "Meeting people",
+                "BEGINNER_FOOD": "Food and drink",
+                "BEGINNER_HOME": "Home and things",
+                "BEGINNER_DAILY": "Every day",
+                "BEGINNER_OUTSIDE": "Out and about",
+                "BEGINNER_LEISURE": "Free time and health",
+                "WORK_OFFICE": "In the office",
+                "WORK_HIRING": "Jobs and hiring",
+                "WORK_BUSINESS": "Business and management",
+                "WORK_MONEY": "Money",
+                "WORK_SERVICE": "Service and travel",
+                "WORK_TRADES": "Technical and specialist",
+                "EXAM_WRITING": "Writing",
+                "EXAM_ACADEMIC": "Academic words",
+                "EXAM_PHRASES": "Phrases and idioms",
+                "EXAM_TOPICS": "Common exam topics",
+                "B1_TOPICS": "B1 by topic"
             }
         },
         "source": "{book}, passage {number}"

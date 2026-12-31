@@ -36,6 +36,7 @@ export default async function Page({
                 'vocabulary.listen',
                 'vocabulary.review',
                 'vocabulary.discover.kind',
+                'vocabulary.discover.shelf',
                 'content.close',
                 'content.list',
             ]}

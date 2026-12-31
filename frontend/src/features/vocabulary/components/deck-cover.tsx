@@ -3,17 +3,37 @@ import { blue, mint, numberOf, yellow } from '@/components/covers/drawing';
 import { Picture } from '@/components/covers/picture';
 import { topics, type TestTopic } from '@/lib/exam/exam-structure';
 import { cn } from '@/lib/utils';
+import type { SharedDeckSummary } from '../api/decks';
+import { goalOf, groupsOf, type Goal } from '../utils/shelves';
 
-const grounds = [
-    'var(--brand)',
-    'var(--foreground)',
-    yellow,
-    mint,
-    blue,
-    '#f7b3cb',
-    '#ffb884',
-    '#c9b6f2',
-];
+const pastels = [yellow, mint, blue, '#f7b3cb', '#ffb884', '#c9b6f2'];
+const grounds = ['var(--brand)', 'var(--foreground)', ...pastels];
+const goalGrounds: Record<Goal, number> = {
+    BEGINNER: 0,
+    B1: 1,
+    BOOKS: 2,
+    OTHER: 3,
+    WORK: 4,
+    EXAM: 5,
+};
+
+/** The colour of a goal, or of one of its groups. The first group has the one of the goal. */
+export const groundOf = (goal: Goal, group = 0) =>
+    pastels[(goalGrounds[goal] + group) % pastels.length];
+
+/** A deck made for the library shows its level on the colour of its shelf, not a topic. */
+export function shelfLook({
+    shelf,
+    kind,
+    level,
+}: Pick<SharedDeckSummary, 'shelf' | 'kind' | 'level'>) {
+    if (!shelf) return undefined;
+    const goal = goalOf({ shelf, kind });
+    return {
+        label: level,
+        ground: groundOf(goal, Math.max(0, groupsOf(goal).indexOf(shelf))),
+    };
+}
 /** Where the two cards behind the first one lie, and where they go under the pointer. */
 const layouts = [
     ['-rotate-6 group-hover:-rotate-9', 'rotate-6 group-hover:rotate-9'],
@@ -38,6 +58,7 @@ export function DeckCover({
     term,
     url,
     topic,
+    look,
     saved,
     className,
 }: {
@@ -45,6 +66,8 @@ export function DeckCover({
     term: string | null;
     url: string | null;
     topic: TestTopic | null;
+    /** Instead of the topic and its colour. */
+    look?: { label: string | null; ground: string };
     /** The learner has a copy of it. */
     saved?: boolean;
     className?: string;
@@ -55,12 +78,15 @@ export function DeckCover({
     const ground = topic
         ? topics.indexOf(topic)
         : Math.floor(number / layouts.length);
+    const text = look ? look.label : topic && t(`content.topic.${topic}`);
     const label =
         'bg-card absolute bottom-3 rounded-full px-3 py-0.5 text-sm font-extrabold';
     return (
         <div
             className={cn('relative h-32 overflow-hidden', className)}
-            style={{ background: grounds[ground % grounds.length] }}
+            style={{
+                background: look?.ground ?? grounds[ground % grounds.length],
+            }}
         >
             <div aria-hidden>
                 <span className={cn(card, 'opacity-80', left)} />
@@ -86,11 +112,7 @@ export function DeckCover({
                 </span>
                 <Picture url={url} />
             </div>
-            {topic && (
-                <span className={cn(label, 'left-3')}>
-                    {t(`content.topic.${topic}`)}
-                </span>
-            )}
+            {text && <span className={cn(label, 'left-3')}>{text}</span>}
             {saved && (
                 <span
                     className={cn(

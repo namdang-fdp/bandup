@@ -285,7 +285,7 @@ it('still shows the review when the marks cannot be read', async () => {
 });
 
 it.each([
-    [[highlight(8, 13)], '/decks?kind=PARAPHRASE'],
+    [[highlight(8, 13)], '/decks?goal=BOOKS&group=PARAPHRASE'],
     [[highlight(30, 40)], '/practice?skill=READING'],
     [[], undefined],
 ])('hints at what to practise next: %j', async (highlights, href) => {
