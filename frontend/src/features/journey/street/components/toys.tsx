@@ -220,7 +220,7 @@ function Items({ street }: Props) {
                 geometry={frames.clock}
                 material={bright}
                 layers={1}
-                position={[items.clock.x, 1.95, -10.28]}
+                position={[items.clock.x + 0.05, 1.83, -10.28]}
             />
             <mesh
                 ref={(mesh) => {

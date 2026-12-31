@@ -140,6 +140,9 @@ function Play({ onAgain }: { onAgain: () => void }) {
                 setMission(event.mission);
                 save(event.mission);
                 if (event.mission.segment === 'shop') setSlip(false);
+                // Found without the torch: no need to teach it any more.
+                if (event.mission.slip && teaching === 'F')
+                    setTeaching(undefined);
                 break;
             case 'teach':
                 setTeaching(event.key);

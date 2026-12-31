@@ -271,3 +271,14 @@ it('plays a square to its corners, and nothing outside', () => {
     expect(tileAt(chalked, 0.35, -1)).toBeUndefined();
     expect(tileAt(chalked, 0, 0)).toBeUndefined();
 });
+
+it('goes at a share of the usual speed when the map says so', () => {
+    const far = (quick?: number) => {
+        const player = createPlayer(field);
+        const from = player.z;
+        for (let i = 0; i < 120; i++)
+            stepPlayer(player, forward, 0, FRAME, field, quick);
+        return Math.abs(player.z - from);
+    };
+    expect(far(0.5)).toBeCloseTo(far() / 2, 1);
+});

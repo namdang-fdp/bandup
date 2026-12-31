@@ -179,3 +179,21 @@ it('stands still while you type or choose from a menu', () => {
     expect(controls.read()).toEqual(still);
     expect(arrow.defaultPrevented).toBe(false);
 });
+
+it('leaves the mouse alone and zooms only a little with a fixed camera', () => {
+    disconnect();
+    canvas.requestPointerLock = vi.fn();
+    controls = createControls(0, { pitch: 0.8, zoom: 10, near: 8, far: 12 });
+    disconnect = controls.connect(canvas);
+    canvas.click();
+    move({ buttons: 1, movementX: 50, movementY: 50 }, canvas);
+    expect(canvas.requestPointerLock).not.toHaveBeenCalled();
+    expect(controls.look).toMatchObject({ yaw: 0, pitch: 0.8, zoom: 10 });
+    const wheel = (deltaY: number) => {
+        for (let i = 0; i < 20; i++)
+            canvas.dispatchEvent(new WheelEvent('wheel', { deltaY }));
+        return controls.look.zoom;
+    };
+    expect(wheel(1)).toBe(12);
+    expect(wheel(-1)).toBe(8);
+});

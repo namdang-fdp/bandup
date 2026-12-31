@@ -104,14 +104,14 @@ function Bu({ street, holds }: ActorProps) {
         const [left, right, legLeft, legRight] = limbs.current;
         const surprised = mood === 'surprised';
         left?.rotation.set(
-            -swing * 0.9 - up * 1.35 - air * 3,
+            -swing * 0.9 - up * 2.75 - air * 3,
             0,
-            -0.35 - air - (surprised ? 1.2 : 0),
+            -0.35 + up * 0.2 - air - (surprised ? 1.2 : 0),
         );
         right?.rotation.set(
-            swing * 0.9 - up * 1.35 - air * 3,
+            swing * 0.9 - up * 2.75 - air * 3,
             0,
-            0.35 + air + (surprised ? 1.2 : 0),
+            0.35 - up * 0.2 + air + (surprised ? 1.2 : 0),
         );
         if (run.torch && !up) right?.rotation.set(-1.25, 0, 0.1);
         // A paw to the chin
@@ -247,6 +247,8 @@ function Nam({ street }: { street: StreetState }) {
     const bag = useRef<Group>(null);
     const parcel = useRef<Mesh>(null);
     const ribbon = useRef<Mesh>(null);
+    const lastJolt = useRef(0);
+    const droppedAt = useRef(-Infinity);
     const scooter = useRef<Group>(null);
     const limbs = useRef<(Mesh | null)[]>([]);
     const faces = useRef<(Mesh | null)[]>([]);
@@ -275,10 +277,11 @@ function Nam({ street }: { street: StreetState }) {
         root.current.visible = nam.there && far < 34;
         const swing = Math.sin(stride) * pace * (nam.run ? 1.05 : 0.6);
         if (seat) {
+            const hop = Math.min(1, (gone - 0.35) / 0.3);
             root.current.position.set(
-                parked.x - far + 0.3,
-                0.38,
-                parked.z + lane,
+                x + (parked.x + 0.3 - x) * hop - far,
+                0.38 * hop + (calm ? 0 : Math.sin(hop * Math.PI) * 0.4),
+                z + (parked.z - z) * hop + lane,
             );
             root.current.rotation.y = -Math.PI / 2;
         } else {
@@ -304,7 +307,12 @@ function Nam({ street }: { street: StreetState }) {
 
         const works = segment !== 'chase' && segment !== 'done';
         const hides = works && solved.length >= 5;
-        const carries = works && !hides && nam.listens <= 0;
+        // Your question hits him, and he lets go of what he holds.
+        if (jolt > lastJolt.current) droppedAt.current = run.clock;
+        lastJolt.current = jolt;
+        const fall = run.clock - droppedAt.current;
+        const dropped = works && fall < 2.8;
+        const carries = works && !hides && !dropped;
         const [armLeft, armRight, legLeft, legRight] = limbs.current;
         const reach = carries ? -1.15 : 0;
         armLeft?.rotation.set(
@@ -333,7 +341,16 @@ function Nam({ street }: { street: StreetState }) {
         }
         legLeft?.rotation.set(seat ? -1.2 : air ? 0.6 : swing, 0, 0);
         legRight?.rotation.set(seat ? -1.2 : air ? -0.6 : -swing, 0, 0);
-        if (parcel.current) parcel.current.visible = carries;
+        if (parcel.current) {
+            const down = dropped ? Math.min(1, fall / 0.3) : 0;
+            parcel.current.visible = carries || dropped;
+            parcel.current.position.set(
+                0,
+                0.7 - 0.56 * down * down,
+                0.36 + 0.22 * down,
+            );
+            parcel.current.rotation.z = down * 0.25;
+        }
 
         // On the floor of the shop, then behind his back
         const worn = hides || !works;
