@@ -231,6 +231,10 @@ Xoá đề, bài viết, phòng của một người thì những gì người k
 | `vocabulary.saved_word.attempt_id` | không phải người | mã bài làm; dòng đi theo `owner_id` |
 | `vocabulary.saved_word.test_id` | không phải người | mã đề |
 | `vocabulary.dictionary_word` | không phải người | từ điển dùng chung |
+| `vocabulary.word_sound` | không phải người | file đọc từ của bộ thẻ công khai, không ghi ai tạo hay học |
+| `vocabulary.word_sound.said` | không phải người | phiên âm của từ có hai cách đọc |
+| `vocabulary.word_sound.sound_id` | không phải người | mã file đang phát |
+| `vocabulary.word_sound.making_id` | không phải người | mã yêu cầu và file đang làm |
 | `vocabulary.idea_exercise.background_job_id` | không phải người | mã việc nền |
 | `vocabulary.idea_question` | không phải người | dữ liệu tham chiếu |
 | `vocabulary.idea_question.intake_item_id` | không phải người | mã mục trong lô |
@@ -407,6 +411,7 @@ JobRunr tự tạo bảng `platform.jobrunr_*`. Việc nào có mã của ngư�
 | `media/speaking-try/` | xoá | practice, một câu nói lại |
 | `media/speaking-better/` | xoá | practice, câu nói hay hơn đọc thành tiếng |
 | `media/speaking-voice/` | không phải người | giọng đọc mẫu dùng chung |
+| `media/word-sounds/` | không phải người | từ của bộ thẻ công khai, đọc thành tiếng |
 
 ## Ngoài database và kho file
 

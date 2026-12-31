@@ -1,5 +1,6 @@
 package com.bandup.modules.vocabulary.service;
 
+import com.bandup.infrastructure.storage.ObjectStorage;
 import com.bandup.modules.vocabulary.entity.VocabItem;
 import com.bandup.modules.vocabulary.entity.WordSound;
 import com.bandup.modules.vocabulary.policy.WordSoundPolicy;
@@ -12,6 +13,11 @@ import java.util.UUID;
 
 /** The files that read the words of public decks aloud. */
 public interface WordSoundService {
+    /** Where the file of a request is, and of a word that is served. */
+    static String keyOf(UUID id) {
+        return ObjectStorage.keyOf("word-sounds", id);
+    }
+
     /**
      * @param text to read, as a card writes it
      */

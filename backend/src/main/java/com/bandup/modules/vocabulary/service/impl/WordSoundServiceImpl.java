@@ -39,8 +39,6 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class WordSoundServiceImpl implements WordSoundService {
-    public static final String PURPOSE = "word-sounds";
-
     /** For an address, as a whole class may share one. What the proxy keeps is not counted. */
     private static final RateLimit FILES = new RateLimit("word-sound", 600, 20_000);
 
@@ -137,6 +135,6 @@ public class WordSoundServiceImpl implements WordSoundService {
     public byte[] file(UUID soundId, String address) {
         if (address != null) limiter.check(FILES, address);
         if (!sounds.existsBySoundId(soundId)) throw new ApiException(CommonError.NOT_FOUND, null);
-        return storage.read(ObjectStorage.keyOf(PURPOSE, soundId), LARGEST);
+        return storage.read(WordSoundService.keyOf(soundId), LARGEST);
     }
 }

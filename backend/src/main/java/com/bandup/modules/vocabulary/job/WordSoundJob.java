@@ -9,7 +9,6 @@ import com.bandup.infrastructure.storage.ObjectStorage;
 import com.bandup.modules.vocabulary.policy.WordSoundPolicy;
 import com.bandup.modules.vocabulary.service.WordSoundService;
 import com.bandup.modules.vocabulary.service.WordSoundService.Wanted;
-import com.bandup.modules.vocabulary.service.impl.WordSoundServiceImpl;
 
 import jakarta.annotation.PostConstruct;
 
@@ -96,7 +95,7 @@ public class WordSoundJob {
     /** False when the rest of the words should wait for another run. */
     private boolean read(Wanted word, UUID id) {
         try {
-            String key = ObjectStorage.keyOf(WordSoundServiceImpl.PURPOSE, id);
+            String key = WordSoundService.keyOf(id);
             String said = word.key().said();
             ai.post(
                     "/internal/v1/word-sounds",
