@@ -22,25 +22,25 @@ type Section = {
     after?: string[];
 };
 
-/** `{email}` in a text becomes the contact link, so the address is written once. */
-function withEmail(text: string) {
-    return text.split('{email}').map((part, i) => (
-        <Fragment key={i}>
-            {i > 0 && (
-                <a
-                    href={`mailto:${site.email}`}
-                    className="text-brand-text font-bold wrap-anywhere underline"
-                >
-                    {site.email}
-                </a>
-            )}
-            {part}
-        </Fragment>
-    ));
+/** `{email}` becomes the contact link, so the address is written once; a web address links to itself. */
+function withLinks(text: string) {
+    return text.split(/(\{email\}|https:\/\/[^\s),]+)/).map((part, i) => {
+        if (i % 2 === 0) return <Fragment key={i}>{part}</Fragment>;
+        const email = part === '{email}';
+        return (
+            <a
+                key={i}
+                href={email ? `mailto:${site.email}` : part}
+                className="text-brand-text font-bold wrap-anywhere underline"
+            >
+                {email ? site.email : part}
+            </a>
+        );
+    });
 }
 
 const paragraphs = (texts?: string[]) =>
-    texts?.map((text) => <p key={text}>{withEmail(text)}</p>);
+    texts?.map((text) => <p key={text}>{withLinks(text)}</p>);
 
 /** A long legal text: the whole of it comes from the messages of its name. */
 export function PolicyPage({
@@ -96,7 +96,7 @@ export function PolicyPage({
                                                         key={cell}
                                                         className="align-top wrap-break-word whitespace-normal"
                                                     >
-                                                        {withEmail(cell)}
+                                                        {withLinks(cell)}
                                                     </TableCell>
                                                 ))}
                                             </TableRow>
@@ -107,14 +107,14 @@ export function PolicyPage({
                             {list && (
                                 <ul className="grid list-disc gap-2 pl-5">
                                     {list.map((item) => (
-                                        <li key={item}>{withEmail(item)}</li>
+                                        <li key={item}>{withLinks(item)}</li>
                                     ))}
                                 </ul>
                             )}
                             {steps && (
                                 <ol className="grid list-decimal gap-2 pl-5">
                                     {steps.map((step) => (
-                                        <li key={step}>{withEmail(step)}</li>
+                                        <li key={step}>{withLinks(step)}</li>
                                     ))}
                                 </ol>
                             )}
