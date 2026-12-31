@@ -68,7 +68,7 @@ class ScoringPolicyTest {
         return policy.scaled(skill, BigDecimal.valueOf(raw), BigDecimal.valueOf(max));
     }
 
-    /** Copied from IeltsAnswerServiceImpl.calculateBandScore in backend-legacy. */
+    /** Copied from IeltsAnswerServiceImpl.calculateBandScore of the v1 backend. */
     private static double oldBand(int score) {
         if (score >= 39) return 9.0;
         else if (score >= 37) return 8.5;

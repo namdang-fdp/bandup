@@ -1,5 +1,7 @@
 # Endpoint của backend-legacy
 
+> Đã xoá `backend-legacy/` ngày 2026-12-31 (BAND-30). Mã cũ còn trong lịch sử Git: `git log -- backend-legacy/`.
+
 BAND-10 · nguồn: `backend-legacy/` tại commit `10819c1` · 147 endpoint
 
 Danh sách này **sinh một lần bằng script** từ annotation trong `backend-legacy/**/controllers/`, không cập nhật tay. Dùng để đối chiếu khi port từng module (xem [ADR-012](../adr/012-port.md)): cột cuối để trống cho bảng hành vi cần giữ, fixture và API mới của từng task port.

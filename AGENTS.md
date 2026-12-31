@@ -12,4 +12,4 @@
   - A new value of an enum, a job or an event must not break the version before it when that one reads it.
 - A new setting goes into `deployer/compose.side.yaml` and `deploy/compose.deployer.yaml` (or `compose.prod.yaml` after the change to two sides). `deploy/check.sh` finds what is missing.
 - Keep credentials, personal data and unlicensed fixtures out of Git and logs. Use SOPS for deployment secrets. Do not run historical deployment scripts.
-- Keep backend-legacy/ read-only after the move. Preserve IELTS behavior with fixtures. Follow [backend rules](backend/AGENTS.md) for the new Spring application.
+- Preserve IELTS behavior with fixtures. Follow [backend rules](backend/AGENTS.md) for the new Spring application.
