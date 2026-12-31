@@ -84,8 +84,16 @@ export const rounds: readonly (Spot & { face: number })[] = [
     { x: 25.1, z: -9.6, face: Math.PI / 2 },
     { x: 22.6, z: -8.75, face: 0 },
 ];
+/** Where he stands while you ask about something: over the counter, or next to you. */
+export const meets: Record<Exclude<ItemId, 'ribbon'>, Spot> = {
+    clock: { x: 22.8, z: -8.95 },
+    map: { x: 24.6, z: -8.95 },
+    bell: { x: 22.75, z: -8.55 },
+    phone: { x: 22.75, z: -8.55 },
+    tape: { x: 22.75, z: -8.55 },
+};
 /** Where he hides his bag. */
-export const CORNER = { x: 24.9, z: -7.3, face: 0 };
+export const CORNER = { x: 25.1, z: -9, face: 0 };
 export const BAG = { x: 25.4, z: -6.1 };
 
 export const gates: Record<

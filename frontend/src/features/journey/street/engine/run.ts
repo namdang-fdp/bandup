@@ -27,6 +27,7 @@ import {
     gates,
     inShop,
     items,
+    meets,
     prints,
     puddles,
     rests,
@@ -83,7 +84,9 @@ export type Event =
     | { type: 'teach'; key: 'F' | 'Shift' | 'Space' }
     | { type: 'mission'; mission: rules.Mission }
     | { type: 'chase'; on: boolean }
-    | { type: 'caught' };
+    | { type: 'caught' }
+    /** The camera has flown in, and you may walk. */
+    | { type: 'landed' };
 
 const away = (a: Spot, b: Spot) => Math.hypot(a.x - b.x, a.z - b.z);
 const angle = (from: Spot, to: Spot) =>
@@ -117,6 +120,9 @@ export function createRun(start: rules.Mission, emit: (event: Event) => void) {
     let hit = false;
     let greeted = mission.solved.length > 0;
     let callIn = 0;
+    /** What you ask about, and for how long the camera stays close if you stay too. */
+    let asking: ItemId | undefined;
+    let close = 0;
     let inWrong: Branch | undefined;
 
     const nam = {
@@ -256,8 +262,10 @@ export function createRun(start: rules.Mission, emit: (event: Event) => void) {
                     from: { x, z: z - 0.55, y: y + 1.5 },
                 });
             }
-        } else if (near.kind === 'item') emit({ type: 'open', item: near.id });
-        else if (near.kind === 'toy') {
+        } else if (near.kind === 'item') {
+            asking = near.id;
+            emit({ type: 'open', item: near.id });
+        } else if (near.kind === 'toy') {
             const { id, toy, x, z, y } = near;
             emit({ type: 'toy', id, toy, at: { x, z } });
             if (toy === 'vendor')
@@ -288,7 +296,8 @@ export function createRun(start: rules.Mission, emit: (event: Event) => void) {
     /** Like an actor: towards you, but never with his back to the camera. */
     function lookAtYou(dt: number) {
         const side = wrap(angle(nam, you) - VIEW.yaw);
-        const to = VIEW.yaw + Math.max(-1.15, Math.min(1.15, side));
+        const most = asking ? 0.7 : 1.15;
+        const to = VIEW.yaw + Math.max(-most, Math.min(most, side));
         nam.face += wrap(to - nam.face) * ease(9, dt);
         nam.pace += -nam.pace * ease(12, dt);
     }
@@ -296,6 +305,11 @@ export function createRun(start: rules.Mission, emit: (event: Event) => void) {
     function work(dt: number) {
         nam.listens = Math.max(0, nam.listens - dt);
         const hides = mission.solved.length >= questions.length - 1;
+        if (asking && asking !== 'ribbon' && !hides) {
+            // He comes over, so you talk to his face.
+            if (walkNam(meets[asking], NAM.work * 2.2, dt)) lookAtYou(dt);
+            return;
+        }
         if (nam.listens > 0) return lookAtYou(dt);
         if (hides) {
             if (walkNam(CORNER, NAM.work * 1.6, dt)) lookAtYou(dt);
@@ -438,6 +452,14 @@ export function createRun(start: rules.Mission, emit: (event: Event) => void) {
         get near() {
             return near;
         },
+        /** The camera comes near: you are asking Nam. */
+        get close() {
+            return close > 0 && !fleeing && inShop(you);
+        },
+        /** You put the thing back. */
+        leave() {
+            asking = undefined;
+        },
         toggleTorch() {
             torch = !torch;
             return torch;
@@ -467,6 +489,8 @@ export function createRun(start: rules.Mission, emit: (event: Event) => void) {
             }
             wasIn = { puddle: water, sheet };
             covered = Math.max(0, covered - time);
+            if (asking) close = 6;
+            else close = you.speed > 0.6 ? 0 : Math.max(0, close - time);
             const quick = QUICK * (water ? 0.55 : 1) * (covered > 0 ? 0.4 : 1);
             const { stepped, landed } = stepPlayer(
                 you,
@@ -486,8 +510,8 @@ export function createRun(start: rules.Mission, emit: (event: Event) => void) {
                 work(time);
             if (mission.segment === 'shop' && !greeted && inShop(you)) {
                 greeted = true;
-                nam.listens = 4;
-                emit({ type: 'say', lines: [said.hello] });
+                nam.listens = 8;
+                emit({ type: 'say', lines: [said.gone, said.hello] });
             }
             if (fleeing) {
                 if (mission.segment === 'chase') chase(time);
@@ -508,7 +532,7 @@ export function createRun(start: rules.Mission, emit: (event: Event) => void) {
             const bu: Line = {
                 who: 'bu',
                 en: rules.sentence(question, pieces),
-                vi: result.right ? question.goal.vi : '',
+                vi: result.right ? question.meaning : '',
             };
             const next = result.mission;
             hit = result.right;

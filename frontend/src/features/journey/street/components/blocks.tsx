@@ -9,6 +9,8 @@ import { groups, inShop, SHOP, START, type Group } from '../data/map';
 import { blocks } from '../engine/camera';
 import type { StreetState } from '../engine/state';
 
+/** Between the shop and the camera. */
+const SOUTH_OF_SHOP = ['shop', 'yard', 'stall'];
 /** How much stays of something that would hide you. */
 const LOW = 0.12;
 
@@ -34,12 +36,13 @@ export function Blocks({ street }: { street: StreetState }) {
         const heads = [0.35, 0.95].map(
             (y) => new Vector3(you.x, you.y + y, you.z),
         );
+        if (run.close) heads.push(new Vector3(run.nam.x, 1.2, run.nam.z));
         built.forEach(({ key, boxes }, i) => {
             const group = refs.current[i];
             if (!group || key === 'always') return;
             const hides =
                 street.scene === 'play' &&
-                ((key === 'shop' && inShop(you)) ||
+                ((SOUTH_OF_SHOP.includes(key) && inShop(you)) ||
                     // So you see who calls from behind it.
                     (key === 'stall' && you.z < -5 && you.x > SHOP[1]) ||
                     boxes.some((box: Box) =>

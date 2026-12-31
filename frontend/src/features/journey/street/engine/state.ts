@@ -7,8 +7,11 @@ import { createQuality } from '@/features/town/engine/quality';
 import type { Spot } from '../data/map';
 import { load } from '../logic/mission';
 import { createCamera, VIEW } from './camera';
+import { buildPictures } from './pictures';
 import { createRun, type Event } from './run';
 
+/** The camera flies in, you play, or the last picture. */
+export type Scene = 'intro' | 'play' | 'end';
 type Mood = 'surprised' | 'thinks';
 type Project = (spot: Spot & { y: number }) => { x: number; y: number };
 
@@ -32,10 +35,13 @@ export function createStreet(calm: boolean) {
         /** Paint that the night does not touch. */
         bright: new MeshBasicMaterial({ vertexColors: true }),
     };
-    const ink = createInk();
+    // A steadier hand than in the alley: there are small things to look at here.
+    const ink = createInk({ shaky: 1.2, weight: 0.85 });
+    const pictures = buildPictures();
     let paused = false;
-    let scene: 'play' | 'end' = 'play';
+    let scene: Scene = 'play';
     let ride: number | undefined;
+    let theatre = false;
     let project: Project | undefined;
     let feeling: { mood: Mood; until: number } | undefined;
     let speaker: { who: Who; until: number } | undefined;
@@ -45,6 +51,7 @@ export function createStreet(calm: boolean) {
         calm,
         materials,
         ink,
+        pictures,
         quality: createQuality(),
         camera: createCamera(calm),
         controls: createControls(0, VIEW),
@@ -62,6 +69,24 @@ export function createStreet(calm: boolean) {
         },
         end() {
             scene = 'end';
+        },
+        /** Bu looks down the street, and you see what Bu sees. */
+        intro() {
+            scene = 'intro';
+            run.you.face = Math.PI / 2;
+        },
+        play() {
+            if (scene !== 'intro') return;
+            scene = 'play';
+            emit({ type: 'landed' });
+        },
+        /** At the very end both the camera and Bu turn to the theatre. */
+        get theatre() {
+            return theatre;
+        },
+        showTheatre() {
+            theatre = true;
+            run.you.face = Math.PI / 2;
         },
         /** What Bu's face and paws do. */
         mood: (): Mood | undefined =>
@@ -101,6 +126,10 @@ export function createStreet(calm: boolean) {
             materials.cloth.dispose();
             materials.bright.dispose();
             ink.dispose();
+            for (const { map, shape } of Object.values(pictures)) {
+                map.dispose();
+                shape.dispose();
+            }
         },
     };
 }

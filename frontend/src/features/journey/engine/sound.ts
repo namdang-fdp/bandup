@@ -21,12 +21,15 @@ export function createJourneySound() {
     let noise: AudioBuffer | undefined;
     let voice: HTMLAudioElement | undefined;
     let muted = false;
+    let held = false;
+    /** Ends the line that is being said. */
+    let finish: (() => void) | undefined;
     let wanted = { rain: 0, radio: 0 };
 
     /** Browsers allow sound only after a click, so this runs on the first one. */
     function start() {
         if (context) {
-            if (context.state === 'suspended') void context.resume();
+            if (context.state === 'suspended' && !held) void context.resume();
             return;
         }
         if (typeof AudioContext === 'undefined') return;
@@ -142,10 +145,10 @@ export function createJourneySound() {
     };
 
     function hush() {
-        if (!voice) return;
-        voice.pause();
-        voice = undefined;
-        level();
+        voice?.pause();
+        // A voice that waits is paused already, and would not tell.
+        finish?.();
+        finish = undefined;
     }
 
     return {
@@ -184,15 +187,29 @@ export function createJourneySound() {
                     level();
                     done(heard);
                 };
+                finish = end(true);
                 audio.onended = end(true);
-                audio.onpause = end(true);
+                audio.onpause = () => held || end(true)();
                 audio.onerror = end(false);
-                audio.play().then(level, end(false));
+                if (!held) audio.play().then(level, end(false));
             });
         },
         /** Changes how loud the voice is while it speaks: a bad phone line. */
         voiceVolume(volume: number) {
             if (voice) voice.volume = volume;
+        },
+        /** Everything waits, and goes on where it was. */
+        hold(value: boolean) {
+            if (held === value) return;
+            held = value;
+            if (value) {
+                voice?.pause();
+                void context?.suspend();
+            } else {
+                void context?.resume();
+                // Refused, or gone meanwhile: the line counts as said.
+                voice?.play().then(level, hush);
+            }
         },
         hush,
         dispose() {

@@ -12,7 +12,14 @@ const HALF = 0.19;
 /** How far ahead notes are planned. */
 const AHEAD = 0.3;
 
+/** A birthday, a little wistful. */
+const BOX = [784, 0, 880, 1047, 0, 988, 880, 0, 659, 0, 784, 880, 0, 784, 0, 0];
+
+export type Tune = 'chase' | 'film';
 export type Noise =
+    | 'door'
+    | 'drop'
+    | 'write'
     | 'knock'
     | 'gate'
     | 'slam'
@@ -33,6 +40,9 @@ export function createStreetSound() {
     let muted = false;
     let timer: ReturnType<typeof setInterval> | undefined;
     let music: GainNode | undefined;
+    let playing: Tune | undefined;
+    /** Asked for before there was sound. */
+    let wanted: Tune | undefined;
 
     function hiss(
         type: BiquadFilterType,
@@ -77,6 +87,20 @@ export function createStreetSound() {
             tone(310, 520, 0.4, 0.4, 0.05, 'sawtooth');
             tone(420, 300, 0.85, 0.3, 0.04, 'sawtooth');
             tone(120, 60, 0.36, 0.12, 0.4);
+        },
+        door: () => {
+            tone(150, 80, 0, 0.1, 0.4);
+            tone(260, 430, 0.12, 0.55, 0.045, 'sawtooth');
+            hiss('lowpass', 500, 1800, 1.2, 0.28, 0.3);
+        },
+        drop: () => {
+            tone(300, 210, 0, 0.35, 0.16);
+            tone(900, 1500, 0.04, 0.09, 0.05);
+        },
+        write: () => {
+            for (const d of [0, 0.09, 0.2])
+                hiss('bandpass', 4200, 2600, 0.07, 0.22, d);
+            tone(1319, 1319, 0.34, 0.5, 0.06);
         },
         slam: () => {
             tone(130, 40, 0, 0.3, 0.9);
@@ -163,6 +187,54 @@ export function createStreetSound() {
         string.stop(at + length);
     }
 
+    const TUNES: Record<
+        Tune,
+        { half: number; note: (step: number, at: number) => void }
+    > = {
+        chase: {
+            half: HALF,
+            note(step, at) {
+                pluck(
+                    BASS[(step >> 2) % BASS.length] * (step % 4 === 2 ? 2 : 1),
+                    at,
+                    0.17,
+                    0.3,
+                    'triangle',
+                );
+                const high = TUNE[step % TUNE.length];
+                if (high && step >= 16) pluck(high, at, 0.22, 0.07, 'square');
+                if (step % 2)
+                    hiss(
+                        'highpass',
+                        7000,
+                        6000,
+                        0.04,
+                        0.05,
+                        at - context!.currentTime,
+                    );
+            },
+        },
+        // A music box in the next room
+        film: {
+            half: 0.36,
+            note(step, at) {
+                const high = BOX[step % BOX.length];
+                if (high) {
+                    pluck(high, at, 1.3, 0.09, 'sine');
+                    pluck(high * 3, at, 0.35, 0.012, 'sine');
+                }
+                if (step % 8 === 0)
+                    pluck(
+                        [131, 110, 147, 98][(step >> 3) % 4],
+                        at,
+                        2.4,
+                        0.12,
+                        'sine',
+                    );
+            },
+        },
+    };
+
     const level = () => (muted ? 0 : 0.7);
     return {
         /** Browsers allow sound only after a key or a click. */
@@ -181,54 +253,35 @@ export function createStreetSound() {
             for (let i = 0; i < data.length; i++)
                 data[i] = Math.random() * 2 - 1;
             noises = createNoises(context, white);
+            if (wanted) this.music(wanted);
         },
         play(name: Noise) {
             if (context?.state === 'running') PLAY[name]();
         },
-        /** Starts or fades out the music of the chase. */
-        chase(on: boolean) {
-            if (!context || on === !!timer) return;
-            if (!on) {
-                clearInterval(timer);
-                timer = undefined;
-                music?.gain.setTargetAtTime(0, context.currentTime, 0.35);
-                return;
-            }
+        /** Plays one of them, or stops: at once, or fading. */
+        music(name: Tune | undefined, fade = 0.35) {
+            wanted = name;
+            if (!context || name === playing) return;
+            clearInterval(timer);
+            playing = name;
+            music?.gain.cancelScheduledValues(context.currentTime);
+            music?.gain.setTargetAtTime(0, context.currentTime, fade);
+            if (!name) return;
             music = new GainNode(context, { gain: 0.5 });
             music.connect(out);
+            const { half, note } = TUNES[name];
             let step = 0;
             let next = context.currentTime + 0.05;
             timer = setInterval(() => {
-                if (!context) return;
+                if (context?.state !== 'running') return;
                 // A tab in the background falls behind; it goes on from now.
                 next = Math.max(next, context.currentTime);
-                for (
-                    ;
-                    next < context.currentTime + AHEAD;
-                    next += HALF, step++
-                ) {
-                    pluck(
-                        BASS[(step >> 2) % BASS.length] *
-                            (step % 4 === 2 ? 2 : 1),
-                        next,
-                        0.17,
-                        0.3,
-                        'triangle',
-                    );
-                    const note = TUNE[step % TUNE.length];
-                    if (note && step >= 16)
-                        pluck(note, next, 0.22, 0.07, 'square');
-                    if (step % 2)
-                        hiss(
-                            'highpass',
-                            7000,
-                            6000,
-                            0.04,
-                            0.05,
-                            next - context.currentTime,
-                        );
-                }
+                for (; next < context.currentTime + AHEAD; next += half, step++)
+                    note(step, next);
             }, 100);
+        },
+        hold(value: boolean) {
+            void (value ? context?.suspend() : context?.resume());
         },
         setMuted(value: boolean) {
             muted = value;
@@ -238,6 +291,8 @@ export function createStreetSound() {
         dispose() {
             clearInterval(timer);
             timer = undefined;
+            playing = undefined;
+            music = undefined;
             void context?.close();
             context = undefined;
         },
