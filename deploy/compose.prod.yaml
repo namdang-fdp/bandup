@@ -1,4 +1,4 @@
-# release: run-403 sha-fbb19ad7bca50f4c160e716e08861af1e248ff55
+# release: run-410 sha-abe06562a1825cc5e0d87218d71c2f86be7dfb55
 # The release bot rewrites the line above and every image digest. See README.md.
 
 services:
@@ -14,7 +14,7 @@ services:
     user: "0"
     environment:
       AUTH_IMAGE: ghcr.io/namdang-fdp/bandup-auth@sha256:ddf2a8538ca9d3465b42ec6f0348269ba56f530c4a6b428353250e5911030219
-      BACKEND_IMAGE: ghcr.io/namdang-fdp/bandup-backend@sha256:75a56626531bf4f7a80ee054ab21194db181fada579cff5311a94d37694842d8
+      BACKEND_IMAGE: ghcr.io/namdang-fdp/bandup-backend@sha256:c359a9c6229ffb8ad99f71faeec9d59e255c76b4fa4028665e88774da16b2ace
       FRONTEND_IMAGE: ghcr.io/namdang-fdp/bandup-frontend@sha256:41a0a82f917adef3e88fd809824fe96910e04ab48995b759a4bf5c6867cce1d6
       AI_IMAGE: ghcr.io/namdang-fdp/bandup-ai@sha256:414cf65ed99d7f28793fae91288609922e4ddb60083977316a354f9bdf5d09e5
       AVATAR_IMAGE: ghcr.io/namdang-fdp/bandup-avatar@sha256:6bb12e08ea890b5ef01e15f290de0ba3946a80aee8a68dc764a173c808832c40
