@@ -1,6 +1,7 @@
 package com.bandup.modules.vocabulary.repository;
 
 import com.bandup.modules.vocabulary.entity.KnownCard;
+import com.bandup.modules.vocabulary.entity.SaidWord;
 import com.bandup.modules.vocabulary.entity.SharedMeaning;
 import com.bandup.modules.vocabulary.entity.SubmittedCard;
 
@@ -34,4 +35,14 @@ public interface SubmittedCardRepository extends JpaRepository<SubmittedCard, UU
             ORDER BY s.id, c.id
             """)
     List<SharedMeaning> findMeanings(Collection<String> terms);
+
+    /** Every word of the decks everybody sees, as written there. */
+    @Query(
+            """
+            SELECT DISTINCT c.term, c.ipa
+            FROM SubmittedCard c JOIN c.submission s
+            WHERE s.status = PUBLISHED
+            ORDER BY c.term, c.ipa
+            """)
+    List<SaidWord> findPublishedWords();
 }

@@ -155,6 +155,19 @@ public class ObjectStorage {
         });
     }
 
+    /** The bytes of a stored object. Only for small files: all of it is in memory. */
+    public byte[] read(String key, long maxBytes) {
+        requireMediaKey(key);
+        return call(() -> {
+            var request = GetObjectArgs.builder().bucket(properties.bucket()).object(key).build();
+            try (var file = storageClient.getObject(request)) {
+                return file.readNBytes((int) maxBytes);
+            } catch (IOException e) {
+                throw new IllegalStateException(e);
+            }
+        });
+    }
+
     /** Stores bytes the module made itself. Delete the object if storing its key fails. */
     public StoredObject store(UploadPolicy policy, String contentType, byte[] bytes) {
         String key = MEDIA + policy.purpose() + "/" + UUID.randomUUID();

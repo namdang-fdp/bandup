@@ -146,6 +146,9 @@
     "description" : "The signed-in learner's XP, badges and personal bests",
     "name" : "Achievements"
   }, {
+    "description" : "Words of public decks, read aloud. Public, so that a browser and the proxy may keep them: the address is random and the file holds one word.",
+    "name" : "Word sounds"
+  }, {
     "description" : "Who is in a study room, invited or kept out",
     "name" : "Room people"
   }, {
@@ -30221,6 +30224,58 @@
         "summary" : "Can I talk with Tom",
         "tags" : [ "Town" ]
       }
+    },
+    "/api/v1/word-sounds/{soundId}.mp3" : {
+      "get" : {
+        "description" : "The address comes with a card, as sound. Byte ranges work.",
+        "operationId" : "sound",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "soundId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "audio/mpeg" : {
+                "schema" : {
+                  "type" : "string",
+                  "format" : "binary"
+                }
+              }
+            },
+            "description" : "The file"
+          },
+          "404" : {
+            "content" : {
+              "audio/mpeg" : {
+                "schema" : {
+                  "type" : "string",
+                  "format" : "binary"
+                }
+              }
+            },
+            "description" : "No word has this file"
+          },
+          "429" : {
+            "content" : {
+              "audio/mpeg" : {
+                "schema" : {
+                  "type" : "string",
+                  "format" : "binary"
+                }
+              }
+            },
+            "description" : "Too many files from one address"
+          }
+        },
+        "summary" : "Read one word aloud",
+        "tags" : [ "Word sounds" ]
+      }
     }
   },
   "components" : {
@@ -45567,6 +45622,10 @@
               "$ref" : "#/components/schemas/ReviewProgress"
             }
           },
+          "sound" : {
+            "type" : [ "string", "null" ],
+            "description" : "Address of a file that reads the word; null when there is none"
+          },
           "sourceRef" : {
             "type" : [ "string", "null" ]
           },
@@ -45592,7 +45651,7 @@
             }
           }
         },
-        "required" : [ "antonyms", "collocations", "exampleEn", "exampleVi", "id", "ipa", "level", "meaningVi", "partOfSpeech", "reviews", "sourceRef", "sourceSentence", "synonyms", "term", "topic", "wordFamily" ]
+        "required" : [ "antonyms", "collocations", "exampleEn", "exampleVi", "id", "ipa", "level", "meaningVi", "partOfSpeech", "reviews", "sound", "sourceRef", "sourceSentence", "synonyms", "term", "topic", "wordFamily" ]
       },
       "WaitingDeckResponse" : {
         "type" : "object",

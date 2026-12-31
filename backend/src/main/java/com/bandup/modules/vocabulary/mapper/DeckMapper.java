@@ -20,7 +20,9 @@ import com.bandup.modules.vocabulary.entity.DeckSubmission;
 import com.bandup.modules.vocabulary.entity.OpenDeckFlag;
 import com.bandup.modules.vocabulary.entity.SubmittedCard;
 import com.bandup.modules.vocabulary.entity.VocabItem;
+import com.bandup.modules.vocabulary.policy.WordSoundPolicy;
 
+import org.mapstruct.Context;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 
@@ -36,7 +38,8 @@ public interface DeckMapper {
             List<VocabItem> items,
             boolean inReview,
             String coverUrl,
-            DeckReadingResponse reading);
+            DeckReadingResponse reading,
+            @Context WordSoundPolicy.Files sounds);
 
     DeckSummaryResponse toSummary(
             Deck deck,
@@ -99,5 +102,6 @@ public interface DeckMapper {
     @Mapping(target = "reviews", source = "states")
     // The column may be null, and every reader of a card expects a list.
     @Mapping(target = "collocations", defaultExpression = "java(List.of())")
-    VocabItemResponse toResponse(VocabItem item);
+    @Mapping(target = "sound", expression = "java(sounds.of(item.getTerm(), item.getIpa()))")
+    VocabItemResponse toResponse(VocabItem item, @Context WordSoundPolicy.Files sounds);
 }

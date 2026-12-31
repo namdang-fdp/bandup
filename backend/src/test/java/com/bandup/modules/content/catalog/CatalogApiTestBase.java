@@ -92,6 +92,8 @@ public abstract class CatalogApiTestBase {
         registry.add("bandup.speaking.upkeep-interval", () -> "P1D");
         registry.add("bandup.speaking.queue.tick", () -> "P1D");
         registry.add("bandup.speaking.retention-interval", () -> "P1D");
+        // Tests of word sounds run the job themselves.
+        registry.add("bandup.vocabulary.sound-interval", () -> "P1D");
         // Tests of sentence practice compare with content themselves.
         registry.add("bandup.listening.reconcile-interval", () -> "P1D");
         registry.add("jobrunr.background-job-server.poll-interval-in-seconds", () -> "5");

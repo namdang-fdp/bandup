@@ -23,6 +23,7 @@ import com.bandup.modules.vocabulary.repository.ReviewLogRepository;
 import com.bandup.modules.vocabulary.repository.ReviewStateRepository;
 import com.bandup.modules.vocabulary.repository.VocabItemRepository;
 import com.bandup.modules.vocabulary.service.ReviewService;
+import com.bandup.modules.vocabulary.service.WordSoundService;
 
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
@@ -56,6 +57,7 @@ public class ReviewServiceImpl implements ReviewService {
     ReviewLogRepository logs;
     DeckMapper mapper;
     IdentityApi identity;
+    WordSoundService sounds;
 
     @Override
     @Transactional
@@ -98,13 +100,14 @@ public class ReviewServiceImpl implements ReviewService {
                         ? twins(actorId, byId.values())
                         : List.<VocabItem>of();
         var now = Instant.now();
+        var files = sounds.of(byId.values());
         return ids.stream()
                 .map(byId::get)
                 .map(item -> {
                     var schedule = item.state(direction).schedule();
                     return new DueWordResponse(
                             item.getDeck().getId(),
-                            mapper.toResponse(item),
+                            mapper.toResponse(item, files),
                             days(schedule, ReviewRating.HARD, now),
                             days(schedule, ReviewRating.GOOD, now),
                             twins.stream()
