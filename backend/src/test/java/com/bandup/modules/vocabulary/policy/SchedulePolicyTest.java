@@ -25,8 +25,17 @@ class SchedulePolicyTest {
 
     private static Schedule after(
             Schedule before, ReviewActivity activity, ReviewRating rating, Duration wait) {
+        return after(before, activity, false, rating, wait);
+    }
+
+    private static Schedule after(
+            Schedule before,
+            ReviewActivity activity,
+            boolean heard,
+            ReviewRating rating,
+            Duration wait) {
         var last = before.lastReviewedAt() == null ? START : before.lastReviewedAt();
-        return SchedulePolicy.next(before, activity, rating, last.plus(wait));
+        return SchedulePolicy.next(before, activity, heard, rating, last.plus(wait));
     }
 
     private static long rest(Schedule schedule) {
@@ -94,6 +103,28 @@ class SchedulePolicyTest {
         }
     }
 
+    /** Whoever hears a word and spells it right may still not know what it means. */
+    @Test
+    void writingWhatWasHeardCountsLikePickingTheAnswer() {
+        var heard = NEW;
+        var picked = NEW;
+        for (int days : new int[] {0, 3, 0, 9}) {
+            var wait = Duration.ofDays(days);
+            heard = after(heard, ReviewActivity.TYPING, true, ReviewRating.GOOD, wait);
+            picked = after(picked, ReviewActivity.CHOICE, ReviewRating.GOOD, wait);
+            assertThat(heard).isEqualTo(picked);
+        }
+    }
+
+    @Test
+    void aSlipOrAMistakeWeighsTheSameWhenTheWordWasHeard() {
+        var known = after(NEW, ReviewRating.GOOD, Duration.ZERO);
+        var wait = Duration.ofDays(2);
+        for (var rating : new ReviewRating[] {ReviewRating.HARD, ReviewRating.AGAIN})
+            assertThat(after(known, ReviewActivity.TYPING, true, rating, wait))
+                    .isEqualTo(after(known, rating, wait));
+    }
+
     /** Studying one deck over and over on one evening must not push the words far away. */
     @Test
     void repeatingInOneSittingHardlyMatters() {
@@ -109,7 +140,8 @@ class SchedulePolicyTest {
     @Test
     void theClockNeverRunsBack() {
         var today = after(NEW, ReviewRating.AGAIN, Duration.ofDays(2));
-        var late = SchedulePolicy.next(today, ReviewActivity.TYPING, ReviewRating.GOOD, START);
+        var late =
+                SchedulePolicy.next(today, ReviewActivity.TYPING, false, ReviewRating.GOOD, START);
         assertThat(late.lastReviewedAt()).isEqualTo(today.lastReviewedAt());
         assertThat(rest(late)).isEqualTo(1);
         assertThat(SchedulePolicy.recallAt(today, START)).isEqualByComparingTo("1");

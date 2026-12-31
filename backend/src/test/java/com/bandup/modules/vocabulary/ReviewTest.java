@@ -149,6 +149,28 @@ class ReviewTest extends DeckApiTestBase {
                 .allSatisfy(row -> assertThat(row.get("confused_item_id")).isNull());
     }
 
+    @Test
+    void keepsWhetherTheWordWasHeard() {
+        var deck = created("learner", deck("Mine", "commute", "đi lại"));
+        String item = item(deck, 0);
+        var heard = typed(item).put("heard", true).put("typedAnswer", "comute");
+        var first =
+                reviewed(
+                        deck,
+                        heard,
+                        with(typed(item), a -> a.put("heard", true).put("rating", "HARD")),
+                        with(typed(item), a -> a.put("heard", true).put("rating", "GOOD")),
+                        typed(item),
+                        typed(item).putNull("heard"),
+                        answer(item, "EN_VI", "EASY").put("heard", false));
+        assertThat(reviewed(deck, heard)).isEqualTo(first);
+        assertThat(
+                        jdbc.queryForList(
+                                "SELECT heard FROM vocabulary.review_log ORDER BY id",
+                                Boolean.class))
+                .containsExactly(true, true, true, false, false, false);
+    }
+
     /** Screens collect answers, so a batch may arrive long after they were given. */
     @Test
     void keepsWhenEachAnswerWasGiven() {
@@ -378,7 +400,12 @@ class ReviewTest extends DeckApiTestBase {
                         with(typed(item), a -> a.put("typedAnswer", "nul\u0000")),
                         with(typed(item), a -> a.put("confusedItemId", other)),
                         with(chosen(item, other), a -> a.put("rating", "GOOD")),
-                        chosen(item, item));
+                        chosen(item, item),
+                        with(typed(item), a -> a.put("heard", true).put("rating", "EASY")),
+                        with(typed(item), a -> a.put("heard", true).put("direction", "EN_VI")),
+                        with(typed(item), a -> a.put("heard", true).put("activity", "CLOZE")),
+                        with(good.deepCopy(), a -> a.put("heard", true)),
+                        with(typed(item), a -> a.put("heard", "maybe")));
         for (var answer : bad) {
             var reply = review("learner", deck, good, answer);
             assertThat(reply.status()).as(answer.toString()).isEqualTo(400);

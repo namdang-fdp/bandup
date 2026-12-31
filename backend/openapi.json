@@ -40786,6 +40786,10 @@
             "description" : "Time the answer took",
             "minimum" : 0
           },
+          "heard" : {
+            "type" : "boolean",
+            "description" : "The word was read aloud and written down; only for TYPING from VI_EN, and never EASY. No if missing"
+          },
           "itemId" : {
             "type" : "string",
             "format" : "uuid"

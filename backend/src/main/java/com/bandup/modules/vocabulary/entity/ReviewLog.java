@@ -49,6 +49,9 @@ public class ReviewLog {
     @Enumerated(EnumType.STRING)
     private ReviewRating rating;
 
+    /** The word was read aloud, and not its meaning shown. Only for TYPING. */
+    private boolean heard;
+
     /** Right or wrong, exactly as typed. */
     private String typedAnswer;
 

@@ -3595,7 +3595,8 @@
             "locked": {
                 "options": "Needs at least 4 cards with different words and meanings",
                 "example": "Needs cards whose example contains the word",
-                "pairs": "Needs at least 8 cards with different words and meanings"
+                "pairs": "Needs at least 8 cards with different words and meanings",
+                "letters": "Needs cards whose word has only letters"
             },
             "cloze": {
                 "name": "Fill the gap",
@@ -3606,6 +3607,11 @@
                 "name": "Match",
                 "text": "Pair up 8 words, fast",
                 "best": "Best time {seconds, number, ::.0} seconds"
+            },
+            "listen": {
+                "name": "Listen and type",
+                "text": "Hear the word, spell it right",
+                "some": "{count} of {total} cards can be asked"
             }
         },
         "card": {
@@ -3837,6 +3843,17 @@
             "label": "Type what is missing",
             "gap": "blank",
             "near": "Almost. Compare it with the sentence"
+        },
+        "dictation": {
+            "title": "Which word do you hear?",
+            "label": "Type the word you hear",
+            "again": "Listen again",
+            "meaning": "Show the meaning",
+            "skip": "Skip",
+            "wrong": "Not quite",
+            "typed": "You typed: <b>{text}</b>",
+            "noVoiceTitle": "This device has no English voice",
+            "noVoiceText": "This way to study uses a voice of your device. Add an English voice in its settings, or try another browser."
         },
         "match": {
             "rules": "Pick a word, then its meaning. Pair up all 8 as fast as you can.",
