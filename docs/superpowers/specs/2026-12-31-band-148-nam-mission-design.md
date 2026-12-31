@@ -108,7 +108,7 @@ Cách hỏi:
 | N | Sổ tay |
 | Esc | Đóng hoặc tạm dừng |
 
-- Chuột luôn hiện, dùng để bấm chữ. Không khóa chuột.
+- Chuột ẩn khi Bu đang đi, hiện lại ngay khi nhúc nhích chuột hoặc khi có chữ, nút để bấm. Không khóa chuột.
 - Camera chéo từ trên xuống, đi theo Bu, góc cố định, lăn chuột để gần xa trong một khoảng nhỏ.
 - **Nhà không bao giờ che Bu.** Dựng phố theo góc camera: phía gần thấp, phía xa cao. Chỗ còn che thì làm mờ.
 - Vào tiệm thì mái và tường gần biến đi, không đổi trang.
@@ -236,6 +236,14 @@ Tựa: "Vụ án tới đâu rồi?". Ba phần theo thứ tự: **Đã biết**
 - Lời truyện hiện nghĩa tiếng Việt ngay dưới câu tiếng Anh. Phím T hoặc nút để tắt, nhớ lựa chọn.
 - Phiếu giao hàng và lời hàng xóm gọi lúc rượt chỉ có tiếng Anh, vì đó là câu đố. Đi đúng rồi mới hiện nghĩa.
 - Bong bóng ở lại đủ lâu để đọc cả hai dòng.
+
+### Đồ vật rõ và chi tiết hơn
+
+Owner thấy hình đẹp nhưng đồ vật còn hơi mờ và đơn giản.
+
+- **Nét:** xem lại độ phân giải khi vẽ (đang giới hạn 1 đến 1,25), độ dày và độ run của nét mực ở vật nhỏ. Vật nhỏ phải có viền gọn, không răng cưa hay nhòe. Tốc độ vẫn 60 khung hình mỗi giây ở 1440 × 900 và ở cửa sổ toàn màn hình của owner (khoảng 1920 × 890).
+- **Chi tiết:** ưu tiên thứ người chơi nhìn gần: sáu món trong tiệm, quầy, thùng hàng (nhãn, băng dính), ba cánh cổng, xe máy, quán mì (tô, đũa, hơi nóng), phiếu, dấu giày. Đồng hồ có vạch và kim, bản đồ có đường và ghim, điện thoại thấy được ảnh gói hàng.
+- Nhà ở xa giữ như cũ. Không đổi phong cách.
 
 ### Lỗi sửa cùng lúc
 
