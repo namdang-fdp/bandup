@@ -7,6 +7,7 @@ import type { ItemId } from '../data/mission';
 import { rests } from '../data/map';
 import { BU, buildBu, buildItems, buildNam, make, NAM } from '../engine/models';
 import { VIEW } from '../engine/camera';
+import { Picture } from './details';
 import type { StreetState } from '../engine/state';
 import { drawScooter } from '../data/parts';
 
@@ -26,14 +27,16 @@ export function Actors({ street, holds }: ActorProps) {
     useFrame(({ camera, size }, dt) => {
         const input = controls.read();
         if (!street.paused)
-            run.step(street.scene === 'end' ? STILL : input, dt);
-        street.camera.follow(
+            run.step(street.scene === 'play' ? input : STILL, dt);
+        const there = street.camera.follow(
             camera as PerspectiveCamera,
             run,
             controls.look.zoom,
             street.scene,
             dt,
+            street.theatre,
         );
+        if (there) street.play();
         camera.updateMatrixWorld();
         const at = new Vector3();
         street.setProject(({ x, y, z }) => {
@@ -82,8 +85,10 @@ function Bu({ street, holds }: ActorProps) {
 
         root.current.position.set(x, y + air, z);
         // Shows what it holds to the camera, and itself.
+        const { nam } = run;
+        const toNam = Math.atan2(nam.x - x, nam.z - z);
         const aim = holds
-            ? VIEW.yaw + clampTo(wrapTo(face - VIEW.yaw), 0.7)
+            ? VIEW.yaw + clampTo(wrapTo(toNam - VIEW.yaw), 0.6)
             : face;
         turn.current += wrapTo(aim - turn.current) * ease(holds ? 12 : 40, dt);
         root.current.rotation.y = turn.current;
@@ -227,7 +232,13 @@ function Bu({ street, holds }: ActorProps) {
                         material={white}
                         position={[0, 1.72, 0.12]}
                         visible={false}
-                    />
+                    >
+                        {(holds === 'clock' ||
+                            holds === 'map' ||
+                            holds === 'phone') && (
+                            <Picture street={street} of={holds} />
+                        )}
+                    </mesh>
                 </group>
             </group>
             <Disc ref={shadow} />

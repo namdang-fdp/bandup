@@ -7,16 +7,19 @@ import {
     MeshBasicMaterial,
     Object3D,
     SphereGeometry,
+    Vector3,
     type Group,
     type Mesh,
 } from 'three';
+import { warp } from '@/features/town/engine/batch';
 import { buildCat } from '@/features/town/engine/cat';
 import { C } from '@/features/town/engine/palette';
 import type { ItemId } from '../data/mission';
-import { items, SLIP, toys } from '../data/map';
+import { items, SHOP, SLIP, toys } from '../data/map';
 import * as rules from '../logic/mission';
 import { buildItems, heart, make } from '../engine/models';
 import type { StreetState } from '../engine/state';
+import { Picture } from './details';
 
 type Props = { street: StreetState };
 type ToyProps = Props & { toy: (typeof toys)[number] };
@@ -155,6 +158,9 @@ function Items({ street }: Props) {
     const edges = useRef<Partial<Record<ItemId, Mesh | null>>>({});
     const slip = useRef<Mesh>(null);
     const [frames] = useState(() => ({
+        // Where the bend of the wall has put them
+        clockAt: warp(new Vector3(items.clock.x, 1.825, SHOP[2] + 0.11)),
+        mapAt: warp(new Vector3(items.map.x, 1.54, SHOP[2] + 0.12)),
         clock: make((b) => {
             b.cyl(0.36, 0.36, 0.04, YELLOW, 0, -0.02, 0, {
                 rot: [Math.PI / 2, 0, 0],
@@ -203,6 +209,11 @@ function Items({ street }: Props) {
                     rotation-x={{ bell: 0, phone: -1.1, tape: -1.35 }[id]}
                 >
                     <mesh geometry={models[id]} material={toon} scale={1.35} />
+                    {id === 'phone' && (
+                        <group scale={1.35}>
+                            <Picture street={street} of="phone" />
+                        </group>
+                    )}
                     <mesh
                         ref={(mesh) => {
                             edges.current[id] = mesh;
@@ -220,7 +231,7 @@ function Items({ street }: Props) {
                 geometry={frames.clock}
                 material={bright}
                 layers={1}
-                position={[items.clock.x + 0.05, 1.83, -10.28]}
+                position={frames.clockAt}
             />
             <mesh
                 ref={(mesh) => {
@@ -229,7 +240,7 @@ function Items({ street }: Props) {
                 geometry={frames.map}
                 material={bright}
                 layers={1}
-                position={[items.map.x - 0.08, 1.48, -10.3]}
+                position={frames.mapAt}
             />
             <mesh
                 ref={slip}

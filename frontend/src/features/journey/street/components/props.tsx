@@ -1,13 +1,13 @@
 import { useFrame } from '@react-three/fiber';
 import { useRef, useState } from 'react';
 import {
-    CircleGeometry,
     Color,
-    DoubleSide,
     InstancedMesh,
     MathUtils,
     Object3D,
-    PlaneGeometry,
+    Shape,
+    ShapeGeometry,
+    TorusGeometry,
     type Group,
     type Mesh,
 } from 'three';
@@ -17,6 +17,7 @@ import {
     BACK_DOOR,
     crates,
     gates,
+    inShop,
     PLAZA_GATE,
     prints,
     sheets,
@@ -24,20 +25,51 @@ import {
 } from '../data/map';
 import { make } from '../engine/models';
 import type { StreetState } from '../engine/state';
+import { Picture, Steam, WallPictures } from './details';
 import { Neighbours } from './neighbours';
 import { Toys } from './toys';
 import { Weather } from './weather';
 
 type Props = { street: StreetState };
 
+/** A shoe with a grooved sole, from above. Its toes point to +z, like everything that walks. */
+function sole() {
+    /** Half as wide as the shoe is there, for `v` from the heel (0) to the toes (1). */
+    const half = (v: number) =>
+        0.062 *
+        (1 + 0.42 * Math.sin((v - 0.32) * 4.2)) *
+        Math.sqrt(Math.max(0, Math.sin(Math.PI * (0.04 + v * 0.93)))) *
+        1.12;
+    const bars = [
+        [0.02, 0.11],
+        [0.14, 0.21],
+        [0.24, 0.31],
+        [0.46, 0.55],
+        [0.58, 0.66],
+        [0.69, 0.77],
+        [0.8, 0.98],
+    ].map(([from, to]) => {
+        const shape = new Shape();
+        const steps = [0, 0.25, 0.5, 0.75, 1].map(
+            (k) => from + (to - from) * k,
+        );
+        const spot = (v: number, side: number) =>
+            [side * half(v), v * 0.36 - 0.18] as const;
+        shape.moveTo(...spot(from, -1));
+        for (const v of steps) shape.lineTo(...spot(v, -1));
+        for (const v of steps.toReversed()) shape.lineTo(...spot(v, 1));
+        return shape;
+    });
+    // Flat on the ground, and y becomes z.
+    return new ShapeGeometry(bars).rotateX(-Math.PI / 2).rotateY(Math.PI);
+}
+
 const DRY = new Color('#bfb0c4');
 const MUD = new Color('#5a3320');
 /** Hard to see until the torch is on them. */
 function Prints({ street }: Props) {
     const mesh = useRef<InstancedMesh>(null);
-    const [sole] = useState(() =>
-        new CircleGeometry(0.1, 14).scale(0.62, 1.35, 1).rotateX(-Math.PI / 2),
-    );
+    const [shape] = useState(sole);
     const placed = useRef(false);
     useFrame((_, dt) => {
         const all = mesh.current;
@@ -65,7 +97,7 @@ function Prints({ street }: Props) {
     return (
         <instancedMesh
             ref={mesh}
-            args={[sole, undefined, prints.length]}
+            args={[shape, undefined, prints.length]}
             layers={1}
             frustumCulled={false}
         >
@@ -84,6 +116,7 @@ function Door({
     along,
     open,
     turn,
+    sinks,
 }: Props & {
     x: number;
     z: number;
@@ -92,16 +125,56 @@ function Door({
     along: 'x' | 'z';
     open: () => boolean;
     turn: number;
+    /** Out of the picture while you are in the shop. */
+    sinks?: boolean;
 }) {
     const leaf = useRef<Group>(null);
     const [geometry] = useState(() =>
         make((b) => {
-            b.box(w, 1.85, 0.08, color, w / 2, 0.08, 0);
-            for (let i = 1; i < 5; i++)
-                b.box(0.05, 1.8, 0.04, '#351d2d', (w * i) / 5, 0.1, 0.05);
-            b.cyl(0.05, 0.05, 0.08, '#fbd452', w * 0.85, 0.9, 0.08, {
+            const dark = `#${new Color(color).multiplyScalar(0.62).getHexString()}`;
+            // Planks of two shades in a frame, on iron straps
+            const n = Math.round(w / 0.225);
+            for (let i = 0; i < n; i++)
+                b.box(
+                    w / n - 0.012,
+                    1.8,
+                    0.06,
+                    i % 2
+                        ? color
+                        : `#${new Color(color).multiplyScalar(0.84).getHexString()}`,
+                    ((i + 0.5) * w) / n,
+                    0.1,
+                    0,
+                );
+            for (const y of [0.08, 1.83]) b.box(w, 0.1, 0.1, dark, w / 2, y, 0);
+            for (const x of [0.05, w - 0.05])
+                b.box(0.1, 1.85, 0.1, dark, x, 0.08, 0);
+            for (const y of [0.42, 1.42]) {
+                b.box(w * 0.62, 0.075, 0.03, '#4a3a55', w * 0.31, y, 0.055);
+                for (const x of [0.14, 0.34, 0.54])
+                    b.cyl(
+                        0.018,
+                        0.018,
+                        0.02,
+                        '#c9bdd6',
+                        w * x,
+                        y + 0.03,
+                        0.075,
+                        {
+                            rot: [Math.PI / 2, 0, 0],
+                            sides: 8,
+                        },
+                    );
+            }
+            // A ring to knock with, and a slot for letters
+            b.cyl(0.06, 0.06, 0.03, '#d99a1f', w * 0.84, 0.92, 0.06, {
                 rot: [Math.PI / 2, 0, 0],
             });
+            b.add(new TorusGeometry(0.075, 0.016, 6, 18), '#fbd452', {
+                pos: [w * 0.84, 0.87, 0.095],
+            });
+            b.box(0.28, 0.08, 0.03, '#fbd452', w * 0.5, 1.12, 0.045);
+            b.box(0.22, 0.025, 0.03, '#351d2d', w * 0.5, 1.145, 0.052);
         }),
     );
     useFrame((_, dt) => {
@@ -110,6 +183,11 @@ function Door({
         leaf.current.rotation.y = MathUtils.lerp(
             leaf.current.rotation.y,
             base + (open() ? turn : 0),
+            ease(9, dt),
+        );
+        leaf.current.scale.y = MathUtils.lerp(
+            leaf.current.scale.y,
+            sinks && inShop(street.run.you) ? 0.12 : 1,
             ease(9, dt),
         );
     });
@@ -135,6 +213,7 @@ function Gates({ street }: Props) {
                     w={gates[id].w}
                     color={COLOURS[gates[id].colour]}
                     along="x"
+                    sinks={id === 'shop'}
                     turn={1.9}
                     open={() =>
                         id === 'shop' && run.mission.segment !== 'trail'
@@ -167,7 +246,7 @@ function Gates({ street }: Props) {
 
 function Things({ street }: Props) {
     const first = useRef<Mesh>(null);
-    const slip = useRef<Mesh>(null);
+    const slip = useRef<Group>(null);
     const { run, materials } = street;
     const crate = ([x0, x1, z0, z1, h]: (typeof crates)[number], b: Batch) => {
         const n = Math.max(1, Math.round((z1 - z0) / 0.6));
@@ -211,9 +290,6 @@ function Things({ street }: Props) {
             }
         }),
     );
-    const [paper] = useState(() =>
-        new PlaneGeometry(0.34, 0.46).rotateX(-Math.PI / 2),
-    );
     useFrame(({ clock }) => {
         if (!first.current || !slip.current) return;
         first.current.visible = run.fleeing;
@@ -226,13 +302,11 @@ function Things({ street }: Props) {
             <mesh ref={first} geometry={fallen} material={materials.toon} />
             <mesh geometry={rest} material={materials.toon} />
             <mesh geometry={wash} material={materials.toon} />
-            <mesh
-                ref={slip}
-                geometry={paper}
-                position={[SLIP.x, 0.045, SLIP.z]}
-            >
-                <meshBasicMaterial color="#fff4e6" side={DoubleSide} />
-            </mesh>
+            <group ref={slip} position={[SLIP.x, 0.045, SLIP.z]}>
+                <group rotation-x={-Math.PI / 2}>
+                    <Picture street={street} of="slip" />
+                </group>
+            </group>
         </>
     );
 }
@@ -246,6 +320,8 @@ export function Props({ street }: Props) {
             <Prints street={street} />
             <Gates street={street} />
             <Things street={street} />
+            <WallPictures street={street} />
+            <Steam street={street} />
         </>
     );
 }
