@@ -21,7 +21,7 @@ const WHITE = '#fffaf7';
 const PINK = '#ba4374';
 const BLUSH = '#f2a3c0';
 
-function heart(size: number) {
+export function heart(size: number) {
     const shape = new Shape();
     shape.moveTo(0, -size);
     shape.bezierCurveTo(

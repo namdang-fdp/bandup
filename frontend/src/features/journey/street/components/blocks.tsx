@@ -5,7 +5,7 @@ import type { Box } from '@/features/town/engine/walk';
 import { ease } from '@/features/town/engine/player';
 import { signFamily } from '@/features/town/fonts';
 import { toPlace, toZones } from '@/features/town/kit/assemble';
-import { groups, inShop, START, type Group } from '../data/map';
+import { groups, inShop, SHOP, START, type Group } from '../data/map';
 import { blocks } from '../engine/camera';
 import type { StreetState } from '../engine/state';
 
@@ -40,6 +40,8 @@ export function Blocks({ street }: { street: StreetState }) {
             const hides =
                 street.scene === 'play' &&
                 ((key === 'shop' && inShop(you)) ||
+                    // So you see who calls from behind it.
+                    (key === 'stall' && you.z < -5 && you.x > SHOP[1]) ||
                     boxes.some((box: Box) =>
                         heads.some((head) =>
                             blocks(box, head, camera.position),

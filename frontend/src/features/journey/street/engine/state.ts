@@ -1,7 +1,8 @@
 import { createControls } from '@/features/town/engine/controls';
 import { createInk } from '@/features/town/engine/ink';
 import { createMaterials } from '@/features/town/engine/materials';
-import { MeshToonMaterial } from 'three';
+import { MeshBasicMaterial, MeshToonMaterial } from 'three';
+import type { Who } from '../../data/types';
 import { createQuality } from '@/features/town/engine/quality';
 import type { Spot } from '../data/map';
 import { load } from '../logic/mission';
@@ -24,13 +25,20 @@ export function createStreet(calm: boolean) {
             emissive: '#ffe9f4',
             emissiveIntensity,
         });
-    const materials = { ...town, fur: own(0.24), cloth: own(0.07) };
+    const materials = {
+        ...town,
+        fur: own(0.36),
+        cloth: own(0.14),
+        /** Paint that the night does not touch. */
+        bright: new MeshBasicMaterial({ vertexColors: true }),
+    };
     const ink = createInk();
     let paused = false;
     let scene: 'play' | 'end' = 'play';
     let ride: number | undefined;
     let project: Project | undefined;
     let feeling: { mood: Mood; until: number } | undefined;
+    let speaker: { who: Who; until: number } | undefined;
     const touched = new Map<string, number>();
     const run = createRun(load(), emit);
     return {
@@ -61,6 +69,11 @@ export function createStreet(calm: boolean) {
         feel(mood: Mood, seconds: number) {
             feeling = { mood, until: run.clock + seconds };
         },
+        /** Somebody starts to speak, for about as long as that takes. */
+        speak(who: Who, seconds: number) {
+            speaker = { who, until: run.clock + seconds };
+        },
+        speaks: (who: Who) => speaker?.who === who && run.clock < speaker.until,
         /** Seconds on the clock when Nam rode off. */
         get ride() {
             return ride;
@@ -86,6 +99,7 @@ export function createStreet(calm: boolean) {
             town.dispose();
             materials.fur.dispose();
             materials.cloth.dispose();
+            materials.bright.dispose();
             ink.dispose();
         },
     };

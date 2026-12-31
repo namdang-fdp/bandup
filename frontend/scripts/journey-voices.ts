@@ -7,6 +7,12 @@ import { levels } from '../src/features/journey/data/levels';
 import { sideLevel } from '../src/features/journey/data/side';
 import { ending, FRAMES } from '../src/features/journey/data/story';
 import { SUSPECTS, type Who } from '../src/features/journey/data/types';
+import {
+    forks,
+    questions,
+    said as street,
+} from '../src/features/journey/street/data/mission';
+import { sentence } from '../src/features/journey/street/logic/mission';
 
 const said = new Map<string, { key: string; voice: string; text: string }>();
 
@@ -34,5 +40,12 @@ for (const culprit of SUSPECTS) {
 }
 for (const skill of ['vocabulary', 'grammar', 'listening', 'reading'] as const)
     walk(sideLevel(skill, [], []));
+
+// The walk to Nam. Questions with a mistake in them are only to be read.
+walk(street);
+walk(questions);
+walk(forks);
+for (const question of questions)
+    add('bu', sentence(question, question.answer));
 
 console.log(JSON.stringify([...said.values()]));

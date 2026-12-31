@@ -19,12 +19,14 @@ import {
     gates,
     PLAZA_GATE,
     prints,
-    puddles,
     sheets,
     SLIP,
 } from '../data/map';
 import { make } from '../engine/models';
 import type { StreetState } from '../engine/state';
+import { Neighbours } from './neighbours';
+import { Toys } from './toys';
+import { Weather } from './weather';
 
 type Props = { street: StreetState };
 
@@ -184,18 +186,19 @@ function Things({ street }: Props) {
     const [rest] = useState(() =>
         make((b) => crates.slice(1).forEach((c) => crate(c, b))),
     );
-    const [water] = useState(() =>
-        make((b) => {
-            for (const [x, z, r] of puddles)
-                b.add(new CircleGeometry(r, 24), '#6f86d6', {
-                    pos: [x, 0.012, z],
-                    rot: [-Math.PI / 2, 0, 0],
-                });
-        }),
-    );
     const [wash] = useState(() =>
         make((b) => {
-            for (const [x0, x1, z0, z1] of sheets)
+            for (const [x0, x1, z0, z1] of sheets) {
+                const across = x1 - x0 > z1 - z0;
+                b.box(
+                    across ? x1 - x0 + 1 : 0.03,
+                    0.03,
+                    across ? 0.03 : z1 - z0 + 1.2,
+                    '#351d2d',
+                    (x0 + x1) / 2,
+                    1.55,
+                    (z0 + z1) / 2,
+                );
                 b.box(
                     Math.max(0.05, x1 - x0 - 0.35),
                     1.1,
@@ -205,6 +208,7 @@ function Things({ street }: Props) {
                     0.45,
                     (z0 + z1) / 2,
                 );
+            }
         }),
     );
     const [paper] = useState(() =>
@@ -221,9 +225,12 @@ function Things({ street }: Props) {
         <>
             <mesh ref={first} geometry={fallen} material={materials.toon} />
             <mesh geometry={rest} material={materials.toon} />
-            <mesh geometry={water} material={materials.flat} layers={1} />
             <mesh geometry={wash} material={materials.toon} />
-            <mesh ref={slip} geometry={paper} position={[SLIP.x, 0.03, SLIP.z]}>
+            <mesh
+                ref={slip}
+                geometry={paper}
+                position={[SLIP.x, 0.045, SLIP.z]}
+            >
                 <meshBasicMaterial color="#fff4e6" side={DoubleSide} />
             </mesh>
         </>
@@ -233,6 +240,9 @@ function Things({ street }: Props) {
 export function Props({ street }: Props) {
     return (
         <>
+            <Weather street={street} />
+            <Neighbours street={street} />
+            <Toys street={street} />
             <Prints street={street} />
             <Gates street={street} />
             <Things street={street} />

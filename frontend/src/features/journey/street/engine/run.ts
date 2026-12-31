@@ -42,6 +42,7 @@ import {
     type Spot,
     type Toy,
 } from '../data/map';
+import { VIEW } from './camera';
 import * as rules from '../logic/mission';
 
 /** Bu is quicker than people in the alley: the camera is further away. */
@@ -78,6 +79,7 @@ export type Event =
           name: 'knock' | 'gate' | 'slam' | 'burst' | 'rustle' | 'whoosh';
           at: Spot;
       }
+    | { type: 'refuse'; id: GateId }
     | { type: 'teach'; key: 'F' | 'Shift' | 'Space' }
     | { type: 'mission'; mission: rules.Mission }
     | { type: 'chase'; on: boolean }
@@ -246,12 +248,14 @@ export function createRun(start: rules.Mission, emit: (event: Event) => void) {
             emit({ type: 'effect', name: 'knock', at: near });
             change(next);
             if (opens) emit({ type: 'effect', name: 'gate', at: near });
-            else if (id !== 'shop')
+            else if (id !== 'shop') {
+                emit({ type: 'refuse', id });
                 emit({
                     type: 'say',
                     lines: [said.notHere[id]],
-                    from: { x, z: z - 1.4, y: y + 1.6 },
+                    from: { x, z: z - 0.55, y: y + 1.5 },
                 });
+            }
         } else if (near.kind === 'item') emit({ type: 'open', item: near.id });
         else if (near.kind === 'toy') {
             const { id, toy, x, z, y } = near;
@@ -260,7 +264,7 @@ export function createRun(start: rules.Mission, emit: (event: Event) => void) {
                 emit({
                     type: 'say',
                     lines: [said.noodles],
-                    from: { x, z: z - 0.4, y: y + 0.4 },
+                    from: { x, z, y: y + 0.4 },
                 });
         }
         look();
@@ -281,8 +285,11 @@ export function createRun(start: rules.Mission, emit: (event: Event) => void) {
         nam.run = speed > 3;
         return far <= reach + 0.02;
     }
+    /** Like an actor: towards you, but never with his back to the camera. */
     function lookAtYou(dt: number) {
-        nam.face += wrap(angle(nam, you) - nam.face) * ease(9, dt);
+        const side = wrap(angle(nam, you) - VIEW.yaw);
+        const to = VIEW.yaw + Math.max(-1.15, Math.min(1.15, side));
+        nam.face += wrap(to - nam.face) * ease(9, dt);
         nam.pace += -nam.pace * ease(12, dt);
     }
 
@@ -514,14 +521,16 @@ export function createRun(start: rules.Mission, emit: (event: Event) => void) {
             look();
             return result;
         },
-        /** Nam starts to answer. */
+        /** Nam starts to answer. True when your question hit him. */
         answered() {
             const { length } = mission.solved;
             nam.mood = moodAfter(length);
-            if (hit) nam.jolt = 0.6;
+            const shaken = hit;
+            if (shaken) nam.jolt = 0.6;
             hit = false;
             nam.listens = Math.min(nam.listens, 3);
             if (mission.segment === 'chase' && !fleeing) flight();
+            return shaken;
         },
         bag: () => (mission.solved.length >= questions.length - 1 ? nam : BAG),
     };

@@ -6,6 +6,7 @@ import { ease } from '@/features/town/engine/player';
 import type { ItemId } from '../data/mission';
 import { rests } from '../data/map';
 import { BU, buildBu, buildItems, buildNam, make, NAM } from '../engine/models';
+import { VIEW } from '../engine/camera';
 import type { StreetState } from '../engine/state';
 import { drawScooter } from '../data/parts';
 
@@ -68,6 +69,7 @@ function Bu({ street, holds }: ActorProps) {
     const shadow = useRef<Mesh>(null);
     const flop = useRef(0);
     const lift = useRef(0);
+    const turn = useRef(0);
 
     useFrame(({ clock }, dt) => {
         if (!root.current || !rig.current || !head.current) return;
@@ -79,7 +81,12 @@ function Bu({ street, holds }: ActorProps) {
         const idle = calm ? 0 : 1 - pace;
 
         root.current.position.set(x, y + air, z);
-        root.current.rotation.y = face;
+        // Shows what it holds to the camera, and itself.
+        const aim = holds
+            ? VIEW.yaw + clampTo(wrapTo(face - VIEW.yaw), 0.7)
+            : face;
+        turn.current += wrapTo(aim - turn.current) * ease(holds ? 12 : 40, dt);
+        root.current.rotation.y = turn.current;
         // Hops more than it walks
         rig.current.position.y =
             Math.abs(Math.cos(stride)) * (fast ? 0.1 : 0.055) * pace;
@@ -126,7 +133,7 @@ function Bu({ street, holds }: ActorProps) {
             );
         });
         head.current.rotation.set(
-            up * 0.16,
+            up * -0.12,
             mood === 'thinks'
                 ? 0
                 : Math.sin(time * 0.7) * 0.18 * idle * (1 - up),
@@ -138,8 +145,11 @@ function Bu({ street, holds }: ActorProps) {
         if (sheet.current) sheet.current.visible = run.covered > 0;
         if (item.current) {
             item.current.visible = up > 0.05;
-            item.current.scale.setScalar(Math.max(0.01, up));
-            if (!calm) item.current.rotation.y = Math.sin(time * 1.6) * 0.35;
+            item.current.scale.setScalar(Math.max(0.01, up * 1.7));
+            item.current.rotation.y =
+                VIEW.yaw -
+                turn.current +
+                (calm ? 0 : Math.sin(time * 1.6) * 0.25);
         }
         shadow.current?.position.set(x, y + 0.02, z);
         shadow.current?.scale.setScalar(1 - Math.min(0.5, air));
@@ -215,7 +225,7 @@ function Bu({ street, holds }: ActorProps) {
                         ref={item}
                         geometry={items[holds ?? 'clock']}
                         material={white}
-                        position={[0, 0.52, 0.42]}
+                        position={[0, 1.72, 0.12]}
                         visible={false}
                     />
                 </group>
@@ -236,6 +246,7 @@ function Nam({ street }: { street: StreetState }) {
     const head = useRef<Group>(null);
     const bag = useRef<Group>(null);
     const parcel = useRef<Mesh>(null);
+    const ribbon = useRef<Mesh>(null);
     const scooter = useRef<Group>(null);
     const limbs = useRef<(Mesh | null)[]>([]);
     const faces = useRef<(Mesh | null)[]>([]);
@@ -252,11 +263,12 @@ function Nam({ street }: { street: StreetState }) {
         const gone = rides ? run.clock - street.ride! : 0;
         // Away from the theatre, past the camera
         const far = rides ? Math.max(0, gone - 0.5) ** 2 * 3.2 : 0;
-        const parked = { x: last.x + 0.55, z: last.z + 0.75 };
-        const lane = Math.min(1, far / 3) * 0.75;
+        const parked = { x: last.x + 1.7, z: last.z + 1.25 };
+        const lane = Math.min(1, far / 5) * -1.6;
         scooter.current.position.set(parked.x - far, 0, parked.z + lane);
         scooter.current.rotation.y = Math.PI;
-        scooter.current.visible = far < 34;
+        scooter.current.visible =
+            far < 34 && (segment === 'done' || mission.fork > 2);
         const seat = rides && gone > 0.35;
 
         const { x, z, air, stride, pace, mood, jolt } = nam;
@@ -337,8 +349,8 @@ function Nam({ street }: { street: StreetState }) {
             bag.current.rotation.y = root.current.rotation.y;
             // He holds it a little to one side, so the ribbon shows.
             if (hides) {
-                bag.current.position.x += cos * 0.16;
-                bag.current.position.z -= sin * 0.16;
+                bag.current.position.x += cos * 0.3;
+                bag.current.position.z -= sin * 0.3;
             }
         } else {
             const spot = run.bag();
@@ -346,6 +358,8 @@ function Nam({ street }: { street: StreetState }) {
             bag.current.rotation.y = Math.PI + 0.4;
         }
         bag.current.visible = root.current.visible;
+        // Nobody sees it before he hides the bag.
+        if (ribbon.current) ribbon.current.visible = worn;
 
         // Always an eye on the theatre at the end
         const looksAway =
@@ -356,7 +370,8 @@ function Nam({ street }: { street: StreetState }) {
         const glance =
             works && nam.listens <= 0 ? Math.sin(time * 0.8) * 0.3 : 0;
         head.current.rotation.set(
-            pants && !looksAway ? 0.2 : 0,
+            // Up a little, or the helmet hides his face from the camera.
+            nam.listens > 0 ? -0.24 : pants && !looksAway ? 0.12 : 0,
             street.scene === 'end'
                 ? looksAway
                 : seat
@@ -374,7 +389,7 @@ function Nam({ street }: { street: StreetState }) {
         }
     });
 
-    const { cloth } = materials;
+    const { cloth, bright } = materials;
     return (
         <>
             <group ref={root}>
@@ -426,7 +441,12 @@ function Nam({ street }: { street: StreetState }) {
             </group>
             <group ref={bag}>
                 <mesh geometry={parts.bag} material={cloth} />
-                <mesh geometry={parts.ribbon} material={cloth} />
+                <mesh
+                    ref={ribbon}
+                    geometry={parts.ribbon}
+                    material={bright}
+                    scale={1.5}
+                />
             </group>
             <group ref={scooter}>
                 <mesh geometry={bike} material={cloth} />

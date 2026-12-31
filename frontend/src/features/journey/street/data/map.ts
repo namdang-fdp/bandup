@@ -13,6 +13,7 @@ import {
     awning,
     bin,
     boxes,
+    bushes,
     canal,
     ceilingLamp,
     counter,
@@ -121,7 +122,7 @@ export const toys: readonly (Spot & { id: string; kind: Toy; y: number })[] = [
     { id: 'cat', kind: 'cat', x: 6.4, z: 2.3, y: 0.5 },
     { id: 'machine', kind: 'machine', x: 11.9, z: -2.2, y: 1.2 },
     { id: 'radio', kind: 'radio', x: 21.8, z: -2.35, y: 1.3 },
-    { id: 'vendor', kind: 'vendor', x: 28, z: -2.7, y: 1.5 },
+    { id: 'vendor', kind: 'vendor', x: 29.9, z: -1.6, y: 1.5 },
     { id: 'bike', kind: 'bike', x: 36, z: 1.9, y: 1 },
     { id: 'lantern', kind: 'lantern', x: 41.5, z: -2.3, y: 1.5 },
     { id: 'machine2', kind: 'machine', x: 47.5, z: -2.2, y: 1.2 },
@@ -204,16 +205,16 @@ export const rests: readonly {
 ];
 /** You are at a fork, and somebody calls from `from`. */
 export const calls: readonly { area: Area; from: Spot & { y: number } }[] = [
-    { area: [26.3, 31.5, -15, -6.6], from: { x: 29.4, z: -5.6, y: 1.5 } },
-    { area: [36, 52.6, -14.6, -6.6], from: { x: 43.6, z: -9.2, y: 1.6 } },
-    { area: [46, 53, -27, -14.8], from: { x: 46.6, z: -17.5, y: 1.6 } },
+    { area: [26.3, 31.5, -15, -6.6], from: { x: 30.8, z: -5.6, y: 1.8 } },
+    { area: [36, 52.6, -14.6, -6.6], from: { x: 43.6, z: -9.2, y: 1.9 } },
+    { area: [46, 53, -27, -14.8], from: { x: 46.8, z: -18.5, y: 1.9 } },
 ];
 /** Who else is out tonight: they saw him run. */
 export const people = {
-    vendor: { x: 28, z: -3.6, face: 0 },
-    vendorBehind: { x: 29.4, z: -5.6, face: Math.PI },
+    vendor: { x: 29.9, z: -1.6, face: 0.1 },
+    vendorBehind: { x: 30.8, z: -5.6, face: Math.PI },
     auntie: { x: 43.6, z: -9.2, face: -0.9 },
-    uncle: { x: 46.6, z: -17.5, face: 0.9 },
+    uncle: { x: 46.8, z: -18.5, face: 0.9 },
 } as const;
 /** You took this way. */
 export const branches: Record<Branch, Area> = {
@@ -229,6 +230,32 @@ export const branches: Record<Branch, Area> = {
 export const CATCH = { x: 30.4, z: -0.5, reach: 2 };
 /** Closed until Nam has run through them. */
 export const PLAZA_GATE: Box = [52.9, 53.1, -21.9, -19.7, 2];
+
+/** Lanterns; the wet road shows them again. */
+export const lamps: readonly (Spot & { pole?: boolean })[] = [
+    { x: 9.6, z: 2.2, pole: true },
+    { x: 20.4, z: 2.2, pole: true },
+    { x: 39.3, z: 2.2, pole: true },
+    { x: 50.6, z: 2.2, pole: true },
+    { x: 2.4, z: NORTH + 0.4 },
+    { x: 39.2, z: -14.3 },
+    { x: 46.4, z: -20.4, pole: true },
+];
+/** Other light on the wet road. */
+export const shines: readonly (Spot & { w: number; color: string })[] = [
+    { x: 11.9, z: -1.9, w: 0.9, color: '#a9d8ff' },
+    { x: 14.8, z: -1.6, w: 1.6, color: '#ffb46a' },
+    { x: 21.8, z: NORTH, w: 0.8, color: '#ffcf7a' },
+    { x: 26.4, z: -1.9, w: 0.7, color: '#ff9a5a' },
+    { x: 29.6, z: -1.9, w: 0.7, color: '#ff9a5a' },
+    { x: 34.6, z: NORTH, w: 0.8, color: '#ffcf7a' },
+    { x: 41.5, z: -2.1, w: 0.7, color: '#ff6a55' },
+    { x: 47.5, z: -1.9, w: 0.9, color: '#a9d8ff' },
+    { x: 36, z: LANE.north, w: 0.8, color: '#ffcf7a' },
+    { x: 45.2, z: LANE.north, w: 0.8, color: '#ffcf7a' },
+];
+/** No rain in here. */
+export const roofs: readonly Area[] = [SHOP, [25.3, 30.7, -5, -1.7]];
 
 /** Something the camera may have to look through goes in a group of its own. */
 export type Group = { key: string; list: readonly Placed[] };
@@ -278,17 +305,10 @@ const always: Group = {
         canal(-16, 90, SOUTH + 0.2),
         wallZ(WEST - 0.1, NORTH, SOUTH, 0.8),
         wallZ(EAST + 0.1, NORTH, SOUTH, 0.8),
-        { piece: 'pole', at: [2.6, 2.2], options: { r: 0.14 } },
-        { piece: 'pole', at: [30, 2.2], options: { r: 0.14 } },
-        { piece: 'pole', at: [58, 2.2], options: { r: 0.14 } },
-        lantern(9.6, 2.2, { pole: true }),
-        lantern(20.4, 2.2, { pole: true }),
-        lantern(39.3, 2.2, { pole: true }),
-        lantern(50.6, 2.2, { pole: true }),
+        ...lamps.map(({ x, z, pole }) => lantern(x, z, { pole })),
 
         // Houses along the street
         home(-3.6, 3.6, NORTH, { floors: 1, wall: C.butter, d: 2.6 }, 4),
-        lantern(2.4, NORTH + 0.4),
         pots(-2.9, -2.2, 2, 3),
         home(WEST, -3.6, NORTH, { floors: 2, wall: C.rose }),
         home(3.6, 7.6, NORTH, { floors: 2, wall: C.sage, front: 'window' }),
@@ -337,15 +357,16 @@ const always: Group = {
         home(14, 19, -11, { floors: 3, wall: C.sage }),
         home(19, 26, -11.2, { floors: 2, wall: C.rose }),
         // Low walls to the south of it
-        wallX(SHOP[1] + 0.1, LANE.end, LANE.south, 0.9),
+        wallX(SHOP[1] + 0.1, LANE.end, LANE.south, 0.5),
         wallZ(LANE.end + 0.1, LANE.north, LANE.south, 1.6),
         bin(51.9, -9),
         // Two motorbikes: one before each way to the left
         scooter(37, -9.2, C.blue),
         scooter(45.95, -9.2, '#e0312f'),
         // Those who saw him
+        round(29.9, -1.6, 0.24),
         round(43.6, -9.2, 0.24),
-        round(46.6, -17.5, 0.24),
+        round(46.8, -18.5, 0.24),
         // Under the lights
         ...(
             [
@@ -359,12 +380,10 @@ const always: Group = {
             options: { to: [dx, dz], h: 2.7, sag: 0.3, pool: true },
         })),
         bin(30.1, -14.5),
-        lantern(39.2, -14.3),
         ...stairs(47, 49.4, PLAZA[2]),
         wallX(46, 47, PLAZA[2], 1.6),
         wallX(49.4, BACK.x1, PLAZA[2], 1.6),
         wallZ(46, PLAZA[2], PLAZA[3], 1.6),
-        lantern(46.4, -20.4, { pole: true }),
         home(38, 40.4, -14.6, { floors: 1, wall: C.sky, front: 'shutter' }),
         home(28, 30.6, -15, { floors: 1, wall: C.sage }),
         home(41.5, 46.5, -23.3, { floors: 2, wall: C.clay }),
@@ -374,6 +393,37 @@ const always: Group = {
         home(55.9, EAST, NORTH, { floors: 2, wall: C.sage }),
         home(EAST, 67, NORTH, { floors: 1, wall: C.rose }),
         theatre(92, 0),
+        // Gardens nobody goes into
+        ground(30.6, 38, -18, -12.2, { walkable: false, color: '#6d9a78' }),
+        ground(40.4, 46, -17, -12.2, { walkable: false, color: '#6d9a78' }),
+        ground(49.6, 52.9, -17, -12.2, { walkable: false, color: '#6d9a78' }),
+        ground(38, 46, -24, -17, { walkable: false, color: '#6d9a78' }),
+        ground(56, 66, -24, -5.1, { walkable: false, color: '#6d9a78' }),
+        ground(-16, WEST - 0.2, -8, SOUTH, {
+            walkable: false,
+            color: '#6d9a78',
+        }),
+        ...(
+            [
+                [32.6, -14.4],
+                [36.2, -15],
+                [43.4, -15.2],
+                [43.2, -20.4],
+                [60.2, -8.6],
+                [59.8, -14.4],
+                [60.4, -20],
+                [-8, -0.6],
+                [-10, -5],
+            ] as const
+        ).map(([x, z]): Placed => ({
+            piece: 'tree',
+            at: [x, z],
+            options: { r: 0.2 },
+        })),
+        bushes(49.8, 52.7, -14.4),
+        bushes(41, 45.6, -13),
+        bushes(56.4, 60, -11.4),
+        bushes(56.4, 60, -17),
     ],
 };
 

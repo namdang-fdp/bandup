@@ -21,6 +21,7 @@ import {
 } from '../data/mission';
 import { inShop, items } from '../data/map';
 import type { Event, Near } from '../engine/run';
+import { createStreetSound } from '../engine/noise';
 import { createStreet, type StreetState } from '../engine/state';
 import { createTalk, type Said } from '../engine/talk';
 import { fresh, save, type Mission } from '../logic/mission';
@@ -78,6 +79,7 @@ function Play({ onAgain }: { onAgain: () => void }) {
     const { run } = street;
     const [mission, setMission] = useState<Mission>(run.mission);
     const [sound] = useState(createJourneySound);
+    const [noise] = useState(createStreetSound);
     const [muted, setMuted] = useState(loadMuted);
     const [near, setNear] = useState<Near>();
     const [asking, setAsking] = useState<ItemId>();
@@ -102,11 +104,13 @@ function Play({ onAgain }: { onAgain: () => void }) {
             },
             setSaid,
             (line) => {
-                if (line.who === 'nam') run.answered();
+                street.speak(line.who, 0.8 + line.en.length * 0.06);
+                if (line.who === 'nam' && run.answered()) noise.play('jolt');
                 if (line === words.start || line === words.ribbon)
                     street.feel('surprised', 1.6);
                 if (line === words.why) {
                     street.rideOff();
+                    noise.play('engine');
                     street.feel('thinks', 60);
                 }
             },
@@ -141,15 +145,32 @@ function Play({ onAgain }: { onAgain: () => void }) {
                 setTeaching(event.key);
                 break;
             case 'step':
-                sound.effect('step');
+                if (event.wet) noise.play('splash');
+                else sound.effect('step');
+                break;
+            case 'splash':
+                noise.play('splash');
                 break;
             case 'toy':
                 street.touch(event.id);
+                if (event.toy !== 'vendor') noise.play(event.toy);
+                break;
+            case 'refuse':
+                street.touch(event.id);
+                noise.play('dog');
+                break;
+            case 'effect':
+                noise.play(event.name);
+                if (event.name === 'slam' || event.name === 'burst')
+                    street.camera.shake();
                 break;
             case 'chase':
                 setAsking(undefined);
+                noise.chase(true);
                 break;
             case 'caught':
+                noise.chase(false);
+                sound.effect('clue');
                 street.end();
                 void talk
                     .play([words.caught, words.why])
@@ -163,6 +184,12 @@ function Play({ onAgain }: { onAgain: () => void }) {
         const start = () => {
             sound.start();
             sound.setMuted(loadMuted());
+            sound.weather(1);
+            noise.start();
+            noise.setMuted(loadMuted());
+            // You came back in the middle of the chase.
+            if (run.fleeing && run.mission.segment === 'chase')
+                noise.chase(true);
         };
         window.addEventListener('keydown', start, { once: true });
         window.addEventListener('pointerdown', start, { once: true });
@@ -174,9 +201,10 @@ function Play({ onAgain }: { onAgain: () => void }) {
             window.removeEventListener('pagehide', keep);
             talk.stop();
             sound.dispose();
+            noise.dispose();
             street.dispose();
         };
-    }, [street, sound, talk, run]);
+    }, [street, sound, noise, talk, run]);
 
     useEffect(() => {
         street.pause(!!open);
@@ -204,6 +232,7 @@ function Play({ onAgain }: { onAgain: () => void }) {
             picked.map((index) => pieces[index]),
         );
         setPicked([]);
+        sound.effect(result.right ? 'right' : 'tap');
         if (result.right) {
             setAsking(undefined);
             setHelp(undefined);
@@ -253,6 +282,7 @@ function Play({ onAgain }: { onAgain: () => void }) {
 
     /** Slow things: leaving a question behind, and a word when you are stuck. */
     const look = useEffectEvent(() => {
+        sound.weather(inShop(run.you) ? 0.35 : 1);
         if (asking) {
             const at = asking === 'ribbon' ? run.nam : items[asking];
             if (Math.hypot(run.you.x - at.x, run.you.z - at.z) > LEAVE)
@@ -271,6 +301,7 @@ function Play({ onAgain }: { onAgain: () => void }) {
     function toggleMute() {
         sound.start();
         sound.setMuted(!muted);
+        noise.setMuted(!muted);
         saveMuted(!muted);
         setMuted(!muted);
     }
@@ -308,8 +339,12 @@ function Play({ onAgain }: { onAgain: () => void }) {
                     street={street}
                     at={() =>
                         near.kind === 'item' && near.id === 'ribbon'
-                            ? { ...run.nam, y: 1 }
-                            : near
+                            ? { x: run.nam.x, z: run.nam.z, y: 0.25 }
+                            : // Over a toy, not on it
+                              {
+                                  ...near,
+                                  y: near.y + (near.kind === 'toy' ? 0.55 : 0),
+                              }
                     }
                 >
                     <span

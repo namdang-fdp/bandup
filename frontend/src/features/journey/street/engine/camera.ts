@@ -6,7 +6,7 @@ import type { Run } from './run';
 
 export const VIEW = {
     yaw: 0.22,
-    pitch: 0.86,
+    pitch: 0.76,
     zoom: 11,
     near: 8.5,
     far: 14,

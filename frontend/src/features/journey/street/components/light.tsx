@@ -74,6 +74,21 @@ export function Light({ street }: { street: StreetState }) {
                 shadow-camera-bottom={-REACH}
                 shadow-camera-far={70}
             />
+            {/* Warm in the shop, and at the stall */}
+            <pointLight
+                position={[22.6, 2.7, -7.2]}
+                color="#ffc27a"
+                intensity={8.5}
+                distance={7}
+                decay={1.2}
+            />
+            <pointLight
+                position={[28, 2, -1.4]}
+                color="#ffae66"
+                intensity={6}
+                distance={6}
+                decay={1.2}
+            />
             <spotLight
                 ref={torch}
                 target={aim}

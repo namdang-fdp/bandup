@@ -520,6 +520,24 @@ export const bin = (x: number, z: number): Placed =>
         circles: [[0, 0, 0.28]],
     });
 
+/** Low enough to look over. */
+export const bushes = (x0: number, x1: number, z: number): Placed =>
+    drawn(
+        ({ inked, random }) => {
+            for (let x = x0 + 0.4; x < x1; x += random(0.6, 1.1))
+                inked.blob(
+                    random(0.35, 0.6),
+                    random() > 0.5 ? C.leaf : C.leafDark,
+                    x,
+                    0.3,
+                    z + random(-0.5, 0.5),
+                    { facets: 2 },
+                );
+        },
+        [0, 0],
+        Math.round(x0 - z),
+    );
+
 const STEPS = 6;
 /** Up to a terrace that leads nowhere. */
 export const stairs = (x0: number, x1: number, z: number): Placed[] => [
