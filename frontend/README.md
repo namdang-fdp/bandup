@@ -184,6 +184,23 @@ http://localhost:3000/alley.
   before the page like the probe, with the cookie `bandup.session_token=any`, and open
   `/alley?crowd=11`.
 
+## The detective map
+
+`/journey/detective-town` is map 5 of the learning roadmap
+([design](../docs/superpowers/specs/2026-12-31-band-148-detective-map-design.md),
+[script](../docs/superpowers/specs/2026-12-31-band-148-detective-map-levels.md)). It needs no
+backend: progress stays in the browser. A developer build opens it for anybody and shows a
+`dev` panel (culprit, jump to a place); elsewhere only an admin gets in.
+
+The story and questions are data in `src/features/journey/data`, one Three.js canvas draws the
+places and the text and buttons are HTML above it. Three scripts make what is not written by hand:
+
+- `scripts/journey-art.py <folder>` cuts and shrinks the drawings into `public/journey`.
+- `scripts/journey-voices.ts` then `journey-voices.py` make the Amazon Polly voices of changed
+  sentences. Run them after changing a spoken line; a line without a file uses the voice of the device.
+- `scripts/journey-asr.sh` downloads the TinyASR model (35 MB, not in Git) into `public/asr`, or
+  point `NEXT_PUBLIC_ASR_BASE` somewhere else. Without it the player chooses the sentence instead.
+
 ## The privacy policy
 
 `/privacy` is the `privacy` messages, drawn by `features/legal/`
