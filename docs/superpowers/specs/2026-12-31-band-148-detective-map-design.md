@@ -1,5 +1,7 @@
 # BAND-148: Map 5, Thành Phố Thám Tử, bản chơi trọn vẹn
 
+> Cách chơi ở trang này được thay bằng [khu phố đi lại được](2026-12-31-band-148-nam-mission-design.md) sau khi owner chơi thử.
+
 Trạng thái: owner đã duyệt truyện, 14 màn, ảnh và cách làm ngày 31/12/2026, và yêu cầu làm luôn. Thuộc epic lộ trình (BAND-138).
 
 ## Mục đích

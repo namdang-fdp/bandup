@@ -1,0 +1,172 @@
+# BAND-148: Khu phố đi lại được, nhiệm vụ làm thử "Hỏi cung Nam"
+
+Trạng thái: owner duyệt hướng làm và cách phân phối nội dung ngày 31/12/2026. Thay phần **cách chơi** của [bản thiết kế đầu](2026-12-31-band-148-detective-map-design.md). Truyện, bài học, manh mối và ba thủ phạm trong [kịch bản 14 màn](2026-12-31-band-148-detective-map-levels.md) giữ nguyên.
+
+## Vì sao đổi
+
+Owner chơi bản đầu và nói: giống đọc truyện, chán. Bu đứng yên, việc duy nhất là trả lời câu hỏi trong khung bên phải.
+
+Bản mới là game khám phá 3D: người chơi điều khiển Bu trong một khu phố ban đêm. **Hiểu và nói đúng tiếng Anh là cách để đi tiếp.** Không có màn hình câu hỏi.
+
+## Mục đích của bản làm thử
+
+Trả lời một câu: vừa học ngữ pháp vừa chơi có vui không? Chỉ làm một nhiệm vụ, dài 8 đến 12 phút, trên máy tính. Owner chơi thấy vui thì mới làm cả map.
+
+## Đã cân nhắc
+
+| Cách | Vì sao |
+|---|---|
+| **Three.js, dùng lại máy của Con hẻm (chọn)** | Đi, chạy, va chạm, nét mực, nhà cửa, người và âm thanh đã có và đang chạy thật |
+| Godot | Làm lại những thứ trên, và phải nối riêng với chữ, tài khoản và dữ liệu học |
+| Cho Bu đi lại trong tranh 2D có sẵn | Rẻ hơn nhưng cảnh hẹp, không có gì để khám phá |
+
+## Cả map: 14 bài thành 5 chương
+
+Để người làm hiểu nhiệm vụ này nằm ở đâu. **Chỉ làm bài 3 ở bản này.**
+
+| Chương | Bài cũ | Việc trong game |
+|---|---|---|
+| 1. Gói hàng mất | 1, 2 | Tìm chỗ có sóng để nhắn tin, tìm góc chụp của ảnh, ra tiệm tra đơn và cân hộp |
+| 2. Ba nghi phạm | **3**, 4, 5 | Hỏi Nam rồi rượt theo, tìm người theo lời tả, tới ghi âm ba lời khai |
+| 3. Cả xóm giấu gì | 6, 7, 8, 9 | Đưa lời giữa mọi người, kiểm chứng tin đồn, trả lời thư của Lan |
+| 4. Lật lời khai | 10, 11, 12 | Tìm giấy tờ, dựng lại cảnh 8:10, nấp nghe cuộc gọi |
+| 5. Nhà hát, 9 giờ | 13, 14 | Gặp Tom, đấu và rượt Cáo Bẫy |
+
+## Nhiệm vụ
+
+8:25 tối, đang mưa. Bốn đoạn nối liền nhau, không có màn hình chờ ở giữa.
+
+### 1. Lần theo dấu (khoảng 2 phút)
+
+- Bắt đầu ở thềm nhà Bu. Trong 5 giây đầu người chơi đã đi được. Bu nói một câu: "Muddy footprints! Somebody walked this way."
+- Bật đèn pin thì thấy dấu giày bùn. Dấu nằm dưới mái hiên, chỗ mưa không tới. Tắt đèn thì gần như không thấy.
+- Dấu giày dừng ở vết bánh xe máy. Cạnh đó có phiếu giao hàng bị rơi, nhặt được: "Delivered 8:05 p.m. Driver: Nam. Shop: behind the blue gate, next to the noodle stall."
+- Trên phố có ba cánh cổng: xanh dương cạnh quán mì, xanh dương cạnh tiệm hoa, xanh lá cạnh quán mì. Người chơi phải đọc phiếu mới biết cổng nào.
+- Gõ nhầm cổng: chó sủa, cửa sổ sáng, có tiếng người: "Not here! Read it again." Không mất gì, thử lại ngay.
+
+Dấu giày và phiếu chỉ cho biết Nam đã giao hàng và tiệm ở đâu. Chúng **không** được làm Nam giống thủ phạm hơn hai người kia.
+
+### 2. Lục soát tiệm và hỏi Nam (4 đến 6 phút)
+
+Nam vừa dọn hàng vừa trả lời, đi qua lại giữa kệ, quầy và xe. Người chơi vẫn đi lại được trong lúc nói chuyện.
+
+Mỗi câu hỏi mở ra từ **một món đồ tìm được**. Năm câu đầu làm theo thứ tự nào cũng được, câu 6 mở khi xong cả năm.
+
+| Món đồ trong tiệm | Câu hỏi (đáp án) | Nam trả lời |
+|---|---|---|
+| Đồng hồ treo tường | What time did you arrive? | At five past eight. |
+| Cái chuông trên quầy | Did you ring the bell? | Yes. Nobody answered. |
+| Bản đồ có ghim khách hàng | Could you tell me where you went after that? | To my next customer, across town. |
+| Ảnh giao hàng trên điện thoại ở quầy | You left the parcel at the door, **didn't you**? | Yes, I did. I swear. |
+| Cuộn băng dính | It wasn't open, **was it**? | No! Of course not. |
+| Dải ruy băng thò ra khỏi ba lô vàng | You haven't told me everything, **have you**? | I... I have to go. Sorry. |
+
+Cách hỏi:
+- Tới gần món đồ thì nó sáng viền. Bấm E: Bu cầm lên xem, các mảnh chữ hiện thành một thanh thấp ở cạnh dưới. Bấm chuột vào mảnh, hoặc phím số. Cảnh vẫn thấy rõ ở trên.
+- Ghép xong bấm Enter để hỏi. Bu nói câu vừa ghép.
+- **Sai thì Nam phản ứng như người thật**, không hiện chữ "Sai". Nam nhắc lại cho đúng ý hoặc hiểu lầm, rồi người chơi ghép lại:
+
+| Câu | Ghép sai | Nam |
+|---|---|---|
+| 1, 2 | sai thứ tự | "Sorry? What about the time?" / "Sorry? What about the bell?" |
+| 3 | "...where did you go" | "You want to know where I **went**?" |
+| 4 | don't you | "Don't I what? I leave parcels at a lot of doors." |
+| 4 | did you | "I did! Why do you say I didn't?" |
+| 5 | wasn't it | "Wasn't it what? Who told you it was open?" |
+| 5 | is it | "Now? I don't know. I haven't got it!" |
+| 6 | haven't you | "Haven't I what?" |
+| 6 | did you | "Did I what? You're confusing me." |
+
+- Sai hai lần ở một câu: sổ tay nhấp nháy, mở đúng trang giải thích.
+- Trả lời đúng thì tiệm thay đổi: Nam dừng tay, quay lại nhìn, làm rơi đồ, lúng túng dần qua nét mặt và dáng. Câu 5 làm Nam giấu ba lô ra sau.
+
+### 3. Rượt theo Nam (khoảng 1 phút)
+
+- Sau câu 6 Nam chạy ra cửa sau. Không có bảng thông báo, người chơi chạy theo ngay.
+- Có vũng nước làm chậm, thùng hàng phải nhảy qua, dây đồ phơi phải tránh.
+- Ba ngã rẽ. Nam khuất khỏi tầm mắt, một người trong xóm gọi với:
+  1. "He ran past the noodle stall, not under the lights!"
+  2. "He turned left after the red scooter!"
+  3. "He didn't go up the stairs. He went through the gate!"
+- Câu gọi có tiếng và chữ, gọi lại nếu người chơi đứng chờ. Rẽ nhầm là một ngõ cụt ngắn, quay ra mất vài giây.
+- Không thua hẳn được. Bị bỏ xa thì Nam dừng thở và cuộc rượt nối lại.
+
+### 4. Kết (khoảng 1 phút)
+
+- Bắt kịp Nam ở quán mì, dưới mái hiên. Nam: "I told you! I really have to go." rồi liếc về phía nhà hát đang sáng đèn ở xa và phóng xe đi.
+- Bu: "Why did he look at the theatre when he said that?"
+- Manh mối "Lời của Nam" vào sổ tay. Hiện kết quả ngắn: thời gian, số món tìm được, câu nào phải hỏi lại, nút chơi lại.
+
+## Điều khiển
+
+| Phím | Việc |
+|---|---|
+| WASD hoặc mũi tên | Đi, theo hướng nhìn của camera |
+| Shift, Space | Chạy, nhảy |
+| E | Nhặt, xem, mở, nói chuyện |
+| F | Đèn pin |
+| N | Sổ tay |
+| Esc | Đóng hoặc tạm dừng |
+
+- Chuột luôn hiện, dùng để bấm chữ. Không khóa chuột.
+- Camera chéo từ trên xuống, đi theo Bu, góc cố định, lăn chuột để gần xa trong một khoảng nhỏ.
+- **Nhà không bao giờ che Bu.** Dựng phố theo góc camera: phía gần thấp, phía xa cao. Chỗ còn che thì làm mờ.
+- Vào tiệm thì mái và tường gần biến đi, không đổi trang.
+- Mỗi phím chỉ dạy một lần, đúng lúc cần, bằng một nhãn nhỏ cạnh món đồ.
+
+## Sổ tay
+
+Trang manh mối và trang ngữ pháp. Nội dung ngữ pháp lấy từ phần giải thích có sẵn của bài 3, song ngữ. Mở sổ thì game dừng.
+
+Không giải thích ngữ pháp trước khi chơi. Chạm vào lời thoại để xem nghĩa tiếng Việt, như bản đầu.
+
+## Hình
+
+- Nét mực, bóng đổ và bảng màu của Con hẻm, chỉnh sang đêm mưa: đèn lồng, cửa sổ vàng, mặt đường ướt có ánh đèn, mưa, đèn pin hình nón. Tranh `canh-tiem-giao-hang` và đảo là mẫu màu và không khí.
+- **Bu 3D** dựng bằng code, nhận ra ngay là Bu: trắng, một tai trắng một tai hồng, má hồng, mũi tim. Có dáng đứng, đi, chạy, nhảy, cầm đồ, ngạc nhiên, nghĩ. Chưa đội mũ thám tử, vì mũ nằm trong gói hàng bị mất.
+- **Nam 3D** theo tranh: áo khoác xanh có sọc trắng, mũ bảo hiểm sọc có kính, ba lô vàng. Mặt đổi được giữa bình tĩnh, bực, lúng túng.
+- Người bán mì và hai người hàng xóm dùng bộ người có sẵn.
+- Khu phố nhỏ mà đầy: có chỗ để ghé ngoài đường chính, ít nhất năm thứ phản ứng khi chạm vào hay bấm E (mèo, chuông gió, máy bán nước, vũng nước, radio).
+
+## Tiếng
+
+- Dùng lại file giọng đã có. Câu mới tạo bằng script Polly sẵn có, `ap-south-1`. Tổng cả BAND-148 không quá 10.000 ký tự; đã dùng 6.099.
+- Câu người chơi ghép sai thì chỉ hiện chữ trong bong bóng của Bu, không tạo giọng.
+- Mưa, bước chân, chó sủa, cổng, chuông, nhạc lúc rượt: Web Audio. Có nút tắt tiếng.
+
+## Kỹ thuật
+
+- Đường dẫn mới `/journey/detective-town/street`, cùng luật vào như trang cũ. Trang cũ để nguyên cho tới khi owner chọn; đừng sửa hay xóa.
+- Code ở `frontend/src/features/journey/street`. Import phần dùng chung từ `features/town/engine` và `features/town/kit`, không chép. Cần thêm tham số vào đó thì được, nhưng Con hẻm phải giữ nguyên hình và cách chơi, test cũ vẫn qua.
+- Luật chơi (đoạn đang ở, món đã tìm, chấm câu ghép, ngã rẽ) là hàm thuần, tách khỏi phần vẽ. Lời thoại, câu hỏi và vị trí đồ là dữ liệu có kiểu, để chương sau chỉ thêm dữ liệu.
+- Không thêm thư viện, không gọi AI, không đổi backend. Tiến độ lưu `localStorage` với khóa riêng.
+- Chữ giao diện vào `messages` (vi, en).
+- `prefers-reduced-motion`: bỏ rung camera, bớt mưa và nhấp nháy.
+- Màn hình nhỏ hoặc không có WebGL: hiện một câu nói game cần máy tính, kèm nút quay lại. Chưa làm điều khiển cảm ứng.
+
+## Thứ tự làm
+
+1. **Hình khối trước:** phố bằng hộp trơn, Bu tạm, chơi được từ đầu tới cuối. Tự chơi, sửa chỗ chán, chỗ dài, chỗ lạc.
+2. Thay hình thật, nhân vật, ánh sáng.
+3. Tiếng, chuyển động nhỏ, phản ứng của đồ vật.
+
+Không trau chuốt hình khi bước 1 chưa chơi trôi.
+
+## Thế nào là đạt
+
+- Không có lúc nào quá 10 giây mà người chơi chỉ đọc hay chờ. Mỗi lần nói tối đa hai câu.
+- Thanh chữ cao không quá một phần tư màn hình.
+- Không đọc phiếu, hoặc không hiểu lời gọi, thì không đi thẳng tới đích được trừ khi đoán.
+- Có thứ để làm hay chạm vào trong tầm nhìn ở mọi chỗ trên phố.
+- 60 khung hình mỗi giây trên máy của owner ở 1440 × 900. Ghi dung lượng tải lần đầu vào PR.
+
+## Kiểm thử
+
+- Hàm thuần: thứ tự các đoạn, sáu câu với mọi cách ghép sai trong bảng, câu 6 chỉ mở sau năm câu, ngã rẽ, lưu và tải lại giữa chừng.
+- Bản đồ: mọi món đồ và cổng đều đi tới được, không có khe kẹt (dùng cách kiểm của Con hẻm).
+- Trong trình duyệt, bằng phím thật, không dịch chuyển Bu bằng code: chơi hết từ đầu tới cuối, gõ nhầm cổng, sai mỗi câu một lần, rẽ nhầm cả ba ngã, tải lại giữa chừng, tắt tiếng, giảm chuyển động.
+- Con hẻm: vào thử, đi lại bình thường.
+
+## Không làm
+
+Bốn chương còn lại, mic, điện thoại, lưu trên máy chủ, thay bản đồ đảo, hai nghi phạm kia, chọn thủ phạm.
