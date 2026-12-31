@@ -15,6 +15,10 @@ export type Need =
     /** A word that is spelled as it sounds: no digits, slashes or brackets. */
     | 'letters';
 
+/** Those whose word can be heard: from its file, or any of them with a voice of the device. */
+export const audible = (cards: VocabCard[], voice: object | undefined) =>
+    voice ? cards : cards.filter(({ sound }) => sound);
+
 const spelled = /^(?=.*\p{L})[\p{L}\s'‘’ʼ`´‐‑–-]+$/u;
 
 /** The cards that can be asked. */

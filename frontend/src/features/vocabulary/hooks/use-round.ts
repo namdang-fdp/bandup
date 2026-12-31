@@ -37,6 +37,8 @@ export function useRound(cards: VocabCard[], start: () => VocabCard[]) {
     return {
         /** Undefined once the round is over. */
         card,
+        /** The card after this one, to get ready for it. */
+        upcoming: open[1] as VocabCard | undefined,
         /** Tells one question from the next, also when the same card comes twice in a row. */
         step,
         total,

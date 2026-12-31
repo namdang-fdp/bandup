@@ -20,6 +20,10 @@ let changed: () => void;
 /** What was read out, and `-` where the sound was stopped. */
 let sound: string[];
 const spoken = () => sound.filter((word) => word !== '-');
+/** The files that were played, those fetched ahead, and whether they fail to load. */
+let played: string[];
+let fetched: string[];
+let broken: boolean;
 let backend: ReturnType<typeof server>;
 let user = 0;
 
@@ -62,6 +66,24 @@ beforeEach(() => {
     user++;
     voices = [british];
     sound = [];
+    played = [];
+    fetched = [];
+    broken = false;
+    vi.stubGlobal(
+        'Audio',
+        class {
+            src = '';
+            pause() {}
+            async play() {
+                played.push(this.src);
+                if (broken) throw new DOMException('gone', 'NotSupportedError');
+            }
+        },
+    );
+    vi.stubGlobal('fetch', async (url: string) => {
+        fetched.push(url);
+        return new Response();
+    });
     vi.stubGlobal(
         'SpeechSynthesisUtterance',
         class {
@@ -249,18 +271,98 @@ it('keeps that a word was heard until the network is back', async () => {
 
 const tile = () => document.querySelector('a[href="/decks/d-1/listen"]');
 
-it('offers the way to study only with an English voice', async () => {
+const commute = '/api/v1/word-sounds/1.mp3';
+const landfill = '/api/v1/word-sounds/2.mp3';
+const withFiles = () => [
+    card('commute', 'đi lại hằng ngày', { sound: commute }),
+    card('landfill', 'bãi chôn rác', { sound: landfill }),
+];
+/** Another deck to study; answers go to it too. */
+const study = (items: ReturnType<typeof withFiles>) => {
+    backend = server(deck(items));
+    vi.mocked(api.sendAnswers).mockImplementation(backend.send);
+};
+
+it('plays a whole round from the files in a browser without a voice', async () => {
+    voices = [];
+    study(withFiles());
+    await open();
+    expect(played).toEqual([commute]);
+    // The next word waits in the browser, and neither address names a word.
+    expect(fetched).toEqual([landfill]);
+    const page = document.documentElement.outerHTML.toLowerCase();
+    expect(page).not.toContain('commute');
+    await answer('commute');
+    await enter();
+    await answer('landfill');
+    await enter();
+    expect(played).toEqual([commute, landfill]);
+    expect(spoken()).toEqual([]);
+    expect(text()).toContain('Xong 2 thẻ');
+});
+
+it('asks only the words that can be heard', async () => {
+    vi.useFakeTimers();
+    voices = [];
+    study([withFiles()[0], cards()[1]]);
+    await open();
+    // A voice may still come.
+    expect(played).toEqual([]);
+    await act(() => vi.advanceTimersByTimeAsync(2_000));
+    expect(played).toEqual([commute]);
+    await click(t.dictation.skip);
+    await click(t.study.next);
+    await click(t.dictation.skip);
+    expect(played).toEqual([commute, commute]);
+});
+
+it('reads with the voice of the device when the file fails', async () => {
+    broken = true;
+    study(withFiles());
+    await open();
+    expect(played).toEqual([commute]);
+    expect(spoken()).toEqual(['commute']);
+    expect(text()).not.toContain(t.dictation.failed);
+});
+
+it('says so when neither a file nor a voice can read the word', async () => {
+    broken = true;
+    voices = [];
+    study(withFiles());
+    await open();
+    expect(text()).toContain(t.dictation.failed);
+    broken = false;
+    await click(t.dictation.again);
+    expect(text()).not.toContain(t.dictation.failed);
+    await answer('commute');
+    expect(text()).toContain(t.study.right);
+});
+
+it('closes the way to study with its reason on a device without a voice', async () => {
     voices = [];
     await screen.render(<DeckPage id="d-1" />);
     expect(tile()).toBeNull();
-    expect(text()).not.toContain(t.modes.listen.name);
+    expect(text()).toContain(t.modes.listen.name);
+    expect(text()).toContain(t.modes.locked.voice);
     voices = [british];
     await act(async () => changed());
     expect(tile()!.textContent).toContain(t.modes.listen.text);
 });
 
 it('says how many cards can be listened to', async () => {
-    backend = server(deck([...cards(), card('and/or', 'và hoặc')]));
+    study([...cards(), card('and/or', 'và hoặc')]);
     await screen.render(<DeckPage id="d-1" />);
     expect(tile()!.textContent).toContain('2 trên 3 thẻ chơi được');
+});
+
+it('counts the files where there is no voice', async () => {
+    voices = [];
+    study([withFiles()[0], cards()[1]]);
+    await screen.render(<DeckPage id="d-1" />);
+    expect(tile()!.textContent).toContain('1 trên 2 thẻ chơi được');
+    // A speaker only where something can be heard.
+    expect(button('Nghe commute')).toBeDefined();
+    expect(button('Nghe landfill')).toBeUndefined();
+    await click('Nghe commute');
+    expect(played).toEqual([commute]);
 });

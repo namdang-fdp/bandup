@@ -3408,7 +3408,7 @@
                         ],
                         [
                             "Amazon Web Services (Mumbai, India)",
-                            "When an author asks for a transcript or publishes a listening: its audio. When you speak to Tom in the café alley: what you say, to turn it into text. When you press to hear a better answer: the words of that answer, which AI wrote from your ideas. Recordings of your speaking practice are never sent here"
+                            "When an author asks for a transcript or publishes a listening: its audio. When you speak to Tom in the café alley: what you say, to turn it into text. When you press to hear a better answer: the words of that answer, which AI wrote from your ideas. Words of decks published for everyone: the word and the pronunciation on its card, to make its sound file ahead of time, without who made or learns the card (private cards are not sent). Recordings of your speaking practice are never sent here"
                         ],
                         [
                             "Groq",
@@ -3596,7 +3596,8 @@
                 "options": "Needs at least 4 cards with different words and meanings",
                 "example": "Needs cards whose example contains the word",
                 "pairs": "Needs at least 8 cards with different words and meanings",
-                "letters": "Needs cards whose word has only letters"
+                "letters": "Needs cards whose word has only letters",
+                "voice": "This device has no English voice yet"
             },
             "cloze": {
                 "name": "Fill the gap",
@@ -3853,7 +3854,8 @@
             "wrong": "Not quite",
             "typed": "You typed: <b>{text}</b>",
             "noVoiceTitle": "This device has no English voice",
-            "noVoiceText": "This way to study uses a voice of your device. Add an English voice in its settings, or try another browser."
+            "noVoiceText": "The words of this deck have no sound file yet, so this needs a voice of your device. Add an English voice in its settings, or try another browser.",
+            "failed": "The sound did not load. Press the speaker to try again."
         },
         "match": {
             "rules": "Pick a word, then its meaning. Pair up all 8 as fast as you can.",

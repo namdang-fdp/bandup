@@ -3408,7 +3408,7 @@
                         ],
                         [
                             "Amazon Web Services (Mumbai, Ấn Độ)",
-                            "Khi người soạn nhờ chép lời hoặc đăng bài nghe: file âm thanh của bài. Khi bạn nói với Tom trong hẻm cà phê: câu bạn nói, để chuyển thành chữ. Khi bạn bấm nghe câu nói hay hơn: chữ của câu đó, do AI viết từ ý của bạn. Bản ghi khi bạn luyện nói không gửi tới đây"
+                            "Khi người soạn nhờ chép lời hoặc đăng bài nghe: file âm thanh của bài. Khi bạn nói với Tom trong hẻm cà phê: câu bạn nói, để chuyển thành chữ. Khi bạn bấm nghe câu nói hay hơn: chữ của câu đó, do AI viết từ ý của bạn. Từ trong bộ thẻ đã đăng công khai: chữ của từ và phiên âm trên thẻ, để tạo sẵn file đọc, không kèm ai tạo hay học thẻ (thẻ riêng không được gửi). Bản ghi khi bạn luyện nói không gửi tới đây"
                         ],
                         [
                             "Groq",
@@ -3596,7 +3596,8 @@
                 "options": "Cần ít nhất 4 thẻ có từ và nghĩa khác nhau",
                 "example": "Cần thẻ có câu ví dụ chứa từ đó",
                 "pairs": "Cần ít nhất 8 thẻ có từ và nghĩa khác nhau",
-                "letters": "Cần thẻ có từ chỉ gồm chữ cái"
+                "letters": "Cần thẻ có từ chỉ gồm chữ cái",
+                "voice": "Máy này chưa có giọng đọc tiếng Anh"
             },
             "cloze": {
                 "name": "Điền chỗ trống",
@@ -3853,7 +3854,8 @@
             "wrong": "Chưa đúng",
             "typed": "Bạn gõ: <b>{text}</b>",
             "noVoiceTitle": "Máy này chưa có giọng tiếng Anh",
-            "noVoiceText": "Chế độ này dùng giọng đọc có sẵn trên máy. Bạn thêm giọng tiếng Anh trong cài đặt máy, hoặc mở bằng trình duyệt khác nhé."
+            "noVoiceText": "Từ trong bộ này chưa có file đọc nên cần giọng của máy. Bạn thêm giọng tiếng Anh trong cài đặt máy, hoặc mở bằng trình duyệt khác nhé.",
+            "failed": "Chưa tải được âm thanh. Bấm loa để thử lại."
         },
         "match": {
             "rules": "Bấm một từ rồi bấm nghĩa của nó. Ghép hết 8 cặp càng nhanh càng tốt.",
