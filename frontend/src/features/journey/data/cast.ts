@@ -2,7 +2,7 @@ import type { Suspect, Who } from './types';
 
 /** The Amazon Polly neural voice of everybody who speaks aloud. */
 export const VOICES: Partial<Record<Who, string>> = {
-    bu: 'Ivy',
+    bu: 'Olivia',
     nam: 'Stephen',
     hoa: 'Joanna',
     tu: 'Brian',

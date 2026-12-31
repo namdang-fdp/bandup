@@ -17,7 +17,8 @@ import boto3
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "frontend/public/journey/voice"
 KEYS = ROOT / "frontend/src/features/journey/data/voices.json"
-MOST = 10_000
+# For one run: what the 12,000 of BAND-148 has left after 10,324
+MOST = 1_676
 
 
 def env(name: str) -> str:
