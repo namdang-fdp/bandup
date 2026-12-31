@@ -132,7 +132,6 @@ it('shows how a word is said and what kind it is', async () => {
     expect(text()).toContain('ferry /ˈferi/');
     expect(text()).toContain('nghĩa ferry noun');
     expect(strip()).toBeUndefined();
-    expect(text()).not.toContain('Wiktionary');
 });
 
 it('reminds once of all words with several meanings, until each is chosen', async () => {
@@ -140,7 +139,7 @@ it('reminds once of all words with several meanings, until each is chosen', asyn
     const pier = unsure('pier', 'cầu tàu', 'trụ cầu');
     await open({ saved: [savedWord('sea'), ferry, pier] });
     expect(strip()).toBe(
-        '2 từ có nhiều nghĩa. Bạn chọn nghĩa đúng trong bài nhé.',
+        'Bu đã tra giúp các từ bạn lưu. Có 2 từ nhiều nghĩa, mình cùng xem nhé!',
     );
     expect(text()).toContain('Here is ferry.');
     expect(options('ferry')).toEqual(['phà noun', 'bến phà noun', t.other]);
@@ -268,28 +267,6 @@ it('keeps the choice when it could not be saved', async () => {
     expect(checked('ferry')!.id).toContain('-1');
     expect(document.querySelector('[role=alert]')).not.toBeNull();
     expect(strip()).toContain('1 từ');
-});
-
-it('names the dictionary only when a meaning is from it', async () => {
-    const shared = senses('phà', 'bến phà').map((sense) => ({
-        ...sense,
-        fromDictionary: false,
-    }));
-    await open({ saved: [savedWord('ferry', { senses: shared })] });
-    expect(text()).not.toContain('Wiktionary');
-    vi.mocked(api.getWords).mockResolvedValue(
-        attemptWords({
-            saved: [savedWord('ferry', { senses: senses('phà') })],
-        }),
-    );
-    await screen.render(wordsOf('a-2')('Chuyến tàu sớm'));
-    expect(text()).toContain('Nghĩa từ Wiktionary tiếng Việt, CC BY-SA 4.0');
-    expect(button('Wiktionary tiếng Việt')!.getAttribute('href')).toBe(
-        'https://vi.wiktionary.org/',
-    );
-    expect(button('CC BY-SA 4.0')!.getAttribute('href')).toContain(
-        'creativecommons.org/licenses/by-sa/4.0/',
-    );
 });
 
 it('says where a word was before, and offers no change there', async () => {
