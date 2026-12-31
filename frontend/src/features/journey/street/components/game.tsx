@@ -660,7 +660,8 @@ function Play({ small, onAgain }: PlayProps) {
 
             {outs > 0 && (
                 <div
-                    key={outs}
+                    // Speech bubbles are counted too.
+                    key={`out ${outs}`}
                     className="journey-blink pointer-events-none absolute inset-0 z-20 bg-[#1c1236]"
                 />
             )}

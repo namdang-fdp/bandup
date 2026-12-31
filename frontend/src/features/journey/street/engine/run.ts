@@ -429,8 +429,8 @@ export function createRun(
         });
     }
     /** Holding E at something. */
-    function rummage(holds: boolean, dt: number) {
-        if (!holds) spent = false;
+    function rummage(holds: boolean, pressed: boolean, dt: number) {
+        if (!holds || pressed) spent = false;
         const id = near?.kind === 'item' ? near.id : undefined;
         const can =
             holds &&
@@ -475,13 +475,16 @@ export function createRun(
         emit({ type: 'effect', name: 'notice', at: nam });
     }
 
-    /** Something you still need is behind his back there. */
-    const frees = (post: shop.Post) =>
-        Object.entries(stands).some(
+    /** Something you still need is behind his back there: the thing you wait at, if any. */
+    const frees = (post: shop.Post) => {
+        const at = near?.kind === 'item' ? near.id : undefined;
+        return Object.entries(stands).some(
             ([id, spot]) =>
                 rules.canAsk(mission, id as ItemId) &&
+                (at ?? id) === id &&
                 (id === 'bell' || !shop.sees('work', posts[post], spot)),
         );
+    };
     const world = (there: boolean) => ({
         there,
         talks: talks || !inShop(you),
@@ -522,9 +525,11 @@ export function createRun(
         }
         const shines =
             searching === 'phone' && away(nam, you) < shop.SHINE.near;
+        const waits = near?.kind === 'item' && near.id !== 'bell' && seesYou();
+        const hurry = waits ? shop.WAITING : shines ? shop.SHINE.quicker : 1;
         const next = shop.tick(
             watch,
-            dt * (shines && phase === 'work' ? shop.SHINE.quicker : 1),
+            dt * (phase === 'work' ? hurry : 1),
             world(there),
         );
         if (next.phase !== phase) {
@@ -799,7 +804,7 @@ export function createRun(
             if (input.use) act();
             const upon = searching === 'clock';
             if (mission.segment === 'shop' && !asking && out === undefined)
-                rummage(!!keys.hold, time);
+                rummage(!!keys.hold, keys.use, time);
             else if (!keys.hold) spent = false;
             else spent = true;
             if (searching === 'clock')

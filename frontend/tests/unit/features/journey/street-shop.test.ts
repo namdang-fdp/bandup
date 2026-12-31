@@ -209,13 +209,14 @@ const hold = () => ({ hold: true });
 
 describe('in the shop', () => {
     it.each(five.filter((id) => id !== 'bell'))(
-        'you never wait long for the last one: %s',
+        'you never wait long at one thing: %s',
         (id) => {
             const waits: number[] = [];
             let [free, all] = [0, 0];
-            for (let seed = 1; seed < 9; seed++) {
+            // As the last one, and with four of them left
+            for (let seed = 1; seed < 17; seed++) {
                 const { run, step, put } = play(
-                    five.filter((each) => each !== id),
+                    seed % 2 ? five.filter((each) => each !== id) : ['bell'],
                     seed,
                 );
                 let wait = 0;

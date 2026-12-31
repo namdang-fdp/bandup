@@ -29,6 +29,8 @@ const WIDE = Math.cos(1.3);
 const AHEAD = Math.cos(0.8);
 /** The screen of the phone lights up: he works less long when he is this near. */
 export const SHINE = { near: 2.8, quicker: 1.7 };
+/** You wait at something he can see: he is done sooner, so you never wait long. */
+export const WAITING = 3.5;
 
 export type Post = 'shelf' | 'counter' | 'door';
 export const POSTS: readonly Post[] = ['shelf', 'counter', 'door'];
