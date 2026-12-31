@@ -60,7 +60,7 @@ const LEAVE = 3.4;
 const NUDGE = 22;
 /** Milliseconds you need to read a line, with its Vietnamese when that is shown. */
 const reading = ({ en, vi }: Line, both: boolean) =>
-    900 + en.length * 48 + (both ? vi.length * 24 : 0);
+    900 + en.length * 48 + (both ? vi.length * 16 : 0);
 
 /** Something to read at the bottom: a new line of the evening, or what a call meant. */
 type News = { n: number } & (
