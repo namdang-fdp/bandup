@@ -1,6 +1,8 @@
 import { getTranslations } from 'next-intl/server';
 import { LessonEditor } from '@/features/content/components/lesson-editor';
 import { PermissionGate } from '@/features/identity/components/permission-gate';
+import { packageTexts } from '@/i18n/text-groups';
+import { Texts } from '@/i18n/texts';
 import { PackageReading } from '../../package-reading';
 
 export async function generateMetadata() {
@@ -16,10 +18,23 @@ export default async function Page({
 }) {
     const { id } = await params;
     return (
-        <PermissionGate permission="content:review">
-            <PackageReading query={await searchParams}>
-                <LessonEditor id={id} />
-            </PackageReading>
-        </PermissionGate>
+        <Texts
+            names={[
+                ...packageTexts,
+                'content.problem',
+                'content.cancel',
+                'content.origin.mark',
+                'content.lessons',
+                'practice.audio',
+                'practice.player.covered',
+                'practice.library.topic',
+            ]}
+        >
+            <PermissionGate permission="content:review">
+                <PackageReading query={await searchParams}>
+                    <LessonEditor id={id} />
+                </PackageReading>
+            </PermissionGate>
+        </Texts>
     );
 }

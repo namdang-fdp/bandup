@@ -1,6 +1,8 @@
 import { getTranslations } from 'next-intl/server';
 import { IdeaReview } from '@/features/vocabulary/components/idea-review';
 import { PermissionGate } from '@/features/identity/components/permission-gate';
+import { packageTexts } from '@/i18n/text-groups';
+import { Texts } from '@/i18n/texts';
 import { PackageReading } from '../../package-reading';
 
 export async function generateMetadata() {
@@ -16,10 +18,23 @@ export default async function Page({
 }) {
     const { id } = await params;
     return (
-        <PermissionGate permission="idea:manage">
-            <PackageReading query={await searchParams}>
-                <IdeaReview id={id} />
-            </PackageReading>
-        </PermissionGate>
+        <Texts
+            names={[
+                ...packageTexts,
+                'content.problem',
+                'content.status',
+                'content.origin.mark',
+                'vocabulary.toast',
+                'ideas.kind',
+                'ideas.topic',
+                'ideas.review',
+            ]}
+        >
+            <PermissionGate permission="idea:manage">
+                <PackageReading query={await searchParams}>
+                    <IdeaReview id={id} />
+                </PackageReading>
+            </PermissionGate>
+        </Texts>
     );
 }

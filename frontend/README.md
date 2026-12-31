@@ -474,6 +474,14 @@ reminder ([design](../docs/superpowers/specs/2026-12-25-band-27-habit-design.md)
 
 - All text goes in `messages/vi.json` and `messages/en.json` with the same keys.
   Each Spring error code needs an `errors.<CODE>` text.
+- The browser gets only the texts that `<Texts names={…}>` (`src/i18n/texts.tsx`) names, for the
+  client components inside it. The root layout gives those of every page, a layout those of its
+  group, a page the rest; each adds to the ones around it. Lists that routes share are in
+  `src/i18n/text-groups.ts`. `room` is everything below it, `room.*` only the texts directly under it.
+  Server components need no names.
+- `tests/unit/i18n/routes.test.ts` follows the imports of every route. It fails with the name and the
+  file when a client component uses a text its route does not give, and when a route gives one that
+  nothing uses. It cannot see a key that only running the code tells: it then wants the whole group.
 - The server reads only the `NEXT_LOCALE` cookie. `LocaleSync` makes the cookie
   follow the profile of a signed-in user.
 - Call `router.refresh()` after sign-in and sign-out. Sign-out must also call

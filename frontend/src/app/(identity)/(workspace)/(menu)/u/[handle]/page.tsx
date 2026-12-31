@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
+import { Texts } from '@/i18n/texts';
 import { Learner } from './learner';
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -15,5 +16,28 @@ export default async function Page({
 }: {
     params: Promise<{ handle: string }>;
 }) {
-    return <Learner handle={(await params).handle} />;
+    return (
+        <Texts
+            names={[
+                'identity.close',
+                'identity.working',
+                'identity.joined',
+                'identity.publicPage.title',
+                'identity.publicPage.edit',
+                'identity.publicPage.report',
+                'identity.publicPage.reportSubject',
+                'identity.publicPage.takeDown',
+                'identity.publicPage.takeDownText',
+                'community',
+                'blog.featured',
+                'blog.someone',
+                'blog.minutes',
+                'blog.reactionCount',
+                'blog.commentCount',
+                'blog.postsOf',
+            ]}
+        >
+            <Learner handle={(await params).handle} />
+        </Texts>
+    );
 }

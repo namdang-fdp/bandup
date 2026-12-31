@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import type { ReactNode } from 'react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import Page from '@/app/(identity)/(workspace)/(menu)/home/page';
 import type { SkillProgress } from '@/features/analytics/api/analytics';
@@ -19,6 +20,10 @@ const api = vi.hoisted(() => ({
 }));
 vi.mock('next/navigation', () => import('../../navigation'));
 vi.mock('next-intl/server', () => ({ getTranslations: vi.fn() }));
+// Runs on the server only; `setup` gives every text.
+vi.mock('@/i18n/texts', () => ({
+    Texts: ({ children }: { children: ReactNode }) => children,
+}));
 vi.mock('@/features/practice/api/attempts', () => ({
     listAttempts: api.attempts,
 }));

@@ -55,6 +55,14 @@ const editorChunks = process.env.SMOKE_URL
               ),
       );
 
+/** Of features that no visitor sees: their texts do not belong in public pages. */
+const foreign = [vi, en].flatMap(({ admin, content, notifications, room }) => [
+    admin.overview.title,
+    content.mine.title,
+    notifications.empty,
+    room.toast.saved.text,
+]);
+
 const hostile = '</script><script>alert(1)</script>';
 const summary = {
     id: '00000000-0000-7000-8000-000000000001',
@@ -215,6 +223,19 @@ const checks: Check[] = [
         contains: ['<html lang="vi"', vi.landing.climb.name],
     },
     { path: '/', status: 200, excludes: threeChunks },
+    ...[
+        '/',
+        '/auth/login',
+        '/privacy',
+        ...(blog.length ? ['/blog'] : []),
+    ].flatMap((path) =>
+        ['vi', 'en'].map((locale) => ({
+            path,
+            status: 200,
+            locale,
+            excludes: foreign,
+        })),
+    ),
     { path: '/', status: 200, contains: ['href="/purchase-policy"'] },
     {
         path: '/',

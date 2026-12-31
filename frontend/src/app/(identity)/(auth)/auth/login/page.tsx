@@ -1,6 +1,8 @@
 import { getTranslations } from 'next-intl/server';
 import { getProviders } from '@/features/identity/api/server';
 import { LoginForm } from '@/features/identity/components/login-form';
+import { identityFormTexts } from '@/i18n/text-groups';
+import { Texts } from '@/i18n/texts';
 
 // Set by auth/src/http/navigation.ts and auth/src/account/sign-up.ts.
 const problems = ['oauth', 'limited', 'unavailable', 'closed'] as const;
@@ -16,5 +18,28 @@ export default async function Page({
 }) {
     const { error } = await searchParams;
     const problem = problems.find((code) => code === error);
-    return <LoginForm providers={await getProviders()} problem={problem} />;
+    return (
+        <Texts
+            names={[
+                ...identityFormTexts,
+                'identity.invalidProof',
+                'identity.signIn',
+                'identity.signInHint',
+                'identity.signingIn',
+                'identity.wrongCredentials',
+                'identity.emailNotVerified',
+                'identity.signInProblem',
+                'identity.orUseEmail',
+                'identity.email',
+                'identity.emailExample',
+                'identity.password',
+                'identity.forgotPassword',
+                'identity.noAccount',
+                'identity.signUp',
+                'identity.toast',
+            ]}
+        >
+            <LoginForm providers={await getProviders()} problem={problem} />
+        </Texts>
+    );
 }

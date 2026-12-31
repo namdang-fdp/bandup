@@ -1,4 +1,5 @@
 import { getTranslations } from 'next-intl/server';
+import { Texts } from '@/i18n/texts';
 import { ExamRoom } from './room';
 
 export async function generateMetadata() {
@@ -10,5 +11,17 @@ export default async function Page({
 }: {
     params: Promise<{ id: string }>;
 }) {
-    return <ExamRoom {...await params} />;
+    return (
+        <Texts
+            names={[
+                'content.helpAbout',
+                'mockExam.title',
+                'speaking.title',
+                'speaking.mic',
+                'speaking.room',
+            ]}
+        >
+            <ExamRoom {...await params} />
+        </Texts>
+    );
 }
