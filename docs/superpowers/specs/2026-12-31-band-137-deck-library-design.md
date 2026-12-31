@@ -36,7 +36,7 @@ Bìa trong một nhóm cùng màu. Nhãn trên bìa là cấp độ; bộ không
 
 Gõ từ hai ký tự: hiện các bộ có tên khớp và các từ khớp kèm nghĩa và bộ chứa từ đó. Từ trùng khít đứng đầu. Từ khoá nằm trong địa chỉ để nút Back trả lại đúng chỗ.
 
-`/decks?kind=…` của BAND-129 không còn, mở ra thì về tab Khám phá.
+`/decks?kind=…` của BAND-129 không còn, mở ra thì về tab Khám phá. Gợi ý sau bài đọc giờ trỏ tới `/decks?goal=BOOKS&group=PARAPHRASE`, trang tự cuộn tới nhóm đó.
 
 ## Dữ liệu
 

@@ -272,7 +272,7 @@ export function Tiles({
     preview: Preview;
 }) {
     return (
-        <ul className="grid grid-cols-2 gap-3 md:gap-4 lg:grid-cols-4">
+        <ul className="grid grid-cols-2 gap-3 md:gap-4 lg:grid-cols-4 max-md:[&_.font-heading]:text-sm max-md:[&_[aria-hidden]_span]:px-1">
             {decks.map((deck) => (
                 <li key={deck.id} className="min-w-0">
                     <SharedDeckTile
