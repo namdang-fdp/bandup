@@ -37,6 +37,7 @@ beforeEach(() => {
     localStorage.clear();
     parts.mockResolvedValue([paper('t-2', 'Test 2'), paper('t-1', 'Test 1')]);
     taken.mockResolvedValue([]);
+    vi.mocked(api.listReturns).mockResolvedValue([]);
     attempts.mockResolvedValue({ data: [], meta: { total: 0 } });
 });
 afterEach(() => localStorage.clear());
@@ -252,4 +253,50 @@ it('can try again after an error', async () => {
     expect(text()).toContain(messages.errors.SERVICE_UNAVAILABLE);
     await click(messages.content.retry);
     expect(cards()).toHaveLength(4);
+});
+
+const every = (tests: api.TestParts[]) =>
+    tests.flatMap(({ testId, parts }) =>
+        parts.map(({ partCode }) => ({
+            testId,
+            partCode,
+            rawScore: 8,
+            maxScore: 13,
+        })),
+    );
+
+it('still has shelves when every part is done', async () => {
+    const tests = [paper('t-1', 'Test 1')];
+    parts.mockResolvedValue(tests);
+    taken.mockResolvedValue(every(tests).slice(1) as api.TakenPart[]);
+    await open();
+    expect(text()).not.toContain('Bạn đã làm hết bài');
+    expect(cards()).toHaveLength(1);
+    taken.mockResolvedValue(every(tests) as api.TakenPart[]);
+    await screen.render(<Practice key="2" />, {
+        id: 'u-1',
+        profile: { targetExam: 'IELTS' },
+    });
+    expect(text()).toContain('Bạn đã làm hết bài IELTS');
+    expect(cards()).toHaveLength(3);
+});
+
+it('first suggests a part again whose words are known now', async () => {
+    const tests = [paper('t-1', 'Test 1')];
+    parts.mockResolvedValue(tests);
+    taken.mockResolvedValue(every(tests).slice(1) as api.TakenPart[]);
+    vi.mocked(api.listReturns).mockResolvedValue([
+        {
+            testId: 't-1',
+            partCode: 'READING_PASSAGE_2',
+            deckId: 'd-1',
+            knownCount: 11,
+            itemCount: 13,
+            rawScore: 8,
+            maxScore: 13,
+            submittedAt: '2026-12-01T01:00:00Z',
+        },
+    ]);
+    await open();
+    expect(text()).toContain('Bạn đã thuộc 11/13 từ của bài này');
 });

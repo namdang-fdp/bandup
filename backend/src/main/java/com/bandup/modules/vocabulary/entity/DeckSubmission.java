@@ -19,6 +19,7 @@ import lombok.NoArgsConstructor;
 
 import java.time.Instant;
 import java.util.List;
+import java.util.UUID;
 
 /**
  * A deck as it was when its owner asked to share it. Only its status changes. The database deletes
@@ -49,8 +50,13 @@ public class DeckSubmission extends BaseEntity {
     @Enumerated(EnumType.STRING)
     private DeckTopic topic;
 
-    /** Where the words come from. Only for the sender and reviewers. */
+    /** Where the words come from. Learners see it inside the deck, not in lists. */
     private String source;
+
+    /** The part of a test the words come from, in the content module. Both or neither. */
+    private UUID testId;
+
+    private String partCode;
 
     private String coverObjectKey;
     private int itemCount;
@@ -68,9 +74,15 @@ public class DeckSubmission extends BaseEntity {
         kind = deck.getKind();
         topic = deck.getTopic();
         source = deck.getSource();
+        link(deck.getTestId(), deck.getPartCode());
         coverObjectKey = deck.getCoverObjectKey();
         itemCount = items.size();
         coverTerm = items.getFirst().getTerm();
+    }
+
+    public final void link(UUID testId, String partCode) {
+        this.testId = testId;
+        this.partCode = partCode;
     }
 
     public void publish() {

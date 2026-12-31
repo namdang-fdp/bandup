@@ -4,6 +4,8 @@ import type { components } from '@/lib/api/schema';
 
 type Schemas = components['schemas'];
 export type WaitingDeck = Schemas['WaitingDeckResponse'];
+export type TestParts = Schemas['TestPartsResponse'];
+export type LinkDeck = Schemas['LinkDeckRequest'];
 export type SubmittedDeck = Schemas['SubmittedDeckResponse'];
 export type DeckStep = Schemas['DeckReviewResponse'];
 export type DeckFlag = Schemas['DeckFlagResponse'];
@@ -38,6 +40,18 @@ export const listWaiting = (params: Page) =>
 
 export const getSubmitted = (id: string) =>
     apiClient.get<{ data: SubmittedDeck }>(at(id)).then(unwrap);
+
+/** The published tests a deck can belong to, with their parts. */
+export const listTestParts = (examCode: 'IELTS' | 'VSTEP') =>
+    apiClient
+        .get<{ data: TestParts[] }>('/tests/parts', { params: { examCode } })
+        .then(unwrap);
+
+/** The part the words come from. Without one the deck belongs to none. */
+export const linkDeck = (id: string, body: LinkDeck) =>
+    apiClient
+        .put<{ data: SubmittedDeck }>(`${at(id)}/reading`, body)
+        .then(unwrap);
 
 /** Fails with DECK_OUTDATED when the owner sent the deck again. */
 export const publishDeck = (id: string, submissionId: string) =>

@@ -10,6 +10,7 @@ import com.bandup.modules.content.api.dto.FlagReceipt;
 import com.bandup.modules.content.api.dto.ListeningClip;
 import com.bandup.modules.content.api.dto.ListeningSource;
 import com.bandup.modules.content.api.dto.TestKey;
+import com.bandup.modules.content.api.dto.TestName;
 import com.bandup.modules.content.api.dto.TestOutline;
 import com.bandup.modules.content.api.dto.TestPaper;
 import com.bandup.modules.content.api.dto.WritingTask;
@@ -190,6 +191,16 @@ public class ContentApiServiceImpl implements ContentApi {
             if (now != null) found.put(id, now);
         }
         return found;
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<TestName> testNames() {
+        var all = tests.findVersions();
+        var byId = all.stream().collect(Collectors.toMap(TestVersion::id, Function.identity()));
+        return all.stream()
+                .map(test -> new TestName(test.id(), origin(test.id(), byId), test.title()))
+                .toList();
     }
 
     private static UUID origin(UUID id, Map<UUID, TestVersion> versions) {

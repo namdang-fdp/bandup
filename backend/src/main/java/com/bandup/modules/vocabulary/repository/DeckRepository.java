@@ -10,6 +10,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Lock;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 
 import java.util.Collection;
@@ -33,7 +34,53 @@ public interface DeckRepository extends JpaRepository<Deck, UUID> {
 
     boolean existsByCoverObjectKey(String coverObjectKey);
 
-    long countByOwnerIdAndVisibility(UUID ownerId, DeckVisibility visibility);
+    long countByOwnerIdAndVisibilityAndSavedWordsFalse(UUID ownerId, DeckVisibility visibility);
+
+    Optional<Deck> findByOwnerIdAndSavedWordsTrue(UUID ownerId);
+
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    Optional<Deck> findLockedByOwnerIdAndSavedWordsTrue(UUID ownerId);
+
+    /** Does nothing when there is one. Two attempts may be handed in at once. */
+    @Modifying
+    @Query(
+            value =
+                    """
+                    INSERT INTO vocabulary.deck
+                      (id, owner_id, title, visibility, saved_words, created_at, updated_at)
+                    VALUES (uuidv7(), :ownerId, :title, 'PRIVATE', true, now(), now())
+                    ON CONFLICT (owner_id) WHERE saved_words DO NOTHING
+                    """,
+            nativeQuery = true)
+    void addSavedWords(UUID ownerId, String title);
+
+    /** Where decks about a passage come from, if nobody and nothing has linked them. */
+    @Query(
+            """
+            SELECT DISTINCT d.source FROM Deck d
+            WHERE d.kind = READING AND d.source IS NOT NULL
+              AND d.testId IS NULL AND d.readingChosen = FALSE
+            """)
+    List<String> findUnlinkedSources();
+
+    @Modifying
+    @Query(
+            """
+            UPDATE Deck d SET d.testId = :testId, d.partCode = :partCode
+            WHERE d.kind = READING AND d.source = :source
+              AND d.testId IS NULL AND d.readingChosen = FALSE
+            """)
+    void link(String source, UUID testId, String partCode);
+
+    /** The decks learners saved from this one follow what was decided about it. */
+    @Modifying
+    @Query(
+            """
+            UPDATE Deck d
+            SET d.testId = :testId, d.partCode = :partCode, d.readingChosen = TRUE
+            WHERE d.copiedFrom = :sharedId
+            """)
+    void chooseForCopies(UUID sharedId, UUID testId, String partCode);
 
     /** For decisions about sharing, whoever owns the deck. */
     @Lock(LockModeType.PESSIMISTIC_WRITE)

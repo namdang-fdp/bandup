@@ -1,7 +1,12 @@
 import { useFormatter, useTranslations } from 'next-intl';
 import type { ExamCode, Skill } from '@/lib/exam/exam-structure';
-import type { TestPart } from '../api/attempts';
-import { nameOf, numberOfPart, secondsOf, type Unit } from '../utils/parts';
+import {
+    nameOf,
+    numberOfPart,
+    secondsOf,
+    type StartPart,
+    type Unit,
+} from '../utils/parts';
 
 /** What a card says about its parts. */
 export function usePartText() {
@@ -13,12 +18,12 @@ export function usePartText() {
         t(skill === 'WRITING' ? 'tasks' : 'parts', {
             numbers: format.list(numbers.map(String), { type: 'conjunction' }),
         });
-    const labelOf = (parts: TestPart[]) =>
+    const labelOf = (parts: StartPart[]) =>
         label(
             parts[0].skill,
             parts.map((part) => numberOfPart(part.partCode)),
         );
-    const minutes = (examCode: ExamCode, parts: TestPart[]) =>
+    const minutes = (examCode: ExamCode, parts: StartPart[]) =>
         content('view.minutes', {
             count: Math.round(
                 parts.reduce(

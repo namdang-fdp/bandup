@@ -25,6 +25,7 @@ import com.bandup.modules.vocabulary.repository.DeckRepository;
 import com.bandup.modules.vocabulary.repository.DeckReviewRepository;
 import com.bandup.modules.vocabulary.repository.DeckSubmissionRepository;
 import com.bandup.modules.vocabulary.repository.SubmittedCardRepository;
+import com.bandup.modules.vocabulary.service.DeckReadingService;
 import com.bandup.modules.vocabulary.service.DeckReviewService;
 import com.bandup.modules.vocabulary.service.DeckService;
 
@@ -57,6 +58,7 @@ public class DeckIntakeServiceImpl implements IntakeEditor<CreateDeckRequest> {
 
     DeckService service;
     DeckReviewService reviews;
+    DeckReadingService readings;
     DeckRepository decks;
     DeckSubmissionRepository submissions;
     DeckReviewRepository steps;
@@ -80,6 +82,8 @@ public class DeckIntakeServiceImpl implements IntakeEditor<CreateDeckRequest> {
                 DeckKind.READING,
                 DeckTopic.TRAVEL,
                 "Written for this example",
+                null,
+                null,
                 List.of(
                         new VocabItemRequest(
                                 "platform",
@@ -135,19 +139,15 @@ public class DeckIntakeServiceImpl implements IntakeEditor<CreateDeckRequest> {
         for (int i = 0; i < items.size(); i++) {
             var deck = items.get(i);
             var own = words.get(i);
+            var found = new ArrayList<IntakeFinding>();
+            findings.add(found);
+            if (deck.testId() != null && !readings.exists(deck.testId(), deck.partCode()))
+                found.add(finding(true, "UNKNOWN_READING", deck.partCode(), null));
             if (own.isEmpty()) {
-                findings.add(
-                        check.submit()
-                                ? List.of(
-                                        finding(
-                                                true,
-                                                VocabularyError.DECK_EMPTY.name(),
-                                                null,
-                                                null))
-                                : List.of());
+                if (check.submit())
+                    found.add(finding(true, VocabularyError.DECK_EMPTY.name(), null, null));
                 continue;
             }
-            var found = new ArrayList<IntakeFinding>();
             for (var term : repeated(deck)) found.add(finding(false, "DUPLICATE_TERM", term, null));
             var copies = reviews.findCopies(own, null);
             copies.forEach(copy -> found.add(finding("DUPLICATE", copy, own.size())));
@@ -168,7 +168,6 @@ public class DeckIntakeServiceImpl implements IntakeEditor<CreateDeckRequest> {
                                     same + "/" + own.size() + " · " + items.get(j).title(),
                                     null));
             }
-            findings.add(found);
         }
         return findings;
     }

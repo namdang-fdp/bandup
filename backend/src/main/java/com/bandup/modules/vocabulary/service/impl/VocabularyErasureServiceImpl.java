@@ -26,6 +26,7 @@ public class VocabularyErasureServiceImpl implements PersonalData {
                     update("deck_flag", "reporter_id = NULL, note = NULL", "reporter_id = :user"),
                     forget("deck_flag", "resolved_by"),
                     delete("idea_exercise", "user_id = :user", "answer_audio_key"),
+                    delete("saved_word", "owner_id = :user"),
                     delete("review_state", "user_id = :user"),
                     delete("vocab_import", "user_id = :user", "object_key"),
                     delete(

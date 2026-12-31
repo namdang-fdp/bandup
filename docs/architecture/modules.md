@@ -15,7 +15,7 @@ Backend là **một ứng dụng Spring Boot (modular monolith)**: deploy một 
 | Quan sát | `analytics` | sự kiện làm bài, suy luận độ tự tin, tiến độ, sẵn sàng, thống kê câu hỏi |
 | Quan sát | `engagement` | mục tiêu ngày, chuỗi ngày học, XP, huy hiệu, kỷ lục, giải đấu tuần, nhắc học (email/push), thông báo trong web. Nghe event của `room` cho lời mời, nhắc giờ học và chuỗi ngày |
 | Học | `practice` | bài làm, chấm điểm, chấm AI Viết/Nói, giám khảo Nói live, thi thử |
-| Học | `vocabulary` | kho từ cá nhân, kho bộ thẻ chung có duyệt, ôn lặp lại ngắt quãng, "biến ý thành câu" |
+| Học | `vocabulary` | kho từ cá nhân, kho bộ thẻ chung có duyệt, từ của bài đã nộp, ôn lặp lại ngắt quãng, "biến ý thành câu" |
 | Nội dung | `content` | ngân hàng đề, adapter kỳ thi IELTS/VSTEP, duyệt đề, nhập đề, AI sinh đề, bộ chủ đề |
 | Nhận nội dung | `intake` | nhận nội dung theo lô từ người, agent và script, qua HTTP hoặc MCP; duyệt, đăng, gỡ cả lô |
 | Nền | `identity` | người dùng (ánh xạ Better Auth), RBAC, hồ sơ học |
@@ -26,6 +26,8 @@ Backend là **một ứng dụng Spring Boot (modular monolith)**: deploy một 
 | Nền | `town` | trò chuyện với Tom trong hẻm cà phê: số câu của mỗi lần Tom ghé, trần tiền mỗi ngày |
 
 `room` là tầng trên cùng từ [ADR-014](../adr/014-study-rooms.md): module này gọi xuống mọi tầng dưới, không module nào gọi `room`, chỉ nghe event của nó. `community` được mở cho phần bạn bè tại [ADR-013](../adr/013-community-friends.md), cho blog và bình luận tại [ADR-015](../adr/015-blog.md).
+
+`vocabulary` đứng trên `practice` (BAND-131): nó hỏi `practice.api` về bài đã nộp (từ đã lưu, số chỗ tô, điểm lần gần nhất) và nghe `AttemptSubmittedEvent`. `practice` không gọi `vocabulary`. Chữ trong ghi chú và nháp không đi qua `practice.api`.
 
 `control` là tầng thấp nhất: mọi module hỏi được nó, nó không hỏi ai. `monitor` ở trên cùng: nó đọc `api/` của các module khác, không module nào gọi nó ([ADR-017](../adr/017-control-and-monitor.md)).
 

@@ -6,6 +6,7 @@ import { Feelings } from '@/features/analytics/components/feelings';
 import { Comments } from '@/features/blog/components/comments';
 import { AttemptResult } from '@/features/practice/components/attempt-result';
 import { useAttemptQuestions } from '@/features/practice/hooks/use-attempt-questions';
+import { wordsOf } from '../../words';
 
 /** What comes after submitting: how sure the learner was, asked once, then the result. */
 export function Outcome({ id }: { id: string }) {
@@ -19,6 +20,7 @@ export function Outcome({ id }: { id: string }) {
     ) : (
         <AttemptResult
             id={id}
+            words={wordsOf(id)}
             below={(testId) => (
                 <Comments target={{ kind: 'test', id: testId }} />
             )}

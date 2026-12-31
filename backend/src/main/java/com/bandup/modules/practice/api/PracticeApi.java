@@ -1,11 +1,14 @@
 package com.bandup.modules.practice.api;
 
 import com.bandup.modules.practice.api.dto.AttemptReport;
+import com.bandup.modules.practice.api.dto.LatestPart;
 import com.bandup.modules.practice.api.dto.SpeakingTurn;
+import com.bandup.modules.practice.api.dto.SubmittedAttempt;
 
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 
@@ -29,6 +32,18 @@ public interface PracticeApi {
      * out. Cheap enough to ask every few seconds.
      */
     Map<UUID, SpeakingTurn> speakingTurns(Collection<UUID> userIds);
+
+    /** For jobs. Empty when it is unknown or not submitted. */
+    Optional<SubmittedAttempt> submitted(UUID attemptId);
+
+    /**
+     * The same for the learner, who may see answers now: NOT_FOUND for somebody else's,
+     * ATTEMPT_NOT_SUBMITTED, or TEST_UNDER_EXAM while the learner takes the test as a mock exam.
+     */
+    SubmittedAttempt submitted(UUID userId, UUID attemptId);
+
+    /** Newest first. Leaves out tests the learner is taking as a mock exam. */
+    List<LatestPart> latestParts(UUID userId);
 
     /** Submitted attempts of everyone with an id above {@code after}, lowest first. For jobs. */
     List<UUID> submittedAttempts(UUID after, int limit);

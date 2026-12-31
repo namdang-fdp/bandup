@@ -1,0 +1,25 @@
+meta {
+  name: Add words of attempt
+  type: http
+  seq: 901
+}
+
+post {
+  url: http://localhost:3000/api/v1/attempts/{{attemptId}}/words
+  body: json
+  auth: none
+}
+
+headers {
+  Origin: http://localhost:3000
+  Content-Type: application/json
+  X-XSRF-TOKEN: {{xsrf}}
+}
+
+body:json {
+  {"cardId":"{{cardId}}"}
+}
+
+docs {
+  Needs a session. Without cardId it adds the words saved in an attempt from before they became cards. Nothing is sent to AI.
+}

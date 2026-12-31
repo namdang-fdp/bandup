@@ -34,9 +34,12 @@ import { examSkills } from './break';
 /** What a mock exam came to: four skills, and the overall score once all of them have one. */
 export function MockExamResult({
     id,
+    words,
     children,
 }: {
     id: string;
+    /** Shown below the parts, about the words of this test. */
+    words?: (title: string) => ReactNode;
     /** Shown below the parts. */
     children?: ReactNode;
 }) {
@@ -65,6 +68,7 @@ export function MockExamResult({
                             papers={papers}
                             paper={paper}
                             offline={offline}
+                            words={words}
                         >
                             {children}
                         </Scored>
@@ -80,12 +84,14 @@ function Scored({
     papers,
     paper,
     offline,
+    words,
     children,
 }: {
     result: ExamResult;
     papers: AttemptResult;
     paper: Paper;
     offline: boolean;
+    words?: (title: string) => ReactNode;
     children?: ReactNode;
 }) {
     const t = useTranslations('mockExam');
@@ -134,6 +140,7 @@ function Scored({
                     offline={offline}
                     marks={marksOf(papers)}
                 />
+                {words?.(paper.title)}
                 <GradingUses result={papers} />
                 <GradingNews result={papers} />
             </section>

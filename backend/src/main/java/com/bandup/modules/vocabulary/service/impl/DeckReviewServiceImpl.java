@@ -5,6 +5,7 @@ import com.bandup.common.exception.CommonError;
 import com.bandup.infrastructure.ratelimit.RateLimit;
 import com.bandup.infrastructure.ratelimit.RateLimiter;
 import com.bandup.infrastructure.storage.ObjectStorage;
+import com.bandup.modules.content.api.ContentApi;
 import com.bandup.modules.identity.api.IdentityApi;
 import com.bandup.modules.intake.api.IntakeApi;
 import com.bandup.modules.vocabulary.dto.request.CreateDeckRequest;
@@ -73,6 +74,7 @@ public class DeckReviewServiceImpl implements DeckReviewService {
     DeckService covers;
     IdentityApi identity;
     IntakeApi intake;
+    ContentApi content;
     ObjectStorage storage;
     RateLimiter limiter;
     ApplicationEventPublisher events;
@@ -199,6 +201,11 @@ public class DeckReviewServiceImpl implements DeckReviewService {
                 copy.getKind(),
                 copy.getTopic(),
                 copy.getSource(),
+                copy.getTestId(),
+                copy.getTestId() == null
+                        ? null
+                        : content.titles(List.of(copy.getTestId())).get(copy.getTestId()),
+                copy.getPartCode(),
                 coverUrl(copy),
                 names.get(ownerId),
                 ownerId.equals(actorId),

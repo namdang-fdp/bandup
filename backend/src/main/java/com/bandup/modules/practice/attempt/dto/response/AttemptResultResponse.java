@@ -26,8 +26,15 @@ public record AttemptResultResponse(
                                 "The test no longer exists. Sections hold only what the learner answered, and the paper is NOT_FOUND")
                 boolean testRemoved,
         List<ScoreResponse> scores,
+        @Schema(
+                        description =
+                                "What I had in these parts the time before. Only parts with the same total now as then")
+                List<Previous> previous,
         @Schema(description = "Skills nobody graded yet") List<Skill> ungradedSkills,
         List<Section> sections) {
+
+    @Schema(name = "PreviousScore")
+    public record Previous(UUID sectionId, BigDecimal rawScore, Instant submittedAt) {}
 
     @Schema(name = "AttemptResultSection")
     public record Section(

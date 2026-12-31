@@ -43,6 +43,7 @@ from bandup_ai.speaking_grading import SpeakingInput
 from bandup_ai.speaking_tries import SpeakingTryInput
 from bandup_ai.town import TomTurnInput
 from bandup_ai.voices import VoiceToTry
+from bandup_ai.words import WordMeaningsInput
 from bandup_ai.writing import WritingInput
 
 MARK = "canary-of-a-user"
@@ -66,6 +67,9 @@ SAMPLES: dict[str, BaseModel] = {
         {"mediaUrl": "http://x/y", "sentences": [{"text": f"Say {MARK}.", "words": ["Say", MARK]}]}
     ),
     "clip-translation": ClipTranslationInput(sentences=[f"Say {MARK}.", f"No, {MARK}!"]),
+    "word-meanings": WordMeaningsInput.model_validate(
+        {"words": [{"word": MARK, "sentence": f"Say {MARK}."}]}
+    ),
     "transcript-draft": TranscriptDraftInput.model_validate({"mediaUrl": "http://x/y"}),
     "speech-assessment": SpeechAssessmentInput.model_validate(
         {

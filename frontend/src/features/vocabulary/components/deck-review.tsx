@@ -28,6 +28,7 @@ import {
 import { useSubmittedDeck } from '../hooks/use-deck-reviews';
 import { decksKey, useDeckAction, useMay } from '../hooks/use-decks';
 import { useToast } from '../hooks/use-toast';
+import { ReadingLink } from './reading-link';
 import { CardList } from './card-list';
 import { DeckSteps } from './deck-steps';
 
@@ -236,6 +237,7 @@ function Decision({
                     {t('archive')}
                 </Button>
             )}
+            <ReadingLink deck={deck} editable={mayPublish} />
             <Separator />
             <DeckSteps steps={deck.history} />
             {asking && (

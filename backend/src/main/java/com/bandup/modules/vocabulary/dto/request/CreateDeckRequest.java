@@ -4,13 +4,16 @@ import com.bandup.modules.vocabulary.enumType.DeckKind;
 import com.bandup.modules.vocabulary.enumType.DeckTopic;
 
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.AssertTrue;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 
 import java.util.List;
+import java.util.UUID;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import io.swagger.v3.oas.annotations.media.Schema;
 
 public record CreateDeckRequest(
@@ -28,14 +31,34 @@ public record CreateDeckRequest(
                 @Pattern(regexp = VocabItemRequest.TEXT)
                 @Schema(
                         description =
-                                "The book and part the words come from. Learners never see it, so keep it out of the title: the title says what the words are about",
+                                "The book and part the words come from. Learners see it as a small line inside the deck, so keep it out of the title: the title says what the words are about",
                         example = "Cambridge 18 Test 1 – P1")
                 String source,
+        @Schema(
+                        types = {"string", "null"},
+                        description =
+                                "The published test the words come from, together with partCode. Left out, a READING deck is linked by its source when that names one test")
+                UUID testId,
+        @Size(max = 50)
+                @Pattern(regexp = VocabItemRequest.TEXT)
+                @Schema(
+                        types = {"string", "null"},
+                        description = "The part of that test",
+                        example = "READING_PASSAGE_1")
+                String partCode,
         @Size(max = 500) List<@NotNull @Valid VocabItemRequest> items) {
     public CreateDeckRequest {
         title = VocabItemRequest.strip(title);
         description = VocabItemRequest.strip(description);
         source = VocabItemRequest.strip(source);
+        partCode = VocabItemRequest.strip(partCode);
         items = items == null ? List.of() : items;
+    }
+
+    @AssertTrue
+    @JsonIgnore
+    @Schema(hidden = true)
+    public boolean isReadingWhole() {
+        return (testId == null) == (partCode == null);
     }
 }
