@@ -1,7 +1,7 @@
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useRef } from 'react';
 import { button, plate } from '@/features/town/components/plate';
-import { clue, grammar, questions, slip } from '../data/mission';
+import { grammar, slip, timeline } from '../data/mission';
 import type { Mission } from '../logic/mission';
 
 type NotebookProps = {
@@ -20,7 +20,7 @@ export function Notebook({ mission, page, onClose }: NotebookProps) {
         open.current?.focus();
         wanted.current?.scrollIntoView({ block: 'nearest' });
     }, []);
-    const heard = questions.filter(({ id }) => mission.solved.includes(id));
+    const locale = useLocale() === 'en' ? 'en' : 'vi';
     return (
         <div
             className="absolute inset-0 z-40 grid place-items-center bg-[#1c1236]/60 p-6"
@@ -37,28 +37,55 @@ export function Notebook({ mission, page, onClose }: NotebookProps) {
             >
                 <section>
                     <h2 className="mb-3 text-2xl">{t('clues')}</h2>
-                    {!mission.slip && !heard.length && (
-                        <p className="font-medium">{t('noClues')}</p>
-                    )}
-                    {mission.slip && <Slip />}
-                    <ul className="mt-4 grid gap-2.5">
-                        {heard.map(({ id, reply }) => (
-                            <li key={id}>
-                                Nam: “{reply.en}”
-                                <span
-                                    lang="vi"
-                                    className="block text-sm font-medium opacity-75"
-                                >
-                                    {reply.vi}
+                    <div className="flex items-start gap-4">
+                        <figure className="w-24 shrink-0">
+                            {/* eslint-disable-next-line @next/next/no-img-element */}
+                            <img
+                                src="/journey/item-card.webp"
+                                alt=""
+                                className="h-24 w-full object-contain"
+                            />
+                            <figcaption className="text-sm">
+                                {t('card')}
+                                <span className="block font-medium opacity-75">
+                                    {t('cardNote')}
                                 </span>
-                            </li>
-                        ))}
-                    </ul>
-                    {mission.segment === 'done' && (
-                        <p className="mt-4 rounded-md bg-[#fbd452] p-3">
-                            {clue.title.en}: {clue.text.en}
-                        </p>
-                    )}
+                            </figcaption>
+                        </figure>
+                        {mission.slip && (
+                            <Slip meaning={mission.segment !== 'trail'} />
+                        )}
+                    </div>
+                    <h2 className="mt-5 text-2xl">{t('timeline')}</h2>
+                    <p className="mt-1 mb-3 text-sm font-medium opacity-75">
+                        {t('timelineNote')}
+                    </p>
+                    <ol className="grid gap-2 border-l-4 border-[#ba4374]/40 pl-4">
+                        {timeline.map(({ time, text, from, open }) => {
+                            const known =
+                                !from || mission.solved.includes(from);
+                            return (
+                                <li
+                                    key={text.en}
+                                    className={`relative before:absolute before:top-1.5 before:-left-[1.45rem] before:size-3 before:rounded-full before:border-2 before:border-[#351d2d] ${known ? 'before:bg-[#ba4374]' : 'opacity-55 before:bg-[#fff4e6]'} ${open ? 'rounded-md bg-[#fbd452] px-2 py-1.5 text-lg' : ''}`}
+                                >
+                                    <span className="mr-2 text-[#ba4374]">
+                                        {time[locale]}
+                                    </span>
+                                    <span className={open ? '' : 'font-medium'}>
+                                        {known ? text[locale] : t('unknown')}
+                                    </span>
+                                    {known && !open && (
+                                        <span
+                                            className={`ml-2 rounded px-1.5 text-xs whitespace-nowrap ${from ? 'bg-[#bfe5df]' : 'bg-[#ffd3e0]'}`}
+                                        >
+                                            {t(from ? 'namSays' : 'buSaw')}
+                                        </span>
+                                    )}
+                                </li>
+                            );
+                        })}
+                    </ol>
                 </section>
                 <section className="border-l-2 border-dashed border-[#351d2d]/30 pl-6">
                     <h2 className="mb-3 text-2xl">{t('grammar')}</h2>
@@ -108,7 +135,7 @@ export function Slip({ meaning = true }: { meaning?: boolean }) {
                 {t('slip')}
             </h3>
             {slip.map(({ en, vi }) => (
-                <p key={en} className="text-lg leading-snug" title={vi}>
+                <p key={en} className="text-lg leading-snug">
                     {en}
                     {meaning && (
                         <span

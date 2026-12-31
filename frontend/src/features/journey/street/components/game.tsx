@@ -3,7 +3,7 @@
 import { Canvas, useFrame } from '@react-three/fiber';
 import { BookOpen, Volume2, VolumeX } from 'lucide-react';
 import Link from 'next/link';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useEffectEvent, useRef, useState } from 'react';
 import { MathUtils, PCFShadowMap, type PerspectiveCamera } from 'three';
 import { button, plate } from '@/features/town/components/plate';
@@ -13,10 +13,12 @@ import type { Line } from '../../data/types';
 import { createJourneySound } from '../../engine/sound';
 import { loadMuted, saveMuted } from '../../logic/progress';
 import {
+    forks,
     nudges,
     questionOf,
     questions,
     said as words,
+    timeline,
     type ItemId,
 } from '../data/mission';
 import { inShop, items } from '../data/map';
@@ -24,9 +26,20 @@ import type { Event, Near } from '../engine/run';
 import { createStreetSound } from '../engine/noise';
 import { createStreet, type StreetState } from '../engine/state';
 import { createTalk, type Said } from '../engine/talk';
-import { fresh, save, type Mission } from '../logic/mission';
+import {
+    fresh,
+    goalOf,
+    isPuzzle,
+    keepFilm,
+    loadMeanings,
+    save,
+    saveMeanings,
+    sawFilm,
+    type Mission,
+} from '../logic/mission';
 import { Actors } from './actors';
 import { Blocks } from './blocks';
+import { Film } from './film';
 import { Light } from './light';
 import { Notebook, Slip } from './notebook';
 import { Props } from './props';
@@ -34,12 +47,26 @@ import { Result } from './result';
 import { Key, WordBar } from './word-bar';
 import '../../components/journey.css';
 
-/** Pixels drawn for each one of the page. */
-const SHARP: [number, number] = [1, 1.25];
+/**
+ * Pixels drawn for each one of the page: more than one, so small things keep their edges, and no
+ * more than a laptop draws 60 times a second (measured at 1920 x 890 on its Intel chip).
+ */
+const PIXELS = 2_600_000;
+const sharp = () =>
+    MathUtils.clamp(Math.sqrt(PIXELS / (innerWidth * innerHeight)), 1, 2);
 /** How far you may walk while you think about a question. */
 const LEAVE = 3.4;
 /** Seconds without anything new before Bu thinks aloud. */
 const NUDGE = 22;
+/** Milliseconds you need to read a line, with its Vietnamese when that is shown. */
+const reading = ({ en, vi }: Line, both: boolean) =>
+    900 + en.length * 48 + (both ? vi.length * 24 : 0);
+
+/** Something to read at the bottom: a new line of the evening, or what a call meant. */
+type News = { n: number } & (
+    | { kind: 'row'; row: (typeof timeline)[number] }
+    | { kind: 'call'; line: Line }
+);
 
 function Ink({
     street,
@@ -58,11 +85,12 @@ function Ink({
     return null;
 }
 
-export function Game() {
+export function Game({ small }: { small: boolean }) {
     const [round, setRound] = useState(0);
     return (
         <Play
             key={round}
+            small={small}
             onAgain={() => {
                 save(fresh());
                 setRound(round + 1);
@@ -71,7 +99,13 @@ export function Game() {
     );
 }
 
-function Play({ onAgain }: { onAgain: () => void }) {
+type PlayProps = {
+    /** The window is too small to play in, for now. */
+    small: boolean;
+    onAgain: () => void;
+};
+
+function Play({ small, onAgain }: PlayProps) {
     const t = useTranslations('journey.street');
     const [street] = useState(() =>
         createStreet(matchMedia('(prefers-reduced-motion: reduce)').matches),
@@ -94,6 +128,16 @@ function Play({ onAgain }: { onAgain: () => void }) {
     const [moved, setMoved] = useState(false);
     const [share, setShare] = useState(1);
     const [done, setDone] = useState(mission.segment === 'done');
+    const [film, setFilm] = useState(() => !sawFilm());
+    /** Browsers play no sound before the first click or key. */
+    const [allowed, setAllowed] = useState(
+        () => navigator.userActivation?.hasBeenActive ?? false,
+    );
+    /** The camera is on its way to where you play. */
+    const [flying, setFlying] = useState(false);
+    const [meanings, setMeanings] = useState(loadMeanings);
+    const [news, setNews] = useState<News>();
+    const [hidden, setHidden] = useState(false);
     const busy = useRef(0);
 
     const [talk] = useState(() =>
@@ -102,10 +146,20 @@ function Play({ onAgain }: { onAgain: () => void }) {
                 const url = voiceUrl(line.who, line.en);
                 return url ? sound.say(url) : Promise.resolve();
             },
+            (line) =>
+                reading(line, loadMeanings() && !isPuzzle(run.mission, line)),
             setSaid,
             (line) => {
                 street.speak(line.who, 0.8 + line.en.length * 0.06);
-                if (line.who === 'nam' && run.answered()) noise.play('jolt');
+                if (line.who === 'nam' && run.answered()) {
+                    noise.play('jolt');
+                    const last = run.mission.solved.at(-1);
+                    const row = timeline.find(({ from }) => from === last);
+                    if (row) {
+                        noise.play('write');
+                        setNews({ kind: 'row', row, n: run.clock });
+                    }
+                }
                 if (line === words.start || line === words.ribbon)
                     street.feel('surprised', 1.6);
                 if (line === words.why) {
@@ -113,6 +167,7 @@ function Play({ onAgain }: { onAgain: () => void }) {
                     noise.play('engine');
                     street.feel('thinks', 60);
                 }
+                if (line === words.lights) street.showTheatre();
             },
         ),
     );
@@ -135,8 +190,15 @@ function Play({ onAgain }: { onAgain: () => void }) {
             case 'slip':
                 setSlip(true);
                 sound.effect('page');
+                void talk.play([words.linked]);
                 break;
             case 'mission':
+                if (event.mission.fork > mission.fork)
+                    setNews({
+                        kind: 'call',
+                        line: forks[mission.fork].call,
+                        n: run.clock,
+                    });
                 setMission(event.mission);
                 save(event.mission);
                 if (event.mission.segment === 'shop') setSlip(false);
@@ -169,14 +231,17 @@ function Play({ onAgain }: { onAgain: () => void }) {
                 break;
             case 'chase':
                 setAsking(undefined);
-                noise.chase(true);
+                noise.music('chase');
+                break;
+            case 'landed':
+                setFlying(false);
                 break;
             case 'caught':
-                noise.chase(false);
+                noise.music(undefined);
                 sound.effect('clue');
                 street.end();
                 void talk
-                    .play([words.caught, words.why])
+                    .play([words.caught, words.why, words.lights])
                     .then(() => setDone(true));
                 break;
         }
@@ -185,6 +250,7 @@ function Play({ onAgain }: { onAgain: () => void }) {
 
     useEffect(() => {
         const start = () => {
+            setAllowed(true);
             sound.start();
             sound.setMuted(loadMuted());
             sound.weather(1);
@@ -192,8 +258,9 @@ function Play({ onAgain }: { onAgain: () => void }) {
             noise.setMuted(loadMuted());
             // You came back in the middle of the chase.
             if (run.fleeing && run.mission.segment === 'chase')
-                noise.chase(true);
+                noise.music('chase');
         };
+        if (navigator.userActivation?.hasBeenActive) start();
         window.addEventListener('keydown', start, { once: true });
         window.addEventListener('pointerdown', start, { once: true });
         const keep = () => save(run.mission);
@@ -209,9 +276,33 @@ function Play({ onAgain }: { onAgain: () => void }) {
         };
     }, [street, sound, noise, talk, run]);
 
+    const still = !!open || small;
+    const waits = still || film;
     useEffect(() => {
-        street.pause(!!open);
-    }, [street, open]);
+        street.pause(waits);
+        talk.hold(waits);
+        sound.hold(still);
+        noise.hold(still);
+    }, [street, talk, sound, noise, waits, still]);
+    useEffect(() => {
+        if (!asking) run.leave();
+    }, [run, asking]);
+
+    /** A new game opens with a look down the street. */
+    function begin() {
+        const { segment, slip } = run.mission;
+        if (run.clock > 0 || segment !== 'trail' || slip) return;
+        setFlying(true);
+        street.intro();
+        void talk.play([words.start]);
+    }
+    function endFilm() {
+        keepFilm();
+        sound.hush();
+        noise.music(run.mission.segment === 'chase' ? 'chase' : undefined, 0.8);
+        setFilm(false);
+        begin();
+    }
 
     const pick = (index: number) => {
         if (!asking) return;
@@ -246,10 +337,16 @@ function Play({ onAgain }: { onAgain: () => void }) {
         if (event.ctrlKey || event.altKey || event.metaKey) return;
         if (event.repeat) return;
         const { code } = event;
+        if (small) return;
+        if (code === 'KeyT') toggleMeanings();
+        if (film) {
+            if (code === 'Escape') endFilm();
+            return;
+        }
         if (/^(Key[WASD]|Arrow)/.test(code)) {
             setMoved(true);
-            if (!moved && mission.segment === 'trail' && !mission.slip)
-                void talk.play([words.start]);
+            setHidden(true);
+            if (flying) street.camera.hurry();
         }
         if (teaching && code.startsWith(teaching === 'F' ? 'KeyF' : teaching))
             setTeaching(undefined);
@@ -285,13 +382,14 @@ function Play({ onAgain }: { onAgain: () => void }) {
 
     /** Slow things: leaving a question behind, and a word when you are stuck. */
     const look = useEffectEvent(() => {
+        if (film) return;
         sound.weather(inShop(run.you) ? 0.35 : 1);
         if (asking) {
             const at = asking === 'ribbon' ? run.nam : items[asking];
             if (Math.hypot(run.you.x - at.x, run.you.z - at.z) > LEAVE)
                 setAsking(undefined);
         }
-        if (open || done || asking || said || !moved) return;
+        if (waits || done || asking || said || !moved) return;
         if (run.clock - busy.current < NUDGE) return;
         busy.current = run.clock;
         void talk.play([nudgeFor(street)]);
@@ -300,6 +398,20 @@ function Play({ onAgain }: { onAgain: () => void }) {
         const timer = setInterval(() => look(), 400);
         return () => clearInterval(timer);
     }, []);
+
+    function toggleMeanings() {
+        saveMeanings(!meanings);
+        setMeanings(!meanings);
+    }
+    useEffect(() => {
+        const show = ({ movementX, movementY }: MouseEvent) => {
+            if (movementX || movementY) setHidden(false);
+        };
+        window.addEventListener('mousemove', show);
+        return () => window.removeEventListener('mousemove', show);
+    }, []);
+    const clicks = asking || waits || done;
+    const goal = done ? undefined : goalOf(mission);
 
     function toggleMute() {
         sound.start();
@@ -322,11 +434,16 @@ function Play({ onAgain }: { onAgain: () => void }) {
                   : 'touch');
 
     return (
-        <>
+        <div
+            className={`absolute inset-0 ${hidden && !clicks ? 'cursor-none **:cursor-none!' : ''}`}
+        >
             <Canvas
                 flat
+                // Behind the film one picture is enough, so all is ready after it.
+                frameloop={film ? 'demand' : 'always'}
+                onCreated={() => film || begin()}
                 shadows={{ type: PCFShadowMap, autoUpdate: false }}
-                dpr={MathUtils.clamp(devicePixelRatio, ...SHARP) * share}
+                dpr={sharp() * share}
                 gl={{ antialias: false }}
                 camera={{ fov: 42, near: 0.5, far: 110 }}
             >
@@ -358,7 +475,7 @@ function Play({ onAgain }: { onAgain: () => void }) {
                     </span>
                 </Pin>
             )}
-            {!moved && !done && (
+            {!moved && !flying && !done && !film && (
                 <Pin street={street} at={() => ({ ...run.you, y: 1.9 })}>
                     <span
                         className={`${plate} flex items-center gap-1 bg-[#fbd452] px-2 py-1.5 text-[15px]`}
@@ -386,7 +503,21 @@ function Play({ onAgain }: { onAgain: () => void }) {
                     </span>
                 </Pin>
             )}
-            {said && <Bubble key={said.n} said={said} street={street} />}
+            {said && (
+                <Bubble
+                    key={said.n}
+                    said={said}
+                    street={street}
+                    meaning={meanings && !isPuzzle(mission, said.line)}
+                />
+            )}
+            {news && !asking && !open && !done && (
+                <Notice
+                    key={news.n}
+                    news={news}
+                    onDone={() => setNews(undefined)}
+                />
+            )}
 
             {slip && !open && (
                 <div className="animate-enter absolute bottom-5 left-5 z-10 max-w-sm">
@@ -403,43 +534,66 @@ function Play({ onAgain }: { onAgain: () => void }) {
                 />
             )}
 
-            <div className="absolute inset-x-4 top-4 z-30 flex items-start gap-2.5 text-[#351d2d]">
+            <div className="absolute inset-x-4 top-4 z-30 grid grid-cols-[1fr_auto_1fr] items-start gap-2.5 text-[#351d2d]">
                 <Link
                     href="/journey/detective-town"
-                    className={`${button} bg-[#fff4e6] text-[15px]`}
+                    className={`${button} justify-self-start bg-[#fff4e6] text-[15px]`}
                 >
                     {t('back')}
                 </Link>
-                {mission.segment === 'shop' && (
-                    <p
-                        className={`${plate} bg-[#fbd452] px-3 pt-2.5 pb-2 text-[15px]`}
-                    >
-                        {t('found', { n: mission.solved.length })}
-                    </p>
-                )}
-                <button
-                    type="button"
-                    onMouseDown={(event) => event.preventDefault()}
-                    onClick={() => setOpen('notebook')}
-                    className={`${button} ml-auto flex items-center gap-2 text-[15px] ${help === undefined ? 'bg-[#fff4e6]' : 'bg-[#fbd452] motion-safe:animate-bounce'}`}
-                >
-                    <BookOpen className="size-4" />
-                    {t('notebookKey')}
-                </button>
-                <button
-                    type="button"
-                    onMouseDown={(event) => event.preventDefault()}
-                    onClick={toggleMute}
-                    aria-pressed={muted}
-                    aria-label={muted ? t('soundOn') : t('soundOff')}
-                    className={`${button} bg-[#fff4e6]`}
-                >
-                    {muted ? (
-                        <VolumeX className="size-4" />
-                    ) : (
-                        <Volume2 className="size-4" />
+                <div role="status" className="text-center">
+                    {goal && (
+                        <p
+                            key={`${goal} ${mission.solved.length}`}
+                            className={`${plate} journey-flash bg-[#fbd452] px-4 pt-2 pb-2`}
+                        >
+                            <span className="block text-[13px] font-semibold">
+                                {t('goal.case')}
+                            </span>
+                            <span className="mt-1 block text-lg leading-tight text-balance">
+                                {t(`goal.${goal}`, {
+                                    n: mission.solved.length,
+                                })}
+                            </span>
+                        </p>
                     )}
-                </button>
+                </div>
+                <div className="flex items-start justify-end gap-2.5">
+                    <button
+                        type="button"
+                        onMouseDown={(event) => event.preventDefault()}
+                        onClick={() => setOpen('notebook')}
+                        className={`${button} flex items-center gap-2 text-[15px] whitespace-nowrap ${help === undefined ? 'bg-[#fff4e6]' : 'bg-[#fbd452] motion-safe:animate-bounce'}`}
+                    >
+                        <BookOpen className="size-4" />
+                        {t('notebookKey')}
+                    </button>
+                    <button
+                        type="button"
+                        onMouseDown={(event) => event.preventDefault()}
+                        onClick={toggleMeanings}
+                        aria-pressed={meanings}
+                        aria-label={t('meanings')}
+                        title={t('meanings')}
+                        className={`${button} text-[15px] whitespace-nowrap ${meanings ? 'bg-[#fbd452]' : 'bg-[#fff4e6]'}`}
+                    >
+                        VI (T)
+                    </button>
+                    <button
+                        type="button"
+                        onMouseDown={(event) => event.preventDefault()}
+                        onClick={toggleMute}
+                        aria-pressed={muted}
+                        aria-label={muted ? t('soundOn') : t('soundOff')}
+                        className={`${button} bg-[#fff4e6]`}
+                    >
+                        {muted ? (
+                            <VolumeX className="size-4" />
+                        ) : (
+                            <Volume2 className="size-4" />
+                        )}
+                    </button>
+                </div>
             </div>
 
             {open === 'notebook' && (
@@ -471,6 +625,17 @@ function Play({ onAgain }: { onAgain: () => void }) {
                         </button>
                         <button
                             type="button"
+                            onClick={() => {
+                                sound.hush();
+                                setOpen(undefined);
+                                setFilm(true);
+                            }}
+                            className={`${button} bg-white`}
+                        >
+                            {t('film.again')}
+                        </button>
+                        <button
+                            type="button"
                             onClick={onAgain}
                             className={`${button} bg-white`}
                         >
@@ -483,7 +648,54 @@ function Play({ onAgain }: { onAgain: () => void }) {
             {process.env.NODE_ENV === 'development' && (
                 <Probe street={street} asking={asking} />
             )}
-        </>
+            {film && (
+                <Film
+                    calm={street.calm}
+                    held={small || !allowed}
+                    meanings={meanings}
+                    say={({ who, en }) => {
+                        const url = voiceUrl(who, en);
+                        if (url) void sound.say(url);
+                    }}
+                    onShot={({ rain }) => sound.weather(rain)}
+                    onNoise={(name) => {
+                        if (name === 'ring') sound.effect('ring');
+                        else if (name === 'music') noise.music('film');
+                        else if (name === 'quiet') noise.music(undefined, 0.01);
+                        else noise.play(name);
+                    }}
+                    onDone={endFilm}
+                />
+            )}
+            {film && !allowed && (
+                <div className="absolute inset-0 z-50 grid place-content-center justify-items-center gap-6 bg-[#1c1236] text-center font-bold">
+                    <p>
+                        <span className="block text-2xl">
+                            {t('film.place')}
+                        </span>
+                        <span className="text-7xl leading-tight">
+                            {t('film.chapter')}
+                        </span>
+                    </p>
+                    {/* The click itself is what the browser waits for. */}
+                    <button
+                        type="button"
+                        autoFocus
+                        className={`${button} bg-[#fbd452] px-8 pt-4 pb-3.5 text-2xl text-[#351d2d]`}
+                    >
+                        {t('film.start')}
+                    </button>
+                </div>
+            )}
+            {small && (
+                <p
+                    role="alert"
+                    className="absolute inset-0 z-50 grid place-items-center bg-[#1c1236] p-6 text-center text-xl font-semibold text-balance"
+                >
+                    {t('small')}
+                </p>
+            )}
+        </div>
     );
 }
 
@@ -542,9 +754,49 @@ function Pin({
     );
 }
 
-function Bubble({ said, street }: { said: Said; street: StreetState }) {
+/** Stays for a moment. A line of the evening then flies into the notebook. */
+function Notice({ news, onDone }: { news: News; onDone: () => void }) {
     const t = useTranslations('journey.street');
-    const [open, setOpen] = useState(false);
+    const locale = useLocale() === 'en' ? 'en' : 'vi';
+    const done = useEffectEvent(onDone);
+    useEffect(() => {
+        const timer = setTimeout(() => done(), 4200);
+        return () => clearTimeout(timer);
+    }, []);
+    return (
+        <div className="pointer-events-none absolute inset-x-4 bottom-6 z-20 grid justify-items-center text-[#351d2d]">
+            <div
+                role="status"
+                className={`${plate} max-w-xl bg-[#fff4e6] px-4 py-3 text-center text-lg leading-snug ${news.kind === 'row' ? 'journey-note' : 'journey-pop'}`}
+            >
+                {news.kind === 'row' ? (
+                    <>
+                        <span className="mb-1 block text-sm text-[#ba4374]">
+                            {t('added')} · {t('namSays')}
+                        </span>
+                        {news.row.time[locale]}: {news.row.text[locale]}
+                    </>
+                ) : (
+                    <>
+                        {news.line.en}
+                        <span lang="vi" className="block font-medium">
+                            {news.line.vi}
+                        </span>
+                    </>
+                )}
+            </div>
+        </div>
+    );
+}
+
+type BubbleProps = {
+    said: Said;
+    street: StreetState;
+    /** Shows the Vietnamese too. */
+    meaning: boolean;
+};
+
+function Bubble({ said, street, meaning }: BubbleProps) {
     const { line, from } = said;
     const { run } = street;
     const at = () => {
@@ -554,24 +806,22 @@ function Bubble({ said, street }: { said: Said; street: StreetState }) {
     };
     return (
         <Pin street={street} at={at}>
-            <button
-                type="button"
-                aria-expanded={open}
-                title={t('meaning')}
-                onMouseDown={(event) => event.preventDefault()}
-                onClick={() => setOpen(!open)}
-                className={`${plate} journey-pop pointer-events-auto mb-2 block w-max max-w-76 cursor-pointer px-3 pt-2 pb-2 text-left text-lg leading-snug ${line.who === 'bu' ? 'bg-[#ffe3ee]' : 'bg-white'}`}
+            <p
+                className={`${plate} journey-pop mb-2 w-max max-w-84 px-3 pt-2 pb-2 text-lg leading-snug ${line.who === 'bu' ? 'bg-[#ffe3ee]' : 'bg-white'}`}
             >
                 <span className="mr-1.5 text-sm text-[#ba4374]">
                     {NAMES[line.who]}
                 </span>
                 {line.en}
-                {open && line.vi && (
-                    <span lang="vi" className="block text-base font-medium">
+                {meaning && line.vi && (
+                    <span
+                        lang="vi"
+                        className="mt-0.5 block text-base leading-snug font-medium"
+                    >
                         {line.vi}
                     </span>
                 )}
-            </button>
+            </p>
         </Pin>
     );
 }

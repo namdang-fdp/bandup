@@ -9,6 +9,13 @@
 .journey-fly {
     animation: journey-fly 0.55s cubic-bezier(0.5, 0, 0.9, 0.4) forwards;
 }
+.journey-flash {
+    animation: journey-flash 0.9s ease-out 0.15s both;
+}
+/* Shown in the middle, then off to the notebook at the top right. */
+.journey-note {
+    animation: journey-note 4.2s ease-in-out both;
+}
 .journey-pulse {
     animation: journey-pulse 1.4s ease-in-out infinite;
 }
@@ -36,6 +43,31 @@
         scale: 0.15;
     }
 }
+@keyframes journey-flash {
+    0% {
+        background: #ba4374;
+        color: #fff4e6;
+        scale: 1.12;
+    }
+}
+@keyframes journey-note {
+    0%,
+    26% {
+        opacity: 0;
+        scale: 0.6;
+    }
+    34%,
+    82% {
+        opacity: 1;
+        translate: 0 0;
+        scale: 1;
+    }
+    100% {
+        opacity: 0;
+        translate: 36vw -74vh;
+        scale: 0.15;
+    }
+}
 @keyframes journey-pulse {
     50% {
         scale: 1.18;
@@ -60,6 +92,8 @@
     .journey-string,
     .journey-pop,
     .journey-fly,
+    .journey-flash,
+    .journey-note,
     .journey-pulse,
     .journey-confetti,
     .journey-night,

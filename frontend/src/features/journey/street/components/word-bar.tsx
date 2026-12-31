@@ -1,5 +1,5 @@
 import { CornerDownLeft, Delete } from 'lucide-react';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
 import { button, plate } from '@/features/town/components/plate';
 import type { Question } from '../data/mission';
@@ -28,7 +28,8 @@ export function WordBar({
     onAsk,
 }: WordBarProps) {
     const t = useTranslations('journey.street');
-    const { start, pieces, goal, item } = question;
+    const { start, pieces, why, item } = question;
+    const locale = useLocale() === 'en' ? 'en' : 'vi';
     // The keys of the game must keep working after a click.
     const keepFocus = (event: React.MouseEvent) => event.preventDefault();
     return (
@@ -40,9 +41,7 @@ export function WordBar({
                 <span className="rounded-md bg-[#fbd452] px-1.5 py-0.5">
                     {item.en}
                 </span>
-                <span lang="vi" className="font-semibold">
-                    {goal.vi}
-                </span>
+                <span className="font-semibold">{why[locale]}</span>
             </p>
             <p
                 aria-live="polite"

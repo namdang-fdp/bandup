@@ -4,7 +4,7 @@
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
-import { useSyncExternalStore } from 'react';
+import { useState, useSyncExternalStore } from 'react';
 import { loadFont } from '@/features/town/engine/font';
 import {
     readSupport,
@@ -40,31 +40,34 @@ function Notice({ text }: { text: 'loading' | 'needsComputer' }) {
 
 /** Below this the words would cover the street. */
 const wide = () => matchMedia('(min-width: 800px) and (min-height: 480px)');
-const read = (): Support => (wide().matches ? readSupport() : 'no-mouse');
-function subscribe(onChange: () => void) {
-    const stop = subscribeSupport(onChange);
+function subscribeWide(onChange: () => void) {
     const query = wide();
     query.addEventListener('change', onChange);
-    return () => {
-        stop();
-        query.removeEventListener('change', onChange);
-    };
+    return () => query.removeEventListener('change', onChange);
 }
 
 export function Street() {
     const t = useTranslations('journey.street');
     const support = useSyncExternalStore<Support>(
-        subscribe,
-        read,
+        subscribeSupport,
+        readSupport,
         () => 'checking',
     );
+    const fits = useSyncExternalStore(
+        subscribeWide,
+        () => wide().matches,
+        () => true,
+    );
+    // Once it runs it stays: a mouse that is pulled out must not end the game.
+    const [runs, setRuns] = useState(false);
+    if (support === 'ok' && !runs) setRuns(true);
     return (
         <main
             className={`${headingFont} fixed inset-0 overflow-hidden bg-[#2b2350] text-[#fff4e6] select-none`}
         >
             <h1 className="sr-only">{t('title')}</h1>
-            {support === 'ok' ? (
-                <Game />
+            {runs ? (
+                <Game small={!fits} />
             ) : (
                 <Notice
                     text={support === 'checking' ? 'loading' : 'needsComputer'}
