@@ -94,20 +94,22 @@ public abstract class IntakeTestBase extends CatalogApiTestBase {
         return request;
     }
 
-    /**
-     * Sends the package and returns it once every item is done. The job runs here as well as in the
-     * queue, which only looks every five seconds; two at once must do no harm.
-     */
+    /** Sends the package and returns it once every item is done. */
     protected JsonNode sent(String token, JsonNode request) {
         var reply = call("POST", PACKAGES, token, request.toString());
         assertThat(reply.status()).as(reply.body().toString()).isEqualTo(202);
         String id = reply.data().path("id").asString();
+        takeIn(id);
+        return done(token, id);
+    }
+
+    /** Runs the job here as well as in the queue; two at once must do no harm. */
+    protected void takeIn(String id) {
         try {
             packageJob.run(UUID.fromString(id));
         } catch (DataIntegrityViolationException e) {
             // The queue made the same item a moment earlier, and finishes the package.
         }
-        return done(token, id);
     }
 
     protected JsonNode done(String token, String id) {
