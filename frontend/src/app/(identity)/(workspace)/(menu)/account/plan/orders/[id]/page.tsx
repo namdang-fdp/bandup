@@ -1,5 +1,6 @@
 import { getTranslations } from 'next-intl/server';
 import { OrderResult } from '@/features/billing/components/order-result';
+import { Texts } from '@/i18n/texts';
 
 export async function generateMetadata() {
     return { title: (await getTranslations('billing'))('order.title') };
@@ -12,5 +13,9 @@ export default async function Page({
     params: Promise<{ id: string }>;
 }) {
     const { id } = await params;
-    return <OrderResult key={id} id={id} />;
+    return (
+        <Texts names={['billing.title', 'billing.order']}>
+            <OrderResult key={id} id={id} />
+        </Texts>
+    );
 }

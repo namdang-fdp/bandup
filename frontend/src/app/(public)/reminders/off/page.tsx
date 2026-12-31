@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
 import { RemindersOff } from '@/features/engagement/components/reminders-off';
+import { Texts } from '@/i18n/texts';
 
 export async function generateMetadata(): Promise<Metadata> {
     return {
@@ -10,5 +11,9 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default function Page() {
-    return <RemindersOff />;
+    return (
+        <Texts names={['engagement.off']}>
+            <RemindersOff />
+        </Texts>
+    );
 }

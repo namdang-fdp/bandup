@@ -5,6 +5,8 @@ import { site } from '@/config/site';
 import { getPost } from '@/features/blog/api/server';
 import { JsonLd } from '@/features/blog/components/json-ld';
 import { PostPage } from '@/features/blog/components/post-page';
+import { examTexts } from '@/i18n/text-groups';
+import { Texts } from '@/i18n/texts';
 
 type Params = Promise<{ slug: string }>;
 
@@ -61,31 +63,51 @@ export default async function Page({ params }: { params: Params }) {
     const { summary } = post;
     const url = `${site.url}/blog/${summary.slug}`;
     return (
-        <>
-            <JsonLd
-                data={{
-                    '@type': 'BlogPosting',
-                    headline: summary.title,
-                    description: summary.excerpt,
-                    image: new URL(
-                        summary.cover?.url ?? '/landing/share.jpg',
-                        site.url,
-                    ).href,
-                    datePublished: summary.publishedAt,
-                    dateModified: summary.updatedAt,
-                    author: { '@type': 'Person', name: summary.authorName },
-                    publisher: {
-                        '@type': 'Organization',
-                        name: site.name,
-                        url: site.url,
-                    },
-                    keywords: summary.tags.map(({ name }) => name).join(', '),
-                    commentCount: summary.commentCount,
-                    mainEntityOfPage: url,
-                    url,
-                }}
-            />
-            <PostPage post={post} />
-        </>
+        <Texts
+            names={[
+                ...examTexts,
+                'blog.edit',
+                'blog.manage',
+                'blog.contents',
+                'blog.reactions',
+                'blog.save',
+                'blog.share',
+                'blog.more',
+                'blog.reaction',
+                'blog.report',
+                'blog.comments',
+                'blog.toast',
+                'blog.toComments',
+            ]}
+        >
+            <>
+                <JsonLd
+                    data={{
+                        '@type': 'BlogPosting',
+                        headline: summary.title,
+                        description: summary.excerpt,
+                        image: new URL(
+                            summary.cover?.url ?? '/landing/share.jpg',
+                            site.url,
+                        ).href,
+                        datePublished: summary.publishedAt,
+                        dateModified: summary.updatedAt,
+                        author: { '@type': 'Person', name: summary.authorName },
+                        publisher: {
+                            '@type': 'Organization',
+                            name: site.name,
+                            url: site.url,
+                        },
+                        keywords: summary.tags
+                            .map(({ name }) => name)
+                            .join(', '),
+                        commentCount: summary.commentCount,
+                        mainEntityOfPage: url,
+                        url,
+                    }}
+                />
+                <PostPage post={post} />
+            </>
+        </Texts>
     );
 }

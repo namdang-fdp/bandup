@@ -1,6 +1,8 @@
 import { getTranslations } from 'next-intl/server';
 import { TestReview } from '@/features/content/components/test-review';
 import { PermissionGate } from '@/features/identity/components/permission-gate';
+import { packageTexts } from '@/i18n/text-groups';
+import { Texts } from '@/i18n/texts';
 import { PackageReading } from '../../package-reading';
 
 export async function generateMetadata() {
@@ -16,10 +18,40 @@ export default async function Page({
 }) {
     const { id } = await params;
     return (
-        <PermissionGate permission="content:review">
-            <PackageReading query={await searchParams}>
-                <TestReview id={id} />
-            </PackageReading>
-        </PermissionGate>
+        <Texts
+            names={[
+                ...packageTexts,
+                'content.type',
+                'content.problem',
+                'content.status',
+                'content.unknownUser',
+                'content.revise',
+                'content.cancel',
+                'content.close',
+                'content.toast',
+                'content.origin',
+                'content.source',
+                'content.topic',
+                'content.difficulty',
+                'content.new.creating',
+                'content.answer',
+                'content.media.audio',
+                'content.media.alt',
+                'content.media.cover',
+                'content.editor.parts',
+                'content.editor.question',
+                'content.editor.range',
+                'content.view',
+                'content.history',
+                'content.review',
+                'content.changes',
+            ]}
+        >
+            <PermissionGate permission="content:review">
+                <PackageReading query={await searchParams}>
+                    <TestReview id={id} />
+                </PackageReading>
+            </PermissionGate>
+        </Texts>
     );
 }

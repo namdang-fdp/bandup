@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import type { ReactNode } from 'react';
 import { beforeEach, expect, it, vi } from 'vitest';
 import Page from '@/app/(identity)/(workspace)/(menu)/account/page';
 import { ApiError } from '@/lib/api/errors';
@@ -10,6 +11,10 @@ const api = vi.hoisted(() => ({
     decks: vi.fn(),
 }));
 vi.mock('next-intl/server', () => ({ getTranslations: vi.fn() }));
+// Runs on the server only; `setup` gives every text.
+vi.mock('@/i18n/texts', () => ({
+    Texts: ({ children }: { children: ReactNode }) => children,
+}));
 vi.mock('@/features/practice/api/attempts', () => ({
     listAttempts: api.attempts,
 }));
