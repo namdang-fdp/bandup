@@ -16,3 +16,6 @@ target/
 .next/
 *.log
 __pycache__/
+
+# The speech model of the detective map, downloaded by frontend/scripts/journey-asr.sh
+frontend/public/asr/
