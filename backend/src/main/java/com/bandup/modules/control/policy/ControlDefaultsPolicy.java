@@ -23,7 +23,7 @@ public record ControlDefaultsPolicy(
                     case CALLS -> calls;
                     // Opened by an administrator, for a few people first.
                     case ALLEY, TOM -> false;
-                    // Opened once learners can read on the privacy page what is sent.
+                    // No longer used. The version before would send words to AI again.
                     case WORD_MEANINGS -> false;
                     default -> true;
                 };
