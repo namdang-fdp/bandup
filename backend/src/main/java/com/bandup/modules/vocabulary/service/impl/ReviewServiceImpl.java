@@ -174,7 +174,11 @@ public class ReviewServiceImpl implements ReviewService {
         for (var log : history)
             schedule =
                     SchedulePolicy.next(
-                            schedule, log.getActivity(), log.getRating(), log.getReviewedAt());
+                            schedule,
+                            log.getActivity(),
+                            log.isHeard(),
+                            log.getRating(),
+                            log.getReviewedAt());
         return schedule;
     }
 

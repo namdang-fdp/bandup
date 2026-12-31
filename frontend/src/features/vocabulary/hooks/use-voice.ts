@@ -43,11 +43,14 @@ export const useVoice = () =>
         () => undefined,
     );
 
+/** Ends whatever is being read out. */
+export const hush = () => window.speechSynthesis.cancel();
+
 export function speak(text: string, voice: SpeechSynthesisVoice) {
     const words = new SpeechSynthesisUtterance(text);
     words.voice = voice;
     words.lang = voice.lang.replace('_', '-');
     // A second click starts over instead of waiting for the first to end.
-    window.speechSynthesis.cancel();
+    hush();
     window.speechSynthesis.speak(words);
 }

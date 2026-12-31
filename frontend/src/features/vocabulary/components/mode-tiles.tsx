@@ -1,4 +1,4 @@
-import { Check } from 'lucide-react';
+import { Check, Volume2 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
@@ -6,11 +6,12 @@ import { cn } from '@/lib/utils';
 import type { Deck, Direction } from '../api/decks';
 import { usePlayable } from '../hooks/use-decks';
 import { directionQuery } from '../hooks/use-direction';
+import { useVoice } from '../hooks/use-voice';
 import type { Need } from '../utils/playable';
 
 const bar = 'bg-card h-2.5 w-16 rounded-full';
 const modes: {
-    mode: 'flip' | 'choice' | 'type' | 'cloze' | 'match' | 'test';
+    mode: 'flip' | 'choice' | 'type' | 'listen' | 'cloze' | 'match' | 'test';
     need?: Need;
     /** Always asked in the same direction. */
     oneWay?: boolean;
@@ -45,6 +46,19 @@ const modes: {
             <span className="bg-card border-primary flex h-9 items-center rounded-lg border-2 px-3 text-sm font-bold">
                 cut d
                 <span className="bg-primary ml-px h-4 w-0.5 animate-pulse motion-reduce:animate-none" />
+            </span>
+        ),
+    },
+    {
+        mode: 'listen',
+        need: 'letters',
+        oneWay: true,
+        art: (
+            <span className="flex items-center gap-2.5">
+                <span className="bg-primary text-primary-foreground grid size-10 place-items-center rounded-full transition-transform duration-250 group-hover:scale-110 motion-reduce:transition-none">
+                    <Volume2 className="size-5" />
+                </span>
+                <span className="bg-card h-2.5 w-12 rounded-full" />
             </span>
         ),
     },
@@ -110,20 +124,25 @@ export function ModeTiles({
     direction: Direction;
 }) {
     const t = useTranslations('vocabulary.modes');
+    const voice = useVoice();
     const counts = {
         options: usePlayable(cards, direction, 'options').size,
         example: usePlayable(cards, direction, 'example').size,
         pairs: usePlayable(cards, direction, 'pairs').size,
+        letters: usePlayable(cards, direction, 'letters').size,
     };
     return (
         <ul className="grid grid-cols-2 gap-3">
             {modes.map(({ mode, need, oneWay, art }) => {
+                if (mode === 'listen' && !voice) return null;
                 const closed = need !== undefined && !counts[need];
                 const text = closed
                     ? t(`locked.${need}`)
-                    : mode === 'cloze' && counts.example < cards.length
-                      ? t('cloze.some', {
-                            count: counts.example,
+                    : (mode === 'cloze' || mode === 'listen') &&
+                        need &&
+                        counts[need] < cards.length
+                      ? t(`${mode}.some`, {
+                            count: counts[need],
                             total: cards.length,
                         })
                       : mode === 'match' && matchBestMs !== null
@@ -148,7 +167,7 @@ export function ModeTiles({
                     </>
                 );
                 return (
-                    <li key={mode} className="grid">
+                    <li key={mode} className="grid last:odd:col-span-2">
                         {closed ? (
                             <div className={cn(tile, 'bg-muted shadow-none')}>
                                 {body}

@@ -12,7 +12,19 @@ import {
     statusOf,
     withPending,
 } from '@/features/vocabulary/utils/progress';
-import { clean, judge, plain } from '@/features/vocabulary/utils/text';
+import { playable } from '@/features/vocabulary/utils/playable';
+import {
+    american,
+    british,
+    spellings,
+} from '@/features/vocabulary/utils/spellings';
+import {
+    clean,
+    differences,
+    judge,
+    judgeHeard,
+    plain,
+} from '@/features/vocabulary/utils/text';
 import { card, seen, words } from './fixtures';
 
 const terms = (cards: VocabCard[]) => cards.map(({ term }) => term);
@@ -63,6 +75,98 @@ it('tells a word that means the same from a mistake', () => {
     ];
     expect(judge('start', begin, [begin, start, end])).toBe('other');
     expect(judge('end', begin, [begin, start, end])).toBe('wrong');
+});
+
+it.each([
+    ['commute', 'commute', 'right'],
+    [' Commute. ', 'commute', 'right'],
+    ['comute', 'commute', 'near'],
+    ['commuet', 'commute', 'near'],
+    ['computer', 'commute', 'wrong'],
+    // The same sound, another word.
+    ['for', 'four', 'wrong'],
+    ['principal', 'principle', 'wrong'],
+    ['don’t mind', "don't mind", 'right'],
+    ['dont mind', "don't mind", 'near'],
+    // Nobody hears a hyphen.
+    ['well being', 'well-being', 'right'],
+    ['well-known', 'well known', 'right'],
+    ['wellbeing', 'well-being', 'near'],
+    ['cut  down on', 'cut down on', 'right'],
+    ['cut down', 'cut down on', 'wrong'],
+    ['the enviroment', 'the environment', 'near'],
+    ['color', 'colour', 'right'],
+    ['colour', 'color', 'right'],
+    ['center', 'centre', 'right'],
+    ['organise', 'organize', 'right'],
+    ['Organization', 'organisation', 'right'],
+    ['city center', 'city centre', 'right'],
+    ["neighbor's garden", 'neighbour’s garden', 'right'],
+    // A slip in either spelling is one slip.
+    ['centr', 'centre', 'near'],
+    ['senter', 'centre', 'near'],
+    // Looks British or American, and is neither.
+    ['exercize', 'exercise', 'near'],
+    ['advertize', 'advertise', 'near'],
+    ['hour', 'hor', 'wrong'],
+])('judges %j as %s when it was heard', (typed, term, verdict) => {
+    const asked = card(term, 'nghĩa');
+    expect(judgeHeard(typed, asked, [asked])).toBe(verdict);
+});
+
+it('does not take another word of the deck for a slip in a word that was heard', () => {
+    const [adapt, adopt] = [card('adapt', 'x'), card('adopt', 'x')];
+    expect(judgeHeard('adopt', adapt, [adapt])).toBe('near');
+    // Even with the same meaning: only one of them was read out.
+    expect(judgeHeard('adopt', adapt, [adapt, adopt])).toBe('wrong');
+});
+
+it('knows each spelling once', () => {
+    const all = spellings.flat();
+    expect(new Set(all).size).toBe(all.length);
+    for (const [uk, us] of spellings) {
+        expect(american(uk)).toBe(us);
+        expect(british(us)).toBe(uk);
+        expect(all.join('')).toMatch(/^[a-z]+$/);
+    }
+});
+
+/** Marked letters stand in brackets. */
+const marked = (typed: string, term: string) => {
+    const { typed: own, term: right } = differences(typed, term);
+    return [own, right].map((parts) =>
+        parts.map(({ text, same }) => (same ? text : `[${text}]`)).join(''),
+    );
+};
+it.each([
+    ['comute', 'commute', 'comute', 'com[m]ute'],
+    ['comutte', 'commute', 'comut[t]e', 'com[m]ute'],
+    [' Seperate. ', 'separate', 'Sep[e]rate', 'sep[a]rate'],
+    ['well being', 'well-being', 'well being', 'well-being'],
+    ['xyz', 'cat', '[xyz]', '[cat]'],
+])('marks where %j differs from %j', (typed, term, own, right) => {
+    expect(marked(typed, term)).toEqual([own, right]);
+});
+
+it('reads out only what is spelled with letters', () => {
+    const cards = [
+        'commute',
+        'well-being',
+        'cut down on',
+        "one's own",
+        'café',
+        'COVID-19',
+        'and/or',
+        'put off (sth)',
+        '- -',
+    ].map((term) => card(term, 'x'));
+    expect(terms(playable(cards, 'VI_EN', 'letters'))).toEqual([
+        'commute',
+        'well-being',
+        'cut down on',
+        "one's own",
+        'café',
+    ]);
 });
 
 it('cleans text like the server', () => {

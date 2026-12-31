@@ -11520,7 +11520,7 @@
         "tags" : [ "Words of a reading" ]
       },
       "post" : {
-        "description" : "One word of the shared deck of a part, or without cardId the words I saved in an attempt from before they became cards. Those the deck of the part does not have are left for me to explain; none is sent to AI. Safe to repeat. Needs Origin and X-XSRF-TOKEN.",
+        "description" : "One word of the shared deck of a part, or without cardId the words I saved in an attempt from before they became cards. Those that neither the shared decks nor the dictionary have are left for me to explain. Safe to repeat. Needs Origin and X-XSRF-TOKEN.",
         "operationId" : "add",
         "parameters" : [ {
           "in" : "path",
@@ -27066,7 +27066,7 @@
     },
     "/api/v1/saved-words/{wordId}" : {
       "put" : {
-        "description" : "Makes its card, or changes the meaning on the card it has. Needs Origin and X-XSRF-TOKEN.",
+        "description" : "Makes its card, or changes the meaning on the card it has. Either way it is no longer to be checked. Needs Origin and X-XSRF-TOKEN.",
         "operationId" : "saveMeaning",
         "parameters" : [ {
           "in" : "path",
@@ -40786,6 +40786,10 @@
             "description" : "Time the answer took",
             "minimum" : 0
           },
+          "heard" : {
+            "type" : "boolean",
+            "description" : "The word was read aloud and written down; only for TYPING from VI_EN, and never EASY. No if missing"
+          },
           "itemId" : {
             "type" : "string",
             "format" : "uuid"
@@ -41341,6 +41345,13 @@
             "maxLength" : 1000,
             "minLength" : 0,
             "pattern" : "[^\\x00\\p{Cs}]*"
+          },
+          "partOfSpeech" : {
+            "type" : "string",
+            "description" : "Of that meaning. Left out, the card keeps the one it has",
+            "maxLength" : 50,
+            "minLength" : 0,
+            "pattern" : "[^\\x00\\p{Cs}]*"
           }
         },
         "required" : [ "meaningVi" ]
@@ -41583,16 +41594,28 @@
             "description" : "Null until the word was looked after"
           },
           "ipa" : {
-            "type" : [ "string", "null" ]
+            "type" : [ "string", "null" ],
+            "description" : "Of the card, or of the dictionary while there is no card"
           },
           "meaningVi" : {
             "type" : [ "string", "null" ]
+          },
+          "needsCheck" : {
+            "type" : "boolean",
+            "description" : "The card has the first of several meanings, and I have not chosen yet"
           },
           "partCode" : {
             "type" : "string"
           },
           "partOfSpeech" : {
             "type" : [ "string", "null" ]
+          },
+          "senses" : {
+            "type" : "array",
+            "description" : "What it can mean, to choose from: first as in the shared decks, then as in the dictionary. Empty for a word I had before and when nothing is known",
+            "items" : {
+              "$ref" : "#/components/schemas/SavedWordSense"
+            }
           },
           "sentence" : {
             "type" : "string"
@@ -41604,14 +41627,30 @@
           },
           "status" : {
             "type" : [ "string", "null" ],
-            "description" : "WAITING for a meaning, READY with a card of its own, NEEDS_MEANING from me, or KNOWN_BEFORE in one of my decks. Null in an attempt from before words became cards, see POST /attempts/{attemptId}/words",
+            "description" : "WAITING to be looked up, READY with a card of its own, NEEDS_MEANING from me, or KNOWN_BEFORE in one of my decks. Null in an attempt from before words became cards, see POST /attempts/{attemptId}/words",
             "enum" : [ "WAITING", "READY", "NEEDS_MEANING", "KNOWN_BEFORE" ]
           },
           "term" : {
             "type" : "string"
           }
         },
-        "required" : [ "byAi", "deckId", "deckTitle", "id", "ipa", "meaningVi", "partCode", "partOfSpeech", "sentence", "start", "status", "term" ]
+        "required" : [ "byAi", "deckId", "deckTitle", "id", "ipa", "meaningVi", "needsCheck", "partCode", "partOfSpeech", "senses", "sentence", "start", "status", "term" ]
+      },
+      "SavedWordSense" : {
+        "type" : "object",
+        "properties" : {
+          "fromDictionary" : {
+            "type" : "boolean",
+            "description" : "From the Vietnamese Wiktionary, which has to be named"
+          },
+          "meaningVi" : {
+            "type" : "string"
+          },
+          "partOfSpeech" : {
+            "type" : [ "string", "null" ]
+          }
+        },
+        "required" : [ "fromDictionary", "meaningVi", "partOfSpeech" ]
       },
       "ScoreResponse" : {
         "type" : "object",

@@ -31,6 +31,10 @@ public record ReviewItemsRequest(@NotEmpty @Size(max = 100) List<@NotNull @Valid
             @NotNull ReviewActivity activity,
             @NotNull @Schema(description = "AGAIN is a wrong answer, the others are right ones")
                     ReviewRating rating,
+            @Schema(
+                            description =
+                                    "The word was read aloud and written down; only for TYPING from VI_EN, and never EASY. No if missing")
+                    Boolean heard,
             @Size(max = 200)
                     @Pattern(regexp = VocabItemRequest.TEXT)
                     @Schema(
@@ -45,5 +49,9 @@ public record ReviewItemsRequest(@NotEmpty @Size(max = 100) List<@NotNull @Valid
             @Schema(
                             description =
                                     "When the answer was given; now if missing. Moved between the creation of the card and now, so a wrong clock never loses an answer")
-                    Instant answeredAt) {}
+                    Instant answeredAt) {
+        public boolean wasHeard() {
+            return Boolean.TRUE.equals(heard);
+        }
+    }
 }

@@ -76,7 +76,9 @@ it('no longer says that Bu wrote a meaning once it was changed', async () => {
     await write(field('ferry')!, ' phà ');
     await submit();
     await settle();
-    expect(api.saveMeaning).toHaveBeenCalledWith('w-ferry', 'phà');
+    expect(api.saveMeaning).toHaveBeenCalledWith('w-ferry', {
+        meaningVi: 'phà',
+    });
     expect(text()).not.toContain(t.byBu);
     expect(text()).toContain('phà');
     expect(document.activeElement).toBe(button('Sửa nghĩa của ferry'));
@@ -94,6 +96,200 @@ it('keeps what was typed when it could not be saved', async () => {
     await settle();
     expect(field('ferry')!.value).toBe('phà');
     expect(document.querySelector('[role=alert]')).not.toBeNull();
+});
+
+const senses = (...meanings: string[]) =>
+    meanings.map((meaningVi) => ({
+        meaningVi,
+        partOfSpeech: 'noun',
+        fromDictionary: true,
+    }));
+const unsure = (term: string, ...meanings: string[]) =>
+    savedWord(term, {
+        needsCheck: true,
+        meaningVi: meanings[0],
+        partOfSpeech: 'noun',
+        senses: senses(...meanings),
+    });
+const group = (word: string) =>
+    document.querySelector<HTMLElement>(
+        `[role=radiogroup][aria-label="Nghĩa của ${word}"]`,
+    );
+const options = (word: string) =>
+    [...group(word)!.querySelectorAll<HTMLElement>('[role=radio]')].map(
+        (radio) =>
+            radio.getAttribute('aria-label') ??
+            document.querySelector(`label[for="${radio.id}"]`)!.textContent,
+    );
+const checked = (word: string) =>
+    group(word)!.querySelector<HTMLElement>('[role=radio][aria-checked=true]');
+const strip = () => document.querySelector('[role=status]')?.textContent;
+
+it('shows how a word is said and what kind it is', async () => {
+    await open({
+        saved: [savedWord('ferry', { ipa: '/ˈferi/', partOfSpeech: 'noun' })],
+    });
+    expect(text()).toContain('ferry /ˈferi/');
+    expect(text()).toContain('nghĩa ferry noun');
+    expect(strip()).toBeUndefined();
+    expect(text()).not.toContain('Wiktionary');
+});
+
+it('reminds once of all words with several meanings, until each is chosen', async () => {
+    const ferry = unsure('ferry', 'phà', 'bến phà');
+    const pier = unsure('pier', 'cầu tàu', 'trụ cầu');
+    await open({ saved: [savedWord('sea'), ferry, pier] });
+    expect(strip()).toBe(
+        '2 từ có nhiều nghĩa. Bạn chọn nghĩa đúng trong bài nhé.',
+    );
+    expect(text()).toContain('Here is ferry.');
+    expect(options('ferry')).toEqual(['phà noun', 'bến phà noun', t.other]);
+    await click(t.choose);
+    expect(document.activeElement).toBe(checked('ferry'));
+    expect(checked('ferry')!.id).toContain('-0');
+
+    // Another one.
+    const chosen = {
+        ...ferry,
+        needsCheck: false,
+        meaningVi: 'bến phà',
+    };
+    vi.mocked(api.saveMeaning).mockResolvedValue(chosen);
+    vi.mocked(api.getWords).mockResolvedValue(
+        attemptWords({ saved: [savedWord('sea'), chosen, pier] }),
+    );
+    await click(group('ferry')!.querySelectorAll<HTMLElement>('button')[1]);
+    expect(api.saveMeaning).not.toHaveBeenCalled();
+    await click('Lưu nghĩa của ferry');
+    expect(api.saveMeaning).toHaveBeenCalledWith('w-ferry', {
+        meaningVi: 'bến phà',
+        partOfSpeech: 'noun',
+    });
+    expect(group('ferry')).toBeNull();
+    expect(strip()).toContain('1 từ');
+    expect(document.activeElement).toBe(button('Sửa nghĩa của ferry'));
+
+    // The one it has.
+    const kept = { ...pier, needsCheck: false };
+    vi.mocked(api.saveMeaning).mockResolvedValue(kept);
+    vi.mocked(api.getWords).mockResolvedValue(
+        attemptWords({ saved: [savedWord('sea'), chosen, kept] }),
+    );
+    await click('Lưu nghĩa của pier');
+    expect(api.saveMeaning).toHaveBeenLastCalledWith('w-pier', {
+        meaningVi: 'cầu tàu',
+        partOfSpeech: 'noun',
+    });
+    expect(strip()).toBeUndefined();
+
+    // The pencil brings the list back, with the meaning in use.
+    await click('Sửa nghĩa của ferry');
+    expect(checked('ferry')!.id).toContain('-1');
+    expect(document.activeElement).toBe(checked('ferry'));
+    await act(async () =>
+        document.activeElement!.dispatchEvent(
+            new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }),
+        ),
+    );
+    expect(group('ferry')).toBeNull();
+    expect(document.activeElement).toBe(button('Sửa nghĩa của ferry'));
+});
+
+it('shows four meanings, then all', async () => {
+    await open({ saved: [unsure('set', 'a', 'b', 'c', 'd', 'e', 'f')] });
+    expect(options('set')).toHaveLength(5);
+    await click('Xem thêm');
+    expect(options('set')).toHaveLength(7);
+    expect(button('Xem thêm')).toBeUndefined();
+    expect(document.activeElement!.id).toContain('-4');
+    expect(checked('set')!.id).toContain('-0');
+});
+
+it('hides no meaning that is in use', async () => {
+    await open({
+        saved: [
+            {
+                ...unsure('set', 'a', 'b', 'c', 'd', 'e', 'f'),
+                needsCheck: false,
+                meaningVi: 'f',
+            },
+        ],
+    });
+    await click('Sửa nghĩa của set');
+    expect(checked('set')!.id).toContain('-5');
+});
+
+it('takes a meaning that is not in the list', async () => {
+    const ferry = unsure('ferry', 'phà', 'bến phà');
+    await open({ saved: [ferry] });
+    const mine = { ...ferry, needsCheck: false, meaningVi: 'đò' };
+    vi.mocked(api.saveMeaning).mockResolvedValue(mine);
+    vi.mocked(api.getWords).mockResolvedValue(attemptWords({ saved: [mine] }));
+    const other = () =>
+        document.querySelector<HTMLInputElement>(
+            'input[aria-label="Nghĩa khác của ferry"]',
+        );
+    await write(other()!, ' đò ');
+    expect(checked('ferry')!.getAttribute('aria-label')).toBe(t.other);
+    await submit();
+    await settle();
+    expect(api.saveMeaning).toHaveBeenCalledWith('w-ferry', {
+        meaningVi: 'đò',
+    });
+    await click('Sửa nghĩa của ferry');
+    expect(other()!.value).toBe('đò');
+    expect(checked('ferry')!.getAttribute('aria-label')).toBe(t.other);
+});
+
+it('offers the list for a word without a meaning, and chooses nothing', async () => {
+    await open({
+        saved: [
+            savedWord('ferry', {
+                status: 'NEEDS_MEANING',
+                meaningVi: null,
+                senses: senses('phà'),
+            }),
+        ],
+    });
+    expect(strip()).toBeUndefined();
+    expect(checked('ferry')).toBeNull();
+    expect(
+        button('Lưu nghĩa của ferry')!.getAttribute('disabled'),
+    ).not.toBeNull();
+    await click(group('ferry')!.querySelector<HTMLElement>('button')!);
+    expect(button('Lưu nghĩa của ferry')!.getAttribute('disabled')).toBeNull();
+});
+
+it('keeps the choice when it could not be saved', async () => {
+    await open({ saved: [unsure('ferry', 'phà', 'bến phà')] });
+    vi.mocked(api.saveMeaning).mockRejectedValue(new ApiError(500, 'UNKNOWN'));
+    await click(group('ferry')!.querySelectorAll<HTMLElement>('button')[1]);
+    await click('Lưu nghĩa của ferry');
+    expect(checked('ferry')!.id).toContain('-1');
+    expect(document.querySelector('[role=alert]')).not.toBeNull();
+    expect(strip()).toContain('1 từ');
+});
+
+it('names the dictionary only when a meaning is from it', async () => {
+    const shared = senses('phà', 'bến phà').map((sense) => ({
+        ...sense,
+        fromDictionary: false,
+    }));
+    await open({ saved: [savedWord('ferry', { senses: shared })] });
+    expect(text()).not.toContain('Wiktionary');
+    vi.mocked(api.getWords).mockResolvedValue(
+        attemptWords({
+            saved: [savedWord('ferry', { senses: senses('phà') })],
+        }),
+    );
+    await screen.render(wordsOf('a-2')('Chuyến tàu sớm'));
+    expect(text()).toContain('Nghĩa từ Wiktionary tiếng Việt, CC BY-SA 4.0');
+    expect(button('Wiktionary tiếng Việt')!.getAttribute('href')).toBe(
+        'https://vi.wiktionary.org/',
+    );
+    expect(button('CC BY-SA 4.0')!.getAttribute('href')).toContain(
+        'creativecommons.org/licenses/by-sa/4.0/',
+    );
 });
 
 it('says where a word was before, and offers no change there', async () => {
@@ -164,6 +360,23 @@ it('offers another deck when the usual one is full', async () => {
     expect(button('Lưu ferry vào bộ thẻ khác')).toBeUndefined();
     await write(field('ferry')!, 'phà');
     expect(button('Lưu ferry vào bộ thẻ khác')).toBeDefined();
+});
+
+it('offers another deck for a meaning from the list too', async () => {
+    await open({
+        deckFull: true,
+        saved: [
+            savedWord('ferry', {
+                status: 'NEEDS_MEANING',
+                meaningVi: null,
+                senses: senses('phà'),
+            }),
+        ],
+    });
+    expect(button('Lưu ferry vào bộ thẻ khác')).toBeUndefined();
+    await click(group('ferry')!.querySelector<HTMLElement>('button')!);
+    expect(button('Lưu ferry vào bộ thẻ khác')).toBeDefined();
+    expect(button('Lưu nghĩa của ferry')).toBeUndefined();
 });
 
 it('copies a deck once, however often it is pressed', async () => {

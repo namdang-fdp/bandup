@@ -112,6 +112,25 @@ class ControlTest {
         assertThat(control.open(ControlApi.ALLEY, learner)).isFalse();
     }
 
+    /** The version before still reads this switch, so it stays in the database. */
+    @Test
+    void theSwitchOfWordMeaningsIsNoLongerShown() {
+        admin("PUT", "/features/WORD_MEANINGS/people/" + learner, "{}");
+        var codes =
+                admin("GET", "/features", null)
+                        .data()
+                        .valueStream()
+                        .map(feature -> feature.path("code").asString())
+                        .toList();
+        assertThat(codes).contains("AI", "TOM").doesNotContain("WORD_MEANINGS");
+        assertThat(admin("GET", "/users/" + learner + "/features", null).data()).isEmpty();
+        assertThat(
+                        jdbc.queryForObject(
+                                "SELECT count(*) FROM control.feature WHERE code = 'WORD_MEANINGS'",
+                                Integer.class))
+                .isEqualTo(1);
+    }
+
     @Test
     void threeLevelsAndNobodyIsChosenByRole() {
         var administrator = me("admin");

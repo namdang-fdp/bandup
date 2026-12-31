@@ -1,4 +1,5 @@
 import type { VocabCard } from '../api/decks';
+import { american, british } from './spellings';
 
 /** The form in which the server stores text, as in VocabItemRequest.java. */
 export const clean = (text: string) =>
@@ -59,4 +60,75 @@ export function judge(
             : 'wrong';
     const [own, term] = [bare(typed), bare(card.term)];
     return own === term || isSlip(own, term) ? 'near' : 'wrong';
+}
+
+/** What can be told apart by ear: a hyphen sounds like a space. */
+const sounded = (text: string) => plain(text.replace(/[-‐‑–]/g, ' ')).trim();
+
+/**
+ * The spelling of a word that was read aloud, British or American. `near` is a slip and still a
+ * mistake: it only weighs less, because the word was heard.
+ */
+export function judgeHeard(
+    typed: string,
+    card: VocabCard,
+    cards: Pick<VocabCard, 'term' | 'meaningVi'>[],
+): 'right' | 'near' | 'wrong' {
+    const [answer, term] = [sounded(typed), sounded(card.term)];
+    if (american(answer) === american(term)) return 'right';
+    const others = cards.map((other) => ({
+        ...other,
+        term: sounded(other.term),
+    }));
+    return [british(term), american(term)].some(
+        (term) => judge(answer, { ...card, term }, others) === 'near',
+    )
+        ? 'near'
+        : 'wrong';
+}
+
+export type Part = { text: string; same: boolean };
+
+/** Neighbours that are both the same, or both not, become one. */
+function joined(letters: string[], same: Set<number>) {
+    const parts: Part[] = [];
+    letters.forEach((text, index) => {
+        const last = parts.at(-1);
+        if (last?.same === same.has(index)) last.text += text;
+        else parts.push({ text, same: same.has(index) });
+    });
+    return parts;
+}
+
+/** Both texts cut where they differ, with as many letters as possible in common. */
+export function differences(typed: string, term: string) {
+    const [own, right] = [typed, term].map((text) => [
+        ...clean(text)
+            .replace(/\s+/g, ' ')
+            .replace(/[\s.]+$/, ''),
+    ]);
+    const key = (letter: string) =>
+        letter
+            .toLowerCase()
+            .replace(/[‘’ʼ`´]/, "'")
+            .replace(/[-‐‑–]/, ' ');
+    const fits = (i: number, j: number) => key(own[i]) === key(right[j]);
+    /** How many letters the rest of both has in common. */
+    const common = Array.from({ length: own.length + 1 }, () =>
+        new Array<number>(right.length + 1).fill(0),
+    );
+    for (let i = own.length - 1; i >= 0; i--)
+        for (let j = right.length - 1; j >= 0; j--)
+            common[i][j] = fits(i, j)
+                ? common[i + 1][j + 1] + 1
+                : Math.max(common[i + 1][j], common[i][j + 1]);
+    const same = { own: new Set<number>(), right: new Set<number>() };
+    let [i, j] = [0, 0];
+    while (i < own.length && j < right.length)
+        if (fits(i, j)) {
+            same.own.add(i++);
+            same.right.add(j++);
+        } else if (common[i + 1][j] >= common[i][j + 1]) i++;
+        else j++;
+    return { typed: joined(own, same.own), term: joined(right, same.right) };
 }

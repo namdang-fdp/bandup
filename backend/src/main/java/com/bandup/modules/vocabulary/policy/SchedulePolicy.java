@@ -42,10 +42,16 @@ public final class SchedulePolicy {
 
     /** The clock never runs back: an answer that arrives late counts as given at the last one. */
     public static Schedule next(
-            Schedule before, ReviewActivity activity, ReviewRating rating, Instant answeredAt) {
+            Schedule before,
+            ReviewActivity activity,
+            boolean heard,
+            ReviewRating rating,
+            Instant answeredAt) {
         var at = notBeforeLast(before, answeredAt);
-        // One in four guesses is right. It proves less, but does not make the word a hard one.
-        boolean guessable = activity == ReviewActivity.CHOICE && rating == ReviewRating.GOOD;
+        // One in four guesses is right, and a word can be spelled by its sound alone. It proves
+        // less, but does not make the word a hard one.
+        boolean guessable =
+                (activity == ReviewActivity.CHOICE || heard) && rating == ReviewRating.GOOD;
         double stability;
         double difficulty;
         if (before.stability() == null) {
@@ -92,7 +98,7 @@ public final class SchedulePolicy {
     /** Days until the word would come back after this answer. */
     public static int daysAfter(
             Schedule before, ReviewActivity activity, ReviewRating rating, Instant at) {
-        var next = next(before, activity, rating, at);
+        var next = next(before, activity, false, rating, at);
         return (int) Duration.between(next.lastReviewedAt(), next.dueAt()).toDays();
     }
 
