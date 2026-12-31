@@ -84,6 +84,8 @@ class SpeechText:
     text: str
     voice: str
     format: Literal["mp3", "pcm"] = "mp3"
+    # How to say the text, for a word that its letters do not settle. Only Polly is told.
+    ipa: str | None = None
 
 
 @dataclass(frozen=True)

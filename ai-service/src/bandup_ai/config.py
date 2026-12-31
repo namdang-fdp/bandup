@@ -14,6 +14,7 @@ OPTIONAL = (
     "AI_SIDE",
     "AWS_POLLY_REGION",
     "AWS_POLLY_VOICE",
+    "AWS_POLLY_WORD_VOICE",
 )
 
 
@@ -71,10 +72,18 @@ class Settings(BaseModel):
     polly_voice: Annotated[
         str | None, Field(alias="AWS_POLLY_VOICE", pattern=r"^[A-Z][A-Za-z]{1,30}$")
     ] = None
+    # Reads the words of public decks, in the same region. Without one of the two it does not.
+    polly_word_voice: Annotated[
+        str | None, Field(alias="AWS_POLLY_WORD_VOICE", pattern=r"^[A-Z][A-Za-z]{1,30}$")
+    ] = None
     # Open at once, about 15 MB of memory each. Spring lets as many in: give both the same number.
     speaking_rooms: Annotated[int, Field(alias="SPEAKING_ROOMS", ge=1, le=50)] = 5
     # Set exactly when the provider is real.
     real: RealSettings | None = None
+
+    @property
+    def word_voice(self) -> str | None:
+        return self.polly_word_voice if self.polly_region else None
 
     @model_validator(mode="after")
     def _reads_somewhere_as_somebody(self) -> Self:

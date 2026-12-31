@@ -7,6 +7,7 @@ gets a recording.
 import asyncio
 from collections.abc import Callable, Mapping
 from typing import Any
+from xml.sax.saxutils import escape, quoteattr
 
 import boto3
 from botocore.config import Config
@@ -138,13 +139,20 @@ class PollyReader:
         if speech.format != "mp3":
             raise ProviderRejected("FORMAT")
 
+        # Plain text, or markup that is built here around escaped values, so nothing in either can
+        # be a command to the voice.
+        kind, text = "text", speech.text
+        if speech.ipa:
+            told = quoteattr(speech.ipa)
+            kind = "ssml"
+            text = f'<speak><phoneme alphabet="ipa" ph={told}>{escape(text)}</phoneme></speak>'
+
         def ask() -> bytes:
             answer = self._client.synthesize_speech(
                 Engine="neural",
                 VoiceId=speech.voice,
-                # Plain text, so nothing in it can be a command to the voice.
-                TextType="text",
-                Text=speech.text,
+                TextType=kind,
+                Text=text,
                 OutputFormat="mp3",
             )
             with answer["AudioStream"] as stream:

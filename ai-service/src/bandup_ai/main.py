@@ -31,7 +31,7 @@ from bandup_ai.operations import (
     ledger_unavailable,
 )
 from bandup_ai.providers import FakeLlm, FakeSpeech, LlmProvider, Reader
-from bandup_ai.reading import READING, reading_router
+from bandup_ai.reading import READING, WORD, reading_router
 from bandup_ai.room.backend import SpringBackend
 from bandup_ai.room.lobby import Lobby
 from bandup_ai.room.socket import speaking_socket
@@ -102,6 +102,7 @@ def create_app(settings: Settings, providers: Mapping[str, LlmProvider] | None =
         SPEAKING_GRADING,
         SPEAKING_TRY,
         READING,
+        WORD,
         VOICE_SAMPLE,
         TOM_TURN,
         *ROOM_CASES,
@@ -201,6 +202,7 @@ def create_app(settings: Settings, providers: Mapping[str, LlmProvider] | None =
     app.state.ledger = ledger
     app.state.media = media
     app.state.reading_voice = settings.polly_voice
+    app.state.word_voice = settings.word_voice
     install(app, settings.service_key.get_secret_value())
     for failure in LEDGER_DOWN:
         app.add_exception_handler(failure, _ledger_down)

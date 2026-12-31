@@ -159,3 +159,14 @@ def test_nothing_is_read_aloud_until_there_is_a_region_and_a_voice() -> None:
     for env in bad:
         with pytest.raises(ValidationError):
             Settings.from_env(REAL | env)
+
+
+def test_words_are_read_only_with_a_voice_for_them_and_a_region() -> None:
+    word = {"AWS_POLLY_WORD_VOICE": "Amy"}
+    both = word | {"AWS_POLLY_REGION": "ap-south-1", "AWS_POLLY_VOICE": "Joanna"}
+    # A voice alone is no error: the file that names it may run where nothing is read aloud.
+    for env in (ENV, REAL, REAL | word, ENV | dict.fromkeys(both, "")):
+        assert Settings.from_env(env).word_voice is None
+    assert Settings.from_env(REAL | both).word_voice == "Amy"
+    with pytest.raises(ValidationError):
+        Settings.from_env(REAL | both | {"AWS_POLLY_WORD_VOICE": "<speak>"})
