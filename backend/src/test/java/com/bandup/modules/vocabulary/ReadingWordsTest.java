@@ -1,14 +1,13 @@
 package com.bandup.modules.vocabulary;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.awaitility.Awaitility.await;
 
-import com.bandup.infrastructure.ai.AiServer;
-import com.bandup.infrastructure.ai.AiUnavailableException;
+import com.bandup.ApiClient.Reply;
 import com.bandup.modules.vocabulary.job.WordMeaningJob;
 import com.bandup.modules.vocabulary.job.WordMeaningTimeoutJob;
 
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -32,23 +31,10 @@ class ReadingWordsTest extends ReadingApiTestBase {
     @Autowired WordMeaningJob job;
     @Autowired WordMeaningTimeoutJob timeout;
 
-    /** "tide" becomes "nghĩa tide". */
-    private static AiServer.Reply explained(AiServer.Call call) {
-        return AiServer.ok(
-                Map.of(
-                        "meanings",
-                        call.body()
-                                .at("/input/words")
-                                .valueStream()
-                                .map(word ->
-                                        Map.of(
-                                                "meaning",
-                                                "nghĩa " + word.path("word").asString(),
-                                                "partOfSpeech",
-                                                "noun",
-                                                "ipa",
-                                                "aɪ"))
-                                .toList()));
+    /** Saved words have stopped leaving the server, whatever the old switch says. */
+    @AfterEach
+    void nothingWasSentToAi() {
+        assertThat(asked()).isZero();
     }
 
     private long asked() {
@@ -103,9 +89,25 @@ class ReadingWordsTest extends ReadingApiTestBase {
         return reply.data();
     }
 
+    private static List<String> meanings(JsonNode word) {
+        return word.path("senses")
+                .valueStream()
+                .map(sense -> sense.path("meaningVi").asString())
+                .toList();
+    }
+
+    private Reply choose(String user, JsonNode word, String meaning, String partOfSpeech) {
+        var request = JSON.createObjectNode().put("meaningVi", meaning);
+        if (partOfSpeech != null) request.put("partOfSpeech", partOfSpeech);
+        return call("PUT", user, "/saved-words/" + id(word), request);
+    }
+
     @Test
     void savedWordsBecomeCards(CapturedOutput output) {
-        AI.answer = ReadingWordsTest::explained;
+        level("WORD_MEANINGS", "EVERYONE");
+        explain("tide", "/taɪd/", null, "noun", "thuỷ triều");
+        explain("harbour wall", "một nghĩa khác");
+        explain("sailors", "một nghĩa khác");
         String test = published(TITLE);
         created("learner", deck("Mine", "sailors", "thuỷ thủ"));
         sharedFor(test, "harbour wall", "tường cảng");
@@ -116,25 +118,18 @@ class ReadingWordsTest extends ReadingApiTestBase {
         assertThat(statuses(words))
                 .containsExactly("harbour wall READY", "tide READY", "Sailors KNOWN_BEFORE");
         assertThat(words.at("/saved/0/meaningVi").asString()).isEqualTo("tường cảng");
-        assertThat(words.at("/saved/0/byAi").asBoolean()).isFalse();
-        assertThat(words.at("/saved/1/meaningVi").asString()).isEqualTo("nghĩa tide");
-        assertThat(words.at("/saved/1/ipa").asString()).isEqualTo("/aɪ/");
-        assertThat(words.at("/saved/1/byAi").asBoolean()).isTrue();
+        assertThat(words.at("/saved/0/needsCheck").asBoolean())
+                .as("the deck of the passage has the right meaning")
+                .isFalse();
+        assertThat(words.at("/saved/1/meaningVi").asString()).isEqualTo("thuỷ triều");
+        assertThat(words.at("/saved/1/partOfSpeech").asString()).isEqualTo("noun");
+        assertThat(words.at("/saved/1/ipa").asString()).isEqualTo("/taɪd/");
+        assertThat(words.at("/saved/1/byAi").asBoolean()).isFalse();
+        assertThat(words.at("/saved/1/needsCheck").asBoolean()).as("one meaning").isFalse();
+        assertThat(words.at("/saved/2/meaningVi").asString()).isEqualTo("thuỷ thủ");
         assertThat(words.at("/saved/2/deckTitle").asString()).isEqualTo("Mine");
+        assertThat(words.at("/saved/2/senses")).as("nothing to choose").isEmpty();
 
-        // Only the word nobody knew, and nothing that says who asks.
-        assertThat(asked()).isEqualTo(1);
-        assertThat(AI.calls.getLast().body().path("input"))
-                .isEqualTo(
-                        JSON.valueToTree(
-                                Map.of(
-                                        "words",
-                                        List.of(
-                                                Map.of(
-                                                        "word",
-                                                        "tide",
-                                                        "sentence",
-                                                        "Sentence of tide.")))));
         var deck = opened("learner", savedDeck("learner"));
         assertThat(deck.path("title").asString()).isEqualTo("Từ tôi đã lưu");
         assertThat(terms(deck)).containsExactlyInAnyOrder("harbour wall", "tide");
@@ -142,8 +137,113 @@ class ReadingWordsTest extends ReadingApiTestBase {
     }
 
     @Test
+    void ofSeveralMeaningsTheFirstIsTakenUntilIChoose() {
+        explain("tide", "/taɪd/", null, "noun", "thuỷ triều", "noun", "xu hướng", "verb", "trôi");
+        String attempt = handedIn("learner", published(TITLE), word("tide"));
+        var word = settled("learner", attempt).at("/saved/0");
+        assertThat(word.path("status").asString()).isEqualTo("READY");
+        assertThat(word.path("needsCheck").asBoolean()).isTrue();
+        assertThat(word.path("meaningVi").asString()).isEqualTo("thuỷ triều");
+        assertThat(meanings(word)).containsExactly("thuỷ triều", "xu hướng", "trôi");
+        assertThat(word.at("/senses/2/partOfSpeech").asString()).isEqualTo("verb");
+        assertThat(word.at("/senses/2/fromDictionary").asBoolean()).isTrue();
+
+        for (String user : OTHERS)
+            assertThat(choose(user, word, "trôi", "verb").status()).as(user).isEqualTo(404);
+        assertThat(choose("learner", word, "trôi", "x".repeat(51)).status()).isEqualTo(400);
+        assertThat(wordsOf("learner", attempt).at("/saved/0/needsCheck").asBoolean()).isTrue();
+
+        var chosen = choose("learner", word, "trôi", "verb").data();
+        assertThat(chosen.path("needsCheck").asBoolean()).isFalse();
+        assertThat(chosen.path("partOfSpeech").asString()).isEqualTo("verb");
+        assertThat(meanings(chosen)).as("to choose again").hasSize(3);
+        assertThat(choose("learner", word, "xu hướng", "noun").status()).isEqualTo(200);
+        var after = wordsOf("learner", attempt).at("/saved/0");
+        assertThat(after.path("needsCheck").asBoolean()).isFalse();
+        assertThat(after.path("meaningVi").asString()).isEqualTo("xu hướng");
+        assertThat(after.path("partOfSpeech").asString()).isEqualTo("noun");
+        assertThat(after.path("ipa").asString()).isEqualTo("/taɪd/");
+        assertThat(rows("vocab_item")).isEqualTo(1);
+    }
+
+    @Test
+    void keepingTheFirstMeaningIsAChoiceToo() {
+        explain("tide", null, null, "noun", "thuỷ triều", "verb", "trôi");
+        String attempt = handedIn("learner", published(TITLE), word("tide"));
+        var word = settled("learner", attempt).at("/saved/0");
+        assertThat(choose("learner", word, "thuỷ triều", "noun").status()).isEqualTo(200);
+        assertThat(wordsOf("learner", attempt).at("/saved/0/needsCheck").asBoolean()).isFalse();
+    }
+
+    /** The web of the version before sends no part of speech. */
+    @Test
+    void aMeaningOfMyOwnDoesNotKeepThePartOfSpeechThatWasGuessed() {
+        explain("tide", null, null, "noun", "thuỷ triều", "verb", "trôi");
+        String attempt = handedIn("learner", published(TITLE), word("tide"));
+        var word = settled("learner", attempt).at("/saved/0");
+        var saved = choose("learner", word, "đợt sóng", null).data();
+        assertThat(saved.path("needsCheck").asBoolean()).isFalse();
+        assertThat(saved.path("partOfSpeech").isNull()).isTrue();
+        choose("learner", word, "trôi", "verb");
+        var corrected = choose("learner", word, "trôi đi", null).data();
+        assertThat(corrected.path("partOfSpeech").asString()).isEqualTo("verb");
+    }
+
+    @Test
+    void aFormFindsItsWord() {
+        // A form only, a word that is also a form of another, and one with a base of its own.
+        explain("sailor", "/ˈseɪlə/", null, "noun", "thuỷ thủ");
+        explain("sailors", "/ˈseɪləz/", null);
+        explain("day", "ngày");
+        explain("turn", null, null, "verb", "quay", "noun", "lượt");
+        explain("turns", null, "turn", "noun", "phiên");
+        explain("child", "đứa trẻ");
+        explain("children", null, "child");
+        String test = published(TITLE);
+        String attempt =
+                handedIn("learner", test, word("Sailors"), word("turns"), word("Children"));
+        var words = settled("learner", attempt);
+        assertThat(words.at("/saved/0/term").asString()).isEqualTo("Sailors");
+        assertThat(words.at("/saved/0/meaningVi").asString()).isEqualTo("thuỷ thủ");
+        assertThat(words.at("/saved/0/ipa").asString()).isEqualTo("/ˈseɪləz/");
+        assertThat(meanings(words.at("/saved/1"))).containsExactly("phiên", "quay", "lượt");
+        assertThat(words.at("/saved/1/needsCheck").asBoolean()).isTrue();
+        assertThat(words.at("/saved/2/meaningVi").asString()).isEqualTo("đứa trẻ");
+        assertThat(words.at("/saved/2/ipa").isNull()).as("not that of the base").isTrue();
+        assertThat(terms(opened("learner", savedDeck("learner"))))
+                .containsExactlyInAnyOrder("Sailors", "turns", "Children");
+    }
+
+    @Test
+    void sharedCardsComeBeforeTheDictionary() {
+        explain("tide", "/x/", null, "noun", "Thuỷ triều", "verb", "trôi");
+        String test = published(TITLE);
+        var approved = deck("Sea");
+        approved.putArray("items")
+                .add(card("Tide", "thuỷ triều").put("partOfSpeech", "noun").put("ipa", "/taɪd/"));
+        share("reviewer", id(created("reviewer", approved)));
+        submit("reviewer", id(created("reviewer", deck("Waiting", "tide", "chưa duyệt"))));
+        created("stranger", deck("Private", "tide", "của người khác"));
+
+        var word = settled("learner", handedIn("learner", test, word("tide"))).at("/saved/0");
+        assertThat(meanings(word)).as("each once").containsExactly("thuỷ triều", "trôi");
+        assertThat(word.at("/senses/0/fromDictionary").asBoolean()).isFalse();
+        assertThat(word.path("ipa").asString()).isEqualTo("/taɪd/");
+    }
+
+    @Test
+    void aSharedCardExplainsWithoutADictionary() {
+        String test = published(TITLE);
+        share("reviewer", id(created("reviewer", deck("Sea", "tide", "thuỷ triều"))));
+        var words = settled("learner", handedIn("learner", test, word("tide"), word("day")));
+        assertThat(statuses(words)).containsExactly("tide READY", "day NEEDS_MEANING");
+        assertThat(words.at("/saved/1/senses")).isEmpty();
+    }
+
+    @Test
     void theSameNewsTwiceMakesNothingTwice() throws Exception {
-        AI.answer = ReadingWordsTest::explained;
+        explain("tide", "thuỷ triều");
+        explain("harbour", "cảng");
         String test = published(TITLE);
         String attempt = handedIn("learner", test, word("tide"), word("harbour"));
         settled("learner", attempt);
@@ -155,14 +255,13 @@ class ReadingWordsTest extends ReadingApiTestBase {
                     };
             for (var done : pool.invokeAll(List.of(again, again))) done.get();
         }
-        assertThat(asked()).isEqualTo(1);
         assertThat(rows("saved_word")).isEqualTo(2);
         assertThat(rows("vocab_item")).isEqualTo(2);
     }
 
     @Test
     void aWordSavedTwiceOrInTwoAttemptsHasOneCard() {
-        AI.answer = ReadingWordsTest::explained;
+        explain("tide", "thuỷ triều");
         String test = published(TITLE);
         int second = TEXT.lastIndexOf("tide");
         String first = handedIn("learner", test, word("tide"), word("tide", second));
@@ -175,7 +274,6 @@ class ReadingWordsTest extends ReadingApiTestBase {
 
     @Test
     void aCardIsOnlyTakenForExactlyTheSameWords() {
-        level("WORD_MEANINGS", "OFF");
         String test = published(TITLE);
         sharedFor(test, "harbour wall", "tường cảng", "tide", "thuỷ triều");
         // Part of a longer card, one that only cuts through its card, and a whole one.
@@ -196,12 +294,10 @@ class ReadingWordsTest extends ReadingApiTestBase {
     }
 
     @Test
-    void withoutAiTheLearnerWritesTheMeaning() {
-        level("WORD_MEANINGS", "OFF");
+    void aWordNobodyKnowsIsWrittenByTheLearner() {
         String attempt = handedIn("learner", published(TITLE), word("tide"));
         var word = settled("learner", attempt).at("/saved/0");
         assertThat(word.path("status").asString()).isEqualTo("NEEDS_MEANING");
-        assertThat(asked()).isZero();
         assertThat(savedDeck("learner")).isNull();
 
         String path = "/saved-words/" + id(word);
@@ -221,17 +317,17 @@ class ReadingWordsTest extends ReadingApiTestBase {
         assertThat(terms(opened("learner", savedDeck("learner")))).containsExactly("tide");
     }
 
+    /** Cards from the time when AI wrote the meanings. */
     @Test
     void whatILaterWriteIsNoLongerByAi() {
-        AI.answer = ReadingWordsTest::explained;
+        explain("tide", "thuỷ triều");
+        explain("sailors", "thuỷ thủ");
         String attempt = handedIn("learner", published(TITLE), word("tide"), word("Sailors"));
-        var words = settled("learner", attempt);
-        var changed =
-                call(
-                        "PUT",
-                        "learner",
-                        "/saved-words/" + id(words.at("/saved/0")),
-                        JSON.createObjectNode().put("meaningVi", "nước lên"));
+        settled("learner", attempt);
+        jdbc.update("UPDATE vocabulary.vocab_item SET source = 'AI'");
+        var words = wordsOf("learner", attempt);
+        assertThat(words.at("/saved/0/byAi").asBoolean()).isTrue();
+        var changed = choose("learner", words.at("/saved/0"), "nước lên", null);
         assertThat(changed.data().path("byAi").asBoolean()).isFalse();
         String deck = savedDeck("learner");
         var card =
@@ -242,68 +338,42 @@ class ReadingWordsTest extends ReadingApiTestBase {
                         .findFirst()
                         .orElseThrow();
         String path = DECKS + "/" + deck + "/items/" + id(card);
-        call("PUT", "learner", path, card("Sailors", "nghĩa Sailors"));
-        assertThat(wordsOf("learner", attempt).at("/saved/1/byAi").asBoolean()).isTrue();
         call("PUT", "learner", path, card("Sailors", "thuỷ thủ"));
+        assertThat(wordsOf("learner", attempt).at("/saved/1/byAi").asBoolean()).isTrue();
+        call("PUT", "learner", path, card("Sailors", "người đi biển"));
         assertThat(wordsOf("learner", attempt).at("/saved/1/byAi").asBoolean()).isFalse();
     }
 
+    /** The version before, still running during a release, may have left words with AI. */
     @Test
-    void aBadAnswerLeavesTheWordsToTheLearner() {
-        String test = published(TITLE);
-        var bad =
-                List.of(
-                        AiServer.error(422, "AI_FAILED"),
-                        AiServer.ok(Map.of("meanings", List.of())),
-                        AiServer.ok(Map.of("other", 1)),
-                        AiServer.ok(Map.of("meanings", List.of(Map.of("meaning", " ")))));
-        for (var reply : bad) {
-            AI.answer = call -> reply;
-            String attempt = handedIn("learner", test, word("tide"));
-            assertThat(statuses(settled("learner", attempt)))
-                    .as(reply.body())
-                    .containsExactly("tide NEEDS_MEANING");
-        }
-        assertThat(rows("vocab_item")).isZero();
-    }
-
-    @Test
-    void anOutageIsTriedAgainAndEndsByItself() {
-        // Handed in while nothing is asked, so that the job below is the only one.
+    void aWordThatStillWaitsForAiGoesToTheLearner() {
         String attempt = handedIn("learner", published(TITLE), word("tide"));
-        await().atMost(Duration.ofSeconds(60)).until(() -> asked() > 0);
-        assertThatThrownBy(() -> job.run(UUID.fromString(attempt)))
-                .isInstanceOf(AiUnavailableException.class);
-        assertThat(statuses(wordsOf("learner", attempt))).containsExactly("tide WAITING");
+        settled("learner", attempt);
+        jdbc.update("UPDATE vocabulary.saved_word SET status = 'WAITING', asked_at = now()");
+        job.run(UUID.fromString(attempt));
         timeout.end();
         assertThat(statuses(wordsOf("learner", attempt))).containsExactly("tide WAITING");
         jdbc.update("UPDATE vocabulary.saved_word SET asked_at = now() - interval '7 minutes'");
         timeout.end();
         assertThat(statuses(wordsOf("learner", attempt))).containsExactly("tide NEEDS_MEANING");
-        long before = asked();
+        // Words from before the dictionary: nothing is made of them, but there is a list.
+        explain("tide", "/taɪd/", null, "noun", "thuỷ triều", "verb", "trôi");
         job.run(UUID.fromString(attempt));
-        assertThat(asked()).isEqualTo(before);
-    }
-
-    @Test
-    void theLimitOfADayLeavesTheRest() {
-        AI.answer = ReadingWordsTest::explained;
-        String test = published(TITLE);
-        String attempt = handedIn("learner", test, word("tide"));
-        settled("learner", attempt);
-        jdbc.update(
-                "INSERT INTO vocabulary.saved_word (id, owner_id, attempt_id, test_id, part_code, term,"
-                        + " sentence, start, status, asked_at, created_at, updated_at)"
-                        + " SELECT gen_random_uuid(), owner_id, gen_random_uuid(), test_id, part_code, 'x', '',"
-                        + " n, 'NEEDS_MEANING', now(), now(), now() FROM vocabulary.saved_word, generate_series(1, 58) n");
-        String next = handedIn("learner", test, word("harbour"), word("turns"));
-        assertThat(statuses(settled("learner", next)))
-                .containsExactly("harbour READY", "turns NEEDS_MEANING");
+        var word = wordsOf("learner", attempt).at("/saved/0");
+        assertThat(word.path("status").asString()).isEqualTo("NEEDS_MEANING");
+        assertThat(word.path("needsCheck").asBoolean()).isFalse();
+        assertThat(meanings(word)).containsExactly("thuỷ triều", "trôi");
+        assertThat(rows("vocab_item")).isZero();
+        var saved = choose("learner", word, "trôi", "verb").data();
+        assertThat(saved.path("status").asString()).isEqualTo("READY");
+        assertThat(saved.path("partOfSpeech").asString()).isEqualTo("verb");
+        assertThat(saved.path("ipa").asString()).isEqualTo("/taɪd/");
     }
 
     @Test
     void aFullDeckTakesNoMoreAndOneThatWasDeletedComesBack() {
-        AI.answer = ReadingWordsTest::explained;
+        explain("tide", "thuỷ triều");
+        explain("harbour", null, null, "noun", "cảng", "verb", "che giấu");
         String test = published(TITLE);
         settled("learner", handedIn("learner", test, word("tide")));
         String deck = savedDeck("learner");
@@ -316,6 +386,8 @@ class ReadingWordsTest extends ReadingApiTestBase {
         var words = settled("learner", attempt);
         assertThat(statuses(words)).containsExactly("harbour NEEDS_MEANING");
         assertThat(words.path("deckFull").asBoolean()).isTrue();
+        assertThat(words.at("/saved/0/needsCheck").asBoolean()).as("no card").isFalse();
+        assertThat(words.at("/saved/0/senses")).hasSize(2);
         var meaning = JSON.createObjectNode().put("meaningVi", "cảng");
         String path = "/saved-words/" + id(words.at("/saved/0"));
         assertThat(call("PUT", "learner", path, meaning).error()).isEqualTo("DECK_FULL");
@@ -327,7 +399,6 @@ class ReadingWordsTest extends ReadingApiTestBase {
 
     @Test
     void theDeckOfSavedWordsDoesNotCountAsOneOfAHundred() {
-        level("WORD_MEANINGS", "OFF");
         String test = published(TITLE);
         sharedFor(test, "tide", "thuỷ triều");
         jdbc.update(
@@ -345,7 +416,6 @@ class ReadingWordsTest extends ReadingApiTestBase {
         String attempt = handedIn("learner", published(TITLE));
         job.run(UUID.fromString(attempt));
         job.run(UUID.randomUUID());
-        assertThat(asked()).isZero();
         assertThat(rows("saved_word")).isZero();
         var words = wordsOf("learner", attempt);
         assertThat(words.path("saved")).isEmpty();
@@ -354,7 +424,7 @@ class ReadingWordsTest extends ReadingApiTestBase {
 
     @Test
     void timeRunningOutKeepsTheWordsToo() {
-        AI.answer = ReadingWordsTest::explained;
+        explain("tide", "thuỷ triều");
         String test = published(TITLE);
         var request = JSON.createObjectNode().put("testId", test).put("timeLimitSeconds", 600);
         request.putArray("sectionIds").add(section(test, PASSAGE_1));
@@ -463,15 +533,13 @@ class ReadingWordsTest extends ReadingApiTestBase {
     }
 
     @Test
-    void wordsOfOldAttemptsAreAddedByHandAndNeverSent() throws Exception {
-        level("WORD_MEANINGS", "OFF");
+    void wordsOfOldAttemptsAreAddedByHand() throws Exception {
         String test = published(TITLE);
         sharedFor(test, "tide", "thuỷ triều");
         String done = handedIn("learner", test, word("tide"), word("harbour"));
         settled("learner", done);
         String attempt = old(done);
-        level("WORD_MEANINGS", "EVERYONE");
-        AI.answer = ReadingWordsTest::explained;
+        explain("harbour", null, null, "noun", "cảng", "verb", "che giấu");
         var words = wordsOf("learner", attempt);
         assertThat(statuses(words)).containsExactly("tide -", "harbour -");
         assertThat(words.at("/saved/0/status").isNull()).isTrue();
@@ -479,16 +547,14 @@ class ReadingWordsTest extends ReadingApiTestBase {
         try (var pool = Executors.newFixedThreadPool(2)) {
             Callable<JsonNode> click = () -> add("learner", attempt, null);
             for (var reply : pool.invokeAll(List.of(click, click)))
-                assertThat(statuses(reply.get()))
-                        .containsExactly("tide READY", "harbour NEEDS_MEANING");
+                assertThat(statuses(reply.get())).containsExactly("tide READY", "harbour READY");
         }
+        assertThat(wordsOf("learner", attempt).at("/saved/1/needsCheck").asBoolean()).isTrue();
         assertThat(rows("saved_word")).isEqualTo(2);
-        assertThat(asked()).isZero();
     }
 
     @Test
     void aTestThatIsGoneStillGivesTheSavedWords() {
-        level("WORD_MEANINGS", "OFF");
         String test = published(TITLE);
         String attempt = handedIn("learner", test, word("tide"));
         settled("learner", attempt);

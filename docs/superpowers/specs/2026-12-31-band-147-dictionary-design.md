@@ -1,6 +1,6 @@
 # BAND-147: Từ điển BandUp cho từ đã lưu
 
-Trạng thái: chờ owner duyệt. Thay phần AI của [BAND-131](2026-12-30-band-131-reading-words-design.md).
+Trạng thái: owner đã duyệt ngày 31/12/2026. Thay phần AI của [BAND-131](2026-12-30-band-131-reading-words-design.md).
 
 ## Mục đích
 
