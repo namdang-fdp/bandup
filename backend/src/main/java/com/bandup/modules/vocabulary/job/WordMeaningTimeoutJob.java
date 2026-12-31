@@ -14,12 +14,15 @@ import org.springframework.stereotype.Component;
 import java.time.Duration;
 import java.time.Instant;
 
-/** Leaves words that never got a meaning to the learner. */
+/**
+ * Leaves words that never got a meaning to the learner. Only the version before BAND-147 makes
+ * words wait, so this can go with the rest of the AI part.
+ */
 @Component
 @RequiredArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class WordMeaningTimeoutJob {
-    /** Longer than the three tries of the job and the waits between them. */
+    /** Longer than its job tried. */
     private static final Duration MAX_AGE = Duration.ofMinutes(6);
 
     SavedWordRepository words;

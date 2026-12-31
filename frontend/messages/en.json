@@ -2535,6 +2535,14 @@
             "edit": "Edit the meaning of {word}",
             "meaning": "Meaning",
             "meaningOf": "Meaning of {word}",
+            "several": "{count, plural, one {# word has} other {# words have}} several meanings. Pick the one that fits the passage.",
+            "choose": "Choose meanings",
+            "more": "See more",
+            "moreOf": " meanings of {word}",
+            "other": "Another meaning",
+            "otherOf": "Another meaning of {word}",
+            "saveOf": "Save the meaning of {word}",
+            "source": "Meanings from the <source>Vietnamese Wiktionary</source>, <license>CC BY-SA 4.0</license>",
             "save": "Save",
             "saveElsewhere": "Save {word} to another deck",
             "newDeck": "Words from {title}",
@@ -3117,7 +3125,7 @@
     "privacy": {
         "title": "Privacy policy",
         "description": "What data BandUp keeps, why, who receives it, for how long, and how to ask for deletion.",
-        "updated": "Last updated: 30 December 2026",
+        "updated": "Last updated: 31 December 2026",
         "summaryLabel": "In short:",
         "summary": "BandUp keeps only what you need to sign in and study, and to personalise your study. No ads, no selling of data, no tracking cookies. To see or delete your data, email us.",
         "sections": [
@@ -3181,7 +3189,7 @@
                             "To show the test again as you left it and suggest what to practise. Deleted together with the attempt"
                         ],
                         [
-                            "Words you save while reading a passage, and the sentence each stands in. When you hand in the test, the words and sentences are sent to AI to fill in the meaning, without your name or email",
+                            "Words you save while reading a passage, and the sentence each stands in. When you hand in the test, BandUp looks up the meaning on its own server. The words and sentences are not sent to AI",
                             "To make cards in your own deck. You can change a meaning or delete a card at any time"
                         ],
                         [
@@ -3384,7 +3392,7 @@
                     "rows": [
                         [
                             "Cloudflare",
-                            "Every visit goes through Cloudflare, so they can process your IP address and what is exchanged. Encrypted backups are also stored with Cloudflare. The transcripts of published tests and listening lessons are sent to Cloudflare's AI for translation. When you hand in a reading test: the words you saved and the sentence each stands in, to fill in the meaning. When Groq cannot answer what you say to Tom: the text of it. In a group call, your voice, picture and shared screen go through Cloudflare Realtime to the people in the room. In the shared alley, your voice goes the same way to the people near you while your microphone is on. We do not send your name, email or account id, and do not ask them to record anything"
+                            "Every visit goes through Cloudflare, so they can process your IP address and what is exchanged. Encrypted backups are also stored with Cloudflare. The transcripts of published tests and listening lessons are sent to Cloudflare's AI for translation. When Groq cannot answer what you say to Tom: the text of it. In a group call, your voice, picture and shared screen go through Cloudflare Realtime to the people in the room. In the shared alley, your voice goes the same way to the people near you while your microphone is on. We do not send your name, email or account id, and do not ask them to record anything"
                         ],
                         [
                             "Resend",
@@ -3396,7 +3404,7 @@
                         ],
                         [
                             "Microsoft Azure",
-                            "When you ask AI to grade or comment: the task and what you wrote. When you practise shadowing: the model sentence and the recording of your voice. When a reviewer generates a test with AI: the topic they typed and the text of published sample tests. When a reviewer lets AI solve tests of a package that wait for review: the text of the test, without its answers. When BandUp reads a test for you: the text of the test and its answers, and pictures of pages that are only pictures. When you use the speaking room or say a question again: your voice while you answer, the questions and what you said. When Groq and Cloudflare cannot answer what you say to Tom: the text of it. When Cloudflare cannot fill in the meaning of a word you saved: that word and its sentence. We do not send your name, email or account number with them"
+                            "When you ask AI to grade or comment: the task and what you wrote. When you practise shadowing: the model sentence and the recording of your voice. When a reviewer generates a test with AI: the topic they typed and the text of published sample tests. When a reviewer lets AI solve tests of a package that wait for review: the text of the test, without its answers. When BandUp reads a test for you: the text of the test and its answers, and pictures of pages that are only pictures. When you use the speaking room or say a question again: your voice while you answer, the questions and what you said. When Groq and Cloudflare cannot answer what you say to Tom: the text of it. We do not send your name, email or account number with them"
                         ],
                         [
                             "Amazon Web Services (Mumbai, India)",
@@ -3446,7 +3454,7 @@
                     "Mistakes you report in a test: the account that sent one is removed 90 days after it is closed. The question, the reason and your note stay.",
                     "The shared copy of a deck and the history of its review: until you delete the deck. Copies other people made are theirs. Reports about decks: the account that sent one is removed 90 days after it is closed.",
                     "Purchase records: kept to check payments and settle refunds, also after the account is deleted.",
-                    "Scores and comments from AI: kept with your attempt. Meanings AI writes for words you saved: kept with the card. The temporary copy in the part of BandUp that handles AI is deleted after 7 days. After that, this part only records which account used which feature, when and at what cost, not what you wrote.",
+                    "Scores and comments from AI: kept with your attempt. Meanings AI wrote for words you saved in the past: kept with the card. The temporary copy in the part of BandUp that handles AI is deleted after 7 days. After that, this part only records which account used which feature, when and at what cost, not what you wrote.",
                     "Recordings of speaking sessions and of questions you say again: 30 days, or until you delete them. Their words, scores and comments: kept like your attempts.",
                     "Test files BandUp reads for you: 30 days, or until you delete the draft. The text taken from them: until the test is published or deleted. After a failed reading both are kept for 7 days, or until you choose another test. The temporary copy in the part that handles AI is deleted after 7 days too.",
                     "Packages sent with a token: the original content is deleted after 30 days. The title, source, result of each item and the decisions stay until you ask us to delete them. Tests, decks and articles made from a package are kept like those you write yourself. Files that were uploaded but not used are deleted after 1 day.",
@@ -3481,6 +3489,12 @@
                 "title": "If you are under 16",
                 "text": [
                     "If you are under 16, ask a parent or guardian before creating an account. A parent or guardian can ask to see or delete your data for you."
+                ]
+            },
+            {
+                "title": "Where word meanings come from",
+                "text": [
+                    "Some Vietnamese meanings of words on BandUp, including those in decks learners share, come from the Vietnamese Wiktionary (https://vi.wiktionary.org) under the CC BY-SA 4.0 license (https://creativecommons.org/licenses/by-sa/4.0/deed.en). We shortened some meanings and left some out."
                 ]
             },
             {

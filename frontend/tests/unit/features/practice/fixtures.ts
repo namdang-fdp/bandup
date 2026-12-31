@@ -353,6 +353,8 @@ export const savedWord = (
     byAi: false,
     deckId: 'd-mine',
     deckTitle: 'Từ tôi đã lưu',
+    needsCheck: false,
+    senses: [],
     ...changes,
 });
 

@@ -1,6 +1,7 @@
 package com.bandup.modules.vocabulary.repository;
 
 import com.bandup.modules.vocabulary.entity.KnownCard;
+import com.bandup.modules.vocabulary.entity.SharedMeaning;
 import com.bandup.modules.vocabulary.entity.SubmittedCard;
 
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -23,4 +24,14 @@ public interface SubmittedCardRepository extends JpaRepository<SubmittedCard, UU
             ORDER BY s.id, c.id
             """)
     List<KnownCard> findShared(Collection<String> terms);
+
+    /** As {@link #findShared}, with what a new card needs. */
+    @Query(
+            """
+            SELECT c.term, c.meaningVi, c.partOfSpeech, c.ipa
+            FROM SubmittedCard c JOIN c.submission s
+            WHERE s.status = PUBLISHED AND LOWER(c.term) IN :terms
+            ORDER BY s.id, c.id
+            """)
+    List<SharedMeaning> findMeanings(Collection<String> terms);
 }

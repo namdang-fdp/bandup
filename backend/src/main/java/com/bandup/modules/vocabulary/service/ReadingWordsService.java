@@ -19,7 +19,7 @@ import java.util.UUID;
 public interface ReadingWordsService {
     AttemptWordsResponse get(UUID actorId, UUID attemptId);
 
-    /** Never asks AI: words of old attempts were saved when nothing was sent to it. */
+    /** The words of an old attempt become cards here, as {@link #collect} does for a new one. */
     AttemptWordsResponse add(UUID actorId, UUID attemptId, AddAttemptWordsRequest request);
 
     SavedWordResponse saveMeaning(UUID actorId, UUID wordId, SaveMeaningRequest request);
@@ -30,10 +30,13 @@ public interface ReadingWordsService {
     /** Does nothing for an attempt without saved words. */
     void enqueue(UUID attemptId);
 
-    /** Makes cards of the saved words. Those nobody knows wait for AI. Safe to repeat. */
+    /**
+     * Makes cards of the saved words: as the learner has them, else the deck of the part, else the
+     * library and the dictionary. Those nobody knows are left to the learner. Safe to repeat.
+     */
     void collect(UUID attemptId);
 
-    /** What AI is asked. Empty when no word waits. */
+    /** What AI was asked. Unused since BAND-147, to be removed with {@link #settle}. */
     Optional<WordWork> waiting(UUID attemptId);
 
     /** Makes cards of the answer. Words that no longer wait are left alone. */

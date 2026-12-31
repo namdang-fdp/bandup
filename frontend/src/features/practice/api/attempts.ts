@@ -188,11 +188,15 @@ export const addWords = (id: string, cardId?: string) =>
         .post<{ data: AttemptWords }>(`${at(id)}/words`, { cardId })
         .then(unwrap);
 
-export const saveMeaning = (word: string, meaningVi: string) =>
+export const saveMeaning = (
+    word: string,
+    meaning: Schemas['SaveMeaningRequest'],
+) =>
     apiClient
-        .put<{ data: SavedWord }>(`/saved-words/${encodeURIComponent(word)}`, {
-            meaningVi,
-        })
+        .put<{ data: SavedWord }>(
+            `/saved-words/${encodeURIComponent(word)}`,
+            meaning,
+        )
         .then(unwrap);
 
 /** Parts worth doing again, because their words are known now. */

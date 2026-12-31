@@ -63,6 +63,7 @@ public class FeatureServiceImpl implements FeatureService {
                 switches.findAllById(List.of(Feature.values())).stream()
                         .collect(Collectors.toMap(FeatureSwitch::getCode, row -> row));
         return Arrays.stream(Feature.values())
+                .filter(FeatureServiceImpl::used)
                 .map(feature -> {
                     var row = rows.get(feature);
                     return new FeatureResponse(
@@ -115,7 +116,10 @@ public class FeatureServiceImpl implements FeatureService {
     @Override
     @Transactional(readOnly = true)
     public List<FeaturePersonResponse> of(UUID userId) {
-        return people.findByUserId(userId).stream().map(FeatureServiceImpl::toResponse).toList();
+        return people.findByUserId(userId).stream()
+                .filter(row -> used(row.getFeatureCode()))
+                .map(FeatureServiceImpl::toResponse)
+                .toList();
     }
 
     @Override
@@ -155,6 +159,11 @@ public class FeatureServiceImpl implements FeatureService {
                     actions.record(actorId, "FEATURE_PERSON_REMOVED", userId, feature.name());
                 });
         return people(code);
+    }
+
+    /** Its switch still exists, for the version before. */
+    private static boolean used(Feature feature) {
+        return feature != Feature.WORD_MEANINGS;
     }
 
     private static Feature known(String code) {
