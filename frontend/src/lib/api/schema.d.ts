@@ -6833,6 +6833,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/word-sounds/{soundId}.mp3": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read one word aloud
+         * @description The address comes with a card, as sound. Byte ranges work.
+         */
+        get: operations["sound"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -13589,6 +13609,8 @@ export interface components {
             partOfSpeech: string | null;
             /** @description EN_VI, then VI_EN */
             reviews: components["schemas"]["ReviewProgress"][];
+            /** @description Address of a file that reads the word; null when there is none */
+            sound: string | null;
             sourceRef: string | null;
             sourceSentence: string | null;
             synonyms: string[];
@@ -38282,6 +38304,46 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["ApiResponseTomVisitResponse"];
+                };
+            };
+        };
+    };
+    sound: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                soundId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The file */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "audio/mpeg": string;
+                };
+            };
+            /** @description No word has this file */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "audio/mpeg": string;
+                };
+            };
+            /** @description Too many files from one address */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "audio/mpeg": string;
                 };
             };
         };

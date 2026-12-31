@@ -354,7 +354,11 @@ const Row = memo(function Row({
                             {card.ipa}
                         </span>
                     )}
-                    <SpeakButton text={card.term} className="-my-2 ml-1" />
+                    <SpeakButton
+                        text={card.term}
+                        sound={card.sound}
+                        className="-my-2 ml-1"
+                    />
                 </p>
                 <p className="text-muted-foreground line-clamp-3 break-words">
                     {card.meaningVi}
