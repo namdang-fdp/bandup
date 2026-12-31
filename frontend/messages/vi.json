@@ -3581,7 +3581,8 @@
             "locked": {
                 "options": "Cần ít nhất 4 thẻ có từ và nghĩa khác nhau",
                 "example": "Cần thẻ có câu ví dụ chứa từ đó",
-                "pairs": "Cần ít nhất 8 thẻ có từ và nghĩa khác nhau"
+                "pairs": "Cần ít nhất 8 thẻ có từ và nghĩa khác nhau",
+                "letters": "Cần thẻ có từ chỉ gồm chữ cái"
             },
             "cloze": {
                 "name": "Điền chỗ trống",
@@ -3592,6 +3593,11 @@
                 "name": "Ghép cặp",
                 "text": "Ghép 8 cặp thật nhanh",
                 "best": "Kỷ lục {seconds, number, ::.0} giây"
+            },
+            "listen": {
+                "name": "Nghe rồi gõ",
+                "text": "Nghe từ, gõ đúng chính tả",
+                "some": "{count} trên {total} thẻ chơi được"
             }
         },
         "card": {
@@ -3823,6 +3829,17 @@
             "label": "Gõ phần còn thiếu",
             "gap": "chỗ trống",
             "near": "Gần đúng, so lại với câu nhé"
+        },
+        "dictation": {
+            "title": "Bạn nghe được từ gì?",
+            "label": "Gõ từ bạn nghe được",
+            "again": "Nghe lại",
+            "meaning": "Xem nghĩa",
+            "skip": "Bỏ qua",
+            "wrong": "Chưa đúng",
+            "typed": "Bạn gõ: <b>{text}</b>",
+            "noVoiceTitle": "Máy này chưa có giọng tiếng Anh",
+            "noVoiceText": "Chế độ này dùng giọng đọc có sẵn trên máy. Bạn thêm giọng tiếng Anh trong cài đặt máy, hoặc mở bằng trình duyệt khác nhé."
         },
         "match": {
             "rules": "Bấm một từ rồi bấm nghĩa của nó. Ghép hết 8 cặp càng nhanh càng tốt.",

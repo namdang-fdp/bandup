@@ -12,6 +12,7 @@ import {
     statusOf,
     withPending,
 } from '@/features/vocabulary/utils/progress';
+import { playable } from '@/features/vocabulary/utils/playable';
 import {
     american,
     british,
@@ -145,6 +146,27 @@ it.each([
     ['xyz', 'cat', '[xyz]', '[cat]'],
 ])('marks where %j differs from %j', (typed, term, own, right) => {
     expect(marked(typed, term)).toEqual([own, right]);
+});
+
+it('reads out only what is spelled with letters', () => {
+    const cards = [
+        'commute',
+        'well-being',
+        'cut down on',
+        "one's own",
+        'café',
+        'COVID-19',
+        'and/or',
+        'put off (sth)',
+        '- -',
+    ].map((term) => card(term, 'x'));
+    expect(terms(playable(cards, 'VI_EN', 'letters'))).toEqual([
+        'commute',
+        'well-being',
+        'cut down on',
+        "one's own",
+        'café',
+    ]);
 });
 
 it('cleans text like the server', () => {
