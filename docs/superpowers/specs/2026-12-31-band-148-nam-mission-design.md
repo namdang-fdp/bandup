@@ -329,6 +329,23 @@ Owner chọn **Olivia** (Polly, neural, `ap-south-1`) thay cho Ivy. Tạo lại 
 - Đo và ghi vào PR: thời gian ở trong tiệm (mong 3 đến 5 phút), lần đợi lâu nhất, tốc độ khung hình.
 - Không thể kẹt: ở mọi trạng thái đều có việc làm được.
 
+## Khuôn của một map: chơi, học, rồi boss (chưa làm ở vòng này)
+
+Owner chốt ngày 31/12/2026. Năm chương 3D giữ nguyên như bảng "14 bài thành 5 chương". Sau mỗi chương, trừ chương boss, thêm **một bài học ngắn lấy thẳng từ cái vừa chơi**. Chơi trước, học sau.
+
+Chơi 1 → Học 1 → Chơi 2 → Học 2 → Chơi 3 → Học 3 → Chơi 4 → Học 4 → Boss. Chín chỗ trên bản đồ.
+
+| Bài học | Lấy từ chương vừa chơi |
+|---|---|
+| Học 1 | Từ và cụm từ gọi điện, nhắn tin, báo mất hàng; formal và informal |
+| Học 2 | Câu hỏi, câu hỏi lịch sự, câu hỏi đuôi; who, which, that, where, whose |
+| Học 3 | Câu tường thuật, tường thuật câu hỏi và yêu cầu; thư khiếu nại |
+| Học 4 | must have, can't have, might have + V3 |
+
+- Ví dụ trong bài là câu người chơi đã nói hoặc đã nghe trong chương, ưu tiên câu họ từng ghép sai. Có 6 đến 8 từ đã gặp.
+- Bài học dài khoảng 3 đến 5 phút, có luyện, không phải một trang chữ để đọc.
+- Trên bản đồ, ba loại chỗ khác nhau cả **màu, hình và biểu tượng**, không chỉ khác màu: màn chơi là nút tròn hồng có tay cầm, bài học là trang sách màu kem viền xanh, boss là hình thoi đỏ sẫm to hơn, có quầng sáng. Giảm chuyển động thì đứng yên.
+
 ## Không làm
 
 Bốn chương còn lại, mic, điện thoại, lưu trên máy chủ, thay bản đồ đảo, hai nghi phạm kia, chọn thủ phạm.
