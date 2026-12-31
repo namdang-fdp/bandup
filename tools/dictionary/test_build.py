@@ -68,6 +68,14 @@ class Senses(unittest.TestCase):
         )["tide"]
         self.assertEqual(meanings(row), ["giữ lại", "(Thuộc) cổ", "y" * 200])
 
+    def test_leaves_out_what_is_no_longer_used(self):
+        glosses = ("(không còn dùng) a", "(Scotland, lỗi thời) b", "(cổ xưa) c", "(khảo cổ học) d")
+        self.assertEqual(meanings(made([entry("tide", "noun", *glosses)])["tide"]), ["(khảo cổ học) d"])
+
+    def test_leaves_out_marks_of_the_editors(self):
+        glosses = ("Một [từ thế kỷ 15].", "[[|]] Hai (ba, bốn... )", "Adj", "[NB]")
+        self.assertEqual(meanings(made([entry("tide", "noun", *glosses)])["tide"]), ["Một", "Hai (ba, bốn...)"])
+
     def test_stops_at_eight(self):
         row = made([entry("tide", "noun", *(f"nghĩa {n}" for n in range(9)))])["tide"]
         self.assertEqual(meanings(row), [f"nghĩa {n}" for n in range(8)])
@@ -89,6 +97,26 @@ class Bases(unittest.TestCase):
             self.assertEqual((rows[form]["base"], rows[form]["senses"]), (base, []), form)
         self.assertIsNone(rows["blicks"]["base"])
         self.assertEqual(len(rows["blicks"]["senses"]), 1)
+
+    def test_a_verb_form_points_to_its_base(self):
+        for gloss in ("Động từ chia ở ngôi thứ ba số ít của blick", "động từ quá khứ của blick", "Quá khứ của to blick"):
+            rows = made([entry("blick", "verb", "thử"), entry("blicks", "verb", gloss)])
+            self.assertEqual((rows["blicks"]["base"], rows["blicks"]["senses"]), ("blick", []), gloss)
+
+    def test_a_pointer_to_another_word_is_no_meaning(self):
+        glosses = ("Xem blick", "(xem) blick", "Như blick", "Giống như blick.", "Dạng thay thế của blick [từ thế kỷ 19]",
+                   "Cách viết khác của blick", "(viết tắt) của blick", "Viết tắt của blick")
+        for gloss in glosses:
+            rows = made([entry("blick", "adj", "thử"), entry("blickly", "adv", gloss)])
+            self.assertEqual((rows["blickly"]["base"], rows["blickly"]["senses"]), ("blick", []), gloss)
+        # Nothing to learn from it, even when the other word is not there.
+        self.assertNotIn("blickly", made([entry("blickly", "adv", "Xem blick")]))
+
+    def test_what_only_looks_like_a_pointer_stays(self):
+        # A Vietnamese word that is also an English one, a word that is not there, a full name.
+        glosses = ("Như than", "Như lanhs", "Viết tắt của World Wug Day", "Xem thường, coi nhẹ", "Xem như")
+        row = made([entry("than", "conj", "hơn"), entry("wug", "noun", *glosses)])["wug"]
+        self.assertEqual((row["base"], meanings(row)), (None, list(glosses)))
 
     def test_irregular_forms_are_known_without_the_source(self):
         rows = made([entry("come", "verb", "x"), entry("find", "verb", "y"), entry("found", "verb", "z")])

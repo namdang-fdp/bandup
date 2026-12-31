@@ -21,14 +21,25 @@ PARTS = {
 }  # fmt: skip
 
 OLD_TAGS = {"obsolete", "archaic", "rare"}
-OLD = re.compile(r"\b(?:từ|nghĩa|tiếng) cổ\b|\bhiếm\b|^\s*cổ\s*$", re.IGNORECASE)
+OLD = re.compile(r"\b(?:từ|nghĩa|tiếng) cổ\b|\bhiếm\b|\bkhông còn dùng\b|\blỗi thời\b|\bcổ xưa\b|^\s*cổ\s*$", re.IGNORECASE)
 LABEL = re.compile(r"^\s*\(([^)]*)\)")
 FORM_OF = re.compile(
-    r"^(?:dạng|số nhiều|quá khứ|(?:thì|thời) |phân từ|động tính từ|danh động từ|hiện tại|ngôi |"
-    r"so sánh|cấp |lối )[^;,.:]* của (?:từ |động từ |danh từ |tính từ )?[\"“'‘]?"
+    r"^(?:(?:động từ|danh từ|tính từ) (?=chia|quá khứ|số nhiều))?(?:chia |dạng|số nhiều|quá khứ|(?:thì|thời) |phân từ|động tính từ|danh động từ|hiện tại|ngôi |"
+    r"so sánh|cấp |lối )[^;,.:]* của (?:từ |động từ |danh từ |tính từ )?(?:to )?[\"“'‘]?"
     r"([a-z][a-z' -]*?)[\"”'’]?\s*\.?$",
     re.IGNORECASE,
 )
+# Only "see that word", which says nothing by itself.
+SEE = re.compile(r"^\(?xem\)? ([a-z][a-z' -]*)$", re.IGNORECASE)
+# The same, but Vietnamese words can follow too, so the other word has to be one of the source.
+LIKE = re.compile(
+    r"^(?:(?:giống )?như|(?:dạng|cách viết|dạng viết) (?:thay thế|khác) của|\(?viết tắt\)? của) ([a-z][a-z' -]*)$",
+    re.IGNORECASE,
+)
+SHORTEST_LIKE = 5
+# Sources of the translators, dates and what is left of markup.
+MARKS = re.compile(r"\[[^\]]*\]+")
+NOTHING = {"adj", "adv", "brit", "n", "v"}
 
 # base: its forms. The Vietnamese Wiktionary has few of them.
 IRREGULAR = """
@@ -103,25 +114,37 @@ def key(word):
     return " ".join(unicodedata.normalize("NFC", word).replace("’", "'").lower().split())
 
 
+def gloss(sense):
+    """What the source says, on one line and without the marks of its editors."""
+    text = unicodedata.normalize("NFC", (sense.get("glosses") or [""])[-1])
+    text = " ".join(MARKS.sub(" ", text).split()).replace("... )", "...)")
+    if text.endswith(".") and not text.endswith(".."):
+        text = text[:-1]
+    return text.rstrip()
+
+
 def meaning(sense):
     """The gloss of a sense, None when it does not help a learner."""
-    glosses = sense.get("glosses") or []
-    text = " ".join(unicodedata.normalize("NFC", glosses[-1]).split()) if glosses else ""
-    if text.endswith(".") and not text.endswith(".."):
-        text = text[:-1].rstrip()
+    text = gloss(sense)
     label = LABEL.match(text)
     labels = [*(sense.get("raw_tags") or []), *([label[1]] if label else [])]
     old = OLD_TAGS.intersection(sense.get("tags") or []) or any(map(OLD.search, labels))
-    return None if old or not text or len(text) > LONGEST_SENSE else text
+    useless = not text or text.lower() in NOTHING or SEE.match(text)
+    return None if old or useless or len(text) > LONGEST_SENSE else text
 
 
-def form_of(sense):
-    """The word that this sense is only a form of."""
+def form_of(sense, terms):
+    """The word that this sense is only a form of, or only points to."""
     for one in sense.get("form_of") or []:
         if one.get("word"):
             return key(one["word"])
-    found = FORM_OF.match(" ".join((sense.get("glosses") or [""])[-1].split()))
-    return key(found[1]) if found else None
+    text = gloss(sense)
+    found = FORM_OF.match(text) or SEE.match(text)
+    if found:
+        return key(found[1])
+    found = LIKE.match(text)
+    # "Như than" is about coal: a short word is too often a Vietnamese one.
+    return key(found[1]) if found and len(found[1]) >= SHORTEST_LIKE and key(found[1]) in terms else None
 
 
 def read_wiktionary(lines):
@@ -133,11 +156,12 @@ def read_wiktionary(lines):
             entries.append(one)
     # "polish" before "Polish". Sorting keeps the order of the source otherwise.
     entries.sort(key=lambda one: one["word"] != one["word"].lower())
+    terms = {key(one["word"]) for one in entries}
     senses, bases = {}, {}
     for one in entries:
         term = key(one["word"])
         for sense in one.get("senses") or []:
-            base = form_of(sense)
+            base = form_of(sense, terms)
             if base:
                 if base != term:
                     bases.setdefault(term, base)
