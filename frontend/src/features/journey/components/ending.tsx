@@ -117,9 +117,7 @@ export function Ending({
     }, [act, sound]);
 
     const script =
-        act !== 'dark' && act !== 'after'
-            ? ending(culprit)[act]
-            : undefined;
+        act !== 'dark' && act !== 'after' ? ending(culprit)[act] : undefined;
 
     return (
         <div className="absolute inset-0 flex flex-col">
