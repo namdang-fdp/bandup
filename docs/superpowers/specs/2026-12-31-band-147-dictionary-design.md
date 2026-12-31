@@ -82,9 +82,9 @@ CREATE TABLE vocabulary.dictionary_word (
 - Từ đọc khác nhau theo nghĩa (record, present, lead, live) thì để trống phiên âm, không đoán. Nhận ra bằng danh sách cố định và khi các nguồn đặt dấu nhấn ở chỗ khác nhau.
 - Nạp lại bao nhiêu lần cũng được, trong một transaction, không khoá người đang đọc.
 
-File dữ liệu không vào repo công khai. Repo chỉ có script, địa chỉ nguồn, mã băm và một mẫu nhỏ tự viết cho test. Ghi giấy phép MIT của hai nguồn phiên âm cạnh script.
+File dữ liệu không vào repo công khai mà nằm ở repo riêng `bandup-content`, cùng bản nguồn đã dùng, vì kaikki.org dựng lại file theo thời gian. Repo này chỉ có script, địa chỉ nguồn, ngày tải và một mẫu nhỏ tự viết cho test. Ghi giấy phép MIT của hai nguồn phiên âm cạnh script.
 
-**Bảng trống thì sao:** từ không có thẻ để trống nghĩa, như hôm nay. Vì vậy web lên trước, nạp dữ liệu sau, và xoá bảng là cách tắt.
+**Bảng trống thì sao:** từ không có thẻ để trống nghĩa, như hôm nay. Vì vậy web lên trước, nạp dữ liệu sau, và xoá hết dòng trong bảng là cách tắt.
 
 ## API
 
@@ -120,5 +120,10 @@ Trang tra từ điển riêng, tra khi đang làm bài, tiếng của từ đi�
 
 ## Tôi tự chọn, owner sửa nếu không đúng
 
-- Từ nhiều nghĩa vào bộ thẻ ngay với nghĩa đầu tiên. Ai bỏ qua lời nhắc của Bu có thể học một nghĩa không đúng với bài.
+- **Từ nhiều nghĩa vào bộ thẻ ngay với nghĩa đầu tiên.** Ít nhất một nửa số từ có từ hai nghĩa, nên gần như lượt làm nào Bu cũng nhắc. Ai bỏ qua lời nhắc có thể học một nghĩa không đúng với bài. Cách khác: chưa tạo thẻ cho tới khi chọn nghĩa, không học sai nhưng ai bỏ qua thì mất từ đó khỏi bộ thẻ.
 - Nghĩa trong thẻ công khai đứng trước nghĩa của từ điển.
+- Thẻ từ từ điển lưu nguồn là `MANUAL`, nên sau này không lọc riêng được chúng. Dòng ghi nguồn ở trang quyền riêng tư nói chung cho cả web, vì người học có thể chia sẻ bộ thẻ có nghĩa từ Wiktionary.
+
+## Làm cùng lúc với BAND-112
+
+Hai task cùng thêm migration cho `vocabulary` và cùng sửa `messages`, `openapi.json`, `schema.d.ts`. Task này lấy V12, BAND-112 lấy V13. Ai merge sau thì cập nhật từ main, đổi sang số trống kế tiếp và tạo lại hai file sau.
