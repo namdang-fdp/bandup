@@ -1,0 +1,5 @@
+/** 1:05 out of milliseconds. */
+export function clock(ms: number) {
+    const seconds = Math.round(ms / 1000);
+    return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
+}

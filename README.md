@@ -43,6 +43,7 @@ by tests. See [`docs/architecture/modules.md`](docs/architecture/modules.md).
 | [auth/](auth/README.md) | Better Auth, provider callbacks, MFA and auth migrations |
 | `backend/` | v2 Spring Boot skeleton (Java 25, Spring Boot 4) |
 | [frontend/](frontend/README.md) | v2 Next.js app: structure and shared UI, screens to come |
+| [mobile/](mobile/README.md) | Android app: Expo and React Native, same accounts and API as the web |
 | [ai-service/](ai-service/README.md) | Python AI service: provider layer and cost ledger, with a fake provider for now |
 | [design/](design/README.md) | UI reference: screens, tokens, logo and mascot (written in Vietnamese) |
 | `docs/` | Design, database design and audits (written in Vietnamese) |

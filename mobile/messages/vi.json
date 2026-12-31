@@ -1,0 +1,61 @@
+{
+    "tabs": {
+        "today": "Hôm nay",
+        "decks": "Bộ thẻ",
+        "me": "Tôi",
+        "listening": "Luyện nghe"
+    },
+    "language": {
+        "vi": "Tiếng Việt",
+        "en": "English"
+    },
+    "thenSignIn": "Mở liên kết trong thư xong, bạn quay lại đây đăng nhập nhé.",
+    "setUpOnSite": "Mở trang web",
+    "leave": {
+        "title": "Rời đi khi chưa lưu?",
+        "text": "Những gì bạn vừa nhập sẽ mất.",
+        "stay": "Ở lại",
+        "leave": "Rời đi"
+    },
+    "today": {
+        "continue": "Học tiếp",
+        "pick": "Chọn bộ thẻ",
+        "words": "{count} từ đang đợi bạn đó.",
+        "deck": "Mình học tiếp bộ \"{title}\" nhé.",
+        "library": "Lấy một bộ thẻ về học thử nhé.",
+        "done": "xong hôm nay"
+    },
+    "decks": {
+        "which": "Bộ thẻ của ai",
+        "allTopics": "Mọi chủ đề",
+        "emptyText": "Lấy một bộ có sẵn hoặc tự tạo bộ của bạn.",
+        "explore": "Xem bộ có sẵn",
+        "noTopic": "Không có bộ nào ở chủ đề này."
+    },
+    "study": {
+        "notDurable": "Máy này không cho lưu tạm, nên đừng đóng ứng dụng khi chưa thấy \"Đã lưu\".",
+        "details": "Thêm chi tiết",
+        "fewerDetails": "Ẩn chi tiết"
+    },
+    "me": {
+        "none": "chưa đặt",
+        "reminderOff": "không nhắc",
+        "reminderAt": "nhắc lúc {time}"
+    },
+    "listening": {
+        "denied": "App cần micro để nghe bạn nói. Bấm lại rồi chọn cho phép nhé. Bạn vẫn nghe câu mẫu được.",
+        "blocked": "Điện thoại đang chặn micro của BandUp. Mở cài đặt, vào Quyền rồi cho phép Micro.",
+        "interrupted": "Đã dừng thu vì có cuộc gọi hoặc ứng dụng khác. Bấm micro để nói lại nhé.",
+        "openSettings": "Mở cài đặt"
+    },
+    "speaking": {
+        "turn": "Tới lượt bạn vào phòng nói",
+        "start": "Nói với giám khảo",
+        "startText": "Có chấm điểm",
+        "enter": "Vào phòng",
+        "replaced": "Buổi nói đang mở ở nơi khác",
+        "replacedText": "Mỗi buổi chỉ mở được ở một nơi. Nói tiếp ở đó, hoặc chuyển về đây.",
+        "interrupted": "Micro đã tắt vì có cuộc gọi hoặc ứng dụng khác.",
+        "denied": "App cần micro để giám khảo nghe bạn nói. Bấm lại rồi chọn cho phép nhé."
+    }
+}

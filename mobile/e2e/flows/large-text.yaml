@@ -1,0 +1,40 @@
+appId: com.dorriss.bandup
+name: The main pages with the largest text of the phone
+---
+- launchApp:
+      stopApp: true
+- extendedWaitUntil:
+      visible:
+          id: 'continue'
+      timeout: 60000
+- takeScreenshot: 40-large-today
+- tapOn:
+      id: 'tab-decks'
+- extendedWaitUntil:
+      visible: 'Nông nghiệp trong bài Đọc.*'
+      timeout: 20000
+- takeScreenshot: 41-large-decks
+- tapOn: 'Nông nghiệp trong bài Đọc.*'
+- extendedWaitUntil:
+      visible:
+          id: 'edit-deck'
+      timeout: 20000
+- scrollUntilVisible:
+      element:
+          id: 'mode-flip'
+- takeScreenshot: 42-large-deck
+- tapOn:
+      id: 'mode-flip'
+- extendedWaitUntil:
+      visible:
+          id: 'flip'
+      timeout: 20000
+- tapOn:
+      id: 'flip'
+- extendedWaitUntil:
+      visible:
+          id: 'grade-GOOD'
+      timeout: 10000
+- takeScreenshot: 43-large-flip
+- tapOn:
+      id: 'exit'

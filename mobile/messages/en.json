@@ -1,0 +1,61 @@
+{
+    "tabs": {
+        "today": "Today",
+        "decks": "Decks",
+        "me": "Me",
+        "listening": "Listening"
+    },
+    "language": {
+        "vi": "Tiếng Việt",
+        "en": "English"
+    },
+    "thenSignIn": "After opening the link in the email, come back here to sign in.",
+    "setUpOnSite": "Open the website",
+    "leave": {
+        "title": "Leave without saving?",
+        "text": "What you just typed will be lost.",
+        "stay": "Stay",
+        "leave": "Leave"
+    },
+    "today": {
+        "continue": "Keep learning",
+        "pick": "Pick a deck",
+        "words": "{count, plural, one {# word is} other {# words are}} waiting for you.",
+        "deck": "Let's go on with \"{title}\".",
+        "library": "Pick a deck and give it a try.",
+        "done": "done for today"
+    },
+    "decks": {
+        "which": "Whose decks",
+        "allTopics": "All topics",
+        "emptyText": "Take a ready-made deck or make your own.",
+        "explore": "See ready-made decks",
+        "noTopic": "No decks on this topic."
+    },
+    "study": {
+        "notDurable": "This phone cannot keep answers, so do not close the app until it says \"Saved\".",
+        "details": "Add details",
+        "fewerDetails": "Hide details"
+    },
+    "me": {
+        "none": "not set",
+        "reminderOff": "no reminder",
+        "reminderAt": "reminder at {time}"
+    },
+    "listening": {
+        "denied": "The app needs the microphone to hear you. Tap again and choose to allow it. You can still play the model.",
+        "blocked": "Your phone blocks the microphone for BandUp. Open the settings, go to Permissions and allow the microphone.",
+        "interrupted": "Recording stopped because of a call or another app. Tap the microphone to say it again.",
+        "openSettings": "Open settings"
+    },
+    "speaking": {
+        "turn": "It is your turn in the speaking room",
+        "start": "Talk to an examiner",
+        "startText": "With a score",
+        "enter": "Go in",
+        "replaced": "This session is open somewhere else",
+        "replacedText": "A session can only be open in one place. Go on there, or move it here.",
+        "interrupted": "The microphone went off for a call or another app.",
+        "denied": "The app needs the microphone so the examiner can hear you. Try again and allow it."
+    }
+}

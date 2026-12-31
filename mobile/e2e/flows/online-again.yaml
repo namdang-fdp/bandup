@@ -1,0 +1,9 @@
+appId: com.dorriss.bandup
+name: Trying again works once there is a connection
+---
+- tapOn:
+      id: 'retry'
+- extendedWaitUntil:
+      visible:
+          id: 'continue'
+      timeout: 60000
