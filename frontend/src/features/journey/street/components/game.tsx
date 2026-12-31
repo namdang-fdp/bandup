@@ -58,6 +58,8 @@ const sharp = () =>
 const LEAVE = 3.4;
 /** Seconds without anything new before Bu thinks aloud. */
 const NUDGE = 22;
+/** Milliseconds you see only the theatre before the card with the case comes. */
+const CARD = 1800;
 /** Milliseconds you need to read a line, with its Vietnamese when that is shown. */
 const reading = ({ en, vi }: Line, both: boolean) =>
     900 + en.length * 48 + (both ? vi.length * 16 : 0);
@@ -167,7 +169,11 @@ function Play({ small, onAgain }: PlayProps) {
                     noise.play('engine');
                     street.feel('thinks', 60);
                 }
-                if (line === words.lights) street.showTheatre();
+                if (line === words.lights) {
+                    street.showTheatre();
+                    // The card comes while Bu still wonders: nobody waits.
+                    setTimeout(() => setDone(true), CARD);
+                }
             },
         ),
     );
@@ -240,9 +246,7 @@ function Play({ small, onAgain }: PlayProps) {
                 noise.music(undefined);
                 sound.effect('clue');
                 street.end();
-                void talk
-                    .play([words.caught, words.why, words.lights])
-                    .then(() => setDone(true));
+                void talk.play([words.caught, words.why, words.lights]);
                 break;
         }
     });
@@ -688,12 +692,15 @@ function Play({ small, onAgain }: PlayProps) {
                 </div>
             )}
             {small && (
-                <p
-                    role="alert"
-                    className="absolute inset-0 z-50 grid place-items-center bg-[#1c1236] p-6 text-center text-xl font-semibold text-balance"
-                >
-                    {t('small')}
-                </p>
+                <div className="absolute inset-0 z-50 grid place-content-center justify-items-center gap-5 bg-[#1c1236] p-6 text-center text-xl font-semibold text-balance">
+                    <p role="alert">{t('small')}</p>
+                    <Link
+                        href="/journey/detective-town"
+                        className="underline underline-offset-4"
+                    >
+                        {t('back')}
+                    </Link>
+                </div>
             )}
         </div>
     );
