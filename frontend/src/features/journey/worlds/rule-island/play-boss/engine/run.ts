@@ -359,8 +359,11 @@ export function createRun(
             return;
         }
         if (stage === 'chase') {
-            for (const who of ['hanh', 'kien', 'bao'] as const)
-                lookAt(friends[who], you, dt);
+            for (const who of ['hanh', 'kien', 'bao'] as const) {
+                const one = friends[who];
+                one.y = map.place.groundAt(one.x, one.z);
+                lookAt(one, you, dt);
+            }
             return;
         }
         if (stage === 'done') return;
@@ -377,7 +380,7 @@ export function createRun(
             const to = CIRCLE[who];
             one.y = 0;
             // They come over the bridge behind you.
-            if (one.x > 0 || one.z < -3.1)
+            if (one.x > 0)
                 Object.assign(one, { x: -5.5 + CIRCLE[who].z * 0.3, z: 0 });
             if (away(one, to) > 0.1) walkTo(one, to, 3.2, dt);
             else if (sunk > 2) lookAt(one, noise, dt);

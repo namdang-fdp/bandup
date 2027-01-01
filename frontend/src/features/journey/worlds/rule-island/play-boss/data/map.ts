@@ -69,14 +69,14 @@ export const HIS_END: Spot = { x: -16.4, z: 0.6 };
 export const SPLASH: Spot = { x: -18.6, z: 6.4 };
 export const BOARD: Spot = { x: -14.2, z: -2.6 };
 export const CIRCLE = {
-    yen: { x: -14.4, z: 1.9 },
-    kien: { x: -12.6, z: -0.9 },
-    hanh: { x: -12.2, z: 1.2 },
-    bao: { x: -13, z: 2.9 },
+    yen: { x: -17.9, z: -1.1 },
+    kien: { x: -12.2, z: -1.9 },
+    hanh: { x: -11.2, z: -0.5 },
+    bao: { x: -18.6, z: 0.5 },
 } as const;
 
 /** The boat to Detective Town, far from everything, in the evening. */
-export const SHIP: Spot = { x: -60, z: 30 };
+export const SHIP: Spot = { x: -110, z: 30 };
 export const DECK: Spot = { x: SHIP.x + 2.1, z: SHIP.z + 0.55 };
 
 const pots = drawn(
@@ -167,7 +167,6 @@ const add: readonly Placed[] = [
     boat(SHIP.x, SHIP.z),
     ground(SHIP.x - 3, SHIP.x + 3, SHIP.z - 1, SHIP.z + 1, {
         h: 0.27,
-        walkable: false,
         color: C.paper,
     }),
     // An old theatre on the other shore

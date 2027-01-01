@@ -379,7 +379,7 @@ export function tower({
                     walkable: false,
                     color: '#f3ebff',
                 }),
-                ...clouds,
+                ...(through ? clouds.filter(({ at: [x] }) => x > 4) : clouds),
                 ...[0, 1, 2, 3].flatMap((i) => room(i, through)),
                 ...(through ? [0, 1, 2, 3] : [0, 1, 3]).flatMap(stairs),
                 ...roofTop,

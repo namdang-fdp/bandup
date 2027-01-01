@@ -99,10 +99,16 @@ export function createDesk({ emit, missed, hears }: Rules) {
     /** Seconds that the last lines take. */
     let long = 0;
     let waits: { most: number; least: number; on: boolean } | undefined;
+    /** Counts up whenever something else is played. */
+    let turn = 0;
     function next() {
+        const mine = turn;
         for (;;) {
+            // What was just done may have begun something of its own.
+            if (mine !== turn) return;
             const cue = cues.shift();
-            if (cue === undefined) return;
+            // Now there is time for what you choose or put together.
+            if (cue === undefined) return change();
             if (typeof cue === 'number') {
                 left = cue;
                 return;
@@ -252,6 +258,7 @@ export function createDesk({ emit, missed, hears }: Rules) {
         /** Plays this, and forgets what was still to come. */
         play(...list: Cue[]) {
             cues = list;
+            turn++;
             left = 0;
             waits = undefined;
             next();
