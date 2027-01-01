@@ -86,8 +86,10 @@ class ListeningTest extends ListeningTestBase {
         String newer = clipOf(test);
         assertThat(list("learner", "?practised=true").path("data").size()).isZero();
 
-        write("learner", newer, 0, "HARD", List.of("", "", "", ""), List.of());
-        write("learner", older, 0, "HARD", RIGHT, List.of());
+        int words = detail("learner", newer).at("/sentences/0/wordCount").asInt();
+        var first = write("learner", newer, 0, "HARD", Collections.nCopies(words, ""), List.of());
+        assertThat(first.status()).isEqualTo(200);
+        assertThat(write("learner", older, 0, "HARD", RIGHT, List.of()).status()).isEqualTo(200);
 
         var mine = list("learner", "?practised=true");
         assertThat(mine.path("data").findValuesAsString("id")).containsExactly(older, newer);
