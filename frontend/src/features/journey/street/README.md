@@ -68,8 +68,7 @@ the shop, the stall and the booth. Ms. Hoa's umbrella and cat are not there: cha
 - `targets` yields what E works on now. `act` gets the one that is near.
 - `goal` (`{ en, vi }`), `busy` and `done` are read after every event and every 0.4 seconds. `busy`
   hides the keys over things and the hints. `done` marks the place on the map: true only at the real
-  end. To end, `street.end()` stops the keys (`street.goOn()` gives them back) and `game.end()` shows
-  `Ending`; `done` does neither.
+  end. To end, `street.end()` stops the keys (`goOn()` gives them back); `game.end()` shows `Ending`.
 - `emit({ type: 'mission' })` after everything that a reload must not undo: this saves.
 - `emit({ type: 'say', lines, from })` speaks. A bubble hangs at `from`, or at the head that the
   speaker told with `street.setHead(who, head)` in every frame. **With neither, it does not show.**
