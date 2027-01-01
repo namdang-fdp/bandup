@@ -31,8 +31,9 @@ is `play-2` (Nam).
 `at` to start elsewhere, `without: ['prints', 'vendor', ...]` to leave things out (`Extra` has the
 names), and `time: [8, 40]` for the clock in the shop. Any other list stands in place of the shared
 one: `puddles: [...puddles, mine]`. Put `<Evening street={street} open={...} away={...} />` into your
-`Scene`: it draws the doors, the people, the prints and the light. **All three doors are shut until
-you open them in both places**: `open` for the eye, `solids: () => [shut.shop]` for the walls.
+`Scene`: it draws the doors, the people, the prints and the light; `<Prints street={street} muddy
+/>` draws only those. **All three doors are shut until you open them in both places**: `open` for
+the eye, `solids: () => [shut.shop]` for the walls.
 
 Your own piece is `own(at, { draw, boxes })` or `drawn(draw, at)`; a blocked way is `solid(...)`. What
 you `add` never sinks; for a wall that could hide Bu, give a group. Another place, like the theatre,
