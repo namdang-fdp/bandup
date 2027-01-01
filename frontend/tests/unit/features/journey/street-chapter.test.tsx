@@ -109,6 +109,9 @@ it('ends a sentence the way it should', () => {
     expect(sentence({}, ['is it?', 'where'])).toBe('Is it where?');
     expect(sentence({ end: '.' }, ['she', 'was here'])).toBe('She was here.');
     expect(sentence({ end: '.' }, ['here.', 'she was'])).toBe('Here she was.');
+    expect(sentence({ end: '.' }, ['Mr. Tu', 'was here'])).toBe(
+        'Mr. Tu was here.',
+    );
 });
 
 it('puts one piece into a gap, and takes every right answer', () => {
