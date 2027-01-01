@@ -6942,7 +6942,9 @@
                 "next": "Người cần hỏi tiếp",
                 "time": "Thời gian",
                 "again": "Câu phải hỏi lại",
-                "none": "Không có câu nào"
+                "none": "Không có câu nào",
+                "hoa": "Cô Hoa",
+                "tu": "Chú Tư"
             },
             "night": {
                 "radio": "Đài cũ",
@@ -7011,6 +7013,21 @@
                 "kept": "Chữ không bị ướt",
                 "believed": "Cửa sổ tin có ma",
                 "again": "Phải kể lại"
+            },
+            "ten": {
+                "noName": "Không ký tên",
+                "looks": "Đang nhìn lại",
+                "turned": "Đang quay lưng",
+                "run": "Chạy!",
+                "meow": "Kêu meo meo",
+                "wrote": "Bu ghi lại",
+                "hold": "Cầm tờ {n}",
+                "camera": "Camera trước nhà Bu, 8:12",
+                "known": "{name} đã mang gói hàng đi. Lời khai này không đúng:",
+                "open": "Vì sao cả xóm giấu Bu?",
+                "next": "Tiếp theo",
+                "nextText": "9 giờ, nhà hát, cửa sau.",
+                "again": "Câu phải nói lại"
             }
         }
     }

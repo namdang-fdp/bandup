@@ -38,7 +38,12 @@ export function sentence(
     const words = [start, ...pieces, rest].filter(Boolean).join(' ');
     const text = words.charAt(0).toUpperCase() + words.slice(1);
     const stop = end ?? '?';
-    return text.endsWith(stop) ? text : `${text.replaceAll(stop, '')}${stop}`;
+    if (text.endsWith(stop)) return text;
+    // Only the last piece may end the sentence, but Mr. and Ms. keep theirs.
+    const inside = text.replace(/(?<!\b(?:Mr|Ms))[.?!]/g, (mark) =>
+        mark === stop ? '' : mark,
+    );
+    return `${inside}${stop}`;
 }
 
 export function judge(

@@ -6942,7 +6942,9 @@
                 "next": "Who to ask next",
                 "time": "Time",
                 "again": "Questions asked again",
-                "none": "None"
+                "none": "None",
+                "hoa": "Ms. Hoa",
+                "tu": "Mr. Tu"
             },
             "night": {
                 "radio": "Old radio",
@@ -7011,6 +7013,21 @@
                 "kept": "Words kept dry",
                 "believed": "Windows that saw a ghost",
                 "again": "Told again"
+            },
+            "ten": {
+                "noName": "No name",
+                "looks": "Looking back",
+                "turned": "Looking away",
+                "run": "Run!",
+                "meow": "Meow",
+                "wrote": "Bu's notes",
+                "hold": "Hold paper {n}",
+                "camera": "The camera at Bu's door, 8:12",
+                "known": "{name} took the parcel. This is not true:",
+                "open": "Why is the whole street keeping a secret from Bu?",
+                "next": "What comes next",
+                "nextText": "Nine o'clock, the theatre, the back door.",
+                "again": "Said again"
             }
         }
     }

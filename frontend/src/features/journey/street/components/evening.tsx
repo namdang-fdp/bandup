@@ -36,6 +36,8 @@ type EveningProps = Props & {
     open?: (door: DoorId) => boolean;
     /** Somebody is somewhere else right now. */
     away?: (who: Neighbour) => boolean;
+    /** The lamps of the shop and of the stall are off. */
+    dark?: () => boolean;
 };
 
 /** A shoe with a grooved sole, from above. Its toes point to +z, like everything that walks. */
@@ -281,12 +283,15 @@ const WARM = [
     { at: [22.6, 2.7, -7.2], color: '#ffc27a', power: 8.5, far: 7 },
     { at: [28, 2, -1.4], color: '#ffae66', power: 6, far: 6 },
 ] as const;
-function Warm({ street }: Props) {
+function Warm({ street, dark }: Pick<EveningProps, 'street' | 'dark'>) {
     const lights = useRef<(PointLight | null)[]>([]);
     useFrame(() => {
         const mood = street.run.sky?.mood ?? street.map.mood;
         lights.current.forEach((light, i) => {
-            if (light) light.intensity = WARM[i].power * (mood?.lamp ?? 1);
+            if (light)
+                light.intensity = dark?.()
+                    ? 0
+                    : WARM[i].power * (mood?.lamp ?? 1);
         });
     });
     return WARM.map(({ at, color, power, far }, i) => (
@@ -306,10 +311,10 @@ function Warm({ street }: Props) {
 
 /** Put it into your `Scene`. `map.without` leaves people and prints out. */
 export function Evening(props: EveningProps) {
-    const { street } = props;
+    const { street, dark } = props;
     return (
         <>
-            <Warm street={street} />
+            <Warm street={street} dark={dark} />
             <People {...props} />
             {!street.map.without?.includes('prints') && (
                 <Prints street={street} />

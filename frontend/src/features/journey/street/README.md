@@ -30,7 +30,7 @@ is `play-2` (Nam).
 `data/street.ts` is one street on one evening. Your map is `onStreet({ add: [your pieces] })`. Give
 `at` to start elsewhere, `without: ['prints', 'vendor', ...]` to leave things out (`Extra` has the
 names), and `time: [8, 40]` for the clock in the shop. Any other list stands in place of the shared
-one: `puddles: [...puddles, mine]`. Put `<Evening street={street} open={...} away={...} />` into your
+one: `puddles: [...puddles, mine]`. Put `<Evening street={street} open={...} away={...} dark={...} />` into your
 `Scene`: it draws the doors, the people, the prints and the light; `<Prints street={street} muddy
 />` draws only those. **All three doors are shut until you open them in both places**: `open` for
 the eye, `solids: () => [shut.shop]` for the walls.
