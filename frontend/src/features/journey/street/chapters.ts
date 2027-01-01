@@ -10,6 +10,10 @@ type Entry = {
 };
 
 export const chapters: Partial<Record<string, Entry>> = {
+    1: {
+        title: { en: 'The Missing Parcel', vi: 'Gói hàng mất' },
+        load: () => import('./play-1'),
+    },
     2: {
         title: { en: 'Questions for Nam', vi: 'Hỏi cung Nam' },
         load: () => import('./play-2'),
