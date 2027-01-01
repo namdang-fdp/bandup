@@ -90,16 +90,16 @@ Câu đầu không tính giờ, các câu sau 25 giây như màn Nam.
 | # | Vì sao nói | Mảnh | ✔ | Rừng làm gì |
 |---|---|---|---|---|
 | 1 | Gốc cây có một cành dài. Hứa trả lại để mượn. | If · you lend me a branch · I'll bring it back · *I brought it back* | **If you lend me a branch, I'll bring it back.** / I'll bring it back if you lend me a branch. | Cành cây hạ xuống thành cầu |
-| 2 | Pip ngồi giữa cành. Đổi bánh quy lấy lối đi. | If · you let me pass · I'll give you a biscuit · *you will let me pass* | **If you let me pass, I'll give you a biscuit.** / I'll give you a biscuit if you let me pass. | Pip nhảy sang bên, chìa tay |
-| 3 | Cô Lam hỏi: "What's happening down there?" (Dưới đó sao rồi?) Báo cho cô chuyện gì sẽ tới nếu mưa không tạnh. | If · the rain doesn't stop · the stream will cover the path · *the rain won't stop* | **If the rain doesn't stop, the stream will cover the path.** / The stream will cover the path if the rain doesn't stop. | Cô Lam mở cửa đập, đá trong suối lộ ra |
+| 2 | Pip ngồi giữa cành. Đổi bánh quy lấy lối đi. | If · you let me pass · I'll give you a biscuit · *I gave you a biscuit* | **If you let me pass, I'll give you a biscuit.** / I'll give you a biscuit if you let me pass. | Pip nhảy sang bên, chìa tay |
+| 3 | Cô Lam hỏi: "What's happening down there?" (Dưới đó sao rồi?) Báo cho cô chuyện gì sẽ tới nếu mưa không tạnh. | If · the rain doesn't stop · the stream will cover the path · *the stream covered the path* | **If the rain doesn't stop, the stream will cover the path.** / The stream will cover the path if the rain doesn't stop. | Cô Lam mở cửa đập, đá trong suối lộ ra |
 
 Ghép sai:
 
 | Câu | Ghép sai | Phản ứng |
 |---|---|---|
 | 1 | "...I brought it back" | **Stump:** "You brought it back? You haven't taken it yet!" (Trả rồi á? Đã mượn đâu!) Cành cây nhấc lên rồi hạ xuống |
-| 2 | "If you will let me pass" | **Pip:** "Will I? I don't know. Start again!" (Mình sẽ cho qua á? Chưa biết nha. Nói lại đi!) |
-| 3 | "If the rain won't stop" | **Ms. Lam:** "Sorry, the line is bad. If the rain... what?" (Sóng kém quá. Nếu mưa... sao cơ?) |
+| 2 | "...I gave you a biscuit" | **Pip:** "You gave me one? My paws are empty!" (Cho rồi á? Tay mình trống trơn nè!) |
+| 3 | "...the stream covered the path" | **Ms. Lam:** "It has covered the path already? I can still see it!" (Ngập rồi á? Cô vẫn thấy đường mà!) |
 
 **Lúc nói được bằng miệng:** câu 2. Mic chỉ chọn câu gần nhất giữa ba câu: "If you let me pass, I'll give you a biscuit." / "If you follow me, I'll give you a map." / "If you wait here, I'll bring you some water." Luôn có nút chọn câu thay mic.
 
@@ -110,7 +110,7 @@ Xong câu 2, **Pip:** "A biscuit! I'm Pip. I like you. Don't tell anyone." (Bán
 Hồi hộp của màn. Nước dâng dần trong 40 giây. Ba hàng đá, mỗi hàng ba viên. Cô Lam gọi 🔒:
 
 1. "If a stone is green, it will move!" (Viên xanh lá thì sẽ lăn!) Hàng một: hai viên xanh, một xám. ✔ xám.
-2. "If you step on the small one, you'll slip!" (Bước lên viên nhỏ là trượt!) Hàng hai: một to, hai nhỏ. ✔ to.
+2. "If you step on a small one, you'll slip!" (Bước lên viên nhỏ là trượt!) Hàng hai: một to, hai nhỏ. ✔ to.
 3. "If you jump to the left, you'll land in the mud. If you jump to the right, you'll be fine!" (Nhảy qua trái là rơi vào bùn. Nhảy qua phải thì ổn!) Hàng ba: viên trái, viên phải, giữa đã ngập. ✔ phải.
 
 Sai thì Bu trôi nhẹ về bờ, rung mình cho khô, hàng đã qua vẫn giữ. Vé nằm trong mũ nên không ướt. Hết 40 giây thì cô Lam xả bớt nước, đá hiện lại, chơi tiếp từ hàng đang đứng. Không có màn hình thua.
@@ -134,7 +134,7 @@ Cặp đối nhau: *If you whistle, the fireflies wake up.* (luôn đúng) · *I
 |---|---|---|---|---|
 | 1 | Chọn | If you ___ a light on the mushrooms, they close. (will shine / shine / shone) | shine | Luật luôn đúng thì cả hai vế ở hiện tại. |
 | 2 | Chọn | Take a coat. If it rains, you ___ cold. (got / will get / would have got) | will get | Chuyện sắp tới: vế sau dùng *will*. |
-| 3 | Chọn | If the rain ___, the stream will rise. (won't stop / didn't stop / doesn't stop) | doesn't stop | Sau *If* không dùng *will*. |
+| 3 | Chọn | If the rain ___, the stream will rise. (not stop / didn't stop / doesn't stop) | doesn't stop | Sau *If* là hiện tại: *doesn't* + động từ. |
 | 4 | Ghép | If · you stand still · the vines · let go | If you stand still, the vines let go. / The vines let go if you stand still. | Vế có *If* là điều kiện: làm gì thì dây buông? |
 | 5 | Nối | a. If you whistle, · b. If you miss the last bus, · c. If we stay quiet, — 1. the bees won't wake up. · 2. the fireflies wake up. · 3. you'll have to walk home. | a2, b3, c1 | Đọc lại bảng luật, rồi nghĩ vế nào hợp. |
 | 6 | Sửa lỗi | If the storm **will come** tonight, we'll stay in the tent. (came / comes / coming) | comes | Sau *If* dùng hiện tại, dù nói chuyện tối nay. |
@@ -512,6 +512,7 @@ Phần dùng chung, ghép vào đầu mỗi lời nhắc: `Hand-drawn ink outlin
 1. **Người khách đưa vé.** Thế giới 6, 7 và 8 đều nhắc một người khách đã để lại mảnh vé, không nói là ai. Thế giới 1 đến 4 do BAND-152 viết; cần thống nhất, và Nhà ga sẽ trả lời.
 2. **Đo tiếng nói 60 giây.** Cần một bộ đo có tiếng hay im ở trong trình duyệt. Nó không biết người chơi nói gì, nên đọc bừa cũng qua. Mình chọn vậy vì mục đích là dám nói liền, và vì không dùng AI.
 3. **Điều kiện trộn** (*If you hadn't helped me, I would still be...*) chỉ nghe một lần ở Chơi 4 và một dòng ở Học 4, vì hơi quá B1. Muốn bỏ thì thay bằng "I won't forget you. You helped me at the stream."
-4. ***was* hay *were*.** Trò chơi dạy *If I were*. Người bản xứ cũng nói *If I was*; mảnh ghép không có *was* nên không phải chấm.
-5. **Phím Q để huýt sáo** là phím mới, chỉ dùng ở Chơi 1.
-6. **Đề của hiệp 4** chỉ có ba. Muốn hợp đề VSTEP Speaking thì có thể thêm sau.
+4. ***will* sau *If*.** *If you will let me pass* là câu lịch sự có thật, *If the rain won't stop* cũng có người nói. Vì vậy không gài hai câu này; lỗi *will* sau *If* chỉ luyện ở bài 6 của Học 1.
+5. ***was* hay *were*.** Trò chơi dạy *If I were*. Người bản xứ cũng nói *If I was*; mảnh ghép không có *was* nên không phải chấm.
+6. **Phím Q để huýt sáo** là phím mới, chỉ dùng ở Chơi 1.
+7. **Đề của hiệp 4** chỉ có ba. Muốn hợp đề VSTEP Speaking thì có thể thêm sau.

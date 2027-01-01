@@ -2,7 +2,7 @@
 
 Kịch bản, chưa có code. Khuôn lấy từ [thiết kế chung](../../superpowers/specs/2027-01-01-detective-town-epic-design.md) và [màn Nam](../../superpowers/specs/2026-12-31-band-148-nam-mission-design.md). Nối tiếp [Thế giới 6](6-rung-neu-nhu.md). Trọng tâm: **Đọc**. Từ vựng: phát minh, xây dựng.
 
-**Cách đọc:** ✔ là đáp án. 🔒 là câu đố: trên màn hình chỉ có tiếng Anh, làm đúng rồi mới hiện nghĩa. Mảnh *in nghiêng* là mảnh gài. Chấm chữ luôn nhận dạng rút gọn và dạng đầy đủ. Ghép sai kiểu không có trong bảng thì người nghe nhắc lại phần đầu câu với dấu hỏi, cảnh đứng yên, rồi ghép lại ngay.
+**Cách đọc:** ✔ là đáp án. 🔒 là câu đố: trên màn hình chỉ có tiếng Anh, làm đúng rồi mới hiện nghĩa. Mảnh *in nghiêng* là mảnh gài. Chấm chữ luôn nhận dạng rút gọn và dạng đầy đủ. Trong màn chơi, cụm chỉ thời gian (*on Monday*, *at six*) đứng đầu hay cuối câu đều nhận. Ghép sai kiểu không có trong bảng thì người nghe nhắc lại phần đầu câu với dấu hỏi, cảnh đứng yên, rồi ghép lại ngay.
 
 ## 1. Câu chuyện
 
@@ -173,7 +173,7 @@ Gạt cần lúc nào cũng được. Một cái bình chạy qua, dừng ở l�
 Bị Bolt rọi trúng lúc đang đẩy: thêm một mức nghi, trạm trượt về ô cũ. Lần đầu bị bắt, Bolt hỏi: "Why has this machine been moved?" (Sao máy này bị dời chỗ?) Ghép câu trả lời để Bolt bớt nghi:
 
 Mảnh: It has been moved · because the order · was wrong · *by the order*
-✔ **It has been moved because the order was wrong.**
+✔ **It has been moved because the order was wrong.** / Because the order was wrong, it has been moved.
 Ghép sai: **Bolt:** "Moved by the order? Orders have no hands." (Được thứ tự dời á? Thứ tự làm gì có tay.)
 Từ lần hai: **Bolt:** "Hey! Hands off!" (Này! Bỏ tay ra!) và thêm một mức nghi.
 
@@ -312,7 +312,7 @@ Cặp đối nhau: *I washed my bike.* (tự rửa) · *I had my bike washed.* (
 
 **Hồi hộp:** rượt.
 
-### Đoạn 1. Lần theo giấy (khoảng 2 phút) · Mục tiêu: "Đi theo tờ giấy giữ đúng ý của đơn hàng"
+### Đoạn 1. Lần theo giấy (khoảng 3 phút) · Mục tiêu: "Đi theo tờ giấy giữ đúng ý của đơn hàng"
 
 Bu nhớ tờ đơn có ba câu, đã ghi vào sổ tay. Xe in rải giấy ở ba ngã rẽ, mỗi ngã hai tờ 🔒. Tờ cùng ý với đơn là tờ nó chép thật, tức là nó đã đi lối đó.
 
