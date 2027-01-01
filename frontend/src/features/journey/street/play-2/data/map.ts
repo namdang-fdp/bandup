@@ -15,6 +15,7 @@ import {
 import type { Toy } from '../../chapter';
 import type { Rest } from '../../engine/person';
 import type { Area, Spot } from '../../logic/spot';
+import type { Step } from '../logic/night';
 import type { Post } from '../logic/shop';
 import { said, type Branch, type ItemId } from './mission';
 
@@ -29,6 +30,13 @@ export const RESUME: Record<'trail' | 'shop' | 'chase' | 'done', Spot[]> = {
         { x: 54.4, z: -20 },
     ],
     done: [{ x: 29, z: -0.6 }],
+};
+/** The same, after Nam is gone. */
+export const LATER: Record<Step, Spot> = {
+    hoa: RESUME.done[0],
+    tu: { x: 39, z: -0.8 },
+    radio: { x: 60.8, z: -0.5 },
+    end: { x: 60.8, z: -0.5 },
 };
 
 /** What asks a question, and how high above the floor it is. */
