@@ -1,6 +1,7 @@
 import { expect, it } from 'vitest';
 import {
     collectionsOf,
+    seriesOf,
     suggestedTests,
 } from '@/features/practice/utils/collections';
 
@@ -34,4 +35,17 @@ it('suggests what is not taken, from the book last worked on first', () => {
     );
     expect(ids).toEqual(['t-3', 't-4', 't-0', 't-2']);
     expect(suggestedTests(books, new Map(), undefined)[0].test.id).toBe('t-4');
+});
+
+it('makes one series of the books that differ only by their number', () => {
+    const series = seriesOf(collectionsOf(tests, 'Đề khác'));
+    expect(series.map((one) => one.name)).toEqual([
+        'VSTEP Collection',
+        'Cambridge IELTS',
+        'Đề khác',
+    ]);
+    expect(series[1].books.map((book) => book.name)).toEqual([
+        'Cambridge IELTS 18',
+        'Cambridge IELTS 9',
+    ]);
 });

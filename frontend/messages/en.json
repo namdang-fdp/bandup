@@ -2588,6 +2588,8 @@
             "done": "Taken",
             "doing": "Running"
         },
+        "allBooks": "All books",
+        "bookLabel": "Book",
         "otherTests": "Other tests",
         "noneShown": "No book here yet.",
         "empty": "No test has all four skills yet.",

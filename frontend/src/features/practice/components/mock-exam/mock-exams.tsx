@@ -18,6 +18,13 @@ import { Shelf, ShelfItem, shelfSize } from '@/components/shelf';
 import { SuggestionCard } from '@/components/suggestion-card';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
+import {
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
+} from '@/components/ui/select';
 import { Workspace } from '@/components/workspace';
 import { useAccount } from '@/lib/auth/use-account';
 import type { AttemptSummary, TestSummary } from '../../api/attempts';
@@ -25,13 +32,14 @@ import { useAttempts, useTests } from '../../hooks/use-attempts';
 import { useRunningExam } from '../../hooks/use-mock-exam';
 import {
     collectionsOf,
+    seriesOf,
     suggestedTests,
     type Collection,
     type Taken,
 } from '../../utils/collections';
 import { RunningExam } from './running-exam';
 
-/** Fills rows of two and of three. */
+/** Of a search and of one series. Fills rows of two and of three. */
 const pageSize = 24;
 /** shortcut: the shelves only know this many tests, page them when there are more. */
 const shelved = 100;
@@ -60,7 +68,7 @@ export function MockExams() {
         params.get('exam') === 'ALL'
             ? undefined
             : (known(params.get('exam'), exams) ?? goal);
-    const book = title ? null : params.get('book');
+    const series = title ? null : params.get('series');
     const show = known(params.get('show'), shows);
     const list = useTests({
         kind: 'FULL',
@@ -75,18 +83,46 @@ export function MockExams() {
         size: 100,
     });
     const taken = takenOf(attempts.data?.data ?? []);
+    const books = collectionsOf(list.data?.data ?? [], t('otherTests'));
+    const own = seriesOf(books).find(({ name }) => name === series)?.books;
+    const picked = own?.find(({ name }) => name === params.get('book'));
     const chosen = params.get('exam');
     const home = chosen ? `/mock-exams?exam=${chosen}` : '/mock-exams';
     return (
         <Workspace
-            title={book ?? t('title')}
-            intro={book ? undefined : 'MOCK_EXAM'}
-            back={book ? { href: home, text: t('title') } : undefined}
+            title={series ?? t('title')}
+            intro={series ? undefined : 'MOCK_EXAM'}
+            back={series ? { href: home, text: t('title') } : undefined}
             wide
         >
             <RunningExam />
             <div className="flex flex-wrap items-center gap-3">
-                {!title && !book && (
+                {own && own.length > 1 && (
+                    <Select
+                        value={picked?.name ?? 'ALL'}
+                        onValueChange={(next) =>
+                            filters.filter({
+                                book: next === 'ALL' ? undefined : next,
+                            })
+                        }
+                    >
+                        <SelectTrigger
+                            aria-label={t('bookLabel')}
+                            className="bg-card h-11! rounded-full border-0 px-4 shadow-sm"
+                        >
+                            <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                            <SelectItem value="ALL">{t('allBooks')}</SelectItem>
+                            {own.map(({ name }) => (
+                                <SelectItem key={name} value={name}>
+                                    {name}
+                                </SelectItem>
+                            ))}
+                        </SelectContent>
+                    </Select>
+                )}
+                {!title && !series && (
                     <Segments
                         label={t('showLabel')}
                         value={show ?? 'all'}
@@ -111,11 +147,16 @@ export function MockExams() {
             </div>
             <ListState query={list}>
                 {({ data: tests }) => {
-                    const books = collectionsOf(tests, t('otherTests'));
                     const cards = title
                         ? tests.map((test) => ({ test, label: undefined }))
-                        : books.find(({ name }) => name === book)?.tests;
-                    if (!tests.length || (book && !cards))
+                        : (picked ? [picked] : own)?.flatMap(
+                              (book) => book.tests,
+                          );
+                    // A search is paged by the server, a series here.
+                    const shown = title
+                        ? cards
+                        : cards?.slice(page * pageSize, (page + 1) * pageSize);
+                    if (!tests.length || (series && !own))
                         return (
                             <Card className="items-center gap-4 px-6 py-12 text-center">
                                 <p className="text-lg font-bold">
@@ -135,21 +176,32 @@ export function MockExams() {
                                 )}
                             </Card>
                         );
-                    return cards && (title || book) ? (
-                        <ul
-                            aria-busy={list.isPlaceholderData}
-                            className={`${grid} transition-opacity aria-busy:opacity-60`}
-                        >
-                            {cards.map(({ test, label }) => (
-                                <li key={test.id} className="min-w-0">
-                                    <MockCard
-                                        test={test}
-                                        label={label}
-                                        state={taken.get(test.id)}
-                                    />
-                                </li>
-                            ))}
-                        </ul>
+                    return shown ? (
+                        <>
+                            <ul
+                                aria-busy={list.isPlaceholderData}
+                                className={`${grid} transition-opacity aria-busy:opacity-60`}
+                            >
+                                {shown.map(({ test, label }) => (
+                                    <li key={test.id} className="min-w-0">
+                                        <MockCard
+                                            test={test}
+                                            label={label}
+                                            state={taken.get(test.id)}
+                                        />
+                                    </li>
+                                ))}
+                            </ul>
+                            <Pager
+                                filters={filters}
+                                total={
+                                    title
+                                        ? (list.data?.meta.total ?? 0)
+                                        : cards!.length
+                                }
+                                size={pageSize}
+                            />
+                        </>
                     ) : (
                         <div className="grid min-w-0 gap-8">
                             {!attempts.isPending && (
@@ -159,7 +211,7 @@ export function MockExams() {
                                     latest={attempts.data?.data[0]?.testId}
                                 />
                             )}
-                            <Books
+                            <SeriesShelves
                                 books={books}
                                 taken={taken}
                                 show={show}
@@ -169,13 +221,6 @@ export function MockExams() {
                     );
                 }}
             </ListState>
-            {title && (
-                <Pager
-                    filters={filters}
-                    total={list.data?.meta.total ?? 0}
-                    size={pageSize}
-                />
-            )}
         </Workspace>
     );
 }
@@ -239,8 +284,8 @@ function Suggested({
     );
 }
 
-/** A row for each book. */
-function Books({
+/** A row for each series, its newest book first. */
+function SeriesShelves({
     books,
     taken,
     show,
@@ -264,8 +309,9 @@ function Books({
         return (
             <p className="text-muted-foreground font-bold">{t('noneShown')}</p>
         );
-    return shown.map(({ name, tests }) => {
-        const query = new URLSearchParams({ book: name });
+    return seriesOf(shown).map(({ name, books }) => {
+        const tests = books.flatMap((book) => book.tests);
+        const query = new URLSearchParams({ series: name });
         if (exam) query.set('exam', exam);
         return (
             <Shelf

@@ -29,6 +29,8 @@ export default function Page() {
                 'mockExam.count',
                 'mockExam.state',
                 'mockExam.otherTests',
+                'mockExam.allBooks',
+                'mockExam.bookLabel',
                 'mockExam.noneShown',
             ]}
         >

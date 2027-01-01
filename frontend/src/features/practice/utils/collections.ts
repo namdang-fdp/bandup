@@ -32,6 +32,16 @@ export function collectionsOf<T extends { title: string }>(
     return sorted;
 }
 
+/** "Cambridge IELTS 18" and "Cambridge IELTS 17" make one series. The books keep their order. */
+export function seriesOf<T>(books: Collection<T>[]) {
+    const series = new Map<string, Collection<T>[]>();
+    for (const book of books) {
+        const name = book.name.replace(/\s+\d+$/, '');
+        series.set(name, [...(series.get(name) ?? []), book]);
+    }
+    return [...series].map(([name, books]) => ({ name, books }));
+}
+
 export type Taken = 'doing' | 'done';
 
 /** Tests not taken yet, those of the book last worked on first. */

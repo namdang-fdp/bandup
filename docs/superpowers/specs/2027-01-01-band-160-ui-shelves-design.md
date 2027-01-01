@@ -20,7 +20,7 @@ Chỉ hiện dòng ghi chú trên card khi có dữ liệu thật để nói.
 
 | Màn | Card | Hàng | Xem tất cả |
 |---|---|---|---|
-| Thi thử | đề chưa thi đầu tiên của cuốn đang làm | một hàng mỗi cuốn; nhãn Đã thi / Đang thi | lưới đề của cuốn |
+| Thi thử | đề chưa thi đầu tiên của cuốn đang làm | một hàng mỗi bộ (mọi cuốn Cambridge IELTS chung một hàng, owner chốt khi nghiệm thu); nhãn Đã thi / Đang thi | lưới đề của bộ, lọc theo cuốn, phân trang |
 | Luyện nghe | bài đang nghe dở, chưa có thì bài ngắn đầu tiên | Thành ngữ, Ngữ pháp, IELTS, VSTEP; tab Tất cả / Bài ngắn / IELTS / VSTEP | lưới và bộ lọc cũ |
 | Phòng nói | chủ đề chưa nói đầu tiên | Part 1, 2, 3; chọn đề thi và kiểu Luyện tập / Thi | lưới chủ đề của Part |
 | Biến ý | câu chưa trả lời đầu tiên | một hàng mỗi chủ đề; lọc theo loại câu | danh sách cũ theo chủ đề |

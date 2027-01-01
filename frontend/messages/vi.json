@@ -2588,6 +2588,8 @@
             "done": "Đã thi",
             "doing": "Đang thi"
         },
+        "allBooks": "Mọi cuốn",
+        "bookLabel": "Cuốn",
         "otherTests": "Đề khác",
         "noneShown": "Không có cuốn nào ở mục này.",
         "empty": "Chưa có đề nào đủ bốn kỹ năng.",
