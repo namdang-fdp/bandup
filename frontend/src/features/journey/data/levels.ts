@@ -1776,7 +1776,7 @@ function trial(culprit: Suspect): Level {
             'Nam must have taken the parcel,',
             'because he said',
             'he went straight to his customer,',
-            'but he was 25 minutes late.',
+            'but his customer was still waiting.',
         ],
         hoa: [
             'Ms. Hoa must have taken the parcel,',
