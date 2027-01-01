@@ -1,3 +1,4 @@
+import { useQueries } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import Image from 'next/image';
 import Link from 'next/link';
@@ -10,9 +11,15 @@ import { SuggestionCard } from '@/components/suggestion-card';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import type { Clip } from '../api/library';
-import { useLibrary } from '../hooks/use-library';
+import { libraryQuery } from '../hooks/use-library';
 import { clipNames } from '../utils/clip-names';
-import { ClipArt, ClipCard, ClipDialog } from './clip-card';
+import {
+    ClipArt,
+    ClipCard,
+    ClipDialog,
+    subjects,
+    useTopicName,
+} from './clip-card';
 
 const tabs = ['short', 'ielts', 'vstep'] as const;
 export type Tab = (typeof tabs)[number];
@@ -44,43 +51,42 @@ export function LibraryShelves({
     onTab: (tab: Tab | undefined) => void;
 }) {
     const t = useTranslations('practice.library');
-    const practised = useLibrary({ practised: true, ...page });
-    const idiom = useLibrary({ topic: 'IDIOM', ...page });
-    const grammar = useLibrary({ topic: 'GRAMMAR', ...page });
-    const ielts = useLibrary({ source: 'IELTS', ...page });
-    const vstep = useLibrary({ source: 'VSTEP', ...page });
+    const topicName = useTopicName();
     const rows = [
-        {
+        ...(['IDIOM', 'GRAMMAR'] as const).map((topic) => ({
             tab: 'short',
-            name: t('topic.IDIOM'),
-            query: idiom,
-            href: 'topic=IDIOM',
-        },
-        {
-            tab: 'short',
-            name: t('topic.GRAMMAR'),
-            query: grammar,
-            href: 'topic=GRAMMAR',
-        },
-        {
+            name: topicName(topic)!,
+            filter: { topic },
+        })),
+        // Only listening parts of IELTS have a subject.
+        ...subjects.map((topic) => ({
             tab: 'ielts',
-            name: t('exam', { exam: 'IELTS' }),
-            query: ielts,
-            href: 'source=IELTS',
-        },
-        {
-            tab: 'vstep',
-            name: t('exam', { exam: 'VSTEP' }),
-            query: vstep,
-            href: 'source=VSTEP',
-        },
+            name: topicName(topic)!,
+            filter: { topic },
+        })),
+        // Also what has no subject yet.
+        ...(['IELTS', 'VSTEP'] as const).map((source) => ({
+            tab: source.toLowerCase(),
+            name: t('exam', { exam: source }),
+            filter: { source },
+        })),
     ];
-    const queries = [practised, idiom, grammar, ielts, vstep];
+    const queries = useQueries({
+        queries: [{ practised: true }, ...rows.map((row) => row.filter)].map(
+            (filter) => libraryQuery({ ...filter, ...page }),
+        ),
+    });
     const waiting =
         queries.find((query) => query.isError) ??
         queries.find((query) => !query.data);
     if (waiting) return <ListState query={waiting}>{() => null}</ListState>;
-    const all = rows.flatMap((row) => row.query.data!.data);
+    const [practised, ...lists] = queries.map((query) => query.data!);
+    // A part of a test is in the row of its subject and in that of its exam.
+    const all = [
+        ...new Map(
+            lists.flatMap(({ data }) => data).map((clip) => [clip.id, clip]),
+        ).values(),
+    ];
     if (!all.length) return <EmptyLibrary />;
     return (
         <div className="grid min-w-0 gap-8">
@@ -94,18 +100,20 @@ export function LibraryShelves({
                 }))}
                 onChange={(next) => onTab(next === 'all' ? undefined : next)}
             />
-            <Suggested practised={practised.data!.data} fresh={all} />
-            {rows
-                .filter((row) => !tab || row.tab === tab)
-                .map(({ name, query, href }) => (
+            <Suggested practised={practised.data} fresh={all} />
+            {rows.map((row, index) => {
+                if (tab && row.tab !== tab) return null;
+                const href = `/listening?${new URLSearchParams(row.filter)}`;
+                return (
                     <Row
                         key={href}
-                        name={name}
-                        href={`/listening?${href}`}
-                        clips={query.data!.data}
-                        total={query.data!.meta.total}
+                        name={row.name}
+                        href={href}
+                        clips={lists[index].data}
+                        total={lists[index].meta.total}
                     />
-                ))}
+                );
+            })}
         </div>
     );
 }
@@ -149,6 +157,7 @@ function Row({
 function Suggested({ practised, fresh }: { practised: Clip[]; fresh: Clip[] }) {
     const t = useTranslations('practice.library');
     const { part } = useExamText();
+    const topicName = useTopicName();
     const [step, setStep] = useState(0);
     const list = [
         // The previous backend ignores `practised`.
@@ -181,9 +190,7 @@ function Suggested({ practised, fresh }: { practised: Clip[]; fresh: Clip[] }) {
             title={title}
             meta={
                 names.from ??
-                [clip.level, clip.topic && t(`topic.${clip.topic as 'IDIOM'}`)]
-                    .filter(Boolean)
-                    .join(' · ')
+                [clip.level, topicName(clip.topic)].filter(Boolean).join(' · ')
             }
             note={resume?.note}
             action={

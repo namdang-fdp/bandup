@@ -18,13 +18,15 @@ import { Workspace } from '@/components/workspace';
 import { cn } from '@/lib/utils';
 import type { ClipFilter } from '../api/library';
 import { useLibrary } from '../hooks/use-library';
-import { ClipCard } from './clip-card';
+import { ClipCard, subjects, useTopicName } from './clip-card';
 import { LibraryShelves } from './library-shelves';
 
 /** Fills rows of two and of three. */
 const pageSize = 24;
-/** Those to filter by. shortcut: a list by hand, add a topic with its first lesson. */
-const filledTopics = ['IDIOM', 'GRAMMAR'] as const;
+/** Those to filter by. shortcut: kinds of lesson by hand, add one with its first lesson. */
+const filledTopics = ['IDIOM', 'GRAMMAR', ...subjects] as const;
+/** Left out of the list. shortcut: by hand, take one out with its first clip. */
+const emptyTopics: readonly string[] = ['ENVIRONMENT', 'FAMILY'];
 const levels = ['A2', 'B1', 'B2', 'C1'] as const;
 /** One part of the bar of filters. */
 const filterLook =
@@ -33,17 +35,18 @@ const filterLook =
 /** Short lessons and the listening parts of tests, to practise sentence by sentence. */
 export function Library() {
     const t = useTranslations('practice.library');
+    const topicName = useTopicName();
     const filters = useListFilters();
     const { params, page, filter } = filters;
-    const topic = known(params.get('topic'), [...filledTopics]);
-    // Tests have no topic and no level, so one choice drops the other.
+    const topic = known(params.get('topic'), filledTopics);
+    // One choice is a topic or an exam, not both.
     const source = topic ? undefined : known(params.get('source'), exams);
     const level = source ? undefined : known(params.get('level'), [...levels]);
     const shelved = !topic && !source && !level && !page;
     const choose = (value: string) => {
         const exam = known(value, exams);
         filter({
-            topic: known(value, [...filledTopics]),
+            topic: known(value, filledTopics),
             source: exam,
             ...(exam && { level: undefined }),
         });
@@ -75,11 +78,17 @@ export function Library() {
                                     <SelectLabel className="px-3">
                                         {t('topics')}
                                     </SelectLabel>
-                                    {filledTopics.map((code) => (
-                                        <SelectItem key={code} value={code}>
-                                            {t(`topic.${code}`)}
-                                        </SelectItem>
-                                    ))}
+                                    {filledTopics
+                                        .filter(
+                                            (code) =>
+                                                code === topic ||
+                                                !emptyTopics.includes(code),
+                                        )
+                                        .map((code) => (
+                                            <SelectItem key={code} value={code}>
+                                                {topicName(code)}
+                                            </SelectItem>
+                                        ))}
                                 </SelectGroup>
                                 <SelectGroup>
                                     <SelectLabel className="px-3">

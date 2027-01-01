@@ -92,7 +92,30 @@ it('filters only by topics that have lessons', async () => {
         [...document.querySelectorAll('[role=option]')].map(
             (option) => option.textContent,
         ),
-    ).toEqual([t.all, t.topic.IDIOM, t.topic.GRAMMAR, 'Đề VSTEP', 'Đề IELTS']);
+    ).toEqual([
+        t.all,
+        t.topic.IDIOM,
+        t.topic.GRAMMAR,
+        ...[
+            'EDUCATION',
+            'TECHNOLOGY',
+            'HEALTH',
+            'TRAVEL',
+            'WORK',
+            'SOCIETY',
+            'CULTURE',
+            'SCIENCE',
+            'HISTORY',
+            'NATURE',
+        ].map(
+            (code) =>
+                messages.content.topic[
+                    code as keyof typeof messages.content.topic
+                ],
+        ),
+        'Đề VSTEP',
+        'Đề IELTS',
+    ]);
 });
 
 it('goes on with what was left half done, and shows a row for each kind', async () => {
@@ -106,9 +129,11 @@ it('goes on with what was left half done, and shows a row for each kind', async 
             ? [half]
             : topic === 'IDIOM'
               ? [clip('c-1')]
-              : source === 'IELTS'
-                ? [clip('c-3', { source: 'IELTS' })]
-                : [];
+              : topic === 'NATURE'
+                ? [clip('c-4', { source: 'IELTS', topic: 'NATURE' })]
+                : source === 'IELTS'
+                  ? [clip('c-3', { source: 'IELTS' })]
+                  : [];
         return { data, meta: { total: data.length * 30 } };
     });
     await open();
@@ -119,7 +144,15 @@ it('goes on with what was left half done, and shows a row for each kind', async 
     expect(text()).toContain('Chép chính tả: đã xong 3/12 câu');
     expect(
         [...document.querySelectorAll('section h2')].map((h) => h.textContent),
-    ).toEqual([t.continue, t.topic.IDIOM, 'Đề IELTS']);
+    ).toEqual([
+        t.continue,
+        t.topic.IDIOM,
+        messages.content.topic.NATURE,
+        'Đề IELTS',
+    ]);
+    expect(
+        document.querySelector('a[href="/listening?topic=NATURE"]'),
+    ).toBeTruthy();
     expect(text()).toContain('30 bài');
     expect(
         document.querySelector('a[href="/listening?topic=IDIOM"]'),
