@@ -8,7 +8,6 @@ import {
     posts,
     stands,
     YARD,
-    type Spot,
 } from '@/features/journey/street/play-2/data/map';
 import {
     questionOf,
@@ -19,6 +18,8 @@ import {
     createRun,
     type Event,
 } from '@/features/journey/street/play-2/engine/run';
+import { count, limitOf } from '@/features/journey/street/logic/sentence';
+import type { Spot } from '@/features/journey/street/logic/spot';
 import {
     ask,
     fresh,
@@ -27,11 +28,9 @@ import {
     readSlip,
 } from '@/features/journey/street/play-2/logic/mission';
 import {
-    count,
     doubt,
     hear,
     letGo,
-    limitOf,
     pickPost,
     search,
     sees,

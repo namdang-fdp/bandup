@@ -8,6 +8,7 @@ import type { Box, Circle } from '@/features/town/engine/walk';
 import type { Placed } from '@/features/town/kit';
 import { toPlace } from '@/features/town/kit/assemble';
 import { C } from '@/features/town/kit/draw';
+import { within, type Area, type Spot } from '../../logic/spot';
 import type { Post } from '../logic/shop';
 import type { Branch, GateId, ItemId } from './mission';
 import {
@@ -37,11 +38,6 @@ import {
     wallX,
     wallZ,
 } from '../../data/parts';
-
-export type Spot = { x: number; z: number };
-type Area = readonly [x0: number, x1: number, z0: number, z1: number];
-export const within = ([x0, x1, z0, z1]: Area, { x, z }: Spot) =>
-    x > x0 && x < x1 && z > z0 && z < z1;
 
 const NORTH = -2.5;
 const SOUTH = 2.6;

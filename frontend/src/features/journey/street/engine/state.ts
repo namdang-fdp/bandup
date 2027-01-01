@@ -4,7 +4,7 @@ import { createMaterials } from '@/features/town/engine/materials';
 import { MeshBasicMaterial, MeshToonMaterial } from 'three';
 import type { Who } from '../../data/types';
 import { createQuality } from '@/features/town/engine/quality';
-import type { Spot } from '../play-2/data/map';
+import type { Spot } from '../logic/spot';
 import { load } from '../play-2/logic/mission';
 import { createCamera, VIEW } from './camera';
 import { buildPictures } from '../play-2/engine/pictures';

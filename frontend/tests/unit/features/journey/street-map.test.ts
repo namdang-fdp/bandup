@@ -18,10 +18,9 @@ import {
     street,
     toys,
     TYRES,
-    within,
     YARD,
-    type Spot,
 } from '@/features/journey/street/play-2/data/map';
+import { within, type Spot } from '@/features/journey/street/logic/spot';
 import { collide, type Place } from '@/features/town/engine/walk';
 import { away, explore, squeezes } from '../town/map-checks';
 

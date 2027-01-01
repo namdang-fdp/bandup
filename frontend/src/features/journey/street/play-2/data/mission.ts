@@ -1,6 +1,7 @@
 /** What is said, asked and found in the mission. The questions are those of lesson 3. */
 import { levels } from '../../../data/levels';
 import type { Line, Task, Text } from '../../../data/types';
+import type { Question as Asked } from '../../logic/sentence';
 import type { Post } from '../logic/shop';
 
 const lesson = levels('nam')[2];
@@ -18,25 +19,7 @@ const nam = (en: string, vi: string) => line('nam', en, vi);
 
 export type ItemId = 'clock' | 'bell' | 'map' | 'phone' | 'tape' | 'ribbon';
 
-export type Question = {
-    id: ItemId;
-    /** What Bu holds. */
-    item: Text;
-    /** Why Bu asks this. Never says how. */
-    why: Text;
-    /** The whole question in Vietnamese, once it is said. */
-    meaning: string;
-    /** The part that is already said. */
-    start?: string;
-    /** The pieces on offer, in the order they lie there. */
-    pieces: readonly string[];
-    answer: readonly string[];
-    reply: Line;
-    /** What Nam makes of a wrong question: the first one whose piece was used. */
-    wrong: readonly { piece?: string; line: Line }[];
-    /** The page of the notebook that helps. */
-    page: number;
-};
+type Question = Asked<ItemId>;
 
 function build(
     id: ItemId,

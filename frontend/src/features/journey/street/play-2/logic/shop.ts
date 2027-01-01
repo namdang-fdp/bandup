@@ -1,6 +1,7 @@
 /** Searching the shop behind Nam's back: the rules, without anything to see. */
-import type { ItemId, Question } from '../data/mission';
-import type { Spot } from '../data/map';
+import { inSight } from '../../logic/sight';
+import type { Spot } from '../../logic/spot';
+import type { ItemId } from '../data/mission';
 
 /** Every time of the search, in seconds, in one place to tune them. */
 export const TIMES = {
@@ -17,8 +18,6 @@ export const TIMES = {
     seen: 0.3,
     /** The tape may be pulled for so long without a break. */
     tape: 0.85,
-    tiles: 25,
-    tag: 15,
 } as const;
 /** With so many he asks you to leave. */
 export const MOST_DOUBT = 3;
@@ -57,11 +56,10 @@ export function sees(
     if (phase === 'look' || phase === 'guard') return true;
     // The second in which you may still let go
     if (phase === 'notice') return false;
-    const [dx, dz] = [spot.x - nam.x, spot.z - nam.z];
-    const far = Math.hypot(dx, dz);
-    if (far < NEAR) return true;
-    const cos = (dx * Math.sin(nam.face) + dz * Math.cos(nam.face)) / far;
-    return cos > (phase === 'walk' ? AHEAD : WIDE);
+    return inSight(nam, spot, {
+        near: NEAR,
+        wide: phase === 'walk' ? AHEAD : WIDE,
+    });
 }
 
 type World = {
@@ -167,26 +165,3 @@ export const letGo = ({ done }: Search): Search => ({
 
 export const doubt = (level: number, by: 1 | -1) =>
     Math.max(0, Math.min(MOST_DOUBT, level + by));
-
-export type Limit = { total: number; left: number };
-/** How long you have for a question. The first one of all takes as long as you like. */
-export function limitOf(
-    { start }: Question,
-    first: boolean,
-    timed: boolean,
-): Limit | undefined {
-    if (first || !timed) return;
-    const total = start ? TIMES.tag : TIMES.tiles;
-    return { total, left: total };
-}
-/** `over` is true once. After that there is no limit any more. */
-export function count(
-    limit: Limit | undefined,
-    dt: number,
-): { limit?: Limit; over: boolean } {
-    if (!limit) return { over: false };
-    const left = limit.left - dt;
-    return left > 0
-        ? { limit: { ...limit, left }, over: false }
-        : { over: true };
-}

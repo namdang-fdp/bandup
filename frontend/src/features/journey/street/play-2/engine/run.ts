@@ -41,12 +41,12 @@ import {
     street,
     toys,
     TYRES,
-    within,
     YARD,
-    type Spot,
     type Toy,
 } from '../data/map';
 import { VIEW } from '../../engine/camera';
+import { count, limitOf, sentence, type Limit } from '../../logic/sentence';
+import { angle, away, within, wrap, type Spot } from '../../logic/spot';
 import * as rules from '../logic/mission';
 import * as shop from '../logic/shop';
 
@@ -117,11 +117,6 @@ export type Event =
     /** The camera has flown in, and you may walk. */
     | { type: 'landed' };
 
-const away = (a: Spot, b: Spot) => Math.hypot(a.x - b.x, a.z - b.z);
-const angle = (from: Spot, to: Spot) =>
-    Math.atan2(to.x - from.x, to.z - from.z);
-const wrap = (a: number) => Math.atan2(Math.sin(a), Math.cos(a));
-
 export type Run = ReturnType<typeof createRun>;
 
 export function createRun(
@@ -162,7 +157,7 @@ export function createRun(
     let level = 0;
     /** Seconds until you stand outside. */
     let out: number | undefined;
-    let limit: shop.Limit | undefined;
+    let limit: Limit | undefined;
     let timed = true;
     let slow = 0;
     let noise = 0;
@@ -420,7 +415,7 @@ export function createRun(
         slow = SLOW;
         nam.jolt = 0.6;
         const first = !mission.solved.length;
-        limit = shop.limitOf(questionOf(id), first, timed);
+        limit = limitOf(questionOf(id), first, timed);
         emit({ type: 'effect', name: 'found', at: you });
         emit({ type: 'open', item: id });
         emit({
@@ -569,7 +564,7 @@ export function createRun(
             emit({ type: 'doubt', level });
             emit({ type: 'out' });
         } else if (asking && !talks) {
-            const { limit: next, over } = shop.count(limit, dt);
+            const { limit: next, over } = count(limit, dt);
             limit = next;
             if (over)
                 emit({
@@ -855,7 +850,7 @@ export function createRun(
             const question = questionOf(id);
             const bu: Line = {
                 who: 'bu',
-                en: rules.sentence(question, pieces),
+                en: sentence(question, pieces),
                 vi: result.right ? question.meaning : '',
             };
             const next = result.mission;

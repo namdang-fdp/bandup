@@ -2,7 +2,8 @@ import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { button, plate } from '@/features/town/components/plate';
 import { questions } from '../data/mission';
-import { sentence, type Mission } from '../logic/mission';
+import { sentence } from '../../logic/sentence';
+import type { Mission } from '../logic/mission';
 
 export function Result({
     mission,

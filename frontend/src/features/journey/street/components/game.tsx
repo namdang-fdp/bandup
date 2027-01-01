@@ -29,16 +29,17 @@ import {
     fresh,
     goalOf,
     isPuzzle,
-    keepFilm,
     guards,
-    loadMeanings,
-    loadTimed,
     save,
-    saveMeanings,
-    saveTimed,
-    sawFilm,
+    store,
     type Mission,
 } from '../play-2/logic/mission';
+import {
+    loadMeanings,
+    loadTimed,
+    saveMeanings,
+    saveTimed,
+} from '../logic/save';
 import { MOST_DOUBT, POSTS } from '../play-2/logic/shop';
 import { placeBubble, tail, type Round } from '../logic/bubble';
 import { Actors } from './actors';
@@ -135,7 +136,7 @@ function Play({ small, onAgain }: PlayProps) {
     const [moved, setMoved] = useState(false);
     const [share, setShare] = useState(1);
     const [done, setDone] = useState(mission.segment === 'done');
-    const [film, setFilm] = useState(() => !sawFilm());
+    const [film, setFilm] = useState(() => !store.sawFilm());
     /** Browsers play no sound before the first click or key. */
     const [allowed, setAllowed] = useState(
         () => navigator.userActivation?.hasBeenActive ?? false,
@@ -336,7 +337,7 @@ function Play({ small, onAgain }: PlayProps) {
         void talk.play([words.start]);
     }
     function endFilm() {
-        keepFilm();
+        store.keepFilm();
         sound.hush();
         noise.music(run.mission.segment === 'chase' ? 'chase' : undefined, 0.8);
         setFilm(false);
