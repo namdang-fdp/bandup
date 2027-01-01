@@ -207,7 +207,7 @@ export const FOX_READS: Record<
             'Two visitors came in during that time.',
             'I checked her name and opened the gate.',
             'It was a quiet night.',
-            "I didn't leave my booth.",
+            "I didn't leave my booth, not even for a minute.",
         ],
         answer: 1,
         said: {

@@ -1,17 +1,19 @@
-import { ArrowLeftRight, Check, Shield } from 'lucide-react';
-import { useTranslations } from 'next-intl';
+import { ArrowLeftRight, Shield } from 'lucide-react';
+import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useRef, useState } from 'react';
 import { button, plate } from '@/features/town/components/plate';
-import { BLAMED } from '../../../data/cast';
+import { BLAMED, NAMES } from '../../../data/cast';
+import { STATEMENTS } from '../../../data/culprit';
 import { Pin } from '../../components/pin';
 import { WordBar } from '../../components/word-bar';
 import type { Game, HudProps } from '../../chapter';
 import { useFrames } from '../../hooks/use-frames';
+import { useMeanings } from '../../hooks/use-meanings';
 import { sentence } from '../../logic/sentence';
 // The same papers as an hour ago on the street
 import { Note, Paper } from '../../play-4/components/papers';
 import { AT_DOOR, RAIL, SIGNS, UP } from '../data/map';
-import { questionOf, reads, type ProofId } from '../data/talk';
+import { questionOf, reads, rulesOf, type ProofId } from '../data/talk';
 import type { BossRun } from '../engine/run';
 import { SHIELDS } from '../logic/boss';
 
@@ -59,6 +61,7 @@ function Score({ game }: Props) {
 
 /** What is written on the boards. Sharp, whatever the ink does, and always on its board. */
 function Signs({ game }: Props) {
+    const t = useTranslations('journey.street.boss');
     const { street, run } = game;
     const { parts, said, answer } = reads(run.culprit);
     const all = useRef<(HTMLDivElement | null)[]>([]);
@@ -114,15 +117,95 @@ function Signs({ game }: Props) {
                     {turned ? said.en : part}
                 </span>
                 {pulled.includes(i) && (
-                    <Check
-                        aria-hidden
-                        strokeWidth={4}
-                        className="journey-pop absolute -top-1 right-0 size-6 rounded-full bg-[#1f8a54] p-1 text-white"
-                    />
+                    <span className="journey-pop absolute -bottom-3 rounded-sm border-2 border-[#351d2d] bg-[#e6d3df] px-2 text-sm">
+                        {t('same')}
+                    </span>
                 )}
             </div>
         );
     });
+}
+
+/** Whose words he reads. After a mistake also what was really said, to compare. */
+function Truth({ game }: Props) {
+    const t = useTranslations('journey.street.boss');
+    const { culprit, game: saved } = game.run;
+    const meanings = useMeanings();
+    return (
+        <>
+            <p
+                data-written
+                className={`${plate} absolute top-34 left-4 z-10 bg-[#fff4e6] px-3 py-2 text-[#351d2d]`}
+            >
+                {t('words', { name: NAMES[culprit] })}
+            </p>
+            {saved.pulled.length > 0 && (
+                <section
+                    data-written
+                    aria-label={t('real')}
+                    className={`${plate} animate-enter absolute inset-x-4 bottom-3 z-10 mx-auto max-w-7xl bg-[#fff4e6] px-4 py-2.5 leading-snug text-[#351d2d]`}
+                >
+                    <h3 className="mb-1 text-sm text-[#ba4374]">{t('real')}</h3>
+                    <ol className="flex gap-4">
+                        {STATEMENTS[culprit].map(({ en, vi }) => (
+                            <li key={en} className="flex-1 text-[15px]">
+                                <span lang="en">{en}</span>
+                                {meanings && (
+                                    <span
+                                        lang="vi"
+                                        className="block text-[13px] font-medium opacity-75"
+                                    >
+                                        {vi}
+                                    </span>
+                                )}
+                            </li>
+                        ))}
+                    </ol>
+                </section>
+            )}
+        </>
+    );
+}
+
+/** What the next card wants. It begins when you are ready. */
+function Rules({ game }: Props) {
+    const t = useTranslations('journey.street');
+    const locale = useLocale() === 'en' ? 'en' : 'vi';
+    const { run, sound } = game;
+    const { title, steps } = rulesOf(run.culprit)[run.game.round];
+    return (
+        <div className="absolute inset-0 z-30 grid place-items-center p-6">
+            <section
+                role="dialog"
+                aria-label={title[locale]}
+                data-written
+                className={`${plate} animate-enter grid w-full max-w-xl gap-4 bg-[#fff4e6] p-7 text-[#351d2d]`}
+            >
+                <h2 className="text-3xl">{title[locale]}</h2>
+                <ol className="grid gap-3 text-lg leading-snug font-semibold">
+                    {steps.map((step, i) => (
+                        <li key={step.en} className="flex gap-3">
+                            <span className="grid size-7 shrink-0 place-items-center rounded-full border-2 border-[#351d2d] bg-[#fbd452] text-base">
+                                {i + 1}
+                            </span>
+                            {step[locale]}
+                        </li>
+                    ))}
+                </ol>
+                <button
+                    type="button"
+                    autoFocus
+                    onClick={() => {
+                        sound.effect('tap');
+                        run.duel.go();
+                    }}
+                    className={`${button} justify-self-center bg-[#ba4374] px-8 text-xl text-white`}
+                >
+                    {t('boss.ready')}
+                </button>
+            </section>
+        </div>
+    );
 }
 
 /** One of the four things, near enough to read. */
@@ -296,6 +379,15 @@ function Ticket({ calm }: { calm: boolean }) {
     );
 }
 
+/** The phase changes with the time too, without an event. */
+function usePhase({ duel }: BossRun) {
+    const [phase, setPhase] = useState(duel.phase);
+    useFrames(() => {
+        if (duel.phase !== phase) setPhase(duel.phase);
+    });
+    return phase;
+}
+
 /** Shields and cards, what you read, and the sentences. */
 export function Hud({ game, covered, off }: HudProps<BossRun>) {
     const { street, run, sound } = game;
@@ -331,7 +423,8 @@ export function Hud({ game, covered, off }: HudProps<BossRun>) {
         again((n) => n + 1);
     }
     const hides = covered || off;
-    const shut = run.duel.phase === 'lost';
+    const phase = usePhase(run);
+    const shut = phase === 'lost';
     const duel = stage === 'duel';
     const party = stage === 'party' && !['why', 'over'].includes(finale.now);
     return (
@@ -341,6 +434,10 @@ export function Hud({ game, covered, off }: HudProps<BossRun>) {
             {duel && round === 1 && !shut && !hides && (
                 <Signs key={saved.lost} game={game} />
             )}
+            {duel && round === 1 && phase === 'play' && !hides && (
+                <Truth game={game} />
+            )}
+            {duel && phase === 'rules' && !hides && <Rules game={game} />}
             {duel && !!run.duel.hit && round === 2 && !hides && (
                 <Signs game={game} />
             )}

@@ -1,4 +1,5 @@
 /** The boss, frame by frame: the door, the lamps, three cards, the chase and the party. */
+import { NAMES } from '../../../data/cast';
 import type { Line } from '../../../data/types';
 import type { Run } from '../../chapter';
 import { createWalker } from '../../engine/walker';
@@ -266,7 +267,18 @@ export function createRun(
                 if (phase === 'storm') return goals.dodge;
                 if (phase === 'claim' || phase === 'ask') return goals.clear;
                 if (phase !== 'play') return goals.duel;
-                return game.round === 1 ? goals.hear : goals.show;
+                if (game.round === 1) return goals.hear;
+                const name = NAMES[game.culprit];
+                const n = game.shown.length;
+                return duel.lit === game.culprit
+                    ? {
+                          en: `2. Throw two proofs into the light · ${n}/2`,
+                          vi: `2. Ném hai bằng chứng vào vùng sáng · ${n}/2`,
+                      }
+                    : {
+                          en: `1. Push the light onto ${name}`,
+                          vi: `1. Đẩy ánh đèn tới ${name}`,
+                      };
             }
             if (stage !== 'party') return goals[stage];
             if (finale.now === 'why') return goals.tell;
@@ -277,7 +289,8 @@ export function createRun(
             return (
                 !!asking ||
                 sneak.caught ||
-                (game.stage === 'duel' && duel.phase === 'lost') ||
+                (game.stage === 'duel' &&
+                    (duel.phase === 'lost' || duel.phase === 'rules')) ||
                 (game.stage === 'party' && finale.now !== 'party')
             );
         },

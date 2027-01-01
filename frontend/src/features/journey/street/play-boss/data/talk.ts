@@ -401,7 +401,6 @@ export type Goal =
     | 'sneak'
     | 'duel'
     | 'hear'
-    | 'show'
     | 'dodge'
     | 'clear'
     | 'chase'
@@ -420,10 +419,6 @@ export const goals: Record<Goal, Text> = {
         en: 'Pull down the part that the Fox changed',
         vi: 'Giật tấm biển mà Cáo đã đổi lời',
     },
-    show: {
-        en: 'Light up who did it, and throw in two proofs',
-        vi: 'Rọi đèn vào đúng người, ném vào hai bằng chứng',
-    },
     dodge: { en: 'Look out!', vi: 'Coi chừng trên đầu!' },
     clear: { en: 'Prove the Fox wrong', vi: 'Bác lời Cáo' },
     chase: { en: 'Catch the Fox!', vi: 'Đuổi theo Cáo!' },
@@ -434,6 +429,62 @@ export const goals: Record<Goal, Text> = {
         en: 'There is something else in the box',
         vi: 'Trong hộp còn gì đó',
     },
+};
+
+/** What each card wants, before it begins. */
+export const rulesOf = (
+    culprit: Suspect,
+): Record<1 | 2 | 3, { title: Text; steps: readonly Text[] }> => {
+    const name = NAMES[culprit];
+    return {
+        1: {
+            title: { en: 'Card 1: the changed words', vi: 'Lá 1: Lời bị đổi' },
+            steps: [
+                {
+                    en: `The Fox reads what ${name} told you, but he changes one part.`,
+                    vi: `Cáo đọc lại lời khai của ${name}, nhưng đổi mất một chỗ.`,
+                },
+                {
+                    en: 'Every part is on a board. Run to the changed one and pull its rope with E.',
+                    vi: 'Mỗi mẩu câu nằm trên một tấm biển. Chạy tới tấm bị đổi, bấm E để giật dây.',
+                },
+                {
+                    en: 'The wrong board costs a shield.',
+                    vi: 'Giật nhầm thì mất một lá chắn.',
+                },
+            ],
+        },
+        2: {
+            title: { en: 'Card 2: show the proof', vi: 'Lá 2: Đưa bằng chứng' },
+            steps: [
+                {
+                    en: `You know who took the parcel: ${name}. Walk against the lamp and push its light onto them.`,
+                    vi: `Bạn đã biết ai lấy gói hàng: ${name}. Đi sát vào cây đèn để đẩy ánh sáng tới đó.`,
+                },
+                {
+                    en: 'Pick up two real proofs with E and throw them into the light.',
+                    vi: 'Nhặt hai bằng chứng thật bằng E, rồi ném vào vùng sáng.',
+                },
+                {
+                    en: 'The wrong person or a false proof costs a shield.',
+                    vi: 'Nhầm người hoặc nhầm bằng chứng thì mất một lá chắn.',
+                },
+            ],
+        },
+        3: {
+            title: { en: 'Card 3: prove him wrong', vi: 'Lá 3: Bác lời Cáo' },
+            steps: [
+                {
+                    en: 'First get out of the way of everything that falls.',
+                    vi: 'Đầu tiên, né mọi thứ rơi xuống.',
+                },
+                {
+                    en: 'Then the Fox blames somebody else. Build the sentence that proves him wrong.',
+                    vi: 'Sau đó Cáo đổ tội cho người khác. Ghép câu chứng minh Cáo nói sai.',
+                },
+            ],
+        },
+    };
 };
 
 /** Bu thinks aloud when nothing happens for a while. Only to be read. */

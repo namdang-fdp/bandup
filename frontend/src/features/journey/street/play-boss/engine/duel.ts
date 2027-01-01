@@ -39,8 +39,8 @@ import {
     type Stagehand,
 } from './part';
 
-/** Seconds between two things that fall, in each round, and while he is angry. */
-const OFTEN = { 1: 2.7, 2: 2.8, 3: 0.62 };
+/** Seconds between two things that fall: none while you listen, more while he is angry. */
+const OFTEN = { 1: undefined, 2: 2.8, 3: 0.62 };
 /** How long he throws everything he has before the last card. */
 const STORM = 7.5;
 /** Seconds the curtain takes, and how long it stays down. */
@@ -59,8 +59,9 @@ const PATIENCE = 14;
 const PAGE = { 1: 1, 2: 2, 3: 2 } as const;
 
 export type FoxPose = 'smirk' | 'laugh' | 'lose' | 'bow' | 'pant';
-/** `won`: a card burns, and the next one comes. */
-type Phase = 'welcome' | 'play' | 'won' | 'lost' | 'storm' | 'claim' | 'ask';
+/** `rules`: what the next card wants. `won`: a card burns, and the next one comes. */
+type Phase =
+    'welcome' | 'rules' | 'play' | 'won' | 'lost' | 'storm' | 'claim' | 'ask';
 
 export function createDuel(
     hand: Stagehand,
@@ -98,7 +99,7 @@ export function createDuel(
             : undefined;
 
     function start() {
-        phase = 'play';
+        phase = 'rules';
         pose = 'smirk';
         sky = falls.clear(2);
         hit = undefined;
@@ -109,9 +110,13 @@ export function createDuel(
         shows = undefined;
         Object.assign(fox, { x: BEAM.x, z: BEAM.z, y: BEAM.y, face: 0 });
         hand.emit({ type: 'tune' });
-        // He explains it while it has begun: nobody has to stand and listen.
         if (round() === 1) hand.say([said.first]);
         if (round() === 2) hand.say([said.second]);
+    }
+    /** You have read what this card wants. */
+    function go() {
+        if (phase !== 'rules') return;
+        phase = 'play';
         if (round() === 3) {
             phase = 'storm';
             storm = STORM;
@@ -330,7 +335,10 @@ export function createDuel(
         step(keys: Keys, dt: number) {
             const dizzy = sky.dizzy > 0;
             const free =
-                phase !== 'lost' && phase !== 'claim' && phase !== 'ask';
+                phase !== 'rules' &&
+                phase !== 'lost' &&
+                phase !== 'claim' &&
+                phase !== 'ask';
             pushes = false;
             if (free && round() === 2 && !dizzy) pushLamp(keys, dt);
             walk.step(dizzy || !free ? STILL : keys, dt);
@@ -462,6 +470,7 @@ export function createDuel(
                 : undefined;
         },
         isDown,
+        go,
         /** You have just come in, or the page was loaded again. */
         begin(fresh: boolean) {
             wait.for(PATIENCE, 0.5);

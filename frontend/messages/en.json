@@ -7028,6 +7028,10 @@
                 "again": "Said again"
             },
             "boss": {
+                "same": "Not changed",
+                "words": "The Fox reads what {name} said",
+                "real": "What was really said",
+                "ready": "Ready",
                 "title": "Case closed!",
                 "shields": "Bu's shields: {n} of 3",
                 "cards": "The Fox's cards: {n} of 3",

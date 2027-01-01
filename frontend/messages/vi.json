@@ -7028,6 +7028,10 @@
                 "again": "Câu phải nói lại"
             },
             "boss": {
+                "same": "Không bị đổi",
+                "words": "Cáo đang đọc lời khai của {name}",
+                "real": "Lời khai thật",
+                "ready": "Sẵn sàng",
                 "title": "Vụ án đã xong!",
                 "shields": "Lá chắn của Bu: {n}/3",
                 "cards": "Bài của Cáo: {n}/3",

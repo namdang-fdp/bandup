@@ -33,7 +33,11 @@ import {
     createRun,
     type Event,
 } from '@/features/journey/street/play-boss/engine/run';
-import { load, store } from '@/features/journey/street/play-boss/logic/boss';
+import {
+    fresh,
+    load,
+    store,
+} from '@/features/journey/street/play-boss/logic/boss';
 import { LIGHT } from '@/features/journey/street/play-boss/logic/lights';
 
 // Node has no canvas to write on.
@@ -130,6 +134,8 @@ function player(culprit: Suspect) {
                 quiet -= DT;
                 if (quiet <= 0) run.talks(false);
             }
+            // Reads what the card wants, and is ready.
+            run.duel.go();
             run.step({ ...IDLE, ...keys }, DT);
         },
         until(
@@ -535,4 +541,21 @@ it('lets Bu say who it was before anybody answers', () => {
     expect(heard).toHaveLength(1);
     expect(heard[0][0]).toBe('Ms. Hoa must have taken the parcel.');
     expect(heard[0].length).toBeGreaterThan(2);
+});
+
+it('tells what a card wants, and drops nothing while you listen to the first', () => {
+    const game = { ...fresh('tu'), stage: 'duel' as const };
+    const run = createRun(game, () => {}, createRandom(3));
+    const wait = (seconds: number) => {
+        for (let time = 0; time < seconds; time += DT) run.step(IDLE, DT);
+    };
+    wait(5);
+    expect(run.duel.phase).toBe('rules');
+    expect(run.busy).toBe(true);
+    expect(run.duel.part).toBeUndefined();
+    run.duel.go();
+    wait(12);
+    expect(run.duel.phase).toBe('play');
+    expect(run.duel.part).toBeDefined();
+    expect(run.duel.falls.list).toHaveLength(0);
 });
