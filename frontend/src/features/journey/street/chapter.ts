@@ -8,6 +8,7 @@ import type { Line, Text } from '../data/types';
 import type { PlaceId } from '../logic/places';
 import type { JourneySound } from '../engine/sound';
 import type { Shot as FilmShot } from './data/film';
+import type { Extra } from './data/street';
 import type { MoreSound, StreetSound } from './engine/noise';
 import type { StreetState } from './engine/state';
 import type { Walker } from './engine/walker';
@@ -63,6 +64,10 @@ export type StreetMap = {
     /** The light: half past eight in the rain when there is none. */
     mood?: MoodLight;
     dry?: boolean;
+    /** Shared things of the street that are not there. */
+    without?: readonly Extra[];
+    /** On the clock in the shop: hours and minutes. Twenty-five past eight when there is none. */
+    time?: readonly [hours: number, minutes: number];
 };
 
 /* What moves */

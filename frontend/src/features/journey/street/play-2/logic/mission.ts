@@ -1,4 +1,5 @@
 /** The rules of the mission, without anything to see. */
+import type { GateId } from '../../data/street';
 import type { Line } from '../../../data/types';
 import { createStore } from '../../logic/save';
 import { HELP_AFTER, judge } from '../../logic/sentence';
@@ -9,7 +10,6 @@ import {
     RIGHT_GATE,
     said,
     type Branch,
-    type GateId,
     type ItemId,
 } from '../data/mission';
 

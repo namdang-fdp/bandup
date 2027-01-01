@@ -3,7 +3,7 @@ import { Pin } from '../../components/pin';
 import { WordBar } from '../../components/word-bar';
 import { sentence } from '../../logic/sentence';
 import type { HudProps } from '../../chapter';
-import { inShop } from '../data/map';
+import { inShop } from '../../data/street';
 import { questionOf } from '../data/mission';
 import type { NamRun } from '../engine/run';
 import { Slip } from './clues';

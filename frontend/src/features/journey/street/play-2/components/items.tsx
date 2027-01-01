@@ -10,15 +10,20 @@ import {
 import { warp } from '@/features/town/engine/batch';
 import { make } from '../../engine/models';
 import type { StreetState } from '../../engine/state';
-import { BOX, items, SHOP, SLIP } from '../data/map';
+import { Picture } from '../../components/picture';
+import { SHOP } from '../../data/street';
+import { wallPictures } from '../../engine/pictures';
+import { BOX, items, SLIP } from '../data/map';
+import { picturesOf } from '../engine/pictures';
 import type { ItemId } from '../data/mission';
 import { buildItems } from '../engine/models';
 import type { NamRun } from '../engine/run';
 import * as rules from '../logic/mission';
-import { Picture } from './details';
 
 type Props = { street: StreetState<NamRun> };
 
+/** Just in front of the thing it belongs to. */
+const FRONT = { clock: 0.039, map: 0.011, phone: 0.0145 };
 const YELLOW = '#ffd23e';
 /** The things that ask a question: they shine a little, and get a thick edge when you are near. */
 export function Items({ street }: Props) {
@@ -103,7 +108,10 @@ export function Items({ street }: Props) {
                     <mesh geometry={models[id]} material={toon} scale={1.35} />
                     {id === 'phone' && (
                         <group scale={1.35}>
-                            <Picture street={street} of="phone" />
+                            <Picture
+                                of={picturesOf(street).phone}
+                                z={FRONT.phone}
+                            />
                         </group>
                     )}
                     <mesh
@@ -170,7 +178,10 @@ export function Held({ street }: Props) {
     return (
         <mesh geometry={models[id ?? 'clock']} material={materials.fur}>
             {(id === 'clock' || id === 'map' || id === 'phone') && (
-                <Picture street={street} of={id} />
+                <Picture
+                    of={{ ...wallPictures(street), ...picturesOf(street) }[id]}
+                    z={FRONT[id]}
+                />
             )}
         </mesh>
     );

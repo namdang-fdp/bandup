@@ -4,11 +4,10 @@ import { describe, expect, it, vi } from 'vitest';
 import {
     BOX,
     GUARDED,
-    inShop,
     posts,
     stands,
-    YARD,
 } from '@/features/journey/street/play-2/data/map';
+import { inShop, YARD } from '@/features/journey/street/data/street';
 import {
     questionOf,
     said,

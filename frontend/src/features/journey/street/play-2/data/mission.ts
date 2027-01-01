@@ -1,4 +1,5 @@
 /** What is said, asked and found in the mission. The questions are those of lesson 3. */
+import type { GateId } from '../../data/street';
 import { levels } from '../../../data/levels';
 import type { Line, Task, Text } from '../../../data/types';
 import type { Question as Asked } from '../../logic/sentence';
@@ -310,7 +311,6 @@ export const slip = [
     },
 ] as const satisfies readonly Text[];
 
-export type GateId = 'flowers' | 'shop' | 'green';
 export const RIGHT_GATE: GateId = 'shop';
 
 export type Branch =

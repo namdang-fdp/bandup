@@ -7,19 +7,17 @@ import {
     calls,
     CATCH,
     crates,
-    gates,
     items,
     rests,
     RESUME,
     shut,
     SLIP,
     stands,
-    START,
-    street,
+    map,
     toys,
     TYRES,
-    YARD,
 } from '@/features/journey/street/play-2/data/map';
+import { gates, START, YARD } from '@/features/journey/street/data/street';
 import { within, type Spot } from '@/features/journey/street/logic/spot';
 import { collide, type Place } from '@/features/town/engine/walk';
 import { away, explore, squeezes } from '../town/map-checks';
@@ -29,6 +27,7 @@ vi.mock('@/features/town/engine/sign', () => ({
     signTexture: () => new Texture(),
 }));
 
+const street = map.place;
 const closed = (...boxes: Place['boxes'][number][]): Place => ({
     ...street,
     boxes: [...street.boxes, ...boxes],

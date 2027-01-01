@@ -1,7 +1,7 @@
 # The street: how to add a chapter
 
-One 3D street, many chapters. The street walks, draws, rains, speaks and saves. A chapter is one
-folder that brings its map, people, lines, rules and ending. To add one, you do not edit the street.
+One 3D street, many chapters. A chapter is one folder that brings its things, people, lines, rules and
+ending. To add one, you do not edit the street.
 
 `play-2` (Nam) is the big example. The smallest one is
 `tests/unit/features/journey/sample-chapter.tsx`: read it first, it is one page.
@@ -29,13 +29,35 @@ folder that brings its map, people, lines, rules and ending. To add one, you do 
 | `sound`                     | Your own noises and tunes                                               |
 | `unvoiced: true`            | The device reads lines that have no file yet                            |
 
-**Map.** `groups` are lists of pieces from `data/parts.ts` and the town kit; your own piece is
-`own(at, { draw, boxes })` or `drawn(draw, at)`. The group `always` stays. Any other sinks when it
-stands before Bu. `place: toPlace(allPieces, START)` makes the walls. A `room` is seen from above
-while its group `front` is down, so build its back and west walls high and the others into `front`.
-The same street in another chapter: import `map` and `groups` from `play-2/data/map.ts`, do not copy:
-`{ ...map, groups: all, place: toPlace(all.flatMap(({ list }) => list), START) }` with
-`all = [...groups, yours]`.
+## The street is the same for everybody
+
+`data/street.ts` is one street on one evening. Your map is `onStreet({ add: [your pieces] })`. Give
+`at` to start elsewhere, `without: ['prints', 'vendor', ...]` to leave things out (`Extra` has the
+names), and `time: [8, 40]` for the clock in the shop. Any other list stands in place of the shared
+one: `puddles: [...puddles, mine]`. Put `<Evening street={street} open={...} away={...} />` into your
+`Scene`: it draws the doors, the people, the prints and the light. **All three doors are shut until
+you open them in both places**: `open` for the eye, `solids: () => [shut.shop]` for the walls.
+
+Your own piece is `own(at, { draw, boxes })` or `drawn(draw, at)`; a blocked way is `solid(...)`. What
+you `add` never sinks; for a wall that could hide Bu, give a group. Another place, like the theatre,
+is a whole `StreetMap` of your own. Do not move shared things: every chapter stands on them.
+
+Where you stand (`spots.<name>`), as `x, z`. The street runs from x -5 to 62 and z -2.5 to 2.6.
+
+| Street, west to east          |                               |                                 |
+| ----------------------------- | ----------------------------- | ------------------------------- |
+| `bu` 0, -1.5                  | `sageDoor` 4.5, -1.6          | `clayDoor` 9.4, -1.6            |
+| `machine` (drinks) 11.9, -1.5 | `florist` 14.8, -1            | `flowersGate` (blue) 18.1, -1.9 |
+| `shopGate` (blue) 24.2, -1.9  | `yard` 24.2, -3.7             | `shop` (Nam's) 24.2, -6         |
+| `stall` (noodles) 28, -0.9    | `greenGate` 31.5, -1.9        | `roseDoor` 33.5, -1.9           |
+| `hoa` (her door) 38.5, -1.7   | `shutter` 42.5, -1.9          | `grille` 46, -1.9               |
+| `skyDoor` 49.7, -1.9          | `eastDoor` 58.95, -1.7        | `booth` (Mr. Tu's) 61.2, -0.8   |
+| **Behind**: `lane` 32, -8.1   | `lights` (dead end) 29.3, -12 | `blueDeadEnd` 39.2, -12         |
+| `laneEnd` (dead end) 51.5, -8 | `toPlaza` 48.2, -11           | `plaza` 49.5, -20               |
+| `stairs` 48.2, -22.3          | `wayBack` 54.4, -12.5         |                                 |
+
+Scooters stand at 37, -9.2 (blue) and 45.95, -9.2 (red), the bike at 36, 1.95. It is dry in `roofs`:
+the shop, the stall and the booth. The awnings are at x 3.7 to 11.1, z -2.5 to -1.
 
 **Saved game.** `createStore(fresh, 'play-3')` has a key of its own. Only chapter 2 has no name.
 New fields get their value from `fresh()`. Another `v` forgets old games.

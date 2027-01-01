@@ -22,11 +22,9 @@ import {
     questionOf,
     said,
     type Branch,
-    type GateId,
     type ItemId,
 } from '../data/mission';
 import {
-    BACK_DOOR,
     BAG_BOX,
     BOX,
     branches,
@@ -34,13 +32,10 @@ import {
     CATCH,
     CORNER,
     crates,
-    gates,
     GUARDED,
-    inShop,
     items,
     map,
     meets,
-    prints,
     posts,
     rests,
     RESUME,
@@ -48,8 +43,15 @@ import {
     SLIP,
     stands,
     TYRES,
-    YARD,
 } from '../data/map';
+import {
+    BACK_DOOR,
+    gates,
+    inShop,
+    prints,
+    YARD,
+    type GateId,
+} from '../../data/street';
 import * as rules from '../logic/mission';
 import * as shop from '../logic/shop';
 

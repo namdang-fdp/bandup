@@ -3,7 +3,8 @@ import { useRef } from 'react';
 import type { Group } from 'three';
 import { Person, type Neighbour } from '../../components/neighbour';
 import type { StreetState } from '../../engine/state';
-import { gates, people } from '../data/map';
+import { gates } from '../../data/street';
+import { BEHIND } from '../data/map';
 import type { NamRun } from '../engine/run';
 
 /** Seconds that somebody stays behind the wrong gate. */
@@ -38,33 +39,23 @@ function Peeps({
     );
 }
 
+/** There is one noodle seller: she turns round when he runs past behind her. */
+export const ranPast = ({ fleeing, mission }: NamRun) =>
+    fleeing && mission.fork < 2;
+
 export function Neighbours({ street }: { street: StreetState<NamRun> }) {
     const behind = useRef<Group>(null);
-    const front = useRef<Group>(null);
     useFrame(() => {
-        const { fleeing, mission } = street.run;
-        // There is one of them: she turns round when he runs past behind her.
-        const back = fleeing && mission.fork < 2;
-        if (behind.current) behind.current.visible = back;
-        if (front.current) front.current.visible = !back;
-    });
-    const spot = ({ x, z, face }: (typeof people)[keyof typeof people]) => ({
-        position: [x, 0, z] as const,
-        'rotation-y': face,
+        if (behind.current) behind.current.visible = ranPast(street.run);
     });
     return (
         <>
-            <group ref={front} {...spot(people.vendor)}>
+            <group
+                ref={behind}
+                position={[BEHIND.x, 0, BEHIND.z]}
+                rotation-y={BEHIND.face}
+            >
                 <Person street={street} who="vendor" />
-            </group>
-            <group ref={behind} {...spot(people.vendorBehind)}>
-                <Person street={street} who="vendor" />
-            </group>
-            <group {...spot(people.auntie)}>
-                <Person street={street} who="auntie" hat="umbrella" />
-            </group>
-            <group {...spot(people.uncle)}>
-                <Person street={street} who="uncle" hat="cone" />
             </group>
             <Peeps street={street} id="flowers" who="auntie" />
             <Peeps street={street} id="green" who="uncle" />
