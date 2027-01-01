@@ -10,7 +10,9 @@ import { toPlace } from '@/features/town/kit/assemble';
 import { C } from '@/features/town/kit/draw';
 import { within, type Area, type Spot } from '../../logic/spot';
 import type { Post } from '../logic/shop';
-import type { Branch, GateId, ItemId } from './mission';
+import type { Group, StreetMap, Toy } from '../../chapter';
+import type { Rest } from '../../engine/person';
+import { said, type Branch, type GateId, type ItemId } from './mission';
 import {
     awning,
     bin,
@@ -135,14 +137,19 @@ export const TYRES: Spot = { x: 11.6, z: -1.3 };
 export const SLIP: Spot = { x: 12.1, z: -0.7 };
 
 /** Things that answer when you touch them. */
-export type Toy =
-    'chime' | 'cat' | 'machine' | 'radio' | 'bike' | 'vendor' | 'lantern';
-export const toys: readonly (Spot & { id: string; kind: Toy; y: number })[] = [
+export const toys: readonly Toy[] = [
     { id: 'chime', kind: 'chime', x: -2.3, z: -2.2, y: 1.9 },
     { id: 'cat', kind: 'cat', x: 6.4, z: 2.3, y: 0.5 },
     { id: 'machine', kind: 'machine', x: 11.9, z: -2.2, y: 1.2 },
     { id: 'radio', kind: 'radio', x: 21.8, z: -2.35, y: 1.3 },
-    { id: 'vendor', kind: 'vendor', x: 27.87, z: -2.1, y: 1.5 },
+    {
+        id: 'vendor',
+        kind: 'person',
+        says: said.noodles,
+        x: 27.87,
+        z: -2.1,
+        y: 1.5,
+    },
     { id: 'bike', kind: 'bike', x: 36, z: 1.9, y: 1 },
     { id: 'lantern', kind: 'lantern', x: 41.5, z: -2.3, y: 1.5 },
     { id: 'machine2', kind: 'machine', x: 47.5, z: -2.2, y: 1.2 },
@@ -183,11 +190,7 @@ export const crates: readonly Box[] = [
 ];
 
 /** Where Nam waits for you, then runs on along the way to the next one. */
-export const rests: readonly {
-    way: readonly Spot[];
-    /** How near you come before he runs on. */
-    near: number;
-}[] = [
+export const rests: readonly Rest[] = [
     {
         way: [
             { x: 26.6, z: -8.1 },
@@ -276,9 +279,6 @@ export const shines: readonly (Spot & { w: number; color: string })[] = [
 ];
 /** No rain in here. */
 export const roofs: readonly Area[] = [SHOP, [25.3, 30.7, -5, -1.7]];
-
-/** Something the camera may have to look through goes in a group of its own. */
-export type Group = { key: string; list: readonly Placed[] };
 
 const pots = (x: number, z: number, n: number, seed: number): Placed => ({
     piece: 'pots',
@@ -454,6 +454,7 @@ export const groups: readonly Group[] = [
     always,
     {
         key: 'shop',
+        sinks: inShop,
         list: [
             // In front of it, with a radio in the window
             home(
@@ -469,12 +470,18 @@ export const groups: readonly Group[] = [
             wallZ(SHOP[1], BACK_DOOR[3], SHOP[3], 2.9),
         ],
     },
-    { key: 'roof', list: [roof(...SHOP)] },
+    { key: 'roof', sinks: inShop, flat: true, list: [roof(...SHOP)] },
     {
         key: 'yard',
+        sinks: inShop,
         list: [wallZ(23.2, SHOP[3], NORTH, 2), wallZ(25.2, SHOP[3], NORTH, 2)],
     },
-    { key: 'stall', list: [stall(25.5, 30.4, -4.7, NORTH)] },
+    {
+        key: 'stall',
+        // And when you are behind it, so you see who calls from there.
+        sinks: (you) => inShop(you) || (you.z < -5 && you.x > SHOP[1]),
+        list: [stall(25.5, 30.4, -4.7, NORTH)],
+    },
     ...alone(
         wallX(30.4, 30.6, NORTH - 0.15, 2.1),
         wallX(32.4, 32.6, NORTH - 0.15, 2.1),
@@ -530,4 +537,25 @@ export const shut: Record<'shop' | 'backDoor' | 'plaza' | 'inside', Box> = {
     shop: [gates.shop.x - 0.9, gates.shop.x + 0.9, NORTH - 0.2, NORTH, 2],
     backDoor: BACK_DOOR,
     plaza: PLAZA_GATE,
+};
+
+export const map: StreetMap = {
+    place: street,
+    groups,
+    rooms: [{ area: SHOP, h: 2.9, front: 'shop' }],
+    roofs,
+    toys,
+    puddles,
+    sheets,
+    // The first one falls over behind Nam.
+    crates: crates.slice(1),
+    lamps,
+    shines,
+    middle: -8,
+    // Behind Bu's back, with the lights of the theatre at the end of the street
+    intro: {
+        from: { x: -3.1, y: 1.15, z: -0.55 },
+        at: { x: 14, y: 1.9, z: -0.75 },
+        face: Math.PI / 2,
+    },
 };

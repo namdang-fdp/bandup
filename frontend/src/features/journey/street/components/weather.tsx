@@ -11,7 +11,6 @@ import {
 } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { createRandom } from '@/features/town/engine/random';
-import { lamps, puddles, roofs, SHOP, shines } from '../play-2/data/map';
 import type { StreetState } from '../engine/state';
 
 type Props = { street: StreetState };
@@ -21,12 +20,12 @@ const DROPS = { many: 1700, few: 260 };
 const BOX = [26, 11, 24] as const;
 
 /**
- * Never under a roof: neither in the shop nor at the stall. While you look into the shop from above,
+ * Never under a roof. While you look into a room from above,
  * no drop is drawn in front of what is inside either.
  */
 function Rain({ street }: Props) {
     const lines = useRef<LineSegments>(null);
-    const { calm } = street;
+    const { calm, map } = street;
     const [geometry] = useState(() => {
         const random = createRandom(9);
         const count = calm ? DROPS.few : DROPS.many;
@@ -52,6 +51,8 @@ function Rain({ street }: Props) {
                     you: { value: [0, 0] },
                     speed: { value: calm ? 5 : 13 },
                     open: { value: 0 },
+                    low: { value: [0, 0, 0] },
+                    high: { value: [0, 0, 0] },
                 },
                 vertexShader: `
                     attribute float end;
@@ -67,12 +68,14 @@ function Rain({ street }: Props) {
                         vec3 p = position;
                         p.y = mod(p.y - time * speed, box.y);
                         p.xz = mod(p.xz - you, box.xz) + you - box.xz * vec2(.5, .62);
-                        bool dry = ${roofs
-                            .map(
-                                (r) =>
-                                    `under(vec4(${r.map((n) => n.toFixed(2)).join()}), p)`,
-                            )
-                            .join(' || ')};
+                        bool dry = ${
+                            map.roofs
+                                .map(
+                                    (r) =>
+                                        `under(vec4(${r.map((n) => n.toFixed(2)).join()}), p)`,
+                                )
+                                .join(' || ') || 'false'
+                        };
                         p.y += end * .6;
                         p.x -= end * .05;
                         vEnd = end;
@@ -84,9 +87,8 @@ function Rain({ street }: Props) {
                     varying float vEnd;
                     varying vec3 vAt;
                     uniform float open;
-                    const vec3 low = vec3(${[SHOP[0], 0, SHOP[2]].map((n) => n.toFixed(2)).join()});
-                    const vec3 high = vec3(${[SHOP[1], 2.9, SHOP[3]].map((n) => n.toFixed(2)).join()});
-                    /** Behind this drop you see the floor, the back wall or the west wall of the shop. */
+                    uniform vec3 low, high;
+                    /** Behind this drop you see the floor, the back wall or the west wall of the room. */
                     bool inside() {
                         vec3 way = vAt - cameraPosition;
                         vec3 a = (low - cameraPosition) / way, b = (high - cameraPosition) / way;
@@ -106,9 +108,16 @@ function Rain({ street }: Props) {
     useFrame(() => {
         const rain = lines.current?.material as ShaderMaterial | undefined;
         if (!rain) return;
-        rain.uniforms.time.value = street.run.clock;
-        rain.uniforms.open.value = Number(street.shopOpen);
-        rain.uniforms.you.value = [street.run.you.x, street.run.you.z];
+        const { walk } = street.run;
+        const { room } = street;
+        rain.uniforms.time.value = walk.clock;
+        rain.uniforms.open.value = Number(!!room);
+        if (room) {
+            const [x0, x1, z0, z1] = room.area;
+            rain.uniforms.low.value = [x0, 0, z0];
+            rain.uniforms.high.value = [x1, room.h, z1];
+        }
+        rain.uniforms.you.value = [walk.you.x, walk.you.z];
     });
     return (
         <lineSegments
@@ -160,6 +169,7 @@ const RINGS = `
 
 /** Lamps in the water: long lights towards you, water in the hollows, and rings where drops fall. */
 function Wet({ street }: Props) {
+    const { lamps, shines, puddles } = street.map;
     const [light] = useState(() =>
         mergeGeometries([
             // Those by the rail shine on the canal.
@@ -250,7 +260,7 @@ function Wet({ street }: Props) {
     // Plane geometry lies in x and y; the lights fade away from the lamp.
     useFrame(() => {
         // eslint-disable-next-line react-hooks/immutability -- a uniform, written every frame
-        materials.uniforms.time.value = street.run.clock;
+        materials.uniforms.time.value = street.run.walk.clock;
     });
     return (
         <>
@@ -264,7 +274,7 @@ export function Weather({ street }: Props) {
     return useMemo(
         () => (
             <>
-                <Rain street={street} />
+                {!street.map.dry && <Rain street={street} />}
                 <Wet street={street} />
             </>
         ),

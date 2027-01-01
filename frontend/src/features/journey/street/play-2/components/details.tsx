@@ -9,15 +9,16 @@ import {
 } from 'three';
 import { movePoints, warp } from '@/features/town/engine/batch';
 import { items, SHOP } from '../data/map';
-import type { Pictures } from '../engine/pictures';
+import { picturesOf, type Pictures } from '../engine/pictures';
+import type { NamRun } from '../engine/run';
 import type { StreetState } from '../../engine/state';
 
-type Props = { street: StreetState };
+type Props = { street: StreetState<NamRun> };
 
 /** Just in front of the thing it belongs to. */
 const FRONT = { clock: 0.039, map: 0.011, phone: 0.0145, slip: 0 };
 export function Picture({ street, of }: Props & { of: keyof Pictures }) {
-    const { map, shape } = street.pictures[of];
+    const { map, shape } = picturesOf(street)[of];
     return (
         <mesh geometry={shape} position-z={FRONT[of]} layers={1}>
             <meshBasicMaterial map={map} color="#f3e6f2" />
@@ -27,7 +28,7 @@ export function Picture({ street, of }: Props & { of: keyof Pictures }) {
 
 /** On the wall behind the counter. They follow the bend of the wall. */
 export function WallPictures({ street }: Props) {
-    const { clock, map } = street.pictures;
+    const { clock, map } = picturesOf(street);
     const [shapes] = useState(() => ({
         clock: movedTo(clock.shape, 2, items.clock.x, 1.825, 0.17),
         map: movedTo(map.shape, 3.29, items.map.x, 1.54, 0.17),
@@ -39,7 +40,7 @@ export function WallPictures({ street }: Props) {
     return (['clock', 'map'] as const).map((of) => (
         <mesh key={of} geometry={shapes[of]} layers={1}>
             <meshToonMaterial
-                map={street.pictures[of].map}
+                map={picturesOf(street)[of].map}
                 gradientMap={street.materials.ramp}
             />
         </mesh>

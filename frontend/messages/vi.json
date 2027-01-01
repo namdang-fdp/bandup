@@ -6906,7 +6906,6 @@
             "map": "Về bản đồ"
         },
         "street": {
-            "title": "Hỏi cung Nam",
             "loading": "Đang dựng khu phố…",
             "needsComputer": "Trò này cần máy tính có chuột, bàn phím và đồ họa 3D.",
             "back": "Quay lại bản đồ",
@@ -6920,9 +6919,11 @@
             "resume": "Chơi tiếp",
             "restart": "Chơi lại từ đầu",
             "ask": "Hỏi",
+            "say": "Nói",
             "clear": "Xóa mảnh cuối",
             "piece": "Mảnh {n}: {text}",
             "yourQuestion": "Câu hỏi của bạn",
+            "yourSentence": "Câu của bạn",
             "picks": "Bấm số hoặc bấm chuột để ghép",
             "move": "đi",
             "key": {
@@ -6955,13 +6956,7 @@
             "soundOff": "Tắt tiếng",
             "small": "Mở cửa sổ rộng hơn để chơi tiếp",
             "goal": {
-                "case": "Tìm quà sinh nhật của Bu",
-                "prints": "Đi theo dấu giày bùn",
-                "shop": "Tìm tiệm của Nam, người giao gói quà",
-                "ask": "Lục đồ lúc Nam quay lưng · {n}/5",
-                "cover": "Hỏi ngay một câu để khỏi lộ!",
-                "bag": "Tìm cách lục ba lô của Nam",
-                "chase": "Nam bỏ chạy. Đuổi theo!"
+                "case": "Tìm quà sinh nhật của Bu"
             },
             "film": {
                 "label": "Đoạn mở đầu",
@@ -6969,7 +6964,6 @@
                 "skip": "Bỏ qua (Esc)",
                 "again": "Xem lại đoạn mở đầu",
                 "place": "Thành Phố Thám Tử",
-                "chapter": "Ba nghi phạm",
                 "delivered": "Ứng dụng giao hàng"
             },
             "meanings": "Nghĩa tiếng Việt (T)",
@@ -6977,7 +6971,6 @@
             "untimed": "Không tính giờ",
             "timeline": "Chuyện tối nay",
             "timelineNote": "Dòng có chữ \"Nam kể\" là lời của Nam. Lời kể có thể sai.",
-            "namSays": "Nam kể",
             "buSaw": "Bu thấy",
             "unknown": "Chưa hỏi",
             "added": "Ghi vào sổ tay",

@@ -1,18 +1,14 @@
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
+import { useState } from 'react';
 import { button, plate } from '@/features/town/components/plate';
 import { questions } from '../data/mission';
 import { sentence } from '../../logic/sentence';
-import type { Mission } from '../logic/mission';
+import type { NamRun } from '../engine/run';
 
-export function Result({
-    mission,
-    onAgain,
-}: {
-    mission: Mission;
-    onAgain: () => void;
-}) {
+export function Result({ run, onAgain }: { run: NamRun; onAgain: () => void }) {
     const t = useTranslations('journey.street');
+    const [mission] = useState(run.mission);
     const again = questions.filter(({ id }) => mission.missed[id]);
     const minutes = Math.floor(mission.time / 60);
     const seconds = String(Math.floor(mission.time % 60)).padStart(2, '0');

@@ -1,6 +1,6 @@
 /** The noises only this street has. All of them are made here; there are no files. */
 import { createNoises } from '@/features/town/engine/noises';
-import type { Toy } from '../play-2/data/map';
+import type { ToyKind } from '../chapter';
 
 /** Heard while Nam runs: a bass line in E minor and a plucked tune over it. */
 const BASS = [82.4, 82.4, 98, 82.4, 110, 110, 98, 92.5];
@@ -15,8 +15,7 @@ const AHEAD = 0.3;
 /** A birthday, a little wistful. */
 const BOX = [784, 0, 880, 1047, 0, 988, 880, 0, 659, 0, 784, 880, 0, 784, 0, 0];
 
-export type Tune = 'chase' | 'film';
-export type Noise =
+type Noise =
     | 'door'
     | 'drop'
     | 'write'
@@ -37,9 +36,48 @@ export type Noise =
     | 'rip'
     | 'zip'
     | 'engine'
-    | Exclude<Toy, 'vendor'>;
+    | ToyKind;
 
-export function createStreetSound() {
+/** What a chapter makes its own noises with. Times are in seconds, loudness is from 0 to 1. */
+export type SoundKit = {
+    /** One note that slides, after `delay`. */
+    tone: (
+        from: number,
+        to: number,
+        delay: number,
+        length: number,
+        volume: number,
+        type?: OscillatorType,
+    ) => void;
+    /** Air, water, paper: noise through a filter that slides. */
+    hiss: (
+        type: BiquadFilterType,
+        from: number,
+        to: number,
+        length: number,
+        volume: number,
+        delay?: number,
+    ) => void;
+    /** A note of a tune, at a time of its clock. */
+    pluck: (
+        frequency: number,
+        at: number,
+        length: number,
+        volume: number,
+        type: OscillatorType,
+    ) => void;
+};
+type Tunes = Record<
+    string,
+    /** `half` is the time for one step. */
+    { half: number; note: (step: number, at: number) => void }
+>;
+export type MoreSound = (kit: SoundKit) => {
+    noises?: Record<string, () => void>;
+    tunes?: Tunes;
+};
+
+export function createStreetSound(more?: MoreSound) {
     let context: AudioContext | undefined;
     let out: GainNode;
     let white: AudioBuffer;
@@ -47,9 +85,9 @@ export function createStreetSound() {
     let muted = false;
     let timer: ReturnType<typeof setInterval> | undefined;
     let music: GainNode | undefined;
-    let playing: Tune | undefined;
+    let playing: string | undefined;
     /** Asked for before there was sound. */
-    let wanted: Tune | undefined;
+    let wanted: string | undefined;
 
     function hiss(
         type: BiquadFilterType,
@@ -228,10 +266,7 @@ export function createStreetSound() {
         string.stop(at + length);
     }
 
-    const TUNES: Record<
-        Tune,
-        { half: number; note: (step: number, at: number) => void }
-    > = {
+    const TUNES: Tunes = {
         chase: {
             half: HALF,
             note(step, at) {
@@ -276,6 +311,13 @@ export function createStreetSound() {
         },
     };
 
+    const own = more?.({ tone, hiss, pluck });
+    const all: Record<string, (() => void) | undefined> = {
+        ...PLAY,
+        ...own?.noises,
+    };
+    const tunes: Tunes = { ...TUNES, ...own?.tunes };
+
     const level = () => (muted ? 0 : 0.7);
     return {
         /** Browsers allow sound only after a key or a click. */
@@ -296,11 +338,11 @@ export function createStreetSound() {
             noises = createNoises(context, white);
             if (wanted) this.music(wanted);
         },
-        play(name: Noise) {
-            if (context?.state === 'running') PLAY[name]();
+        play(name: string) {
+            if (context?.state === 'running') all[name]?.();
         },
         /** Plays one of them, or stops: at once, or fading. */
-        music(name: Tune | undefined, fade = 0.35) {
+        music(name: string | undefined, fade = 0.35) {
             wanted = name;
             if (!context || name === playing) return;
             clearInterval(timer);
@@ -310,7 +352,7 @@ export function createStreetSound() {
             if (!name) return;
             music = new GainNode(context, { gain: 0.5 });
             music.connect(out);
-            const { half, note } = TUNES[name];
+            const { half, note } = tunes[name];
             let step = 0;
             let next = context.currentTime + 0.05;
             timer = setInterval(() => {
@@ -339,3 +381,4 @@ export function createStreetSound() {
         },
     };
 }
+export type StreetSound = ReturnType<typeof createStreetSound>;

@@ -7,50 +7,44 @@ import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useEffectEvent, useRef, useState } from 'react';
 import { MathUtils, PCFShadowMap, type PerspectiveCamera } from 'three';
 import { button, plate } from '@/features/town/components/plate';
-import { voiceUrl } from '../../components/game';
-import { NAMES } from '../../data/cast';
+import { hushDevice, sayOnDevice, voiceUrl } from '../../components/game';
+import { VOICES } from '../../data/cast';
 import type { Line } from '../../data/types';
 import { createJourneySound } from '../../engine/sound';
+import { finishPlace, keepBuilt } from '../../logic/places';
 import { loadMuted, saveMuted } from '../../logic/progress';
-import {
-    forks,
-    nudges,
-    questionOf,
-    said as words,
-    timeline,
-    type ItemId,
-} from '../play-2/data/mission';
-import { inShop, items } from '../play-2/data/map';
-import type { Event, Near } from '../play-2/engine/run';
+import type {
+    AnyEvent,
+    Chapter,
+    Game,
+    News,
+    Run,
+    StreetEvent,
+    Target,
+    Teaching,
+} from '../chapter';
 import { createStreetSound } from '../engine/noise';
 import { createStreet, type StreetState } from '../engine/state';
 import { createTalk, type Said } from '../engine/talk';
-import {
-    fresh,
-    goalOf,
-    isPuzzle,
-    guards,
-    save,
-    store,
-    type Mission,
-} from '../play-2/logic/mission';
 import {
     loadMeanings,
     loadTimed,
     saveMeanings,
     saveTimed,
 } from '../logic/save';
-import { MOST_DOUBT, POSTS } from '../play-2/logic/shop';
-import { placeBubble, tail, type Round } from '../logic/bubble';
+import { within } from '../logic/spot';
 import { Actors } from './actors';
 import { Blocks } from './blocks';
+import { Bubble } from './bubble';
 import { Film } from './film';
+import { HoldKey, Key } from './key';
 import { Light } from './light';
-import { Notebook, Slip } from './notebook';
-import { Props } from './props';
-import { Result } from '../play-2/components/result';
-import { Eyes, HoldKey, Limit } from './watch';
-import { Key, WordBar } from './word-bar';
+import { Notebook } from './notebook';
+import { Notice } from './notice';
+import { Obstacles } from './obstacles';
+import { Pin } from './pin';
+import { Toys } from './toys';
+import { Weather } from './weather';
 import '../../components/journey.css';
 
 /**
@@ -60,21 +54,11 @@ import '../../components/journey.css';
 const PIXELS = 2_600_000;
 const sharp = () =>
     MathUtils.clamp(Math.sqrt(PIXELS / (innerWidth * innerHeight)), 1, 2);
-/** Metres above the floor, over his helmet. */
-const OVER_NAM = 1.72;
 /** Seconds without anything new before Bu thinks aloud. */
 const NUDGE = 22;
-/** Milliseconds you see only the theatre before the card with the case comes. */
-const CARD = 1800;
 /** Milliseconds you need to read a line, with its Vietnamese when that is shown. */
 const reading = ({ en, vi }: Line, both: boolean) =>
     900 + en.length * 48 + (both ? vi.length * 16 : 0);
-
-/** Something to read at the bottom: a new line of the evening, or what a call meant. */
-type News = { n: number } & (
-    | { kind: 'row'; row: (typeof timeline)[number] }
-    | { kind: 'call'; line: Line }
-);
 
 function Ink({
     street,
@@ -93,50 +77,62 @@ function Ink({
     return null;
 }
 
-export function Game({ small }: { small: boolean }) {
+type GameProps = {
+    chapter: Chapter;
+    /** The window is too small to play in, for now. */
+    small: boolean;
+};
+
+export function StreetGame({ chapter, small }: GameProps) {
     const [round, setRound] = useState(0);
     return (
         <Play
             key={round}
+            chapter={chapter}
             small={small}
             onAgain={() => {
-                save(fresh());
+                chapter.restart();
                 setRound(round + 1);
             }}
         />
     );
 }
 
-type PlayProps = {
-    /** The window is too small to play in, for now. */
-    small: boolean;
-    onAgain: () => void;
-};
+/** What the chapter says about itself, for the screen. */
+const shownBy = ({ goal, busy = false, done }: Run) => ({ goal, busy, done });
 
-function Play({ small, onAgain }: PlayProps) {
+function Play({
+    chapter,
+    small,
+    onAgain,
+}: GameProps & { onAgain: () => void }) {
     const t = useTranslations('journey.street');
+    const locale = useLocale() === 'en' ? 'en' : 'vi';
+    const { film: shots, store, title, Scene, Hud, Clues, Ending } = chapter;
     const [street] = useState(() =>
-        createStreet(matchMedia('(prefers-reduced-motion: reduce)').matches),
+        createStreet(
+            chapter,
+            matchMedia('(prefers-reduced-motion: reduce)').matches,
+        ),
     );
     const { run } = street;
-    const [mission, setMission] = useState<Mission>(run.mission);
+    const { walk } = run;
+    const [shown, setShown] = useState(() => shownBy(run));
     const [sound] = useState(createJourneySound);
-    const [noise] = useState(createStreetSound);
+    const [noise] = useState(() => createStreetSound(chapter.sound));
     const [muted, setMuted] = useState(loadMuted);
-    const [near, setNear] = useState<Near>();
-    const [asking, setAsking] = useState<ItemId>();
-    const [picked, setPicked] = useState<number[]>([]);
+    const [near, setNear] = useState<Target>();
     const [said, setSaid] = useState<Said>();
-    const [slip, setSlip] = useState(false);
+    const [paper, setPaper] = useState<string>();
     const [open, setOpen] = useState<'notebook' | 'pause'>();
     /** The page the notebook opens at, until it was read. */
     const [help, setHelp] = useState<number>();
     const [taught, setTaught] = useState<Record<string, boolean>>({});
-    const [teaching, setTeaching] = useState<'F' | 'Shift' | 'Space'>();
+    const [teaching, setTeaching] = useState<Teaching>();
     const [moved, setMoved] = useState(false);
     const [share, setShare] = useState(1);
-    const [done, setDone] = useState(mission.segment === 'done');
-    const [film, setFilm] = useState(() => !store.sawFilm());
+    const [ended, setEnded] = useState(run.done);
+    const [film, setFilm] = useState(() => !!shots && !store.sawFilm());
     /** Browsers play no sound before the first click or key. */
     const [allowed, setAllowed] = useState(
         () => navigator.userActivation?.hasBeenActive ?? false,
@@ -144,61 +140,70 @@ function Play({ small, onAgain }: PlayProps) {
     /** The camera is on its way to where you play. */
     const [flying, setFlying] = useState(false);
     const [meanings, setMeanings] = useState(loadMeanings);
-    const [news, setNews] = useState<News>();
+    const [news, setNews] = useState<{ news: News; n: number }>();
     const [hidden, setHidden] = useState(false);
     const [timed, setTimed] = useState(loadTimed);
-    /** How often Nam has sent you out. */
-    const [outs, setOuts] = useState(0);
-    /** Where Nam said he goes, and whether you got the meaning of it already. */
-    const plans = useRef<Record<string, 'said' | 'told'>>({});
-    const busy = useRef(0);
+    /** How often the picture went dark. */
+    const [blinks, setBlinks] = useState(0);
+    /** Bu only thinks it: no voice of the device. */
+    const thought = useRef<Line>(undefined);
+    /** When something happened last. */
+    const last = useRef(0);
 
+    /** With the made voice, or with that of the device until there is one. */
+    function speak(line: Line): Promise<unknown> {
+        const url = voiceUrl(line.who, line.en);
+        if (chapter.unvoiced) hushDevice();
+        if (url) return sound.say(url);
+        const quiet =
+            !chapter.unvoiced ||
+            !VOICES[line.who] ||
+            line === thought.current ||
+            loadMuted();
+        if (quiet) return Promise.resolve();
+        // Some browsers have no voice and never say so.
+        const late = new Promise((done) =>
+            setTimeout(done, 2500 + line.en.length * 90),
+        );
+        return Promise.race([sayOnDevice(line), late]);
+    }
     const [talk] = useState(() =>
         createTalk(
-            (line) => {
-                const url = voiceUrl(line.who, line.en);
-                return url ? sound.say(url) : Promise.resolve();
-            },
+            speak,
             (line) =>
-                reading(line, loadMeanings() && !isPuzzle(run.mission, line)),
+                reading(line, loadMeanings() && !run.hidesMeaning?.(line)),
             (now) => {
-                run.talks(!!now);
+                run.talks?.(!!now);
                 setSaid(now);
             },
             (line) => {
                 street.speak(line.who, 0.8 + line.en.length * 0.06);
-                if (line.who === 'nam' && run.answered()) {
-                    noise.play('jolt');
-                    const last = run.mission.solved.at(-1);
-                    const row = timeline.find(({ from }) => from === last);
-                    if (row) {
-                        noise.play('write');
-                        setNews({ kind: 'row', row, n: run.clock });
-                    }
-                }
-                const post = POSTS.find((each) => words.goes[each] === line);
-                if (post) plans.current[post] ??= 'said';
-                if (post || line === words.wait || line === words.guard)
-                    run.resume();
-                if (line === words.out) run.sendOut();
-                if (line === words.start || line === words.ribbon)
-                    street.feel('surprised', 1.6);
-                if (line === words.why) {
-                    street.rideOff();
-                    noise.play('engine');
-                    street.feel('thinks', 60);
-                }
-                if (line === words.lights) {
-                    street.showTheatre();
-                    // The card comes while Bu still wonders: nobody waits.
-                    setTimeout(() => setDone(true), CARD);
-                }
+                director.line?.(line);
             },
         ),
     );
+    const [game] = useState<Game>(() => ({
+        street,
+        run,
+        sound,
+        noise,
+        say: (lines, from) => void talk.play(lines, from),
+        tell: (news) => setNews(news && { news, n: walk.clock }),
+        blink: () => setBlinks((n) => n + 1),
+        end: () => setEnded(true),
+        paper: setPaper,
+        help: setHelp,
+        knows: (key) => setTeaching((now) => (now === key ? undefined : now)),
+        built: (text, misses) =>
+            keepBuilt({ place: chapter.place, text, misses }),
+    }));
+    const [director] = useState(() => chapter.direct?.(game) ?? {});
 
-    const hear = useEffectEvent((event: Event) => {
-        if (!isRoutine(event)) busy.current = run.clock;
+    const hear = useEffectEvent((any: AnyEvent) => {
+        // Those of the chapter go past the cases below.
+        const event = any as StreetEvent;
+        if (!isRoutine(event) && !director.routine?.(event))
+            last.current = walk.clock;
         switch (event.type) {
             case 'say':
                 if (event.from) street.feel('surprised', 1.1);
@@ -207,48 +212,8 @@ function Play({ small, onAgain }: PlayProps) {
             case 'near':
                 setNear(event.near);
                 break;
-            case 'open':
-                setAsking(event.item);
-                setNews(undefined);
-                setPicked([]);
-                break;
-            case 'doubt':
-                if (event.caught) {
-                    noise.play('jolt');
-                    street.feel('surprised', 1.2);
-                }
-                if (event.level === MOST_DOUBT) setAsking(undefined);
-                break;
-            case 'out':
-                setOuts(outs + 1);
-                break;
-            case 'arrived':
-                if (plans.current[event.post] !== 'said') break;
-                plans.current[event.post] = 'told';
-                setNews({
-                    kind: 'call',
-                    line: words.goes[event.post],
-                    n: run.clock,
-                });
-                break;
-            case 'slip':
-                setSlip(true);
-                sound.effect('page');
-                void talk.play([words.linked]);
-                break;
             case 'mission':
-                if (event.mission.fork > mission.fork)
-                    setNews({
-                        kind: 'call',
-                        line: forks[mission.fork].call,
-                        n: run.clock,
-                    });
-                setMission(event.mission);
-                save(event.mission);
-                if (event.mission.segment === 'shop') setSlip(false);
-                // Found without the torch: no need to teach it any more.
-                if (event.mission.slip && teaching === 'F')
-                    setTeaching(undefined);
+                run.save();
                 break;
             case 'teach':
                 setTeaching(event.key);
@@ -262,56 +227,57 @@ function Play({ small, onAgain }: PlayProps) {
                 break;
             case 'toy':
                 street.touch(event.id);
-                if (event.toy !== 'vendor') noise.play(event.toy);
-                break;
-            case 'refuse':
-                street.touch(event.id);
-                noise.play('dog');
+                noise.play(event.toy);
                 break;
             case 'effect':
                 noise.play(event.name);
                 if (event.name === 'slam' || event.name === 'burst')
                     street.camera.shake();
                 break;
-            case 'chase':
-                setAsking(undefined);
-                noise.music('chase');
-                break;
             case 'landed':
                 setFlying(false);
                 break;
-            case 'caught':
-                noise.music(undefined);
-                sound.effect('clue');
-                street.end();
-                void talk.play([words.caught, words.why, words.lights]);
-                break;
         }
+        director.hear?.(event);
+        if (event.type === 'step') return;
+        const now = shownBy(run);
+        setShown((old) =>
+            old.goal?.en === now.goal?.en &&
+            old.busy === now.busy &&
+            old.done === now.done
+                ? old
+                : now,
+        );
     });
     useEffect(() => street.listen((event) => hear(event)), [street]);
+
+    const { place } = chapter;
+    useEffect(() => {
+        if (shown.done) finishPlace(place);
+    }, [shown.done, place]);
 
     useEffect(() => {
         const start = () => {
             setAllowed(true);
             sound.start();
             sound.setMuted(loadMuted());
-            sound.weather(1);
+            sound.weather(street.map.dry ? 0 : 1);
             noise.start();
             noise.setMuted(loadMuted());
-            // You came back in the middle of the chase.
-            if (run.fleeing && run.mission.segment === 'chase')
-                noise.music('chase');
+            // You came back in the middle of something.
+            if (run.tune) noise.music(run.tune);
         };
         if (navigator.userActivation?.hasBeenActive) start();
         window.addEventListener('keydown', start, { once: true });
         window.addEventListener('pointerdown', start, { once: true });
-        const keep = () => save(run.mission);
+        const keep = () => run.save();
         window.addEventListener('pagehide', keep);
         return () => {
             window.removeEventListener('keydown', start);
             window.removeEventListener('pointerdown', start);
             window.removeEventListener('pagehide', keep);
             talk.stop();
+            hushDevice();
             sound.dispose();
             noise.dispose();
             street.dispose();
@@ -326,51 +292,23 @@ function Play({ small, onAgain }: PlayProps) {
         sound.hold(still);
         noise.hold(still);
     }, [street, talk, sound, noise, waits, still]);
-    useEffect(() => run.timed(timed), [run, timed]);
+    useEffect(() => run.timed?.(timed), [run, timed]);
 
     /** A new game opens with a look down the street. */
     function begin() {
-        const { segment, slip } = run.mission;
-        if (run.clock > 0 || segment !== 'trail' || slip) return;
-        setFlying(true);
-        street.intro();
-        void talk.play([words.start]);
+        if (walk.clock > 0 || !run.isNew) return;
+        if (street.map.intro) {
+            setFlying(true);
+            street.intro();
+        }
+        if (chapter.opening) void talk.play(chapter.opening);
     }
     function endFilm() {
         store.keepFilm();
         sound.hush();
-        noise.music(run.mission.segment === 'chase' ? 'chase' : undefined, 0.8);
+        noise.music(run.tune, 0.8);
         setFilm(false);
         begin();
-    }
-
-    const pick = (index: number) => {
-        if (!asking) return;
-        const { pieces, start } = questionOf(asking);
-        if (index >= pieces.length) return;
-        sound.effect('tap');
-        setPicked((now) =>
-            now.includes(index)
-                ? now.filter((each) => each !== index)
-                : // Only one ending fits behind what is said.
-                  start
-                  ? [index]
-                  : [...now, index],
-        );
-    };
-    function ask() {
-        if (!asking || !picked.length) return;
-        const { pieces, page } = questionOf(asking);
-        const result = run.ask(
-            asking,
-            picked.map((index) => pieces[index]),
-        );
-        setPicked([]);
-        sound.effect(result.right ? 'right' : 'tap');
-        if (result.right) {
-            setAsking(undefined);
-            setHelp(undefined);
-        } else if (result.help) setHelp(page);
     }
 
     const press = useEffectEvent((event: KeyboardEvent) => {
@@ -390,27 +328,20 @@ function Play({ small, onAgain }: PlayProps) {
         }
         if (teaching && code.startsWith(teaching === 'F' ? 'KeyF' : teaching))
             setTeaching(undefined);
-        const digit = /^(?:Digit|Numpad)([1-9])$/.exec(code);
-        if (code === 'KeyN' && !done) {
+        if (code === 'KeyN' && !ended) {
             setOpen(open === 'notebook' ? undefined : 'notebook');
             if (open === 'notebook') setHelp(undefined);
         } else if (code === 'Escape') {
             if (open) setOpen(undefined);
-            else if (slip) setSlip(false);
-            else if (!done) setOpen('pause');
-        } else if (open || done) return;
+            else if (paper) setPaper(undefined);
+            else if (!ended) setOpen('pause');
+        } else if (open || ended) return;
         else if (code === 'KeyF') {
-            run.toggleTorch();
+            walk.toggleTorch();
             sound.effect('light');
         } else if (code === 'KeyE') {
             setTaught((now) => ({ ...now, E: true }));
-            if (slip) setSlip(false);
-        } else if (!asking) return;
-        else if (digit) pick(Number(digit[1]) - 1);
-        else if (code === 'Backspace') setPicked((now) => now.slice(0, -1));
-        else if (code === 'Enter' || code === 'NumpadEnter') {
-            event.preventDefault();
-            ask();
+            setPaper(undefined);
         }
     });
     useEffect(() => {
@@ -422,11 +353,14 @@ function Play({ small, onAgain }: PlayProps) {
     /** Slow things: the rain, and a word when you are stuck. */
     const look = useEffectEvent(() => {
         if (film) return;
-        sound.weather(inShop(run.you) ? 0.35 : 1);
-        if (waits || done || asking || said || !moved) return;
-        if (run.clock - busy.current < NUDGE) return;
-        busy.current = run.clock;
-        void talk.play([nudgeFor(street)]);
+        const { rooms, dry } = street.map;
+        const inside = rooms.some(({ area }) => within(area, walk.you));
+        sound.weather(dry ? 0 : inside ? 0.35 : 1);
+        if (waits || ended || shown.busy || said || !moved) return;
+        if (walk.clock - last.current < NUDGE) return;
+        last.current = walk.clock;
+        thought.current = run.nudge?.();
+        if (thought.current) void talk.play([thought.current]);
     });
     useEffect(() => {
         const timer = setInterval(() => look(), 400);
@@ -444,8 +378,8 @@ function Play({ small, onAgain }: PlayProps) {
         window.addEventListener('mousemove', show);
         return () => window.removeEventListener('mousemove', show);
     }, []);
-    const clicks = asking || waits || done;
-    const goal = done ? undefined : goalOf(mission, !!asking);
+    const clicks = shown.busy || waits || ended;
+    const goal = ended ? undefined : shown.goal;
 
     function toggleMute() {
         sound.start();
@@ -455,17 +389,8 @@ function Play({ small, onAgain }: PlayProps) {
         setMuted(!muted);
     }
 
-    const label =
-        near &&
-        (near.kind === 'slip'
-            ? 'take'
-            : near.kind === 'gate'
-              ? 'knock'
-              : near.kind === 'item' || near.kind === 'lure'
-                ? 'ring'
-                : near.kind === 'toy' && near.toy === 'vendor'
-                  ? 'talk'
-                  : 'touch');
+    const word = (own: Target['word']) =>
+        typeof own === 'string' ? t(`key.${own}`) : own[locale];
 
     return (
         <div
@@ -481,56 +406,38 @@ function Play({ small, onAgain }: PlayProps) {
                 gl={{ antialias: false }}
                 camera={{ fov: 42, near: 0.5, far: 110 }}
             >
-                <Actors street={street} holds={asking} />
+                <Actors street={street} />
                 <Light street={street} />
                 <Blocks street={street} />
-                <Props street={street} />
+                <Weather street={street} />
+                <Obstacles street={street} />
+                <Toys street={street} />
+                <Scene street={street} />
                 <Ink street={street} share={share} onShare={setShare} />
             </Canvas>
 
-            {near && label && !asking && !open && !done && (
+            {near && !shown.busy && !open && !ended && (
                 <Pin
                     street={street}
                     // Over it, not on it
-                    at={() => ({
-                        ...near,
-                        y:
-                            near.y +
-                            (near.kind === 'toy'
-                                ? 0.55
-                                : near.kind === 'item'
-                                  ? 0.3
-                                  : 0),
-                    })}
+                    at={() => ({ ...near, y: near.y + (near.over ?? 0) })}
                 >
-                    {near.kind === 'item' && near.id !== 'bell' ? (
-                        <HoldKey street={street} id={near.id}>
-                            {/* The bell needs no holding. */}
-                            {mission.solved.every((id) => id === 'bell') &&
-                                t('key.hold')}
+                    {near.hold ? (
+                        <HoldKey hold={near.hold} calm={street.calm}>
+                            {(near.tells ?? !taught.E) && word(near.word)}
                         </HoldKey>
                     ) : (
                         <span
                             className={`${plate} flex items-center gap-1.5 bg-[#fbd452] px-2 py-1.5 text-[15px]`}
                         >
                             <Key>E</Key>
-                            {(!taught.E || near.kind === 'lure') &&
-                                t(`key.${label}`)}
+                            {(near.tells ?? !taught.E) && word(near.word)}
                         </span>
                     )}
                 </Pin>
             )}
-            {mission.segment === 'shop' && !done && !film && (
-                <Pin
-                    street={street}
-                    at={() => inShop(run.you) && { ...run.nam, y: OVER_NAM }}
-                    written
-                >
-                    <Eyes street={street} />
-                </Pin>
-            )}
-            {!moved && !flying && !done && !film && (
-                <Pin street={street} at={() => ({ ...run.you, y: 1.9 })}>
+            {!moved && !flying && !ended && !film && (
+                <Pin street={street} at={() => ({ ...walk.you, y: 1.9 })}>
                     <span
                         className={`${plate} flex items-center gap-1 bg-[#fbd452] px-2 py-1.5 text-[15px]`}
                     >
@@ -541,8 +448,8 @@ function Play({ small, onAgain }: PlayProps) {
                     </span>
                 </Pin>
             )}
-            {teaching && !open && !done && (
-                <Pin street={street} at={() => ({ ...run.you, y: 1.7 })}>
+            {teaching && !open && !ended && (
+                <Pin street={street} at={() => ({ ...walk.you, y: 1.7 })}>
                     <span
                         className={`${plate} mb-9 flex items-center gap-1.5 bg-[#fbd452] px-2 py-1.5 text-[15px]`}
                     >
@@ -557,40 +464,28 @@ function Play({ small, onAgain }: PlayProps) {
                     </span>
                 </Pin>
             )}
+            {Hud && (
+                <Hud
+                    game={game}
+                    paper={paper}
+                    covered={still}
+                    off={film || ended}
+                />
+            )}
             {said && (
                 <Bubble
                     key={said.n}
                     said={said}
                     street={street}
-                    meaning={meanings && !isPuzzle(mission, said.line)}
+                    meaning={meanings && !run.hidesMeaning?.(said.line)}
                 />
             )}
-            {news && !asking && !open && !done && (
+            {news && !shown.busy && !open && !ended && (
                 <Notice
                     key={news.n}
-                    news={news}
+                    news={news.news}
                     onDone={() => setNews(undefined)}
                 />
-            )}
-
-            {slip && !open && (
-                <div
-                    data-written
-                    className="animate-enter absolute bottom-5 left-5 z-10 max-w-sm"
-                >
-                    <Slip meaning={false} />
-                </div>
-            )}
-            {asking && !open && (
-                <WordBar
-                    question={questionOf(asking)}
-                    picked={picked}
-                    onPick={pick}
-                    onBack={() => setPicked((now) => now.slice(0, -1))}
-                    onAsk={ask}
-                >
-                    <Limit street={street} />
-                </WordBar>
             )}
 
             <div className="absolute inset-x-4 top-4 z-30 grid grid-cols-[1fr_auto_1fr] items-start gap-2.5 text-[#351d2d]">
@@ -604,7 +499,7 @@ function Play({ small, onAgain }: PlayProps) {
                 <div role="status" className="text-center">
                     {goal && (
                         <p
-                            key={`${goal} ${mission.solved.length}`}
+                            key={goal.en}
                             data-written
                             className={`${plate} journey-flash bg-[#fbd452] px-4 pt-2 pb-2`}
                         >
@@ -612,9 +507,7 @@ function Play({ small, onAgain }: PlayProps) {
                                 {t('goal.case')}
                             </span>
                             <span className="mt-1 block text-lg leading-tight text-balance">
-                                {t(`goal.${goal}`, {
-                                    n: mission.solved.length,
-                                })}
+                                {goal[locale]}
                             </span>
                         </p>
                     )}
@@ -660,22 +553,24 @@ function Play({ small, onAgain }: PlayProps) {
                 </div>
             </div>
 
-            {outs > 0 && (
+            {blinks > 0 && (
                 <div
                     // Speech bubbles are counted too.
-                    key={`out ${outs}`}
+                    key={`blink ${blinks}`}
                     className="journey-blink pointer-events-none absolute inset-0 z-20 bg-[#1c1236]"
                 />
             )}
             {open === 'notebook' && (
                 <Notebook
-                    mission={mission}
+                    grammar={chapter.grammar}
                     page={help}
                     onClose={() => {
                         setOpen(undefined);
                         setHelp(undefined);
                     }}
-                />
+                >
+                    <Clues run={run} />
+                </Notebook>
             )}
             {open === 'pause' && (
                 <div className="absolute inset-0 z-40 grid place-items-center bg-[#1c1236]/60">
@@ -694,29 +589,33 @@ function Play({ small, onAgain }: PlayProps) {
                         >
                             {t('resume')}
                         </button>
-                        <button
-                            type="button"
-                            onClick={() => {
-                                sound.hush();
-                                setOpen(undefined);
-                                setFilm(true);
-                            }}
-                            className={`${button} bg-white`}
-                        >
-                            {t('film.again')}
-                        </button>
-                        <button
-                            type="button"
-                            aria-pressed={!timed}
-                            onClick={() => {
-                                saveTimed(!timed);
-                                setTimed(!timed);
-                            }}
-                            className={`${button} ${timed ? 'bg-white' : 'bg-[#fbd452]'}`}
-                        >
-                            {t('untimed')}
-                            {!timed && ' ✓'}
-                        </button>
+                        {shots && (
+                            <button
+                                type="button"
+                                onClick={() => {
+                                    sound.hush();
+                                    setOpen(undefined);
+                                    setFilm(true);
+                                }}
+                                className={`${button} bg-white`}
+                            >
+                                {t('film.again')}
+                            </button>
+                        )}
+                        {run.timed && (
+                            <button
+                                type="button"
+                                aria-pressed={!timed}
+                                onClick={() => {
+                                    saveTimed(!timed);
+                                    setTimed(!timed);
+                                }}
+                                className={`${button} ${timed ? 'bg-white' : 'bg-[#fbd452]'}`}
+                            >
+                                {t('untimed')}
+                                {!timed && ' ✓'}
+                            </button>
+                        )}
                         <button
                             type="button"
                             onClick={onAgain}
@@ -727,19 +626,18 @@ function Play({ small, onAgain }: PlayProps) {
                     </div>
                 </div>
             )}
-            {done && <Result mission={mission} onAgain={onAgain} />}
+            {ended && <Ending run={run} onAgain={onAgain} />}
             {process.env.NODE_ENV === 'development' && (
-                <Probe street={street} asking={asking} />
+                <Probe street={street} />
             )}
-            {film && (
+            {film && shots && (
                 <Film
+                    film={shots}
+                    title={title[locale]}
                     calm={street.calm}
                     held={small || !allowed}
                     meanings={meanings}
-                    say={({ who, en }) => {
-                        const url = voiceUrl(who, en);
-                        if (url) void sound.say(url);
-                    }}
+                    say={(line) => void speak(line)}
                     onShot={({ rain }) => sound.weather(rain)}
                     onNoise={(name) => {
                         if (name === 'ring') sound.effect('ring');
@@ -757,7 +655,7 @@ function Play({ small, onAgain }: PlayProps) {
                             {t('film.place')}
                         </span>
                         <span className="text-7xl leading-tight">
-                            {t('film.chapter')}
+                            {title[locale]}
                         </span>
                     </p>
                     {/* The click itself is what the browser waits for. */}
@@ -786,256 +684,27 @@ function Play({ small, onAgain }: PlayProps) {
 }
 
 /** Goes on by itself, so it does not mean that you are getting anywhere. */
-const isRoutine = (event: Event) =>
-    event.type === 'step' ||
-    event.type === 'near' ||
-    event.type === 'arrived' ||
-    (event.type === 'effect' && event.name === 'notice') ||
-    (event.type === 'say' &&
-        event.lines.length === 1 &&
-        Object.values<Line>(words.goes).includes(event.lines[0]));
-
-function nudgeFor({ run }: StreetState): Line {
-    const { segment, slip } = run.mission;
-    if (segment === 'trail')
-        return slip ? nudges.gate : run.torch ? nudges.prints : nudges.dark;
-    if (segment === 'shop')
-        return guards(run.mission) ? words.guard : nudges.shop;
-    return nudges.chase;
-}
-
-/** Keeps something written over a spot of the street. */
-function Pin({
-    street,
-    at,
-    written,
-    children,
-}: {
-    street: StreetState;
-    /** Nothing while it must not be seen. */
-    at: () => { x: number; y: number; z: number } | false;
-    /** Bubbles stay away from it. */
-    written?: boolean;
-    children: React.ReactNode;
-}) {
-    const box = useRef<HTMLDivElement>(null);
-    const place = useEffectEvent(() => {
-        const where = at();
-        const spot = where && street.project(where);
-        const own = box.current;
-        if (!own) return;
-        if (!spot) {
-            own.style.visibility = 'hidden';
-            return;
-        }
-        const half = own.offsetWidth / 2 + 8;
-        const x = MathUtils.clamp(spot.x, half, innerWidth - half);
-        const y = MathUtils.clamp(
-            spot.y,
-            own.offsetHeight + 70,
-            innerHeight - 20,
-        );
-        own.style.transform = `translate(${x}px, ${y}px) translate(-50%, -100%)`;
-        own.style.visibility = 'visible';
-    });
-    useEffect(() => {
-        let frame = 0;
-        const follow = () => {
-            place();
-            frame = requestAnimationFrame(follow);
-        };
-        follow();
-        return () => cancelAnimationFrame(frame);
-    }, []);
-    return (
-        <div
-            ref={box}
-            data-written={written}
-            className="pointer-events-none invisible absolute top-0 left-0 z-10 text-[#351d2d]"
-        >
-            {children}
-        </div>
-    );
-}
-
-/** Stays for a moment. A line of the evening then flies into the notebook. */
-function Notice({ news, onDone }: { news: News; onDone: () => void }) {
-    const t = useTranslations('journey.street');
-    const locale = useLocale() === 'en' ? 'en' : 'vi';
-    const done = useEffectEvent(onDone);
-    useEffect(() => {
-        const timer = setTimeout(() => done(), 4200);
-        return () => clearTimeout(timer);
-    }, []);
-    return (
-        <div className="pointer-events-none absolute inset-x-4 bottom-6 z-20 grid justify-items-center text-[#351d2d]">
-            <div
-                role="status"
-                data-written
-                className={`${plate} max-w-xl bg-[#fff4e6] px-4 py-3 text-center text-lg leading-snug ${news.kind === 'row' ? 'journey-note' : 'journey-pop'}`}
-            >
-                {news.kind === 'row' ? (
-                    <>
-                        <span className="mb-1 block text-sm text-[#ba4374]">
-                            {t('added')} · {t('namSays')}
-                        </span>
-                        {news.row.time[locale]}: {news.row.text[locale]}
-                    </>
-                ) : (
-                    <>
-                        {news.line.en}
-                        <span lang="vi" className="block font-medium">
-                            {news.line.vi}
-                        </span>
-                    </>
-                )}
-            </div>
-        </div>
-    );
-}
-
-type BubbleProps = {
-    said: Said;
-    street: StreetState;
-    /** Shows the Vietnamese too. */
-    meaning: boolean;
-};
-
-/** As big as the heads are, in metres. Bu's ears may be covered, the face may not. */
-const HEAD = 0.36;
-function Bubble({ said, street, meaning }: BubbleProps) {
-    const { line, from } = said;
-    const { run } = street;
-    const box = useRef<HTMLDivElement>(null);
-    const point = useRef<SVGPathElement>(null);
-    const last = useRef<number>(undefined);
-    const place = useEffectEvent(() => {
-        const own = box.current;
-        if (!own) return;
-        const round = (
-            spot: { x: number; y: number; z: number } | undefined,
-            size: number,
-        ): Round | undefined => {
-            const at = spot && street.project(spot);
-            return at && { x: at.x, y: at.y, r: at.metre * size };
-        };
-        const bu = round(
-            { ...run.you, y: run.you.y + run.you.air + 0.69 },
-            HEAD,
-        );
-        const nam = round(street.namHead ?? run.nam, HEAD);
-        // A neighbour: `from` is over the head.
-        const other = from && round({ ...from, y: from.y - 0.58 }, HEAD);
-        const speaker = from ? other : line.who === 'nam' ? nam : bu;
-        if (!speaker) {
-            own.style.visibility = 'hidden';
-            return;
-        }
-        const seen = street.namHead ? [bu, nam, other] : [bu, other];
-        const shop = inShop(run.you)
-            ? Object.values(items).map((item) => round(item, 0.25))
-            : [];
-        const rect = placeBubble({
-            bubble: { w: own.offsetWidth, h: own.offsetHeight },
-            view: { w: innerWidth, h: innerHeight },
-            speaker,
-            faces: seen.filter((face) => !!face && face !== speaker) as Round[],
-            // What Bu holds up, and what lies in the shop
-            things: [
-                run.close && round({ ...run.you, y: run.you.y + 1.72 }, 0.3),
-                ...shop,
-            ].filter((thing) => !!thing) as Round[],
-            written: [...document.querySelectorAll('[data-written]')].map(
-                (each) => {
-                    const { left, right, top, bottom } =
-                        each.getBoundingClientRect();
-                    return { x0: left, x1: right, y0: top, y1: bottom };
-                },
-            ),
-            last: last.current,
-        });
-        last.current = rect.spot;
-        own.style.transform = `translate(${rect.x0}px, ${rect.y0}px)`;
-        own.style.visibility = 'visible';
-        point.current?.setAttribute('d', tail(rect, speaker));
-    });
-    useEffect(() => {
-        let frame = 0;
-        const follow = () => {
-            place();
-            frame = requestAnimationFrame(follow);
-        };
-        follow();
-        return () => cancelAnimationFrame(frame);
-    }, []);
-    const color = line.who === 'bu' ? '#ffe3ee' : '#ffffff';
-    return (
-        <div
-            ref={box}
-            data-bubble={line.who}
-            className="pointer-events-none invisible absolute top-0 left-0 z-10 w-max max-w-84 text-[#351d2d]"
-        >
-            <div className="journey-pop">
-                <p
-                    className={`${plate} px-3 pt-2 pb-2 text-lg leading-snug`}
-                    style={{ background: color }}
-                >
-                    <span className="mr-1.5 text-sm text-[#ba4374]">
-                        {NAMES[line.who]}
-                    </span>
-                    {line.en}
-                    {meaning && line.vi && (
-                        <span
-                            lang="vi"
-                            className="mt-0.5 block text-base leading-snug font-medium"
-                        >
-                            {line.vi}
-                        </span>
-                    )}
-                </p>
-                <svg
-                    aria-hidden
-                    className="absolute top-0 left-0 size-full overflow-visible"
-                >
-                    <path
-                        ref={point}
-                        fill={color}
-                        stroke="#351d2d"
-                        strokeWidth={2}
-                        strokeLinejoin="round"
-                    />
-                </svg>
-            </div>
-        </div>
-    );
-}
+const isRoutine = ({ type }: AnyEvent) => type === 'step' || type === 'near';
 
 /** Where everything is, for a script that plays with real keys. It cannot change anything. */
-function Probe({ street, asking }: { street: StreetState; asking?: ItemId }) {
+function Probe({ street }: { street: StreetState }) {
     const text = useRef<HTMLOutputElement>(null);
     const tell = useEffectEvent(() => {
-        const { you, nam, mission, near, torch, clock } = street.run;
+        const { walk } = street.run;
+        const { you, near, torch, clock } = walk;
         if (text.current)
             text.current.value = JSON.stringify({
                 x: you.x,
                 z: you.z,
                 air: you.air,
-                nam: [nam.x, nam.z],
                 near,
                 torch,
                 clock,
-                asking,
-                mission,
-                watch: street.run.watch,
-                doubt: street.run.doubt,
-                box: street.run.box,
-                limit: street.run.limit,
-                searching: street.run.searching,
-                watched: street.run.watched(),
+                ...street.run.probe?.(),
                 scene: street.scene,
                 heads: [
                     { ...you, y: you.y + you.air + 0.69 },
-                    street.namHead,
+                    ...street.heads.values(),
                 ].map((head) => head && street.project(head)),
             });
     });

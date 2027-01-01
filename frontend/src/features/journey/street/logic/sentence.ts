@@ -1,4 +1,4 @@
-/** Questions put together from pieces, and the time for them: the rules, without anything to see. */
+/** Sentences put together from pieces, and the time for them: the rules, without anything to see. */
 import type { Line, Text } from '../../data/types';
 
 export type Question<Id extends string = string> = {
@@ -11,6 +11,8 @@ export type Question<Id extends string = string> = {
     meaning: string;
     /** The part that is already said. With it, only one piece fits behind it. */
     start?: string;
+    /** How the sentence ends. Without it, it is a question. */
+    end?: '.' | '!';
     /** The pieces on offer, in the order they lie there. */
     pieces: readonly string[];
     answer: readonly string[];
@@ -26,12 +28,13 @@ export const HELP_AFTER = 2;
 
 /** What you say with these pieces, as a sentence. */
 export function sentence(
-    { start }: Pick<Question, 'start'>,
+    { start, end }: Pick<Question, 'start' | 'end'>,
     pieces: readonly string[],
 ) {
     const words = [start, ...pieces].filter(Boolean).join(' ');
     const text = words.charAt(0).toUpperCase() + words.slice(1);
-    return text.endsWith('?') ? text : `${text.replace(/\?/g, '')}?`;
+    const stop = end ?? '?';
+    return text.endsWith(stop) ? text : `${text.replaceAll(stop, '')}${stop}`;
 }
 
 export function judge(

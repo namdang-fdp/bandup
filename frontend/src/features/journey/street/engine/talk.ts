@@ -1,10 +1,10 @@
 import type { Line } from '../../data/types';
-import type { Spot } from '../logic/spot';
+import type { Point } from '../chapter';
 
 export type Said = {
     line: Line;
     /** Where it comes from, when that is not somebody who walks around. */
-    from?: Spot & { y: number };
+    from?: Point;
     /** Counts up, so the same words twice are two bubbles. */
     n: number;
 };

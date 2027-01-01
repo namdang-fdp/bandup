@@ -1,41 +1,15 @@
-/** What is printed on things: drawn once on a canvas, so it stays sharp from close by. */
+/** The clock, the map, the photo and the note. */
 import {
-    CanvasTexture,
     CircleGeometry,
     PlaneGeometry,
-    SRGBColorSpace,
     type BufferGeometry,
+    type CanvasTexture,
 } from 'three';
+import { INK, line, paint, PAPER, type Draw } from '../../engine/print';
+import type { StreetState } from '../../engine/state';
+import type { NamRun } from './run';
 
-const INK = '#351d2d';
-const PAPER = '#fffaf0';
 const TURN = Math.PI * 2;
-
-type Draw = (ctx: CanvasRenderingContext2D, w: number, h: number) => void;
-function paint(w: number, h: number, draw: Draw) {
-    const canvas = document.createElement('canvas');
-    Object.assign(canvas, { width: w, height: h });
-    const ctx = canvas.getContext('2d')!;
-    ctx.lineCap = ctx.lineJoin = 'round';
-    ctx.strokeStyle = INK;
-    draw(ctx, w, h);
-    const texture = new CanvasTexture(canvas);
-    texture.colorSpace = SRGBColorSpace;
-    texture.anisotropy = 8;
-    return texture;
-}
-function line(
-    ctx: CanvasRenderingContext2D,
-    width: number,
-    color: string,
-    ...points: readonly (readonly [number, number])[]
-) {
-    ctx.lineWidth = width;
-    ctx.strokeStyle = color;
-    ctx.beginPath();
-    for (const [x, y] of points) ctx.lineTo(x, y);
-    ctx.stroke();
-}
 
 /** Twenty-five past eight. */
 const clock: Draw = (ctx, w) => {
@@ -176,7 +150,7 @@ const slip: Draw = (ctx, w, h) => {
 
 const flat = (w: number, h: number) => new PlaneGeometry(w, h);
 /** Their size is that of the thing in Bu's paws. */
-export const buildPictures = () =>
+const buildPictures = () =>
     ({
         clock: {
             map: paint(512, 512, clock),
@@ -187,3 +161,19 @@ export const buildPictures = () =>
         slip: { map: paint(378, 512, slip), shape: flat(0.34, 0.46) },
     }) satisfies Record<string, { map: CanvasTexture; shape: BufferGeometry }>;
 export type Pictures = ReturnType<typeof buildPictures>;
+
+const made = new WeakMap<object, Pictures>();
+/** Drawn once for each visit. */
+export function picturesOf(street: StreetState<NamRun>): Pictures {
+    const old = made.get(street);
+    if (old) return old;
+    const pictures = buildPictures();
+    made.set(street, pictures);
+    street.onDispose(() => {
+        for (const { map, shape } of Object.values(pictures)) {
+            map.dispose();
+            shape.dispose();
+        }
+    });
+    return pictures;
+}
