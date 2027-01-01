@@ -48,8 +48,8 @@ export const STATEMENTS: Record<Suspect, Text[]> = {
     ],
     tu: [
         {
-            en: 'I started work at seven, and I was in my booth until nine.',
-            vi: 'Tôi vào ca lúc 7 giờ và ngồi trong chốt tới 9 giờ.',
+            en: "I started work at seven, and I've been in my booth ever since.",
+            vi: 'Tôi vào ca lúc 7 giờ và ngồi trong chốt từ đó tới giờ.',
         },
         {
             en: 'One visitor came in during that time.',
@@ -78,7 +78,7 @@ const PAPERS: Record<
         },
         innocent:
             'Thank you! You were right on time. 8:15 and the food was still hot.',
-        guilty: "It's 8:40! You said 8:15. You're 25 minutes late. Where have you been?",
+        guilty: "It's 8:25 and I'm still waiting! You said 8:15. Where are you?",
     },
     hoa: {
         title: {
@@ -203,7 +203,7 @@ export const FOX_READS: Record<
     },
     tu: {
         parts: [
-            'I started work at seven, and I was in my booth until nine.',
+            "I started work at seven, and I've been in my booth ever since.",
             'Two visitors came in during that time.',
             'I checked her name and opened the gate.',
             'It was a quiet night.',

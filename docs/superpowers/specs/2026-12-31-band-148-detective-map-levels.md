@@ -67,7 +67,7 @@ Manh mối: ba tấm hình.
 Người chơi kéo núm để bắt sóng từng người, nghe, tua lại và đánh dấu. Nghe bao nhiêu lần cũng được.
 - **Nam:** "I got to Bu's house at five past eight. I rang the bell, but nobody came. So I left the parcel at the door and took a photo. Then I went straight to my next customer. She lives on the other side of town, so I had to hurry. I didn't come back to this street."
 - **Ms. Hoa:** "I was at home all evening. I ordered some noodles because I didn't want to cook. I heard a motorbike at about eight, but I didn't look out. I hate the rain, you know. I didn't go outside at all."
-- **Mr. Tu:** "I started work at seven, and I was in my booth until nine. One visitor came in during that time. I checked her name and opened the gate. It was a quiet night. I didn't leave my booth, not even for a minute."
+- **Mr. Tu:** "I started work at seven, and I've been in my booth ever since. One visitor came in during that time. I checked her name and opened the gate. It was a quiet night. I didn't leave my booth, not even for a minute."
 Câu hỏi:
 1. Who heard a motorbike? **✔ Ms. Hoa**
 2. What did Nam do before he left? **✔ He took a photo.** / He called Bu. / He spoke to a neighbour.
@@ -132,7 +132,7 @@ Bốn giấy tờ trên bàn. Người chơi so với ba câu ở màn 5 và tì
 
 | Giấy tờ | Khi người đó vô tội | Khi người đó là thủ phạm |
 |---|---|---|
-| Tin nhắn của khách kế tiếp, gửi Nam | "Thank you! You were right on time. 8:15 and the food was still hot." | "It's 8:40! You said 8:15. You're 25 minutes late. Where have you been?" |
+| Tin nhắn của khách kế tiếp, gửi Nam | "Thank you! You were right on time. 8:15 and the food was still hot." | "It's 8:25 and I'm still waiting! You said 8:15. Where are you?" |
 | Hoá đơn quán mì, tên Hoa | "2 noodle soups. Delivered to the door. Signed by Hoa, 8:12 p.m." | "2 noodle soups. Collected at the shop by Hoa, 8:10 p.m." |
 | Sổ cổng của chú Tư | "8:10 p.m. Visitor: Lan. Checked by Tu. We talked until 8:20." | "8:10 p.m. Visitor: Lan. There was nobody in the booth, so I opened the gate myself." |
 | Camera trước nhà Bu, 8:12 | | Hình mờ: ba lô vàng (Nam) / ô hồng (Hoa) / ánh đèn pin (Tư) |
