@@ -77,7 +77,6 @@ const first: Lesson = {
         background: 'room',
         actors: [],
         bu: { x: 0.5, y: 0.9, size: 0.34 },
-        rain: true,
     },
     lines: [
         bu(
@@ -193,7 +192,6 @@ const second: Lesson = {
         background: 'shop',
         actors: [{ who: 'nam', pose: 'calm', ...FACING }],
         bu: BESIDE,
-        rain: true,
     },
     // What Bu asks Nam. The chapter keeps the ones you built, in these words.
     lines: [
