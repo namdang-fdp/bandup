@@ -40,6 +40,7 @@ export const ifForest: World = {
         },
     },
     lessons: {
+        1: () => import('./lesson-1'),
     },
     spoken: async () => ({
         lines: [(await import('./play-1/voices')).voices],
