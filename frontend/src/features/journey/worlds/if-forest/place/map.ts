@@ -16,10 +16,11 @@ export const forest = (
     rooms: [],
     roofs: [],
     toys: [],
-    puddles: [],
+    // The street draws water and the light in it, and wants one of each: far away, where nobody goes.
+    puddles: [[-300, -300, 0.1]],
     sheets: [],
     crates: [],
-    lamps: [],
+    lamps: [{ x: -300, z: -300 }],
     shines: [],
     dry: true,
     ...more,

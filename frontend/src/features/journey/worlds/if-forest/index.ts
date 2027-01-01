@@ -38,12 +38,19 @@ export const ifForest: World = {
             title: { en: 'The Rules of the Forest', vi: 'Luật của rừng' },
             load: () => import('./play-1'),
         },
+        2: {
+            title: { en: "Mrs. Bay's Garden", vi: 'Vườn bà Bảy' },
+            load: () => import('./play-2'),
+        },
     },
     lessons: {
         1: () => import('./lesson-1'),
     },
     spoken: async () => ({
-        lines: [(await import('./play-1/voices')).voices],
+        lines: [
+            (await import('./play-1/voices')).voices,
+            (await import('./play-2/voices')).voices,
+        ],
         // With a comma after the part with "If": they are among the lines.
         built: [],
     }),

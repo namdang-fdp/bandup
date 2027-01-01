@@ -40,3 +40,25 @@ export const GORGE: Area = [34, 90, -54, -44];
 export const BRIDGE: Area = [63.5, 65.5, -54, -44];
 export const TENT: Stand = { x: 53, z: -38.2, face: 0 };
 export const ASHES: Spot = { x: 60.2, z: -38.6 };
+
+/* The garden of Mrs. Bay: chapter 2 */
+
+export const YARD: Area = [14, 34, -25, -17];
+export const GATEWAY: Area = [23, 25, -26, -25];
+export const GARDEN: Area = [6, 42, -48, -26];
+export const POND: Area = [18, 30, -41, -34];
+/** A little island in the pond. */
+export const ISLET = { x: 24, z: -37.6, r: 1.25 };
+export const COTTAGE = { x: 12, z: -45.2 };
+/** Under the edge of the roof. */
+export const ROOF_LAMP = { x: 13.2, y: 2.35, z: -42.5 };
+export const HIVE_ROW = { x0: 33.5, x1: 40, z: -43.6 };
+export const JAR = { x: 37.4, z: -46 };
+export const BUCKET = { x: 31.6, z: -29.4 };
+export const BACK_GATE = { x: 24, z: -47.7 };
+/** You hide in these, and what you imagine in there comes true. */
+export const FLOWERS = {
+    lantern: { x: 9.4, z: -38.6 },
+    rope: { x: 24, z: -30.2 },
+    honey: { x: 39.4, z: -39 },
+};
