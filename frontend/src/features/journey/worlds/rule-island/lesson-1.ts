@@ -16,7 +16,7 @@ export const lesson: Lesson = {
     scene: {
         background: 'rule-island/film-2',
         actors: [{ who: 'kien', pose: 'cross', x: 0.66, y: 0.95, size: 0.56 }],
-        bu: { x: 0.36, y: 0.93, size: 0.3 },
+        bu: { x: 0.43, y: 0.94, size: 0.3 },
     },
     lines: [
         {
