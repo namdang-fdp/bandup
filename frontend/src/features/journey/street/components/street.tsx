@@ -1,10 +1,10 @@
 'use client';
 
-/** The mission "Hỏi cung Nam": a street to walk through, on a computer. */
+/** A chapter of Detective Town: a street to walk through, on a computer. */
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
-import { useTranslations } from 'next-intl';
-import { useState, useSyncExternalStore } from 'react';
+import { useLocale, useTranslations } from 'next-intl';
+import { Suspense, use, useState, useSyncExternalStore } from 'react';
 import { loadFont } from '@/features/town/engine/font';
 import {
     readSupport,
@@ -12,14 +12,28 @@ import {
     type Support,
 } from '@/features/town/engine/support';
 import { headingFont, signFamily } from '@/features/town/fonts';
+import type { Chapter } from '../chapter';
+import { chapters } from '../chapters';
 
-const Game = dynamic(
-    () =>
-        Promise.all([import('./game'), loadFont(signFamily)]).then(
-            ([game]) => game.Game,
-        ),
-    { ssr: false, loading: () => <Notice text="loading" /> },
-);
+const Game = dynamic(() => import('./game').then((game) => game.StreetGame), {
+    ssr: false,
+    loading: () => <Notice text="loading" />,
+});
+
+/** Loaded once: `use` wants the same promise every time. */
+const loaded = new Map<string, Promise<Chapter>>();
+function load(id: string) {
+    const old = loaded.get(id);
+    if (old) return old;
+    const next = Promise.all([chapters[id]!.load(), loadFont(signFamily)]).then(
+        ([{ chapter }]) => chapter,
+    );
+    loaded.set(id, next);
+    return next;
+}
+function Loaded({ id, small }: { id: string; small: boolean }) {
+    return <Game chapter={use(load(id))} small={small} />;
+}
 
 function Notice({ text }: { text: 'loading' | 'needsComputer' }) {
     const t = useTranslations('journey.street');
@@ -46,8 +60,9 @@ function subscribeWide(onChange: () => void) {
     return () => query.removeEventListener('change', onChange);
 }
 
-export function Street() {
-    const t = useTranslations('journey.street');
+/** `id` is one of `chapters`. */
+export function Street({ id }: { id: string }) {
+    const locale = useLocale() === 'en' ? 'en' : 'vi';
     const support = useSyncExternalStore<Support>(
         subscribeSupport,
         readSupport,
@@ -65,9 +80,11 @@ export function Street() {
         <main
             className={`${headingFont} fixed inset-0 overflow-hidden bg-[#2b2350] text-[#fff4e6] select-none`}
         >
-            <h1 className="sr-only">{t('title')}</h1>
+            <h1 className="sr-only">{chapters[id]!.title[locale]}</h1>
             {runs ? (
-                <Game small={!fits} />
+                <Suspense fallback={<Notice text="loading" />}>
+                    <Loaded id={id} small={!fits} />
+                </Suspense>
             ) : (
                 <Notice
                     text={support === 'checking' ? 'loading' : 'needsComputer'}

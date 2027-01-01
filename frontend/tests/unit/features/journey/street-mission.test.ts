@@ -7,7 +7,7 @@ import {
     said,
     timeline,
     type ItemId,
-} from '@/features/journey/street/data/mission';
+} from '@/features/journey/street/play-2/data/mission';
 import {
     ask,
     canAsk,
@@ -19,10 +19,10 @@ import {
     load,
     readSlip,
     save,
-    sentence,
     turn,
     type Mission,
-} from '@/features/journey/street/logic/mission';
+} from '@/features/journey/street/play-2/logic/mission';
+import { sentence } from '@/features/journey/street/logic/sentence';
 
 const inShop = () => knock(readSlip(fresh()), 'shop').mission;
 const solve = (mission: Mission, ...ids: ItemId[]) =>

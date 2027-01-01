@@ -1,6 +1,8 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
 import {
+    outside,
+    placeBelow,
     placeBubble,
     tail,
     type Rect,
@@ -58,6 +60,16 @@ describe('a speech bubble', () => {
         const { spot } = placeBubble({ ...free, speaker });
         const next = (spot + 1) % 16;
         expect(placeBubble({ ...free, speaker, last: next }).spot).toBe(next);
+    });
+
+    it('stands under the picture when Bu is not in it, over the keys there', () => {
+        expect(outside({ x: -200, y: 400, r: 40 }, view)).toBe(true);
+        expect(outside({ x: -20, y: 400, r: 40 }, view)).toBe(false);
+        const keys = { x0: 400, x1: 750, y0: 640, y1: 690 };
+        const rect = placeBelow({ bubble, view, written: [keys] });
+        expect((rect.x0 + rect.x1) / 2).toBe(view.w / 2);
+        expect(rect.y1).toBeLessThan(keys.y0);
+        expect(placeBelow({ bubble, view, written: [] }).y1).toBe(688);
     });
 
     it('points at the speaker', () => {

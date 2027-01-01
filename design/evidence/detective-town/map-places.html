@@ -1,0 +1,32 @@
+<!doctype html><html lang="vi"><meta charset="utf-8"><title>Map 5: chơi, học, boss</title>
+<style>
+body{margin:0;padding:16px;font-family:var(--font-sans,system-ui,sans-serif);background:var(--background,#fff);color:var(--foreground,#171717)}
+.m{position:relative;aspect-ratio:16/9;border-radius:var(--radius,10px);background:#2f2670;overflow:hidden}
+.m>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.n{position:absolute;transform:translate(-50%,-50%);display:grid;place-items:center;box-sizing:border-box;border:3px solid #351d2d;font-weight:800;text-decoration:none}
+.n svg{width:58%;height:58%}
+.p{width:6.2%;aspect-ratio:1;border-radius:50%;background:#e8468c;color:#fff;box-shadow:0 5px 0 #351d2d}
+.t{width:4%;aspect-ratio:4/5;border-radius:12% 26% 26% 12%;background:#fff4e6;color:#1d7a72;border-color:#1d7a72;box-shadow:0 4px 0 #11504b}
+.b{width:8%;aspect-ratio:1;border-radius:26%;rotate:45deg;background:#8e1230;color:#ffd9a0;box-shadow:0 0 0 5px #ff5a3c66,0 0 30px 10px #ff3c3c99}
+.b svg{rotate:-45deg}
+.now{animation:u 1.6s ease-in-out infinite}
+@keyframes u{50%{box-shadow:0 5px 0 #351d2d,0 0 0 12px #fbd45299}}
+.b{animation:g 2.4s ease-in-out infinite}
+@keyframes g{50%{box-shadow:0 0 0 8px #ff5a3c44,0 0 46px 18px #ff3c3ccc}}
+@media (prefers-reduced-motion:reduce){.n{animation:none!important}}
+.l{display:flex;flex-wrap:wrap;gap:10px 28px;margin:16px 0 0;padding:0;list-style:none}
+.l li{display:flex;align-items:center;gap:10px}
+.l .n{position:static;transform:none;flex:none}.l .p{width:40px}.l .t{width:30px}.l .b{width:34px;margin:6px;animation:none;box-shadow:0 0 12px 3px #ff3c3c99}
+</style>
+<svg width="0" height="0" style="position:absolute"><defs>
+<symbol id="g" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 12h4M8 10v4M15 13h.01M18 11h.01"/><rect x="2" y="6" width="20" height="12" rx="5"/></symbol>
+<symbol id="k" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 7v13M3 5h5a4 4 0 0 1 4 3 4 4 0 0 1 4-3h5v13h-6a3 3 0 0 0-3 2 3 3 0 0 0-3-2H3z"/></symbol>
+<symbol id="s" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a8 8 0 0 0-5 14v3h10v-3a8 8 0 0 0-5-14zM10 20v-2M14 20v-2"/><circle cx="9" cy="12" r="1.2" fill="currentColor"/><circle cx="15" cy="12" r="1.2" fill="currentColor"/></symbol>
+</defs></svg>
+<div class="m"><img src="../../../frontend/public/journey/island.webp" alt="Bản đồ Thành Phố Thám Tử" id="i"></div>
+<ul class="l"><li><span class="n p"><svg><use href="#g"/></svg></span>Màn chơi 3D</li><li><span class="n t"><svg><use href="#k"/></svg></span>Bài học từ màn vừa chơi</li><li><span class="n b"><svg><use href="#s"/></svg></span>Boss</li></ul>
+<script>
+const N=[['p',10.2,76.4,'Chơi 1'],['t',18.8,67.9,'Học 1'],['p',28.2,61.5,'Chơi 2'],['t',38.9,62.3,'Học 2'],['p',49.1,69.9,'Chơi 3'],['t',59.8,71.8,'Học 3'],['p',72.3,67.9,'Chơi 4'],['t',66.3,53.1,'Học 4'],['b',87.7,48.6,'Boss']];
+const m=document.querySelector('.m'),ic={p:'g',t:'k',b:'s'};
+N.forEach(([k,x,y,l],i)=>{const e=document.createElement('span');e.className='n '+k+(i?'':' now');e.style.left=x+'%';e.style.top=y+'%';e.title=l;e.setAttribute('role','img');e.setAttribute('aria-label',l);e.innerHTML=`<svg><use href="#${ic[k]}"/></svg>`;m.append(e)});
+</script></html>

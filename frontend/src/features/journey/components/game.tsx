@@ -32,6 +32,27 @@ export function voiceUrl(who: Who, text: string): string | undefined {
     return made.has(key) ? `/journey/voice/${key}.mp3` : undefined;
 }
 
+/** With the voice of the device. Resolves false when there is none. */
+export function sayOnDevice(line: { en: string }, rate = 1): Promise<boolean> {
+    if (typeof speechSynthesis === 'undefined') return Promise.resolve(false);
+    speechSynthesis.cancel();
+    const words = new SpeechSynthesisUtterance(line.en);
+    words.lang = 'en-US';
+    words.rate = rate * 0.95;
+    return new Promise((done) => {
+        // A browser without any voice never answers.
+        const giveUp = setTimeout(() => done(false), 12_000);
+        const end = (heard: boolean) => () => {
+            clearTimeout(giveUp);
+            done(heard);
+        };
+        words.onend = end(true);
+        words.onerror = end(false);
+        speechSynthesis.speak(words);
+    });
+}
+export const hushDevice = () => globalThis.speechSynthesis?.cancel();
+
 /**
  * Says a sentence with its made voice, or with the voice of the device when there is
  * none. Resolves false when neither can be heard.
@@ -43,23 +64,7 @@ export function useSpeak() {
         if (url) return sound.say(url, { rate });
         // The app and the narrator are read, not heard.
         if (!VOICES[line.who]) return Promise.resolve(false);
-        if (typeof speechSynthesis === 'undefined')
-            return Promise.resolve(false);
-        speechSynthesis.cancel();
-        const words = new SpeechSynthesisUtterance(line.en);
-        words.lang = 'en-US';
-        words.rate = rate * 0.95;
-        return new Promise((done) => {
-            // A browser without any voice never answers.
-            const giveUp = setTimeout(() => done(false), 12_000);
-            const end = (heard: boolean) => () => {
-                clearTimeout(giveUp);
-                done(heard);
-            };
-            words.onend = end(true);
-            words.onerror = end(false);
-            speechSynthesis.speak(words);
-        });
+        return sayOnDevice(line, rate);
     };
 }
 
@@ -137,7 +142,7 @@ export function Meaning({
                     className="absolute top-1 right-0 size-3.5 opacity-45"
                 />
             )}
-            {open && (
+            {open && text.en !== text.vi && (
                 <span
                     lang="vi"
                     className="mt-1 block text-[0.86em] font-semibold text-[#7a4f8f]"

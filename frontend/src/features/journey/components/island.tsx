@@ -1,47 +1,41 @@
 'use client';
 
-/** The floating town: fourteen places on a winding path, and Bu walking between them. */
-import { Check, Play, Skull, Star } from 'lucide-react';
+/** The floating town: nine places on a winding path, and Bu walking between them. */
+import { BookOpen, Check, Gamepad, Lock, Play, Skull } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useEffect, useRef, useState, type PointerEvent } from 'react';
-import type { Level, Skill } from '../data/types';
+import { kindOf, SPOTS, type Kind } from '../data/map';
 import {
     islandScale,
     islandView,
     type Look,
     type Size,
 } from '../engine/camera';
-import type { StageBu } from '../engine/stage';
-import { next, type Progress } from '../logic/progress';
+import { HOUSES, type StageBu } from '../engine/stage';
+import {
+    before,
+    currentPlace,
+    lastPlace,
+    placeState,
+    standAt,
+} from '../logic/map';
+import { PLACES, type PlaceId } from '../logic/places';
 import { InkButton, paper, useGame } from './game';
 import { Stage } from './stage';
 import { cn } from '@/lib/utils';
 
-export const NODES: [number, number][] = [
-    [190, 665],
-    [300, 620],
-    [385, 568],
-    [500, 552],
-    [620, 580],
-    [735, 630],
-    [865, 652],
-    [1000, 655],
-    [1130, 625],
-    [1120, 560],
-    [1000, 515],
-    [1120, 474],
-    [1270, 455],
-    [1405, 425],
-];
-export const SIDES: Record<Skill, [number, number]> = {
-    vocabulary: [205, 548],
-    grammar: [620, 700],
-    listening: [1335, 652],
-    reading: [1272, 543],
+const BU_TALL = 120;
+/** The camera keeps to the middle of the island, lowered by half the card at the bottom. */
+const LEVEL = 450;
+const HALF_CARD = 42;
+/** Bu stands behind a place, not under it: so far above its middle. */
+const BEHIND: Record<Kind, number> = { play: 40, lesson: 32, boss: 62 };
+const LOOKS: Record<Kind, string> = {
+    play: 'journey-play w-[99px] rounded-full bg-[#e8468c] text-white',
+    lesson: 'journey-lesson w-[64px] rounded-[12%_26%_26%_12%] bg-[#fff4e6] text-[#1d7a72]',
+    boss: 'journey-boss w-[128px] rotate-45 rounded-[26%] bg-[#8e1230] text-[#ffd9a0]',
 };
-const BU_TALL = 108;
-/** Bu stands behind the button of a place, not under it. */
-const BEHIND = 24;
+const ICONS = { play: Gamepad, lesson: BookOpen, boss: Skull };
 /** World pixels a second, and the longest walk anybody waits for. */
 const PACE = 230;
 const LONGEST = 2.2;
@@ -50,6 +44,8 @@ type Walk = {
     points: [number, number][];
     from: number;
     seconds: number;
+    /** How far behind its place Bu stops. */
+    behind: number;
     then?: () => void;
 };
 
@@ -73,30 +69,31 @@ function along(points: [number, number][], share: number) {
 }
 
 export function Island({
-    levels,
-    progress,
-    from,
+    done,
     onOpen,
-    onSide,
 }: {
-    levels: Level[];
-    progress: Progress;
-    /** The place just left, so Bu can walk on. */
-    from?: number;
-    onOpen: (n: number) => void;
-    onSide: (skill: Skill) => void;
+    done: PlaceId[];
+    onOpen: (id: PlaceId) => void;
 }) {
-    const t = useTranslations('journey');
+    const tTown = useTranslations('journey');
+    const t = useTranslations('journey.map');
     const { sound, calm } = useGame();
-    const target = next(progress.done, from);
-    const [selected, setSelected] = useState(target);
+    const current = currentPlace(done);
+    /** Where the one big button goes: on, or to the last place again when all are done. */
+    const target = current ?? done[done.length - 1] ?? PLACES[0];
+    const [from] = useState(lastPlace);
+    /** The locked place that was pressed. */
+    const [refused, setRefused] = useState<PlaceId>();
+    const heading = useRef<PlaceId>(undefined);
     const buttons = useRef<(HTMLButtonElement | null)[]>([]);
+    const main = useRef<HTMLButtonElement>(null);
     const [flying, setFlying] = useState(!from && !calm);
     const [walking, setWalking] = useState(false);
     const state = useRef<{
         look: Look;
         aim: Look;
         at: [number, number];
+        behind: number;
         walk?: Walk;
         now: number;
         last: number;
@@ -105,13 +102,14 @@ export function Island({
         size: Size;
     }>(null);
     state.current ??= (() => {
-        const [x, y] = NODES[(from ?? target) - 1];
+        const [x, y] = SPOTS[from ?? target];
         return {
             look: flying
                 ? { x: 800, y: 430, zoom: 0.45 }
-                : { x, y: y - 90, zoom: 1 },
-            aim: { x, y: y - 90, zoom: 1 },
+                : { x, y: LEVEL, zoom: 1 },
+            aim: { x, y: LEVEL, zoom: 1 },
             at: [x, y] as [number, number],
+            behind: BEHIND[kindOf(from ?? target)],
             now: 0,
             last: 0,
             stepped: 0,
@@ -119,22 +117,21 @@ export function Island({
         };
     })();
 
-    function walkTo(n: number, then?: () => void) {
+    function walkTo(id: PlaceId, then?: () => void) {
         const s = state.current!;
-        const [x, y] = NODES[n - 1];
+        const [x, y] = SPOTS[id];
+        standAt(id);
         // From where Bu is, through the places in between.
-        const here = NODES.reduce(
-            (best, p, i) =>
-                Math.hypot(p[0] - s.at[0], p[1] - s.at[1]) <
-                Math.hypot(NODES[best][0] - s.at[0], NODES[best][1] - s.at[1])
-                    ? i
-                    : best,
-            0,
+        const spots = PLACES.map((each) => SPOTS[each]);
+        const away = spots.map(([px, py]) =>
+            Math.hypot(px - s.at[0], py - s.at[1]),
         );
-        const step = n - 1 > here ? 1 : -1;
-        const between: [number, number][] = [];
-        for (let i = here + step; (n - 1 - i) * step > 0; i += step)
-            between.push(NODES[i]);
+        const here = away.indexOf(Math.min(...away));
+        const n = PLACES.indexOf(id);
+        const between =
+            n > here
+                ? spots.slice(here + 1, n)
+                : spots.slice(n + 1, here).reverse();
         const points: [number, number][] = [[...s.at], ...between, [x, y]];
         const length = points
             .slice(1)
@@ -145,7 +142,8 @@ export function Island({
             );
         if (calm || length < 4) {
             s.at = [x, y];
-            s.aim = { ...s.aim, x, y: y - 90 };
+            s.aim = { ...s.aim, x, y: LEVEL };
+            s.behind = BEHIND[kindOf(id)];
             then?.();
             return;
         }
@@ -154,6 +152,7 @@ export function Island({
             points,
             from: s.now,
             seconds: Math.min(LONGEST, length / PACE),
+            behind: BEHIND[kindOf(id)],
             then,
         };
     }
@@ -161,7 +160,7 @@ export function Island({
     // Arriving: Bu goes on to the next place.
     useEffect(() => {
         sound.weather(0.35);
-        if (!from || from === target) return;
+        if (!from || from === target) return standAt(target);
         const timer = setTimeout(() => walkTo(target), 600);
         return () => clearTimeout(timer);
         // Once, on arrival.
@@ -178,7 +177,8 @@ export function Island({
             const share = Math.min(1, (now - s.walk.from) / s.walk.seconds);
             const p = along(s.walk.points, share);
             s.at = [p.x, p.y];
-            s.aim = { ...s.aim, x: p.x, y: p.y - 90 };
+            s.aim = { ...s.aim, x: p.x, y: LEVEL };
+            s.behind += (s.walk.behind - s.behind) * share;
             if (share >= 1) {
                 const { then } = s.walk;
                 s.walk = undefined;
@@ -195,15 +195,18 @@ export function Island({
             zoom: s.look.zoom + (s.aim.zoom - s.look.zoom) * k,
         };
         if (flying && s.look.zoom > 0.97) setFlying(false);
-        return islandView(size, s.look);
+        return islandView(size, {
+            ...s.look,
+            y: s.look.y + HALF_CARD / islandScale(size),
+        });
     };
 
     const bu = (now: number): StageBu => {
         const s = state.current!;
         const walk = s.walk;
         let pose: StageBu['pose'] = {
-            mood: now % 9 > 7 ? 'lookAround' : 'idle',
-            t: now,
+            mood: !calm && now % 9 > 7 ? 'lookAround' : 'idle',
+            t: calm ? 0 : now,
         };
         if (walk) {
             const p = along(
@@ -218,11 +221,16 @@ export function Island({
             }
             pose = { mood: 'walk', t: 0, heading: p.heading, distance };
         }
+        // On a small screen the places grow, as .journey-place says, and Bu with them.
+        const grown = Math.min(
+            1.9,
+            Math.max(1, 0.7 / (islandScale(s.size) * s.look.zoom || 1)),
+        );
         return {
             x: s.at[0],
-            y: s.at[1] - BEHIND,
-            height: BU_TALL,
-            pose: { ...pose, hat: progress.ended },
+            y: s.at[1] - s.behind * grown,
+            height: BU_TALL * grown,
+            pose: { ...pose, hat: done.includes('boss') },
         };
     };
 
@@ -269,18 +277,24 @@ export function Island({
         s.look = { ...s.look, x, y };
     }
 
-    function choose(n: number) {
-        setSelected(n);
-        const [x, y] = NODES[n - 1];
-        state.current!.aim = { ...state.current!.aim, x, y: y - 90 };
+    function lookAt(id: PlaceId) {
+        const [x] = SPOTS[id];
+        state.current!.aim = { ...state.current!.aim, x, y: LEVEL };
     }
 
-    function open(n: number) {
+    function open(id: PlaceId) {
         sound.start();
+        if (placeState(id, done) === 'locked') {
+            sound.effect('wrong');
+            setRefused(id);
+            return lookAt(id);
+        }
+        setRefused(undefined);
         // A second press while Bu is on the way goes straight in.
-        if (walking && selected === n) return onOpen(n);
-        choose(n);
-        walkTo(n, () => onOpen(n));
+        if (walking && heading.current === id) return onOpen(id);
+        heading.current = id;
+        lookAt(id);
+        walkTo(id, () => onOpen(id));
     }
 
     const keys = useRef<(e: KeyboardEvent) => void>(null);
@@ -292,24 +306,31 @@ export function Island({
                 ArrowLeft: -1,
                 ArrowDown: -1,
             }[e.key];
-            if (!step || document.querySelector('[role=dialog]')) return;
+            if (!step) return;
             e.preventDefault();
-            const n = Math.min(14, Math.max(1, selected + step));
-            choose(n);
-            buttons.current[n - 1]?.focus({ preventScroll: true });
+            const focused = buttons.current.indexOf(
+                document.activeElement as HTMLButtonElement,
+            );
+            const at = focused < 0 ? PLACES.indexOf(target) : focused + step;
+            buttons.current[
+                Math.min(PLACES.length - 1, Math.max(0, at))
+            ]?.focus({ preventScroll: true });
         };
     });
     useEffect(() => {
         const press = (e: KeyboardEvent) => keys.current?.(e);
         window.addEventListener('keydown', press);
-        buttons.current[target - 1]?.focus({ preventScroll: true });
+        main.current?.focus({ preventScroll: true });
         return () => window.removeEventListener('keydown', press);
-    }, [target]);
+    }, []);
 
-    const level = levels[selected - 1];
-    const marker =
-        'absolute grid place-items-center rounded-full border-[3px] border-[#3b1d4f] shadow-[0_4px_0_0_rgba(30,8,50,0.6)] cursor-pointer outline-offset-4 focus-visible:outline-4 focus-visible:outline-[#ffd36b]';
-    const centred = { translate: '-50% -50%', scale: 'var(--unscale)' };
+    const name = (id: PlaceId) =>
+        id === 'boss'
+            ? t('kind.boss')
+            : t(`kind.${kindOf(id) as 'play' | 'lesson'}`, {
+                  n: id.split('-')[1],
+              });
+    const wait = refused && before(refused);
 
     return (
         <div
@@ -335,108 +356,125 @@ export function Island({
             onWheel={(e) => zoom(e.deltaY < 0 ? 1.12 : 0.89)}
         >
             <Stage
-                scene={{ kind: 'island', lit: progress.done.length }}
+                scene={{
+                    kind: 'island',
+                    lit: Math.round(
+                        (done.length / PLACES.length) * HOUSES.length,
+                    ),
+                }}
                 view={view}
                 bu={bu}
                 className="size-full"
             >
-                {NODES.map(([x, y], i) => {
-                    const n = i + 1;
-                    const done = progress.done.includes(n);
-                    const current = n === target;
-                    const boss = n === 14;
+                {PLACES.map((id, i) => {
+                    const kind = kindOf(id);
+                    const state = placeState(id, done);
+                    const Icon = ICONS[kind];
+                    const Badge = { done: Check, locked: Lock }[
+                        state as string
+                    ];
+                    const [x, y] = SPOTS[id];
                     return (
                         <button
-                            key={n}
+                            key={id}
                             ref={(el) => {
                                 buttons.current[i] = el;
                             }}
                             type="button"
-                            data-node={n}
+                            data-node={id}
+                            data-state={state}
+                            title={name(id)}
                             aria-label={t('node', {
-                                n,
-                                title: levels[i].title.en,
-                                state: done
-                                    ? 'done'
-                                    : current
-                                      ? 'current'
-                                      : 'ahead',
+                                name: name(id),
+                                title: t(`title.${id}`),
+                                state,
                             })}
-                            aria-current={current ? 'step' : undefined}
+                            aria-current={
+                                state === 'current' ? 'step' : undefined
+                            }
+                            aria-disabled={state === 'locked' || undefined}
                             // A drag that ends on a place does not open it.
                             onClick={(e) =>
                                 (e.detail === 0 || dragged.current < 12) &&
-                                open(n)
+                                open(id)
                             }
-                            onFocus={() => choose(n)}
-                            className={cn(
-                                marker,
-                                'font-heading text-base font-extrabold',
-                                boss
-                                    ? 'size-14 bg-[#b3213f] text-white'
-                                    : 'size-11',
-                                !boss &&
-                                    (done
-                                        ? 'bg-[#2f9d6a] text-white'
-                                        : current
-                                          ? 'bg-[#e8468a] text-white'
-                                          : 'bg-[#fff0cf] text-[#3b1d4f]'),
-                                current && !walking && 'journey-pulse',
-                                selected === n && 'ring-4 ring-[#ffd36b]',
-                            )}
-                            style={{ left: x, top: y, ...centred }}
+                            onFocus={(e) =>
+                                // A press looks there by itself.
+                                e.target.matches(':focus-visible') && lookAt(id)
+                            }
+                            className="journey-place group absolute cursor-pointer outline-none"
+                            style={{ left: x, top: y }}
                         >
-                            {boss ? (
-                                <Skull className="size-7" />
-                            ) : n === 13 ? (
-                                <Star
+                            <span
+                                className={cn(
+                                    'grid place-items-center border-[3px] border-[#351d2d]',
+                                    LOOKS[kind],
+                                    kind === 'lesson'
+                                        ? 'aspect-4/5 border-[#1d7a72]'
+                                        : 'aspect-square',
+                                    'group-focus-visible:outline-5 group-focus-visible:outline-offset-4 group-focus-visible:outline-white',
+                                )}
+                            >
+                                <Icon
+                                    aria-hidden
+                                    strokeWidth={2.4}
                                     className={cn(
-                                        'size-5',
-                                        done
-                                            ? 'fill-white'
-                                            : 'fill-[#ffc53d] text-[#a86b00]',
+                                        'size-[58%]',
+                                        kind === 'boss' && '-rotate-45',
                                     )}
                                 />
-                            ) : done ? (
-                                <Check className="size-5" strokeWidth={4} />
-                            ) : (
-                                n
+                            </span>
+                            {Badge && (
+                                <span
+                                    aria-hidden
+                                    className={cn(
+                                        'absolute -right-2 -bottom-2 grid size-9 place-items-center rounded-full border-[3px] border-[#351d2d] text-white',
+                                        state === 'done'
+                                            ? 'bg-[#1f8a54]'
+                                            : 'bg-[#4b3a5e]',
+                                    )}
+                                >
+                                    <Badge
+                                        className="size-5"
+                                        strokeWidth={3.5}
+                                    />
+                                </span>
                             )}
                         </button>
                     );
                 })}
-                {(Object.keys(SIDES) as Skill[])
-                    .filter(
-                        (skill) =>
-                            progress.side.includes(skill) ||
-                            progress.sideDone.includes(skill),
-                    )
-                    .map((skill) => {
-                        const [x, y] = SIDES[skill];
-                        const done = progress.sideDone.includes(skill);
-                        return (
-                            <button
-                                key={skill}
-                                type="button"
-                                data-side={skill}
-                                aria-label={t('side', {
-                                    skill: t(`skill.${skill}`),
-                                })}
-                                onClick={() => onSide(skill)}
-                                className={cn(
-                                    marker,
-                                    'size-10 text-lg font-extrabold',
-                                    done
-                                        ? 'bg-[#2f9d6a] text-white'
-                                        : 'journey-pulse bg-[#7ad7ff] text-[#0b3552]',
-                                )}
-                                style={{ left: x, top: y, ...centred }}
-                            >
-                                +
-                            </button>
-                        );
-                    })}
             </Stage>
+            <div className="font-heading absolute top-[max(0.5rem,env(safe-area-inset-top))] left-2 rounded-xl border-[2.5px] border-[#3b1d4f] bg-[#fff6e6] px-3 py-1.5 leading-tight font-extrabold text-[#3b1d4f]">
+                {tTown('title')}
+                <p className="flex items-center gap-2 text-xs text-[#c2306f]">
+                    {t('progress', { done: done.length, all: PLACES.length })}
+                    <span aria-hidden className="flex gap-0.5">
+                        {PLACES.map((id) => (
+                            <span
+                                key={id}
+                                className={cn(
+                                    'h-2 w-3 rounded-full border border-[#3b1d4f]',
+                                    done.includes(id)
+                                        ? 'bg-[#1f8a54]'
+                                        : id === current
+                                          ? 'bg-[#fbd452]'
+                                          : 'bg-white',
+                                )}
+                            />
+                        ))}
+                    </span>
+                </p>
+            </div>
+            {done.includes('boss') && (
+                // What you brought home from here
+                // eslint-disable-next-line @next/next/no-img-element
+                <img
+                    src="/journey/item-ticket.webp"
+                    alt={t('ticket')}
+                    title={t('ticket')}
+                    className="absolute top-[calc(max(0.5rem,env(safe-area-inset-top))+4.25rem)] left-3 w-20 -rotate-6 drop-shadow-[0_3px_0_#3b1d4f]"
+                />
+            )}
             <div className="pointer-events-none absolute inset-x-0 bottom-0 flex justify-center p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
                 <div
                     className={cn(
@@ -447,34 +485,33 @@ export function Island({
                 >
                     <div className="min-w-0 flex-1">
                         <p className="text-xs font-extrabold text-[#c2306f] uppercase">
-                            {selected === 14
-                                ? t('boss')
-                                : t('place', { n: selected })}
-                            {level.optional && ` · ${t('optional')}`}
+                            {current ? name(current) : t('allDone')}
+                        </p>
+                        <p className="font-heading text-lg leading-tight font-extrabold">
+                            {t(`title.${target}`)}
                         </p>
                         <p
-                            lang="en"
-                            className="font-heading truncate text-lg leading-tight font-extrabold"
+                            role="status"
+                            className="text-sm font-bold text-[#7a4f8f]"
                         >
-                            {level.title.en}
-                        </p>
-                        <p
-                            lang="vi"
-                            className="truncate text-sm font-semibold text-[#7a4f8f]"
-                        >
-                            {level.title.vi}
+                            {refused &&
+                                (wait && !done.includes(wait)
+                                    ? t('wait', {
+                                          name: name(refused),
+                                          first: name(wait),
+                                      })
+                                    : t('locked', { name: name(refused) }))}
                         </p>
                     </div>
                     <InkButton
+                        ref={main}
                         tone="pink"
                         data-play="next"
-                        onClick={() => open(selected)}
+                        onClick={() => open(target)}
                         className="flex shrink-0 items-center gap-1.5"
                     >
-                        <Play className="size-4 fill-current" />
-                        {progress.done.includes(selected)
-                            ? t('replayLevel')
-                            : t('playLevel')}
+                        <Play aria-hidden className="size-4 fill-current" />
+                        {current ? t('go') : t('again')}
                     </InkButton>
                 </div>
             </div>

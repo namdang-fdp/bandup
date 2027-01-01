@@ -6848,8 +6848,6 @@
     },
     "journey": {
         "title": "Thành Phố Thám Tử",
-        "progress": "{done}/14 nơi",
-        "island": "Đảo",
         "board": "Bảng điều tra",
         "noClues": "Chưa có manh mối nào. Chơi màn 1 để tìm manh mối đầu tiên.",
         "close": "Đóng",
@@ -6857,8 +6855,6 @@
         "soundOff": "Tắt tiếng",
         "next": "Tiếp",
         "gotIt": "Đã hiểu, chơi thôi",
-        "skip": "Bỏ qua",
-        "frame": "Khung {n} trên 4",
         "replay": "Nghe lại câu này",
         "tapMeaning": "Chạm vào câu để xem nghĩa",
         "check": "Kiểm tra",
@@ -6884,19 +6880,6 @@
         "speaking": "Đang đọc…",
         "noVoice": "Máy này không có giọng đọc, bạn đọc chữ nhé.",
         "present": "Trình bằng chứng",
-        "node": "Nơi {n}: {title}{state, select, done {, đã qua} current {, đang tới} other {}}",
-        "side": "Đường phụ: {skill}",
-        "boss": "Trùm cuối",
-        "place": "Nơi {n}",
-        "optional": "bỏ qua được",
-        "playLevel": "Vào",
-        "replayLevel": "Chơi lại",
-        "skill": {
-            "vocabulary": "Từ vựng",
-            "grammar": "Ngữ pháp",
-            "listening": "Nghe",
-            "reading": "Đọc"
-        },
         "lost": {
             "title": "Hết lá chắn!",
             "round": "Bạn vấp ở hiệp {n}. Luyện đúng hiệp đó rồi đấu lại.",
@@ -6946,8 +6929,43 @@
             "replay": "Chơi lại, vụ án khác",
             "map": "Về đảo"
         },
+        "map": {
+            "ticket": "Mảnh vé tàu của bạn",
+            "progress": "{done}/{all} nơi",
+            "kind": {
+                "play": "Chơi {n}",
+                "lesson": "Học {n}",
+                "boss": "Boss"
+            },
+            "title": {
+                "play-1": "Gói hàng mất",
+                "lesson-1": "Gọi điện và nhắn tin",
+                "play-2": "Ba nghi phạm",
+                "lesson-2": "Đặt câu hỏi, tả người",
+                "play-3": "Cả xóm giấu gì",
+                "lesson-3": "Kể lại lời người khác",
+                "play-4": "Lật lời khai",
+                "lesson-4": "Suy luận chuyện đã qua",
+                "boss": "Cáo Bẫy"
+            },
+            "node": "{name}: {title}, {state, select, done {đã xong} current {đang ở đây} open {mở được} other {còn khoá}}",
+            "wait": "{name} còn khoá. Xong {first} trước đã.",
+            "locked": "{name} còn khoá.",
+            "allDone": "Đã xong mọi nơi đang mở",
+            "go": "Chơi tiếp",
+            "again": "Chơi lại"
+        },
+        "lesson": {
+            "step": "Bước {n} trên {all}",
+            "missed": "Câu này lúc nãy bạn ghép sai {n} lần.",
+            "rule": "Quy tắc",
+            "try": "Làm thử",
+            "words": "Từ đã gặp",
+            "hear": "Nghe từ {word}, nghĩa là {vi}",
+            "finish": "Xong, về bản đồ",
+            "map": "Về bản đồ"
+        },
         "street": {
-            "title": "Hỏi cung Nam",
             "loading": "Đang dựng khu phố…",
             "needsComputer": "Trò này cần máy tính có chuột, bàn phím và đồ họa 3D.",
             "back": "Quay lại bản đồ",
@@ -6961,9 +6979,11 @@
             "resume": "Chơi tiếp",
             "restart": "Chơi lại từ đầu",
             "ask": "Hỏi",
+            "say": "Nói",
             "clear": "Xóa mảnh cuối",
             "piece": "Mảnh {n}: {text}",
             "yourQuestion": "Câu hỏi của bạn",
+            "yourSentence": "Câu của bạn",
             "picks": "Bấm số hoặc bấm chuột để ghép",
             "move": "đi",
             "key": {
@@ -6980,29 +7000,28 @@
             "done": {
                 "title": "Vụ án tới đâu rồi?",
                 "known": "Đã biết",
-                "knownText": "Nam kể: tới lúc 8:05, bấm chuông, để gói hàng dán kín ở cửa rồi đi giao cho khách khác.",
                 "open": "Chưa biết",
-                "open1": "Ai đã lấy gói hàng, trong khoảng 8:05 đến 8:20?",
-                "open2": "Vì sao Nam nhìn nhà hát, và giấu dải ruy băng?",
                 "next": "Người cần hỏi tiếp",
-                "nextText": "Hai người này cũng ở gần nhà Bu tối nay.",
-                "hoa": "Cô Hoa",
-                "tu": "Chú Tư",
                 "time": "Thời gian",
                 "again": "Câu phải hỏi lại",
-                "none": "Không có câu nào"
+                "none": "Không có câu nào",
+                "hoa": "Cô Hoa",
+                "tu": "Chú Tư"
             },
-            "soundOn": "Bật tiếng",
-            "soundOff": "Tắt tiếng",
+            "night": {
+                "radio": "Đài cũ",
+                "dial": "Kim đài và giọng nói",
+                "catch": "Khi họ nói lúc 8:10 ở đâu",
+                "back": "tua lại",
+                "said": "Lúc 8:10 họ ở đâu?",
+                "known": "Cả ba đều đã nói mình ở đâu lúc 8:10.",
+                "open1": "Câu nào trong ba câu này không đúng?",
+                "open2": "Vì sao cả ba đều nhìn về phía nhà hát?",
+                "next": "Hỏi cả phố xem tối nay ai thấy gì."
+            },
             "small": "Mở cửa sổ rộng hơn để chơi tiếp",
             "goal": {
-                "case": "Tìm quà sinh nhật của Bu",
-                "prints": "Đi theo dấu giày bùn",
-                "shop": "Tìm tiệm của Nam, người giao gói quà",
-                "ask": "Lục đồ lúc Nam quay lưng · {n}/5",
-                "cover": "Hỏi ngay một câu để khỏi lộ!",
-                "bag": "Tìm cách lục ba lô của Nam",
-                "chase": "Nam bỏ chạy. Đuổi theo!"
+                "case": "Tìm quà sinh nhật của Bu"
             },
             "film": {
                 "label": "Đoạn mở đầu",
@@ -7010,20 +7029,102 @@
                 "skip": "Bỏ qua (Esc)",
                 "again": "Xem lại đoạn mở đầu",
                 "place": "Thành Phố Thám Tử",
-                "chapter": "Ba nghi phạm",
                 "delivered": "Ứng dụng giao hàng"
             },
             "meanings": "Nghĩa tiếng Việt (T)",
             "doubt": "Nam nghi ngờ {n}/3",
-            "untimed": "Không tính giờ",
             "timeline": "Chuyện tối nay",
             "timelineNote": "Dòng có chữ \"Nam kể\" là lời của Nam. Lời kể có thể sai.",
-            "namSays": "Nam kể",
             "buSaw": "Bu thấy",
             "unknown": "Chưa hỏi",
             "added": "Ghi vào sổ tay",
             "card": "Lá bài úp",
-            "cardNote": "Nằm cạnh dấu giày, trước cửa nhà Bu."
+            "cardNote": "Nằm cạnh dấu giày, trước cửa nhà Bu.",
+            "parcel": {
+                "phone": "Điện thoại của Bu",
+                "bars": "Sóng: {n}/4",
+                "none": "Mất sóng",
+                "photo": "Ảnh giao hàng",
+                "order": "Đơn hàng của bạn",
+                "turn": "xoay",
+                "lift": "nâng, hạ",
+                "then": "8:05",
+                "now": "bây giờ",
+                "spot": "Chỗ đáng chú ý {n}",
+                "known": "Gói hàng ở cửa lúc 8:05, và nặng hơn món Bu đặt.",
+                "open1": "Ai đã lấy nó?",
+                "open2": "Sao nhà hát cũ lại sáng đèn?",
+                "next": "Tiếp theo",
+                "nextText": "Đi theo dấu giày.",
+                "again": "Câu phải thử lại"
+            },
+            "play3": {
+                "told": "Mình đã kể lại",
+                "nothing": "Chưa có gì",
+                "chain": "Ai nói với ai",
+                "rumours": "Đã xé",
+                "card": "Lá bài có mùi bụi và rèm cũ. Ở thềm nhà Bu cũng có một lá giống vậy.",
+                "known": "Tối qua có ba người mang hộp và bóng bay vào nhà hát cũ. Chuyện ma chỉ là tin đồn.",
+                "open1": "Ba người đó là ai?",
+                "open2": "Ai để lại lá bài?",
+                "next": "Làm gì tiếp",
+                "nextText": "Xem lại chuyện lúc 8:10.",
+                "kept": "Chữ không bị ướt",
+                "believed": "Cửa sổ tin có ma",
+                "again": "Phải kể lại"
+            },
+            "ten": {
+                "noName": "Không ký tên",
+                "looks": "Đang nhìn lại",
+                "turned": "Đang quay lưng",
+                "run": "Chạy!",
+                "meow": "Kêu meo meo",
+                "wrote": "Bu ghi lại",
+                "hold": "Cầm tờ {n}",
+                "camera": "Camera trước nhà Bu, 8:12",
+                "known": "{name} đã mang gói hàng đi. Lời khai này không đúng:",
+                "open": "Vì sao cả xóm giấu Bu?",
+                "next": "Tiếp theo",
+                "nextText": "9 giờ, nhà hát, cửa sau.",
+                "again": "Câu phải nói lại"
+            },
+            "boss": {
+                "same": "Không bị đổi",
+                "words": "Cáo đang đọc lời khai của {name}",
+                "real": "Lời khai thật",
+                "ready": "Sẵn sàng",
+                "title": "Vụ án đã xong!",
+                "shields": "Lá chắn của Bu: {n}/3",
+                "cards": "Bài của Cáo: {n}/3",
+                "push": "Đẩy đèn",
+                "shoes": "All three, tonight",
+                "skip": "Bỏ qua",
+                "ticket": "Một mảnh vé tàu bị rách",
+                "tree": "Mặt sau vẽ một cái cây",
+                "music": "Tiếng nhạc trong nhà hát là cả xóm tập hát mừng sinh nhật Bu.",
+                "papers": "Cáo dán giấy và để lại lá bài: tiệc thì phải có chút bí ẩn.",
+                "open": "Ai đã bỏ mảnh vé tàu vào hộp?"
+            },
+            "guide": {
+                "title": "Cách chơi",
+                "start": "Vào chơi",
+                "walk": "Đi",
+                "run": "Giữ để chạy",
+                "jump": "Nhảy",
+                "use": "Nói chuyện, nhặt, mở. Có vòng tròn thì giữ",
+                "torch": "Bật hoặc tắt đèn pin",
+                "build": "Chọn mảnh câu, rồi gửi",
+                "notebook": "Sổ tay: manh mối và ngữ pháp",
+                "meanings": "Bật hoặc tắt nghĩa tiếng Việt",
+                "pause": "Tạm dừng"
+            },
+            "menu": {
+                "open": "Tạm dừng",
+                "sound": "Âm thanh",
+                "meanings": "Nghĩa tiếng Việt",
+                "timed": "Tính giờ khi ghép câu",
+                "sure": "Mất hết màn này, chơi lại?"
+            }
         }
     }
 }

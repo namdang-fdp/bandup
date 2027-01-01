@@ -26,10 +26,14 @@ export function createJourneySound() {
     let finish: (() => void) | undefined;
     let wanted = { rain: 0, radio: 0 };
 
+    /** You left while it was starting: there is nothing left to hear. */
+    const gone = () => {};
+
     /** Browsers allow sound only after a click, so this runs on the first one. */
     function start() {
         if (context) {
-            if (context.state === 'suspended' && !held) void context.resume();
+            if (context.state === 'suspended' && !held)
+                context.resume().catch(gone);
             return;
         }
         if (typeof AudioContext === 'undefined') return;
@@ -204,9 +208,9 @@ export function createJourneySound() {
             held = value;
             if (value) {
                 voice?.pause();
-                void context?.suspend();
+                context?.suspend().catch(gone);
             } else {
-                void context?.resume();
+                context?.resume().catch(gone);
                 // Refused, or gone meanwhile: the line counts as said.
                 voice?.play().then(level, hush);
             }

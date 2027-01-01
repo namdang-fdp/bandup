@@ -4,31 +4,32 @@ import { describe, expect, it, vi } from 'vitest';
 import {
     BOX,
     GUARDED,
-    inShop,
     posts,
     stands,
-    YARD,
-    type Spot,
-} from '@/features/journey/street/data/map';
+} from '@/features/journey/street/play-2/data/map';
+import { inShop, YARD } from '@/features/journey/street/data/street';
 import {
     questionOf,
     said,
     type ItemId,
-} from '@/features/journey/street/data/mission';
-import { createRun, type Event } from '@/features/journey/street/engine/run';
+} from '@/features/journey/street/play-2/data/mission';
+import {
+    createRun,
+    type Event,
+} from '@/features/journey/street/play-2/engine/run';
+import { count, limitOf } from '@/features/journey/street/logic/sentence';
+import type { Spot } from '@/features/journey/street/logic/spot';
 import {
     ask,
     fresh,
     guards,
     knock,
     readSlip,
-} from '@/features/journey/street/logic/mission';
+} from '@/features/journey/street/play-2/logic/mission';
 import {
-    count,
     doubt,
     hear,
     letGo,
-    limitOf,
     pickPost,
     search,
     sees,
@@ -36,7 +37,7 @@ import {
     TIMES,
     untouched,
     type Watch,
-} from '@/features/journey/street/logic/shop';
+} from '@/features/journey/street/play-2/logic/shop';
 
 // Node has no canvas to write on.
 vi.mock('@/features/town/engine/sign', () => ({

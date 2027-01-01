@@ -7,21 +7,22 @@ import { button, plate } from '@/features/town/components/plate';
 import { NAMES } from '../../data/cast';
 import type { BuMood, Line } from '../../data/types';
 import { BU_CANVAS, BU_TALL, paintBu } from '../../engine/bu';
-import { film, type Shot } from '../data/film';
+import type { Shot } from '../data/film';
 
 /** Seconds a picture takes to come out of the dark. */
 const FADE = 0.7;
 const DROPS = 130;
 
-type Noise = Shot['noises'][number]['name'];
-export type FilmProps = {
+type FilmProps = {
+    film: readonly Shot[];
+    title: string;
     calm: boolean;
     /** Waits: a window that is too small, for example. */
     held: boolean;
     meanings: boolean;
     say: (line: Line) => void;
     onShot: (shot: Shot) => void;
-    onNoise: (name: Noise) => void;
+    onNoise: (name: string) => void;
     onDone: () => void;
 };
 
@@ -31,6 +32,8 @@ const percent = (points: readonly (readonly [number, number])[]) =>
     `polygon(${points.map(([x, y]) => `${x}% ${y}%`).join()})`;
 
 export function Film({
+    film,
+    title,
     calm,
     held,
     meanings,
@@ -42,7 +45,7 @@ export function Film({
     const t = useTranslations('journey.street');
     const [at, setAt] = useState(0);
     const [line, setLine] = useState<Line>();
-    const [title, setTitle] = useState(false);
+    const [titled, setTitled] = useState(false);
     const shot = film[at];
 
     const root = useRef<HTMLDivElement>(null);
@@ -154,7 +157,7 @@ export function Film({
         }
         for (const { name } of shot.noises.filter(due)) onNoise(name);
         if (shot.title && due({ at: shot.title })) {
-            setTitle(true);
+            setTitled(true);
             setLine(undefined);
         }
         if (time >= shot.seconds) {
@@ -319,12 +322,10 @@ export function Film({
                     )}
                 </div>
             )}
-            {title && (
+            {titled && (
                 <h2 className="animate-enter absolute inset-0 grid content-center justify-items-center bg-[#1c1236]/65 text-center font-bold text-[#fff4e6]">
                     <span className="text-2xl">{t('film.place')}</span>
-                    <span className="text-7xl leading-tight">
-                        {t('film.chapter')}
-                    </span>
+                    <span className="text-7xl leading-tight">{title}</span>
                 </h2>
             )}
             <button
