@@ -13,7 +13,8 @@ export type Who =
     /** The people of the street you can walk through. */
     | 'vendor'
     | 'auntie'
-    | 'uncle';
+    | 'uncle'
+    | 'lan';
 
 /** A sentence in English with its meaning in Vietnamese. */
 export type Text = { en: string; vi: string };

@@ -29,6 +29,7 @@ export const NAMES: Record<Who, string> = {
     vendor: 'Noodle seller',
     auntie: 'Auntie',
     uncle: 'Uncle',
+    lan: 'Lan',
 };
 
 /** Who the Fox blames, by culprit. The one blamed is always innocent. */
