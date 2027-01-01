@@ -86,7 +86,15 @@ export type Task = TaskBase &
               chips: string[];
           }
         /** Pieces to put in order. */
-        | { type: 'tiles'; prompt?: Text; answer: string[] }
+        | {
+              type: 'tiles';
+              prompt?: Text;
+              answer: string[];
+              /** Pieces that do not belong in it. */
+              extra?: string[];
+              /** Other orders that are right, also shorter ones. */
+              also?: string[][];
+          }
         /** Things to find in the picture. */
         | {
               type: 'spot';

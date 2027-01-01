@@ -6951,7 +6951,8 @@
             "words": "Words you have met",
             "hear": "Hear {word}, meaning {vi}",
             "finish": "Done, back to the map",
-            "map": "Back to the map"
+            "map": "Back to the map",
+            "listen": "Listen"
         },
         "street": {
             "loading": "Building the street…",

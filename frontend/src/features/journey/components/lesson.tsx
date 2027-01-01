@@ -7,6 +7,7 @@ import { useRouter } from 'next/navigation';
 import { Suspense, use, useEffect, useRef, useState } from 'react';
 import { portrait } from '../data/cast';
 import type { Lesson } from '../data/lesson';
+import type { Line } from '../data/types';
 import type { BuMood, Text } from '../data/types';
 import { coverView, WORLD } from '../engine/camera';
 import { openingLine } from '../logic/lesson';
@@ -208,6 +209,12 @@ function Play({
                                     </div>
                                 </>
                             )}
+                            {exercise.hear && (
+                                <Hear
+                                    line={exercise.hear}
+                                    shown={feedback === 'right'}
+                                />
+                            )}
                             <TaskView
                                 task={exercise}
                                 done={feedback === 'right'}
@@ -286,6 +293,33 @@ function Play({
             >
                 <MapIcon aria-hidden className="size-5" />
             </InkButton>
+        </div>
+    );
+}
+
+/** Only the sound, until you are right or nothing can read it aloud. */
+function Hear({ line, shown }: { line: Line; shown: boolean }) {
+    const t = useTranslations('journey');
+    const speak = useSpeak();
+    const [silent, setSilent] = useState(false);
+    return (
+        <div className="grid gap-2">
+            <InkButton
+                data-play="hear"
+                onClick={async () => setSilent(!(await speak(line)))}
+                className="flex items-center gap-2 justify-self-start"
+            >
+                <Volume2 aria-hidden className="size-5" />
+                {t('lesson.listen')}
+            </InkButton>
+            {silent && (
+                <p role="status" className="text-sm font-bold text-[#7a4f8f]">
+                    {t('noVoice')}
+                </p>
+            )}
+            {(shown || silent) && (
+                <Meaning text={line} className="text-lg font-bold" />
+            )}
         </div>
     );
 }

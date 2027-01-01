@@ -7,6 +7,8 @@ export type Exercise = Task & {
     why: string;
     /** What to read before answering. */
     read?: { ask: string; from: Text[] };
+    /** What to listen to before answering. It is written down after the right answer. */
+    hear?: Line;
 };
 
 export type Lesson = {
@@ -64,4 +66,5 @@ export const tiles = (
     prompt: Text,
     answer: string[],
     why: string,
-): Exercise => ({ id, type: 'tiles', prompt, answer, why });
+    more?: { extra?: string[]; also?: string[][] },
+): Exercise => ({ id, type: 'tiles', prompt, answer, why, ...more });

@@ -63,8 +63,9 @@ for (const { id, lessons: others } of WORLDS)
     if (id !== 'detective-town')
         for (const load of Object.values(others))
             lessons.push((await load!()).lesson);
-for (const { lines, words } of lessons) {
+for (const { lines, words, exercises } of lessons) {
     walk(lines);
+    for (const { hear } of exercises) walk(hear);
     for (const word of words) add('bu', word.en);
 }
 

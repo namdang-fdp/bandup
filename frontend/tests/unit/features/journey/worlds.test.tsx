@@ -1,11 +1,11 @@
 // @vitest-environment jsdom
 import { existsSync, readdirSync } from 'node:fs';
-import type { ReactNode } from 'react';
+import { act, type ReactNode } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { Journey } from '@/features/journey/components/journey';
 import { LessonPage } from '@/features/journey/components/lesson';
 import { NAMES, portrait, VOICES } from '@/features/journey/data/cast';
-import { choice, t, type Lesson } from '@/features/journey/data/lesson';
+import { choice, t, tiles, type Lesson } from '@/features/journey/data/lesson';
 import type { Pose, Who } from '@/features/journey/data/types';
 import {
     finishPlace,
@@ -29,6 +29,12 @@ vi.mock('@/features/journey/components/stage', () => ({
 const { render } = setup();
 beforeEach(() => {
     localStorage.clear();
+    // Nothing moves, so a line is there at once.
+    vi.stubGlobal('matchMedia', () => ({
+        matches: true,
+        addEventListener() {},
+        removeEventListener() {},
+    }));
     Element.prototype.scrollTo = () => {};
     Element.prototype.scrollIntoView = () => {};
 });
@@ -98,7 +104,26 @@ describe('a new world', () => {
         lines: [{ who: 'kiki', en: 'Hello!', vi: 'Chào!' }],
         rule: { text: ['Luật'], pair: [t('a', 'a'), t('b', 'b')] },
         exercises: [
-            choice('s-1', t('Hi ___', 'Chào ___'), ['a', 'b'], 0, 'Vì thế.'),
+            {
+                ...choice(
+                    's-1',
+                    t('Where?', 'Ở đâu?'),
+                    ['a', 'b'],
+                    0,
+                    'Vì thế.',
+                ),
+                hear: { who: 'kiki', en: 'Go around!', vi: 'Đi vòng!' },
+            },
+            tiles(
+                's-2',
+                t('Put it together', 'Ghép câu'),
+                ['he left', 'before', 'we came'],
+                'Vì thế.',
+                {
+                    extra: ['on time'],
+                    also: [['before', 'we came', 'he left']],
+                },
+            ),
         ],
         words: [],
     };
@@ -129,9 +154,29 @@ describe('a new world', () => {
         expect(PLACES).toHaveLength(9);
     });
 
+    const press = (play: string) =>
+        act(async () =>
+            document.querySelector<HTMLElement>(`[data-play=${play}]`)!.click(),
+        );
     it('opens its lesson', async () => {
         await render(<LessonPage id="sample" n="1" />);
         await vi.waitFor(() => expect(text()).toContain('Kiki'));
         expect(text()).toContain('Hello!');
+        // What is only to be heard is written after the right answer.
+        await press('next');
+        await press('next');
+        expect(text()).not.toContain('Go around!');
+        await click('a');
+        expect(text()).toContain('Go around!');
+        // A piece too many, and another order that is right.
+        await press('next');
+        await click('before');
+        await click('on time');
+        await click('he left');
+        expect(document.querySelector('[data-feedback=wrong]')).not.toBeNull();
+        await vi.waitFor(() => expect(text()).toContain('Chạm vào các mảnh'));
+        for (const piece of ['before', 'we came', 'he left'])
+            await click(piece);
+        expect(document.querySelector('[data-feedback=right]')).not.toBeNull();
     });
 });

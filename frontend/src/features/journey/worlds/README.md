@@ -39,7 +39,10 @@ back. In another world these things differ:
 
 `worlds/<id>/lesson-<n>.ts` exports `lesson`, built with `choice`, `gap`, `match` and `tiles` of
 `../../data/lesson.ts`, and goes in `lessons`: `1: () => import('./lesson-1')`. Every exercise has a
-`why` that is true for the right answer as well.
+`why` that is true for the right answer as well. In the scripts: _Chọn_ and _Nói_ are `choice`, _Điền_
+is `gap` with chips, _Ghép_ is `tiles`, with `extra` for pieces too many and `also` for other right orders,
+_Phân loại_ and _Nối_ are `match`, one for each row. _Nghe_ is a `choice` with
+`hear: { who, en, vi }`: only the sound, written down after the right answer.
 
 ## People
 
@@ -49,7 +52,8 @@ that other person.
 
 ## Rules of the game
 
-The owner played the town from start to end and asked for these. They count for every world.
+The owner played the town from start to end and asked for these. They count for every world, also where
+the script in `docs/journey/b1` says something else.
 
 1. **No writing tasks.** Choose, put together, listen, show, move. Nothing is typed.
 2. **A reason after every answer**, after right ones too: short, in Vietnamese, about this sentence.

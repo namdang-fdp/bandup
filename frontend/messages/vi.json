@@ -6951,7 +6951,8 @@
             "words": "Từ đã gặp",
             "hear": "Nghe từ {word}, nghĩa là {vi}",
             "finish": "Xong, về bản đồ",
-            "map": "Về bản đồ"
+            "map": "Về bản đồ",
+            "listen": "Nghe câu này"
         },
         "street": {
             "loading": "Đang dựng khu phố…",
