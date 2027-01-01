@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { existsSync } from 'node:fs';
 import { act, type ReactNode } from 'react';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { GameContext } from '@/features/journey/components/game';
 import { LessonPage } from '@/features/journey/components/lesson';
 import { TaskView } from '@/features/journey/components/tasks';
@@ -147,6 +147,10 @@ async function answer(task: Exercise, given: string): Promise<boolean> {
     expect(heard, `${task.id}: ${given}`).toHaveBeenCalledOnce();
     return heard.mock.calls[0][0];
 }
+
+// A wrong order is taken back after 700 ms, also when the task is gone. Without this it happens when
+// there is no window any more, and that makes the whole run fail.
+afterAll(() => new Promise((done) => setTimeout(done, 800)));
 
 const exercises = lessons.flatMap((lesson) => lesson.exercises);
 
