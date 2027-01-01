@@ -151,10 +151,15 @@ export function Radio({
                         : '0.25';
         });
         // Under the noise it can still be heard that somebody speaks.
-        sound.voiceVolume(0.07 + clear * 0.93);
+        if (now) sound.voiceVolume(0.07 + clear * 0.93);
         const time = performance.now() / 1000;
         if (time < nextNoise.current) return;
         nextNoise.current = time + CRACKLE;
+        // Somebody next to it still talks.
+        if (!now) {
+            noise.play('noise1');
+            return;
+        }
         noise.play(clear > 0.8 ? 'noise1' : clear > 0.3 ? 'noise2' : 'noise3');
         const far = Math.abs(off);
         if (far > wide)

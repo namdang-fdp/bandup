@@ -49,7 +49,11 @@ const STAYS = 6;
 /** Seconds they look at the theatre. All three do. */
 const GLANCE = 1.6;
 /** Seconds from the third sentence to the lights. */
-const LIGHTS = 0.9;
+const LIGHTS = 0.4;
+/** Seconds the camera stays near after your question, unless you walk. */
+const NEAR = 16;
+/** Seconds without a word before the tape starts. */
+const QUIET = 0.5;
 const EAST = Math.PI / 2;
 /** How near you come to an umbrella, from a point a little behind it. */
 const AROUND = { back: 0.35, r: 0.78 };
@@ -167,6 +171,9 @@ export function createNight({
     let radio: Radio | undefined;
     /** Seconds until you may turn it on: first he tells you about his shoes. */
     let radioIn = 0;
+    let near: { who: Seeks; left: number } | undefined;
+    let speaks = false;
+    let quiet = 0;
     /** Seconds since the third sentence. */
     let end: number | undefined;
     let theatre = false;
@@ -394,7 +401,7 @@ export function createNight({
     }
     /** Too slow: they go in again. */
     function hurry(dt: number) {
-        if (!asking || (open && open.since < OPENS + 1)) return;
+        if (!asking || speaks || (open && open.since < OPENS + 1)) return;
         const { limit: next, over } = count(limit, dt);
         limit = next;
         if (!over) return;
@@ -512,6 +519,10 @@ export function createNight({
             if (night.step === 'radio') tu.up = 1;
             if (dark && !walk.torch) walk.toggleTorch();
         },
+        /** Somebody is speaking: your time waits, and so does the tape. */
+        talks(value: boolean) {
+            speaks = value;
+        },
         /** Somebody starts to say this. */
         line(line: Line) {
             if (line === said.clue.tu && open?.who === 'hoa') leaveIn = STAYS;
@@ -522,9 +533,9 @@ export function createNight({
             }
             if (line === said.shoes.tu) {
                 tu.mood = 'shy';
-                glance = { who: 'tu', left: GLANCE };
+                radioIn = 0;
             }
-            if (line === said.noHelp) radioIn = 0;
+            if (line === said.noHelp) glance = { who: 'tu', left: GLANCE };
             if (line === said.radio) tu.mood = 'proud';
             if (line === said.cannot) theatre = true;
         },
@@ -543,6 +554,7 @@ export function createNight({
             if (right) {
                 asking = undefined;
                 limit = undefined;
+                near = { who: id, left: NEAR };
                 lines.push(said.yourShoes, said.shoes[id]);
                 if (id === 'hoa') {
                     hoa.mood = 'chatty';
@@ -590,9 +602,12 @@ export function createNight({
             }
             if (radio && end === undefined) {
                 if (keys.use) radio.press();
-                radio.step(keys.x, dt);
+                quiet = speaks ? 0 : quiet + dt;
+                radio.step(keys.x, dt, quiet < QUIET);
             }
             radioIn -= dt;
+            if (near) near.left -= dt;
+            if (near && (near.left <= 0 || you.speed > 0.6)) near = undefined;
             finish(dt);
         },
 
@@ -615,9 +630,9 @@ export function createNight({
         },
         get shot(): Shot {
             if (theatre) return THEATRE_SHOT;
-            if (radio || end !== undefined || asking === 'tu')
-                return BOOTH_SHOT;
-            return asking === 'hoa' ? DOOR_SHOT : { zoom: 0.92 };
+            const who = asking ?? near?.who;
+            if (radio || end !== undefined || who === 'tu') return BOOTH_SHOT;
+            return who === 'hoa' ? DOOR_SHOT : { zoom: 0.92 };
         },
         nudge(): Line {
             if (!walk.torch) return hints.torch;

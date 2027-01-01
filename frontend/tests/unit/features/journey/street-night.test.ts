@@ -346,6 +346,37 @@ describe('the whole evening after Nam', () => {
         expect(run.mission.night.step).toBe('hoa');
     });
 
+    it('stops the time of a question while somebody talks', () => {
+        const { run, until, knock, wait } = start();
+        until(() => run.night.dark, 10);
+        knock('hoa');
+        until(() => run.night.limit, 10);
+        const { left } = run.night.limit!;
+        run.talks(true);
+        wait(30);
+        expect(run.night.limit?.left).toBe(left);
+        run.talks(false);
+        wait(1);
+        expect(run.night.limit?.left).toBeLessThan(left);
+    });
+
+    it('lets you look for the voice while Mr. Tu still talks', () => {
+        const { run, events, until, wait } = start(at('radio'));
+        run.walk.put(talks.tu.you, 0);
+        until(() => run.walk.near?.kind === 'radio', 10);
+        run.talks(true);
+        run.step({ ...still, use: true }, DT);
+        const needle = run.night.radio!.needle;
+        wait(0.5, { ...still, x: 1 });
+        expect(run.night.radio!.needle).toBeGreaterThan(needle);
+        wait(5, { ...still, use: true });
+        expect(events.some(({ type }) => type === 'tape')).toBe(false);
+        run.talks(false);
+        wait(1);
+        expect(events.some(({ type }) => type === 'tape')).toBe(true);
+        expect(events.some(({ type }) => type === 'notThat')).toBe(false);
+    });
+
     it('has no limit when you want none', () => {
         const { run, until, knock, wait } = start();
         run.timed(false);

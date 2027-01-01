@@ -638,6 +638,7 @@ export function createRun(
         },
         talks(value: boolean) {
             talks = value;
+            night.talks(value);
         },
         /** He has said it all and goes back to work. */
         resume() {

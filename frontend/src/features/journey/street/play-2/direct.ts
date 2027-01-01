@@ -8,7 +8,7 @@ import type { Event, NamRun } from './engine/run';
 import { POSTS } from './logic/shop';
 
 /** Milliseconds you see only the theatre before your keys work again, and before the last card. */
-const LOOK = { nam: 1800, end: 4200 };
+const LOOK = { nam: 1800, end: 3000 };
 
 /** What is heard and written when something happens with Nam. */
 export function direct(game: Game<NamRun>): Director<Event | StreetEvent> {
@@ -90,8 +90,6 @@ export function direct(game: Game<NamRun>): Director<Event | StreetEvent> {
                     if (event.hit) street.feel('surprised', 2);
                     break;
                 case 'radio':
-                    game.say([]);
-                    sound.hush();
                     noise.play('dial');
                     break;
                 case 'tape': {

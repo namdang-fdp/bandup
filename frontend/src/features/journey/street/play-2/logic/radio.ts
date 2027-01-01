@@ -195,9 +195,14 @@ export function createRadio({
                 sentence: caught,
             });
         },
-        step(axis: number, dt: number) {
+        /** While somebody next to it still talks it `waits`, and you can look for the voice. */
+        step(axis: number, dt: number, waits = false) {
             if (phase === 'over') return;
             if (!on) {
+                if (waits) {
+                    tune(axis, dt);
+                    return;
+                }
                 on = true;
                 open();
             }
