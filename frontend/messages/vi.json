@@ -2434,7 +2434,22 @@
         },
         "library": {
             "title": "Luyện nghe",
-            "text": "Chọn một đoạn rồi chép lại hoặc nói theo từng câu.",
+            "tabLabel": "Kiểu bài",
+            "tabs": {
+                "all": "Tất cả",
+                "short": "Bài ngắn",
+                "ielts": "IELTS",
+                "vstep": "VSTEP"
+            },
+            "continue": "Nghe tiếp",
+            "begin": "Bắt đầu từ đây",
+            "start": "Bắt đầu",
+            "another": "Đổi bài khác",
+            "resumeDictation": "Chép tiếp",
+            "resumeShadowing": "Nói tiếp",
+            "dictationProgress": "Chép chính tả: đã xong {done}/{total} câu",
+            "shadowingProgress": "Nói theo: đã xong {done}/{total} câu",
+            "count": "{count} bài",
             "kind": "Loại bài",
             "all": "Mọi bài",
             "topics": "Chủ đề",

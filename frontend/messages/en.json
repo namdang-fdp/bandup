@@ -2434,7 +2434,22 @@
         },
         "library": {
             "title": "Listening",
-            "text": "Choose a clip, then write it down or repeat it, one sentence at a time.",
+            "tabLabel": "Kind of clip",
+            "tabs": {
+                "all": "All",
+                "short": "Short lessons",
+                "ielts": "IELTS",
+                "vstep": "VSTEP"
+            },
+            "continue": "Keep listening",
+            "begin": "Start here",
+            "start": "Start",
+            "another": "Another clip",
+            "resumeDictation": "Continue writing",
+            "resumeShadowing": "Continue speaking",
+            "dictationProgress": "Dictation: {done} of {total} sentences done",
+            "shadowingProgress": "Shadowing: {done} of {total} sentences done",
+            "count": "{count, plural, one {# clip} other {# clips}}",
             "kind": "Kind of clip",
             "all": "All clips",
             "topics": "Topics",

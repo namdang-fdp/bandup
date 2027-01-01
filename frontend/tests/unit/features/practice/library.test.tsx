@@ -62,7 +62,10 @@ it('reads the filters of the address and keeps them for the way back', async () 
 
 it('ignores filters it does not know, such as those of the old list', async () => {
     await open('/listening?exam=VSTEP&test=t-1&topic=NOPE&level=Z9');
-    expect(listClips).toHaveBeenLastCalledWith({ page: 0, size: 24 });
+    expect(listClips).not.toHaveBeenCalledWith(
+        expect.objectContaining({ size: 24 }),
+    );
+    expect(text()).toContain(t.tabs.short);
 });
 
 it('drops topic and level for a test, which has neither', async () => {
@@ -78,14 +81,61 @@ it('drops topic and level for a test, which has neither', async () => {
 });
 
 it('filters only by topics that have lessons', async () => {
-    await open('/listening?topic=FILM');
-    expect(listClips).toHaveBeenLastCalledWith({ page: 0, size: 24 });
+    await open('/listening?topic=FILM&level=B1');
+    expect(listClips).toHaveBeenLastCalledWith({
+        level: 'B1',
+        page: 0,
+        size: 24,
+    });
     await click(document.querySelector<HTMLElement>('[role=combobox]')!);
     expect(
         [...document.querySelectorAll('[role=option]')].map(
             (option) => option.textContent,
         ),
     ).toEqual([t.all, t.topic.IDIOM, t.topic.GRAMMAR, 'Đề VSTEP', 'Đề IELTS']);
+});
+
+it('goes on with what was left half done, and shows a row for each kind', async () => {
+    const half = clip('c-2', {
+        title: 'Half done',
+        dictationDone: 3,
+        lastPractisedAt: '2026-12-30T01:00:00Z',
+    });
+    listClips.mockImplementation(async ({ practised, topic, source }) => {
+        const data = practised
+            ? [half]
+            : topic === 'IDIOM'
+              ? [clip('c-1')]
+              : source === 'IELTS'
+                ? [clip('c-3', { source: 'IELTS' })]
+                : [];
+        return { data, meta: { total: data.length * 30 } };
+    });
+    await open();
+    expect(text()).toContain(t.continue);
+    expect(button(t.resumeDictation)!.getAttribute('href')).toBe(
+        '/listening/c-2',
+    );
+    expect(text()).toContain('Chép chính tả: đã xong 3/12 câu');
+    expect(
+        [...document.querySelectorAll('section h2')].map((h) => h.textContent),
+    ).toEqual([t.continue, t.topic.IDIOM, 'Đề IELTS']);
+    expect(text()).toContain('30 bài');
+    expect(
+        document.querySelector('a[href="/listening?topic=IDIOM"]'),
+    ).toBeTruthy();
+    await click(t.tabs.ielts);
+    expect(location.search).toBe('?tab=ielts');
+});
+
+it('asks a newcomer how to practise the first lesson', async () => {
+    await open();
+    expect(text()).toContain(t.begin);
+    await click(t.start);
+    expect(links()).toEqual([
+        '/listening/c-1',
+        '/listening/c-1?mode=shadowing',
+    ]);
 });
 
 it('shows a lesson with its length and my progress', async () => {
@@ -98,7 +148,7 @@ it('shows a lesson with its length and my progress', async () => {
 
 it('asks how to practise before it opens a clip', async () => {
     answer(clip('c-1', { shadowingDone: 2 }));
-    await open();
+    await open('/listening?level=B1');
     expect(links()).toEqual([]);
     await click(card());
     const dialog = document.querySelector('[role=dialog]')!.textContent;
@@ -106,10 +156,12 @@ it('asks how to practise before it opens a clip', async () => {
         expect(dialog).toContain(part);
     expect(dialog).not.toContain('0/12');
     expect(links()).toEqual([
-        '/listening/c-1',
-        '/listening/c-1?mode=shadowing',
+        '/listening/c-1?level=B1',
+        '/listening/c-1?level=B1&mode=shadowing',
     ]);
-    expect(document.activeElement?.getAttribute('href')).toBe('/listening/c-1');
+    expect(document.activeElement?.getAttribute('href')).toBe(
+        '/listening/c-1?level=B1',
+    );
     await click(t.close);
     expect(links()).toEqual([]);
 });
@@ -136,12 +188,12 @@ it('opens a part of a test that is not prepared and has no name', async () => {
             sentenceCount: 0,
         }),
     );
-    await open();
+    await open('/listening?page=2');
     expect(card().textContent).toContain('Ga tàu buổi sáng');
     expect(card().textContent).toContain('VSTEP · Phần 2');
     expect(text()).not.toContain('NaN');
     await click(card());
-    expect(links()[0]).toBe('/listening/c-1');
+    expect(links()[0]).toBe('/listening/c-1?page=2');
 });
 
 it('tells the parts of one test apart', async () => {
@@ -155,7 +207,7 @@ it('tells the parts of one test apart', async () => {
             level: null,
         });
     answer(part(1), part(2), part(9));
-    await open();
+    await open('/listening?page=2');
     const cards = [...document.querySelectorAll('ul button')];
     expect(cards.map((one) => one.textContent)).toEqual([
         expect.stringContaining('Phần 1'),
@@ -168,7 +220,7 @@ it('tells the parts of one test apart', async () => {
 
 it('shows the picture of a lesson, and a drawing when it has none or it fails', async () => {
     answer(clip('c-1', { posterUrl: 'https://files.test/poster.png' }));
-    await open();
+    await open('/listening?page=2');
     const picture = card().querySelector('img')!;
     expect(picture.getAttribute('src')).toBe('https://files.test/poster.png');
     await act(async () => {
@@ -184,6 +236,7 @@ it('tells an empty library from filters that match nothing', async () => {
     expect(text()).toContain(t.noMatch);
     await click(messages.content.list.clear);
     expect(location.search).toBe('');
+    await screen.render(<Library key="cleared" />);
     expect(text()).toContain(t.emptyTitle);
 });
 

@@ -8,7 +8,7 @@ export async function generateMetadata() {
 
 export default function Page() {
     return (
-        <Texts names={['content.list', 'practice.library']}>
+        <Texts names={['content.list', 'shelf', 'practice.library']}>
             <Library />
         </Texts>
     );
