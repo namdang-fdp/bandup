@@ -45,7 +45,9 @@ export const buHill: World = {
             load: () => import('./play-1'),
         },
     },
-    lessons: {},
+    lessons: {
+        1: () => import('./lesson-1'),
+    },
     spoken: async () => {
         const all = await Promise.all([import('./play-1/spoken')]);
         return {
