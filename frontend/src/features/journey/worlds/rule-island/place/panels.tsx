@@ -85,8 +85,8 @@ const words = {
     show: { en: 'Show the words', vi: 'Hiện lời' },
     hide: { en: 'Hide the words', vi: 'Giấu lời' },
     gap: {
-        en: 'The gap is what the noise covers',
-        vi: 'Chỗ trống là chữ bị tiếng ồn che',
+        en: 'The gap is the word that Bu did not catch',
+        vi: 'Chỗ trống là chữ Bu nghe chưa rõ',
     },
     right: { en: 'Right', vi: 'Đúng rồi' },
     wrong: { en: 'Not yet', vi: 'Chưa đúng' },

@@ -53,11 +53,17 @@ export const ruleIsland: World = {
             title: { en: 'Walk backwards today', vi: 'Hôm nay đi lùi' },
             load: () => import('./play-1'),
         },
+        2: {
+            title: { en: 'A clinic full of sheep', vi: 'Phòng khám đầy cừu' },
+            load: () => import('./play-2'),
+        },
     },
-    lessons: { 1: () => import('./lesson-1') },
+    lessons: { 1: () => import('./lesson-1'), 2: () => import('./lesson-2') },
     spoken: async () => {
-        const [one] = await Promise.all([import('./play-1/spoken')]);
-        const all = [one];
+        const all = await Promise.all([
+            import('./play-1/spoken'),
+            import('./play-2/spoken'),
+        ]);
         return {
             lines: all.map(({ lines }) => lines),
             built: all.flatMap(({ built }) => built),
