@@ -23,7 +23,7 @@ export function Clues({ run }: { run: CaseRun }) {
                         <h3 className="text-sm text-[#ba4374]">{NAMES[who]}</h3>
                         <p
                             lang="en"
-                            className={`leading-snug font-medium ${broken ? 'line-through decoration-[#d2414b] decoration-3' : ''}`}
+                            className={`leading-snug font-medium ${broken ? 'line-through decoration-[#d2414b]/70 decoration-[1.5px]' : ''}`}
                         >
                             “{CLAIM[who].en}”
                         </p>

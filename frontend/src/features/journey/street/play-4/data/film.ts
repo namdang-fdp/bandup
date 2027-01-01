@@ -59,7 +59,7 @@ export const film: readonly Shot[] = [
                 bu: 'proud',
             },
         ],
-        rain: 0.4,
+        rain: 0,
         noises: [{ at: 3.4, name: 'write' }],
         title: 6.6,
     },
