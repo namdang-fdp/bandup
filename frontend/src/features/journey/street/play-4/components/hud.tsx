@@ -89,6 +89,13 @@ export function Hud({ game, paper, covered, off }: HudProps<CaseRun>) {
                     }}
                 />
             )}
+            {run.onTape && !off && (
+                // The lines of an old screen
+                <div
+                    aria-hidden
+                    className="pointer-events-none absolute inset-0 bg-[repeating-linear-gradient(0deg,rgba(209,255,237,0.09)_0_2px,transparent_2px_4px)]"
+                />
+            )}
             {run.onTape && !hides && <Marks game={game} />}
             {asking === 'camera' && !hides && (
                 <figure

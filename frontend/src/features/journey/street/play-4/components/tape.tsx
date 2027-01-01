@@ -105,7 +105,7 @@ export function TapeDeck({
             )}
             <div
                 data-written
-                className={`${plate} absolute right-5 bottom-5 z-10 flex w-[min(34rem,calc(100%-23rem))] items-center gap-6 bg-[#12302f] px-4 py-3 text-[#c9fff0]`}
+                className={`${plate} absolute right-5 bottom-5 z-10 flex w-[min(34rem,calc(100%-23rem))] items-center gap-9 bg-[#12302f] px-4 py-3 text-[#c9fff0]`}
             >
                 <Key>Q</Key>
                 <div className="relative h-9 flex-1">

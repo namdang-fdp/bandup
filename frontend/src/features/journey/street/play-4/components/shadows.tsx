@@ -1,12 +1,6 @@
-import { useFrame, useThree } from '@react-three/fiber';
+import { useFrame } from '@react-three/fiber';
 import { useEffect, useRef, useState } from 'react';
-import {
-    Color,
-    MeshToonMaterial,
-    PlaneGeometry,
-    type Group,
-    type Mesh,
-} from 'three';
+import { Color, MeshToonMaterial, type Group, type Mesh } from 'three';
 import { ease } from '@/features/town/engine/player';
 import { buildBody } from '@/features/town/engine/body';
 import { drawScooter } from '../../data/parts';
@@ -301,57 +295,6 @@ function Truth({ street }: Props) {
     );
 }
 
-/** A pale sheet of light over everything, with the lines of an old screen. */
-function Screen({ street }: Props) {
-    const mesh = useRef<Mesh>(null);
-    const camera = useThree((state) => state.camera);
-    const [shape] = useState(() => new PlaneGeometry(4, 3));
-    useEffect(() => street.onDispose(() => shape.dispose()), [street, shape]);
-    useFrame(({ clock }) => {
-        if (!mesh.current) return;
-        mesh.current.visible = street.run.onTape;
-        mesh.current.quaternion.copy(camera.quaternion);
-        mesh.current.position
-            .set(0, 0, -1)
-            .applyQuaternion(camera.quaternion)
-            .add(camera.position);
-        const { uniforms } = mesh.current.material as unknown as {
-            uniforms: { time: { value: number } };
-        };
-        uniforms.time.value = street.calm ? 0 : clock.elapsedTime;
-    });
-    return (
-        <mesh
-            ref={mesh}
-            geometry={shape}
-            layers={1}
-            renderOrder={9}
-            frustumCulled={false}
-        >
-            <shaderMaterial
-                transparent
-                depthTest={false}
-                depthWrite={false}
-                uniforms={{ time: { value: 0 } }}
-                vertexShader={`
-                    varying vec2 at;
-                    void main() {
-                        at = uv;
-                        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.);
-                    }`}
-                fragmentShader={`
-                    varying vec2 at;
-                    uniform float time;
-                    void main() {
-                        float rows = step(.5, fract(at.y * 260.)) * .05;
-                        float band = smoothstep(.04, 0., abs(fract(at.y + time * .07) - .5)) * .09;
-                        gl_FragColor = vec4(vec3(.82, 1., .93) * (rows > 0. ? 0. : 1.), rows + band);
-                    }`}
-            />
-        </mesh>
-    );
-}
-
 export function Shadows({ street }: Props) {
     return (
         <>
@@ -359,7 +302,6 @@ export function Shadows({ street }: Props) {
                 <Story key={who} street={street} who={who} />
             ))}
             <Truth street={street} />
-            <Screen street={street} />
         </>
     );
 }
