@@ -22,6 +22,7 @@ export const ruleIsland: World = {
             boss: [1325, 425],
         },
     },
+    ticket: 'item-ticket',
     titles: {
         'play-1': { en: 'Walk backwards today', vi: 'Hôm nay đi lùi' },
         'lesson-1': {
