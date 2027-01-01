@@ -56,6 +56,19 @@ const RIGHT: Record<string, string[]> = {
     'gm3-5': ['the hen is bigger than the cat'],
     'gm3-6': ["this bag isn't as big as that one"],
     'gm3-7': ['my chair is older than my desk'],
+    'gm4-1': ['too'],
+    'gm4-2': ['big enough'],
+    'gm4-3': ['enough money'],
+    'gm4-4': ['the box is too heavy to carry'],
+    'gm4-5': [
+        'could you please send me a new one',
+        'could you send me a new one please',
+        'please could you send me a new one',
+    ],
+    'gm4-6': ['Yours faithfully,'],
+    'gm4-7': [
+        'Dear Sir or Madam, I bought a hat from your shop last week. But it is too small. Could you please send me a bigger one? Yours faithfully,',
+    ],
 };
 /** Pieces in an order that is not right. */
 const WRONG: Record<string, string[]> = {
@@ -64,6 +77,11 @@ const WRONG: Record<string, string[]> = {
     'gm3-5': ['the cat is bigger than the hen'],
     'gm3-6': ["this bag isn't as big than that one"],
     'gm3-7': ['my desk is older than my chair'],
+    'gm4-4': ['the box is enough heavy to carry'],
+    'gm4-5': ['you could please send me a new one'],
+    'gm4-7': [
+        'Dear Sir or Madam, But it is too small. I bought a hat from your shop last week. Could you please send me a bigger one? Yours faithfully,',
+    ],
 };
 
 const sound = createJourneySound();
