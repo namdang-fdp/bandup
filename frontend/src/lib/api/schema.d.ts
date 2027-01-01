@@ -9039,12 +9039,12 @@ export interface components {
         };
         CreateIntakeUploadRequest: {
             /**
-             * @description For TEST: audio/mpeg or audio/mp4 up to 50 MB; image/png, image/jpeg or image/webp up to 5 MB
+             * @description For TEST: audio/mpeg or audio/mp4 up to 50 MB; image/png, image/jpeg or image/webp up to 5 MB. For POST: image/jpeg up to 2 MB
              * @example audio/mpeg
              */
             contentType: string;
             /**
-             * @description For TEST: AUDIO, IMAGE or COVER
+             * @description For TEST: AUDIO, IMAGE or COVER. For POST: IMAGE
              * @example AUDIO
              */
             kind: string;

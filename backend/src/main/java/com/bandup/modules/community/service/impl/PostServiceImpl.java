@@ -6,6 +6,7 @@ import com.bandup.infrastructure.ratelimit.RateLimit;
 import com.bandup.infrastructure.ratelimit.RateLimiter;
 import com.bandup.modules.community.dto.request.ListMyPostsRequest;
 import com.bandup.modules.community.dto.request.SavePostRequest;
+import com.bandup.modules.community.dto.request.SendPostRequest;
 import com.bandup.modules.community.dto.response.MyPostResponse;
 import com.bandup.modules.community.dto.response.PostDraftResponse;
 import com.bandup.modules.community.dto.response.PostReactionsResponse;
@@ -13,12 +14,15 @@ import com.bandup.modules.community.entity.Post;
 import com.bandup.modules.community.entity.PostReview;
 import com.bandup.modules.community.entity.PostTag;
 import com.bandup.modules.community.entity.RichNode;
+import com.bandup.modules.community.entity.Tag;
 import com.bandup.modules.community.enumType.PostProblem;
 import com.bandup.modules.community.enumType.PostReviewAction;
 import com.bandup.modules.community.enumType.PostStatus;
 import com.bandup.modules.community.enumType.PostVisibility;
 import com.bandup.modules.community.exception.CommunityError;
 import com.bandup.modules.community.mapper.PostMapper;
+import com.bandup.modules.community.policy.MarkdownPolicy;
+import com.bandup.modules.community.policy.MarkdownPolicy.RefusedMarkdown;
 import com.bandup.modules.community.policy.RichTextPolicy;
 import com.bandup.modules.community.repository.PostImageRepository;
 import com.bandup.modules.community.repository.PostPublicationRepository;
@@ -27,6 +31,7 @@ import com.bandup.modules.community.repository.PostReviewRepository;
 import com.bandup.modules.community.repository.TagRepository;
 import com.bandup.modules.community.service.BlogService;
 import com.bandup.modules.community.service.PostPictureService;
+import com.bandup.modules.community.service.PostPictureService.Stored;
 import com.bandup.modules.community.service.PostPublishingService;
 import com.bandup.modules.community.service.PostService;
 import com.bandup.modules.identity.api.IdentityApi;
@@ -41,9 +46,11 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
@@ -194,23 +201,88 @@ public class PostServiceImpl implements PostService {
 
     @Override
     @Transactional
-    public void createFromIntake(
+    public boolean createFromIntake(
             UUID authorId,
             boolean limited,
             UUID itemId,
-            String title,
-            RichNode content,
-            List<UUID> tagIds) {
-        if (posts.existsByIntakeItemId(itemId)) return;
+            SendPostRequest data,
+            Map<String, Stored> pictures) {
+        if (posts.existsByIntakeItemId(itemId)) return false;
         if (limited) requireRoom(authorId);
         var post = new Post(authorId);
         post.setIntakeItemId(itemId);
-        post.setTitle(title);
-        post.setContent(content);
-        post.setTagIds(tagIds);
+        // Its pictures refer to it.
+        posts.saveAndFlush(post);
+        fill(post, data, pictures);
         // An article nobody typed into is handed out again as the next new one.
         post.changed();
         posts.saveAndFlush(post);
+        return true;
+    }
+
+    private void fill(Post post, SendPostRequest data, Map<String, Stored> pictures) {
+        Map<String, UUID> ids = new HashMap<>();
+        for (var image : images.findByPostIdOrderById(post.getId()))
+            ids.put(image.getId().toString(), image.getId());
+        pictures.forEach((key, file) -> ids.put(key, images.save(file.of(post.getId())).getId()));
+        try {
+            post.setContent(MarkdownPolicy.read(data.markdown(), ids::get));
+        } catch (RefusedMarkdown e) {
+            throw new ApiException(CommunityError.CONTENT_REFUSED, null);
+        }
+        var cover = data.cover() == null ? null : ids.get(data.cover());
+        if (data.cover() != null && cover == null)
+            throw new ApiException(CommunityError.CONTENT_REFUSED, null);
+        post.setCoverImageId(cover);
+        post.setTitle(data.title());
+        post.setTagIds(
+                tags.findAll().stream()
+                        .filter(tag -> data.tags().contains(tag.getSlug()))
+                        .map(Tag::getId)
+                        .toList());
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public SendPostRequest toRequest(UUID authorId, UUID postId) {
+        return toRequest(own(posts.findById(postId), authorId));
+    }
+
+    private SendPostRequest toRequest(Post post) {
+        var slugs = tags.findAllById(post.getTagIds()).stream().map(Tag::getSlug).sorted().toList();
+        return MarkdownPolicy.write(post.getContent())
+                .map(markdown ->
+                        new SendPostRequest(
+                                post.getTitle(),
+                                markdown,
+                                slugs,
+                                Objects.toString(post.getCoverImageId(), null)))
+                .orElse(null);
+    }
+
+    @Override
+    @Transactional
+    public boolean replaceFromIntake(
+            UUID authorId,
+            UUID postId,
+            SendPostRequest before,
+            SendPostRequest data,
+            Map<String, Stored> files) {
+        var post = own(posts.findLockedById(postId), authorId);
+        boolean waits = post.getStatus() == PostStatus.IN_REVIEW;
+        if (!waits && post.getStatus() != PostStatus.DRAFT
+                || publications.existsById(postId)
+                || !before.equals(toRequest(post))) return false;
+        fill(post, data, files);
+        if (waits) {
+            requireReady(post, false);
+            reviews.save(new PostReview(postId, PostReviewAction.WITHDRAW, authorId, null));
+            reviews.save(new PostReview(postId, PostReviewAction.SUBMIT, authorId, null));
+        }
+        post.changed();
+        posts.saveAndFlush(post);
+        pictures.deleteAllBut(postId, used(post.getContent(), post.getCoverImageId()));
+        return true;
     }
 
     @Override
@@ -293,10 +365,13 @@ public class PostServiceImpl implements PostService {
         return problems;
     }
 
+    private static Set<UUID> used(RichNode content, UUID cover) {
+        return Stream.concat(RichTextPolicy.imageIds(content).stream(), Stream.ofNullable(cover))
+                .collect(Collectors.toSet());
+    }
+
     private void requireOwnPictures(Post post, RichNode content, UUID cover) {
-        var used =
-                Stream.concat(RichTextPolicy.imageIds(content).stream(), Stream.ofNullable(cover))
-                        .collect(Collectors.toSet());
+        var used = used(content, cover);
         images.findByPostIdOrderById(post.getId()).forEach(image -> used.remove(image.getId()));
         if (!used.isEmpty())
             throw new ApiException(

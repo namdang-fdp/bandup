@@ -11,7 +11,8 @@ import java.util.UUID;
 public interface IntakeEditor<T> extends IntakeHandler<T> {
     /**
      * What the content is now, edits on the web included, in the shape it was sent. Of published
-     * content it is the {@link IntakeContent#newVersion}, if there is one.
+     * content it is the {@link IntakeContent#newVersion}, if there is one. Null when the web made
+     * something of it that this shape cannot say; then it can only be changed there.
      */
     T read(UUID senderId, UUID itemId);
 

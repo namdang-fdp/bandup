@@ -2,13 +2,14 @@ package com.bandup.modules.community.service;
 
 import com.bandup.modules.community.dto.request.ListMyPostsRequest;
 import com.bandup.modules.community.dto.request.SavePostRequest;
+import com.bandup.modules.community.dto.request.SendPostRequest;
 import com.bandup.modules.community.dto.response.MyPostResponse;
 import com.bandup.modules.community.dto.response.PostDraftResponse;
-import com.bandup.modules.community.entity.RichNode;
+import com.bandup.modules.community.service.PostPictureService.Stored;
 
 import org.springframework.data.domain.Page;
 
-import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 /** The author's side of articles. Someone else's article looks like one that does not exist. */
@@ -38,14 +39,33 @@ public interface PostService {
      * The article of one item of a package. Does nothing when the item has one already.
      *
      * @param limited whether the limits of an ordinary person apply
+     * @param pictures the files of the article by their upload key
+     * @return whether it made one
      */
-    void createFromIntake(
+    boolean createFromIntake(
             UUID authorId,
             boolean limited,
             UUID itemId,
-            String title,
-            RichNode content,
-            List<UUID> tagIds);
+            SendPostRequest data,
+            Map<String, Stored> pictures);
+
+    /**
+     * The article as it could be sent, or null when Markdown cannot say what the web made of it.
+     */
+    SendPostRequest toRequest(UUID authorId, UUID postId);
+
+    /**
+     * Replaces an article nobody reads yet. One that waits for a review waits again, as a new
+     * submission.
+     *
+     * @return false when it is no longer {@code before}, or is public by now
+     */
+    boolean replaceFromIntake(
+            UUID authorId,
+            UUID postId,
+            SendPostRequest before,
+            SendPostRequest data,
+            Map<String, Stored> pictures);
 
     /** Does nothing unless it is a draft. Packages have a limit of their own for how often. */
     void submitFromIntake(UUID authorId, boolean limited, UUID postId);
