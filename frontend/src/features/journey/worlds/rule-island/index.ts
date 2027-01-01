@@ -22,6 +22,7 @@ export const ruleIsland: World = {
             boss: [1325, 425],
         },
     },
+    ticket: 'item-ticket',
     titles: {
         'play-1': { en: 'Walk backwards today', vi: 'Hôm nay đi lùi' },
         'lesson-1': {
@@ -48,6 +49,51 @@ export const ruleIsland: World = {
         },
         boss: { en: 'Mr. Noise', vi: 'Ông Ồn' },
     },
-    chapters: {},
-    lessons: {},
+    chapters: {
+        1: {
+            title: { en: 'Walk backwards today', vi: 'Hôm nay đi lùi' },
+            load: () => import('./play-1'),
+        },
+        2: {
+            title: { en: 'A clinic full of sheep', vi: 'Phòng khám đầy cừu' },
+            load: () => import('./play-2'),
+        },
+        3: {
+            title: {
+                en: 'The race for the key',
+                vi: 'Cuộc đua giành chìa khoá',
+            },
+            load: () => import('./play-3'),
+        },
+        4: {
+            title: {
+                en: 'The tower with two of everything',
+                vi: 'Tháp có hai thứ của mọi thứ',
+            },
+            load: () => import('./play-4'),
+        },
+        boss: {
+            title: { en: 'Mr. Noise', vi: 'Ông Ồn' },
+            load: () => import('./play-boss'),
+        },
+    },
+    lessons: {
+        1: () => import('./lesson-1'),
+        2: () => import('./lesson-2'),
+        3: () => import('./lesson-3'),
+        4: () => import('./lesson-4'),
+    },
+    spoken: async () => {
+        const all = await Promise.all([
+            import('./play-1/spoken'),
+            import('./play-2/spoken'),
+            import('./play-3/spoken'),
+            import('./play-4/spoken'),
+            import('./play-boss/spoken'),
+        ]);
+        return {
+            lines: all.map(({ lines }) => lines),
+            built: all.flatMap(({ built }) => built),
+        };
+    },
 };
