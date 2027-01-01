@@ -43,8 +43,7 @@ function save(saved: Saved) {
 
 export function finishPlace(id: PlaceId) {
     const saved = loadPlaces();
-    if (!saved.done.includes(id))
-        save({ ...saved, done: [...saved.done, id] });
+    if (!saved.done.includes(id)) save({ ...saved, done: [...saved.done, id] });
 }
 
 /** Playing again replaces what was kept of the same sentence. */
