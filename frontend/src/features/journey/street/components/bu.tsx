@@ -155,7 +155,7 @@ export function Bu({ street }: { street: StreetState }) {
                             <mesh geometry={parts.leg} material={white} />
                         </group>
                     ))}
-                    <group ref={head} position-y={BU.neck}>
+                    <group ref={head} name="bu-head" position-y={BU.neck}>
                         <mesh geometry={parts.head} material={white} />
                         <mesh
                             ref={smile}
