@@ -31,8 +31,6 @@ export type Zone = Spot & {
     y: number;
     /** You must be this high. */
     above?: number;
-    /** How far it wanders to both sides while you stand in it. */
-    drift?: Spot;
     /** Where it comes back after it has run out. */
     moves?: readonly Spot[];
     guide?: Guide;
@@ -54,7 +52,6 @@ export const zones: readonly Zone[] = [
         x: 11.9,
         z: -1.1,
         y: 0,
-        drift: { x: 0.9, z: 0.2 },
         moves: [
             { x: 1, z: 0.3 },
             { x: -1, z: 0.3 },
@@ -78,7 +75,6 @@ export const zones: readonly Zone[] = [
         x: 29.35,
         z: -1.05,
         y: 0,
-        drift: { x: 0.35, z: 0.3 },
         guide: 'vendor',
         fake: { x: 26.6, z: -1.3, r: 1.2 },
     },
@@ -86,7 +82,6 @@ export const zones: readonly Zone[] = [
         x: 0.5,
         z: -1,
         y: 0.1,
-        drift: { x: 1, z: 0.3 },
         moves: [
             { x: -1.2, z: 0.2 },
             { x: 0.9, z: 0.5 },

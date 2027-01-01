@@ -28,7 +28,7 @@ import * as rules from '../logic/game';
 import * as air from '../logic/signal';
 
 /** Seconds from the last answer to the lightning, and from there to the call of a neighbour. */
-const STRIKE = { after: 2.6, call: 1.5 };
+const STRIKE = { after: 2.6, call: 1.5, told: 4.2 };
 /** The flash: two short lights with a dark moment between them. */
 const FLASH = [0, 0.12, 0.2, 0.34];
 const WHITE: MoodLight = {
@@ -93,13 +93,15 @@ export function createRun(
     let online = false;
     let scolded = 0;
     let told = -Infinity;
+    /** They have said where it is once: the next time it has its meaning too. */
+    let heard = false;
+    let again = false;
     let sulked = -Infinity;
     /** Seconds until lightning strikes, and until somebody calls. */
     let strikes: number | undefined;
     let calls: number | undefined;
     /** Seconds since the last lightning. */
     let flash = Infinity;
-    let wander = 0;
     let slip: Slip | undefined;
     /** What you say about the photo. */
     let asking: rules.Game['solved'][number] | undefined;
@@ -126,18 +128,12 @@ export function createRun(
 
     const zone = (): Zone => zones[cluster];
     const shrinks = () => timed && game.solved.length > 0;
-    /** The signal wanders a little, so you have to go along. */
     function middle(): Spot {
-        const { x, z, drift, moves } = zone();
+        const { x, z, moves } = zone();
         const move =
             (signal.moves && moves?.[(signal.moves - 1) % moves.length]) ||
             undefined;
-        const k = drift && shrinks() ? Math.sin(wander * 0.55) : 0;
-        const l = drift && shrinks() ? Math.sin(wander * 0.9) : 0;
-        return {
-            x: x + (move?.x ?? 0) + (drift?.x ?? 0) * k,
-            z: z + (move?.z ?? 0) + (drift?.z ?? 0) * l,
-        };
+        return { x: x + (move?.x ?? 0), z: z + (move?.z ?? 0) };
     }
     const far = () =>
         you.y >= (zone().above ?? 0) ? away(you, middle()) : Infinity;
@@ -191,6 +187,8 @@ export function createRun(
     }
     function call(guide: Guide) {
         told = walk.clock;
+        again = heard;
+        heard = true;
         const { x, y, z } = guides[guide];
         emit({
             type: 'say',
@@ -220,8 +218,11 @@ export function createRun(
         cluster = rules.clusterOf(game) ?? rules.LAST;
         slip = undefined;
         scolded = 0;
-        if (zone().guide) calls = STRIKE.call;
+        heard = false;
+        const tells = cluster === 1 || cluster === rules.LAST;
+        if (zone().guide) calls = tells ? STRIKE.told : STRIKE.call;
         emit({ type: 'strike' });
+        if (tells) emit({ type: 'say', lines: [said.struck] });
         phone();
     }
 
@@ -232,7 +233,6 @@ export function createRun(
             calls = undefined;
             call(zone().guide!);
         }
-        if (signal.phase === 'on') wander += dt;
         const distance = far();
         const { signal: next, turn } = air.tick(
             signal,
@@ -246,7 +246,10 @@ export function createRun(
             emit({ type: 'effect', name: 'fizz', at: you });
             if (walk.clock - sulked > SULK) {
                 sulked = walk.clock;
-                emit({ type: 'say', lines: [said.cut] });
+                emit({
+                    type: 'say',
+                    lines: [signal.phase === 'dead' ? said.empty : said.left],
+                });
             }
         }
         if (turn) {
@@ -591,6 +594,16 @@ export function createRun(
         },
 
         // What the street reads
+        /** Only where no neighbour tells you the way: that is for you to understand. */
+        get mark() {
+            const looks =
+                signal.phase === 'hunt' &&
+                strikes === undefined &&
+                (part === 'chat' || part === 'order' || part === 'hook');
+            if (!looks || hook !== undefined || zone().guide) return;
+            const { x, z } = middle();
+            return { x, y: 0.9, z };
+        },
         get goal(): Text | undefined {
             if (part === 'done' || hook !== undefined) return;
             if (glance !== undefined) return;
@@ -622,15 +635,18 @@ export function createRun(
                       };
             if (part === 'order')
                 return {
-                    en: 'Find a signal at your door',
-                    vi: 'Tìm sóng trước cửa nhà',
+                    en: 'Find a signal at your door to read your order',
+                    vi: 'Tìm sóng trước cửa nhà để đọc đơn hàng',
                 };
             return zone().guide
                 ? {
-                      en: 'Listen: where is the signal now?',
-                      vi: 'Nghe xem: sóng giờ ở đâu?',
+                      en: 'A neighbour knows where the signal is now. Listen!',
+                      vi: 'Nghe hàng xóm chỉ: sóng giờ ở đâu?',
                   }
-                : { en: 'Find a phone signal', vi: 'Tìm chỗ có sóng' };
+                : {
+                      en: 'No signal in the storm. Find the ring that has one',
+                      vi: 'Bão làm mất sóng. Tìm vòng tròn có sóng',
+                  };
         },
         get busy() {
             return (
@@ -669,8 +685,7 @@ export function createRun(
             if (walk.clock - told > 15) call(guide);
         },
         hidesMeaning: (line: Line) =>
-            Object.values<Line>(said.calls).includes(line) ||
-            Object.values<Line>(said.scolds).includes(line),
+            !again && Object.values<Line>(said.calls).includes(line),
         things: () =>
             connected() ? [{ ...you, y: you.y + 1.72, size: 0.3 }] : [],
         save: () => rules.store.save(game),

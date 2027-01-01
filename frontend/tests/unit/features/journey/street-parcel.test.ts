@@ -124,7 +124,15 @@ describe('the sentences', () => {
             ...Object.values(nudges),
             ...Object.values(said.calls),
             ...Object.values(said.scolds),
-            ...[said.start, said.cut, said.bin, said.lights, said.heavy],
+            ...[
+                said.start,
+                said.struck,
+                said.left,
+                said.empty,
+                said.bin,
+                said.lights,
+                said.heavy,
+            ],
             ...grammar.flatMap(({ title, note }) => [title, note]),
         ];
         for (const { en, vi } of lines)

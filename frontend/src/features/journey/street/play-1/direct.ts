@@ -36,7 +36,11 @@ export function direct(game: Game<ParcelRun>): Director<Event | StreetEvent> {
             }
         },
         line(line) {
-            if (line === said.start || line === said.cut)
+            if (
+                [said.start, said.struck, said.left, said.empty].some(
+                    (each) => each === line,
+                )
+            )
                 street.feel('surprised', 1.4);
         },
     };

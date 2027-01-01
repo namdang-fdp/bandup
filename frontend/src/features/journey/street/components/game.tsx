@@ -41,6 +41,7 @@ import { Bubble } from './bubble';
 import { Film } from './film';
 import { HoldKey, Key } from './key';
 import { Light } from './light';
+import { Marker } from './marker';
 import { Guide, Menu } from './menu';
 import { Notebook } from './notebook';
 import { Notice } from './notice';
@@ -102,7 +103,12 @@ export function StreetGame({ chapter, small }: GameProps) {
 }
 
 /** What the chapter says about itself, for the screen. */
-const shownBy = ({ goal, busy = false, done }: Run) => ({ goal, busy, done });
+const shownBy = ({ goal, quest, busy = false, done }: Run) => ({
+    goal,
+    quest,
+    busy,
+    done,
+});
 
 function Play({
     chapter,
@@ -208,6 +214,7 @@ function Play({
         const now = shownBy(run);
         setShown((old) =>
             old.goal?.en === now.goal?.en &&
+            old.quest?.en === now.quest?.en &&
             old.busy === now.busy &&
             old.done === now.done
                 ? old
@@ -455,6 +462,9 @@ function Play({
                     )}
                 </Pin>
             )}
+            {!shown.busy && !open && !ended && !film && (
+                <Marker street={street} />
+            )}
             {!moved && !flying && !ended && !film && (
                 <Pin street={street} at={() => ({ ...walk.you, y: 1.9 })}>
                     <span
@@ -529,7 +539,7 @@ function Play({
                             className={`${plate} journey-flash bg-[#fbd452] px-4 pt-2 pb-2`}
                         >
                             <span className="block text-[13px] font-semibold">
-                                {t('goal.case')}
+                                {shown.quest?.[locale] ?? t('goal.case')}
                             </span>
                             <span className="mt-1 block text-lg leading-tight text-balance">
                                 {goal[locale]}

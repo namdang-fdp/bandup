@@ -142,6 +142,10 @@ export type Run = {
     step: (keys: Input & { hold?: boolean }, dt: number) => void;
     /** What you are doing right now. It is always on the screen. */
     readonly goal?: Text;
+    /** Why you do it: the question of this chapter, over the goal. */
+    readonly quest?: Text;
+    /** An arrow points there: who or what you have to go to. */
+    readonly mark?: Point;
     /** You answer something or look at something: no hints and no keys over things. */
     readonly busy?: boolean;
     /** The chapter is over. The street marks its place on the map. */

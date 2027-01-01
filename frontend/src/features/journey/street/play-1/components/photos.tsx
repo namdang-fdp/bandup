@@ -10,7 +10,8 @@ import type { Photo } from '../engine/photos';
 import type { ParcelRun } from '../engine/run';
 import { CLOSE } from '../logic/finder';
 import { IN_PHOTO } from '../logic/game';
-import { useMeanings, usePhotos } from './use-run';
+import { useMeanings } from '../../hooks/use-meanings';
+import { usePhotos } from './use-run';
 
 /** The old photo lies over the street while you hold up the phone. */
 export function Finder({ run }: { run: ParcelRun }) {

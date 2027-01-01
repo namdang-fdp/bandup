@@ -4,7 +4,8 @@ import { useEffect, useEffectEvent, useRef, useState } from 'react';
 import type { HudProps } from '../../chapter';
 import type { ParcelRun } from '../engine/run';
 import { chatOf, type Message } from '../logic/chat';
-import { useMeanings, usePhotos } from './use-run';
+import { useMeanings } from '../../hooks/use-meanings';
+import { usePhotos } from './use-run';
 
 /** Milliseconds from one message to the next. */
 const NEXT = 1100;

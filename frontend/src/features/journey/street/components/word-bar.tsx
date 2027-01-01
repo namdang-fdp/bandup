@@ -78,7 +78,7 @@ export function WordBar({
             {limit && <TimeLeft limit={limit} />}
             <p className="mb-2 flex flex-wrap items-baseline gap-x-3 text-[15px] leading-snug">
                 <span className="rounded-md bg-[#fbd452] px-1.5 py-0.5">
-                    {item.en}
+                    {item[locale]}
                 </span>
                 <span className="font-semibold">{why[locale]}</span>
             </p>

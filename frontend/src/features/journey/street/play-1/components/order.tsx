@@ -2,7 +2,7 @@ import { useEffect, useEffectEvent, useState } from 'react';
 import { useLocale } from 'next-intl';
 import { button, plate } from '@/features/town/components/plate';
 import { ORDER, type Step } from '../data/talk';
-import { useMeanings } from './use-run';
+import { useMeanings } from '../../hooks/use-meanings';
 
 /** The order, or two ways to write a report. You choose with a number or a click, and can still walk. */
 export function Order({

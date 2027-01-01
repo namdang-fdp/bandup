@@ -371,7 +371,19 @@ export const said = {
         'No signal! The storm is too strong.',
         'Mất sóng rồi! Bão mạnh quá.',
     ),
-    cut: bu('We were cut off!', 'Bị ngắt rồi!'),
+    /** The first time lightning takes the signal away, and at your own door. */
+    struck: bu(
+        'The lightning took the signal! I have to find it again.',
+        'Sét đánh mất sóng rồi! Mình phải tìm lại thôi.',
+    ),
+    left: bu(
+        'I left the ring, so we were cut off!',
+        'Mình bước ra khỏi vòng nên bị ngắt rồi!',
+    ),
+    empty: bu(
+        'The signal ran out! It will come back near here.',
+        'Hết sóng rồi! Nó sẽ hiện lại gần đây thôi.',
+    ),
     /** Where the signal is now. To understand it is the game. */
     calls: {
         auntie: line(
