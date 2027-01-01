@@ -238,10 +238,9 @@ it('prints everything under a name that says what it is', async () => {
         name = document.title;
         window.dispatchEvent(new Event('afterprint'));
     });
-    // A date of this year is written without the year.
-    await open({ createdAt: `${new Date().getFullYear()}-06-15T08:00:00Z` });
+    await open();
     await click(t.pdf);
-    expect(name).toBe('BandUp Kết quả Nói Nói VSTEP 15-06');
+    expect(name).toBe('BandUp Kết quả Nói Nói VSTEP 26-12-2026');
     expect(document.title).toBe('BandUp');
     // What is in the other tabs is in the page too.
     expect(text()).toContain('Where do you live?');

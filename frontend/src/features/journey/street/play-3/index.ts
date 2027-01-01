@@ -26,7 +26,6 @@ export const chapter = defineChapter({
     restart: () => save(fresh()),
     direct,
     sound,
-    unvoiced: true,
     Scene,
     Hud,
     Clues,

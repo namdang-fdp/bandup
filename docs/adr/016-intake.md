@@ -24,13 +24,14 @@ Cổng và module kia không chung transaction. Vì vậy `create` nhận mã m�
 
 **Nội dung riêng của người gửi chỉ người đó biết** (BAND-105). `check` nhận `IntakeCheck.ownerId`: có thì so thêm với nháp và bộ thẻ của người đó, báo `DUPLICATE_OWN`. Lô xin duyệt thì để null, vì người duyệt đọc kết quả của lô; khi đó người gửi chỉ biết qua `check_package`.
 
-**Người gửi sửa được nội dung chưa đăng** (BAND-106). Trước đây sai một chỗ thì phải gửi lô mới và nháp cũ nằm lại. Loại nào cho sửa thì bean của nó là `IntakeEditor`, một `IntakeHandler` có thêm đọc lại, thay và xoá; hiện là `TEST` và `DECK`. Các luật:
+**Người gửi sửa được nội dung chưa đăng** (BAND-106). Trước đây sai một chỗ thì phải gửi lô mới và nháp cũ nằm lại. Loại nào cho sửa thì bean của nó là `IntakeEditor`, một `IntakeHandler` có thêm đọc lại, thay và xoá; hiện là `TEST`, `DECK` và `POST`. Các luật:
 
 - Chỉ người gửi, và chỉ khi chưa đăng. Đã đăng hoặc đã gỡ thì sửa trên web; riêng đề đã đăng xem BAND-120 bên dưới.
 - `update_item` phải kèm `version` lấy từ `get_item`. Nội dung đã đổi trên web từ lúc đó thì bị từ chối, không ghi đè.
 - Dữ liệu mới bị kiểm như một mục mới. Không đạt thì không có gì thay đổi.
 - Mục đang chờ duyệt được rút về và gửi lại thành lần gửi mới, nên người duyệt không đăng nhầm bản chưa đọc.
 - `delete_draft` chỉ xoá bản nháp. Vẫn không công cụ nào đăng được.
+- Bài viết được đọc lại thành Markdown từ bản đang lưu. Markdown không nói đủ thứ web đã thêm, như khung ghi chú, thì `version` là null và chỉ sửa được trên web, để không mất gì (BAND-113).
 
 **Đề đã đăng thì sửa thành phiên bản mới** (BAND-120, [thiết kế](../superpowers/specs/2026-12-29-band-120-mcp-edit-published-design.md)). `IntakeEditor` có thêm `revisable` và `revise`; hiện chỉ `TEST` dùng. Các luật:
 

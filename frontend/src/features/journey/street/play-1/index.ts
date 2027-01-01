@@ -30,7 +30,6 @@ export const chapter = defineChapter({
     restart: () => store.save(fresh()),
     direct,
     sound,
-    unvoiced: true,
     Scene,
     Held,
     Hud,

@@ -13,6 +13,7 @@ export const VOICES: Partial<Record<Who, string>> = {
     vendor: 'Salli',
     auntie: 'Kimberly',
     uncle: 'Joey',
+    lan: 'Kendra',
 };
 
 export const NAMES: Record<Who, string> = {

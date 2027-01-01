@@ -12,6 +12,7 @@ public enum CommunityError implements ErrorCode {
     FRIENDS_FULL(HttpStatus.CONFLICT, "One of the two already has 200 friends"),
     CONTENT_REFUSED(HttpStatus.BAD_REQUEST, "The text holds something that is not allowed"),
     PICTURE_REFUSED(HttpStatus.BAD_REQUEST, "The file is not a usable JPEG picture"),
+    UPLOAD_MISSING(HttpStatus.CONFLICT, "A picture was not uploaded, or by someone else"),
     POST_CHANGED(HttpStatus.CONFLICT, "The article changed since it was read"),
     POST_NOT_EDITABLE(HttpStatus.CONFLICT, "Not possible in the current state of the article"),
     POST_INCOMPLETE(HttpStatus.CONFLICT, "The article is not ready to be submitted"),
