@@ -33,6 +33,33 @@ export const strangeFactory: World = {
         'lesson-4': { en: 'Same idea, other words', vi: 'Cùng ý, khác lời' },
         boss: { en: 'Reword', vi: 'Máy Đổi Lời' },
     },
-    chapters: {},
-    lessons: {},
+    chapters: {
+        1: {
+            title: { en: 'Check the goods', vi: 'Kiểm hàng' },
+            load: () => import('./play-1'),
+        },
+        2: {
+            title: { en: 'Put the line in order', vi: 'Xếp lại dây chuyền' },
+            load: () => import('./play-2'),
+        },
+        3: {
+            title: { en: 'Ask a robot', vi: 'Nhờ làm hộ' },
+            load: () => import('./play-3'),
+        },
+        4: {
+            title: { en: 'After the little printer', vi: 'Đuổi theo xe in' },
+            load: () => import('./play-4'),
+        },
+        boss: {
+            title: { en: 'Reword', vi: 'Máy Đổi Lời' },
+            load: () => import('./play-boss'),
+        },
+    },
+    lessons: {
+        1: () => import('./lesson-1'),
+        2: () => import('./lesson-2'),
+        3: () => import('./lesson-3'),
+        4: () => import('./lesson-4'),
+    },
+    spoken: () => import('./spoken'),
 };
