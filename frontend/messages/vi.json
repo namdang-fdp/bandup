@@ -6869,6 +6869,7 @@
             "map": "Về đảo"
         },
         "map": {
+            "ticket": "Mảnh vé tàu của bạn",
             "progress": "{done}/{all} nơi",
             "kind": {
                 "play": "Chơi {n}",
@@ -7028,6 +7029,19 @@
                 "next": "Tiếp theo",
                 "nextText": "9 giờ, nhà hát, cửa sau.",
                 "again": "Câu phải nói lại"
+            },
+            "boss": {
+                "title": "Vụ án đã xong!",
+                "shields": "Lá chắn của Bu: {n}/3",
+                "cards": "Bài của Cáo: {n}/3",
+                "push": "Đẩy đèn",
+                "shoes": "All three, tonight",
+                "skip": "Bỏ qua",
+                "ticket": "Một mảnh vé tàu bị rách",
+                "tree": "Mặt sau vẽ một cái cây",
+                "music": "Tiếng nhạc trong nhà hát là cả xóm tập hát mừng sinh nhật Bu.",
+                "papers": "Cáo dán giấy và để lại lá bài: tiệc thì phải có chút bí ẩn.",
+                "open": "Ai đã bỏ mảnh vé tàu vào hộp?"
             }
         }
     }

@@ -2,6 +2,7 @@
 import type { ReactNode } from 'react';
 import { beforeEach, expect, it, vi } from 'vitest';
 import { Journey } from '@/features/journey/components/journey';
+import { finishPlace } from '@/features/journey/logic/places';
 import { router } from '../../navigation';
 import { button, click, setup, text } from '../../render';
 
@@ -25,4 +26,14 @@ it('shows the nine places at once, and the first one opens chapter 1', async () 
             '/journey/detective-town/play/1',
         ),
     );
+});
+
+it('keeps the ticket of the last place on the map', async () => {
+    const ticket = () =>
+        document.querySelector('img[alt="Mảnh vé tàu của bạn"]');
+    await render(<Journey />);
+    expect(ticket()).toBeNull();
+    finishPlace('boss');
+    await render(<Journey key="again" />);
+    expect(ticket()).not.toBeNull();
 });

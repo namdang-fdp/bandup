@@ -36,8 +36,8 @@ one: `puddles: [...puddles, mine]`. Put `<Evening street={street} open={...} awa
 the eye, `solids: () => [shut.shop]` for the walls.
 
 Your own piece is `own(at, { draw, boxes })` or `drawn(draw, at)`; a blocked way is `solid(...)`. What
-you `add` never sinks; for a wall that could hide Bu, give a group. Another place, like the theatre,
-is a whole `StreetMap` of your own. Do not move shared things: every chapter stands on them.
+you `add` never sinks; for a wall that could hide Bu, give a group. Another place is a whole
+`StreetMap` of your own, as in `play-boss`. Do not move shared things: every chapter stands on them.
 
 Where you stand (`spots.<name>`), as `x, z`. The street runs from x -5 to 62 and z -2.5 to 2.6.
 

@@ -465,6 +465,16 @@ export function Island({
                     </span>
                 </p>
             </div>
+            {done.includes('boss') && (
+                // What you brought home from here
+                // eslint-disable-next-line @next/next/no-img-element
+                <img
+                    src="/journey/item-ticket.webp"
+                    alt={t('ticket')}
+                    title={t('ticket')}
+                    className="absolute top-[calc(max(0.5rem,env(safe-area-inset-top))+4.25rem)] left-3 w-20 -rotate-6 drop-shadow-[0_3px_0_#3b1d4f]"
+                />
+            )}
             <div className="pointer-events-none absolute inset-x-0 bottom-0 flex justify-center p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
                 <div
                     className={cn(
