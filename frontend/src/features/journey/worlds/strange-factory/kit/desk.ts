@@ -1,13 +1,8 @@
 /** What is asked, explained and answered, one thing at a time. The same in every chapter of this world. */
 import type { Line, Pose, Text, Who } from '../../../data/types';
 import type { StreetEvent } from '../../../street/chapter';
-import {
-    count,
-    HELP_AFTER,
-    sentence,
-    type Limit,
-} from '../../../street/logic/sentence';
-import { judgeAsk, questionOf, type Ask } from './ask';
+import { count, HELP_AFTER, type Limit } from '../../../street/logic/sentence';
+import { judgeAsk, spokenBy, type Ask } from './ask';
 
 /** Before a part begins: what was found, why this comes next, and how it goes. */
 export type Brief = {
@@ -35,6 +30,8 @@ export type DeskEvent =
     | { type: 'answer'; right: boolean }
     | { type: 'built'; text: string; misses: number }
     | { type: 'help'; page?: number }
+    /** The picture is dark for a moment. */
+    | { type: 'cut' }
     | { type: 'over' };
 
 export const SECONDS = 25;
@@ -174,7 +171,7 @@ export function createDesk(
             const now = desk.ask;
             if (!now || !pieces.length) return;
             const { right, line, why } = judgeAsk(now, pieces);
-            const text = sentence(questionOf(now), pieces);
+            const text = spokenBy(now, pieces);
             const { right: glad = 'happy', wrong: odd = 'confused' } =
                 now.faces ?? {};
             if (!right) {

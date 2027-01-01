@@ -1,6 +1,6 @@
 /** Sentences from pieces, as this factory wants them: a reason for every answer, right or wrong. */
 import type { Line, Pose, Text, Who } from '../../../data/types';
-import type { Question } from '../../../street/logic/sentence';
+import { sentence, type Question } from '../../../street/logic/sentence';
 
 export const t = (en: string, vi: string): Text => ({ en, vi });
 export const say = (who: Who, en: string, vi: string): Line => ({
@@ -26,6 +26,8 @@ export type Ask<Id extends string = string> = {
     pieces: readonly string[];
     answer: readonly string[];
     also?: readonly (readonly string[])[];
+    /** A comma comes after this piece, unless it is the last one. */
+    comma?: string;
     /** How it ends. Without it, it is a question. */
     end?: '.' | '!';
     meaning: string;
@@ -43,6 +45,15 @@ export const questionOf = (ask: Ask): Question => ({
     reply: say(ask.to, '', ''),
     wrong: [],
 });
+
+/** The sentence these pieces make. */
+export const spokenBy = (ask: Ask, pieces: readonly string[]) =>
+    sentence(
+        ask,
+        pieces.map((piece, i) =>
+            piece === ask.comma && i < pieces.length - 1 ? `${piece},` : piece,
+        ),
+    );
 
 const big = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
 /** They repeat how it began. */

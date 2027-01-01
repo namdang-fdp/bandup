@@ -410,13 +410,13 @@ export const INSIDE: MoodLight = {
 };
 export const DIM: MoodLight = {
     ...INSIDE,
-    sky: '#1a0f2e',
-    ambient: '#b8789c',
-    ambientPower: 0.56,
-    sun: '#ff8a70',
-    sunPower: 0.24,
+    sky: '#160f30',
+    ambient: '#a08fd6',
+    ambientPower: 0.6,
+    sun: '#ff9f86',
+    sunPower: 0.22,
     lamp: 0.6,
-    paint: '#a07a9c',
+    paint: '#9a84bc',
 };
 export const MORNING: MoodLight = {
     ...INSIDE,

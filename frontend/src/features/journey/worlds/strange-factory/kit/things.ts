@@ -15,10 +15,10 @@ export const TEAL = '#2f7f86';
 export const GOLD = '#f0b93f';
 const CARD = '#d9a066';
 
-/** A hot water bottle. `lid` is a colour, or nothing. */
+/** A hot water bottle. `lid` is a colour, or null for none. */
 export function bottle(
     b: Batch,
-    { body = '#f2a38f', lid = C.red as string | undefined, s = 1 } = {},
+    { body = '#f2a38f', lid = C.red as string | null, s = 1 } = {},
 ) {
     b.cyl(0.2 * s, 0.21 * s, 0.5 * s, body, 0, 0, 0, { sides: 18 });
     b.cyl(0.215 * s, 0.215 * s, 0.05 * s, TIN, 0, 0.02 * s, 0, { sides: 18 });

@@ -21,6 +21,15 @@ const RIGHT: Record<string, string[]> = {
     'f1-6b': ['reading in bed.'],
     'f1-6c': ['an old man in Huế.'],
     'f1-7': ['were packed'],
+    'f2-1': ['be cooled'],
+    'f2-2': ["hasn't been repaired"],
+    'f2-3': ['painting'],
+    'f2-4': ['Every bottle has to be tested with hot water.'],
+    'f2-5': ['be washed'],
+    'f2-6': [
+        'First, the bottle is shaped and cooled. After that, it is painted and tested. When the test has been passed, a lid is added. Finally, it is packed in a box.',
+    ],
+    'f2-7': ['has been moved'],
 };
 
 const sound = createJourneySound();

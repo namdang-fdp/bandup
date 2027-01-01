@@ -38,9 +38,14 @@ export const strangeFactory: World = {
             title: { en: 'Check the goods', vi: 'Kiểm hàng' },
             load: () => import('./play-1'),
         },
+        2: {
+            title: { en: 'Put the line in order', vi: 'Xếp lại dây chuyền' },
+            load: () => import('./play-2'),
+        },
     },
     lessons: {
         1: () => import('./lesson-1'),
+        2: () => import('./lesson-2'),
     },
     spoken: () => import('./spoken'),
 };

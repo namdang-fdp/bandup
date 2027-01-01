@@ -30,6 +30,9 @@ export function directWith<R extends Run>(
                 case 'help':
                     game.help(event.page);
                     break;
+                case 'cut':
+                    game.blink();
+                    break;
                 case 'over':
                     street.end();
                     setTimeout(game.end, LAST);
