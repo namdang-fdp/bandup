@@ -53,6 +53,9 @@ export function Library() {
             title={t('title')}
             intro="LISTENING"
             wide
+            back={
+                shelved ? undefined : { href: '/listening', text: t('title') }
+            }
             actions={
                 !shelved && (
                     <div className="bg-card flex h-11 items-center rounded-full shadow-sm">

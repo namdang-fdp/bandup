@@ -70,11 +70,14 @@ function Flow({ tests }: { tests: TestSummary[] }) {
     const goal = useAccount().profile.targetExam;
     const [choices, setChoices] = useState<Choices>(() => ({
         mode: query.get('mode') === 'EXAM' ? 'EXAM' : 'PRACTICE',
-        testId: (
-            tests.find(({ id }) => id === query.get('test')) ??
-            tests.find(({ examCode }) => examCode === goal) ??
-            tests[0]
-        ).id,
+        // A topic picked on the page before may be older than the tests listed here.
+        testId:
+            (query.get('from') === 'speaking' && query.get('test')) ||
+            (
+                tests.find(({ id }) => id === query.get('test')) ??
+                tests.find(({ examCode }) => examCode === goal) ??
+                tests[0]
+            ).id,
         sectionId: query.get('part') ?? '',
     }));
     const { examinerId, voice, room } = usePreferences();

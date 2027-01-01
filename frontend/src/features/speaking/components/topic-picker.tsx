@@ -34,7 +34,12 @@ export function TopicPicker() {
     const sessions = useSessions(0, 50);
     const { trying } = useSpeakingUses();
     const topics = topicsOf(tests.data ?? [], exam);
-    const spoken = new Set(sessions.data?.data.map(({ testId }) => testId));
+    // A session without a grade is one in which nothing was said.
+    const spoken = new Set(
+        sessions.data?.data
+            .filter(({ grading }) => grading !== null)
+            .map(({ testId }) => testId),
+    );
     const address = (testId: string, sectionId?: string) => {
         const query = new URLSearchParams({
             test: testId,

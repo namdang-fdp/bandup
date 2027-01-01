@@ -42,6 +42,20 @@ const topic = (testId: string, number: number, title: string) => ({
 const withTopics = () => {
     vi.mocked(api.listSessions).mockResolvedValue({
         data: [
+            // Opened, and left without a word.
+            {
+                id: 'quiet',
+                testId: 'b',
+                testTitle: null,
+                examCode: 'IELTS',
+                mode: 'PRACTICE',
+                parts: 1,
+                status: 'ENDED',
+                grading: null,
+                score: null,
+                maxScore: 9,
+                createdAt: '2026-12-27T08:00:00Z',
+            },
             {
                 id: 's',
                 testId: 'a',
@@ -50,7 +64,7 @@ const withTopics = () => {
                 mode: 'PRACTICE',
                 parts: 1,
                 status: 'ENDED',
-                grading: null,
+                grading: 'SUCCEEDED',
                 score: null,
                 maxScore: 9,
                 createdAt: '2026-12-26T08:00:00Z',
