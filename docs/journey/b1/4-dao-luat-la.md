@@ -548,7 +548,7 @@ Hết ba nút tai: cả sân rung, Bu bịt tai trượt xuống tầng dưới,
 | Hạnh | Can we keep one rule? Music every evening at six! | Mình giữ một luật thôi được không? Sáu giờ tối nào cũng có nhạc! |
 | Bảo | And can I keep one sheep? | Còn mình giữ một con cừu được không? |
 | Ông Ồn | There's something in my horn. That's why it sounds strange. | Có gì kẹt trong kèn của ta. Hèn gì nó kêu lạ thế. |
-| Bu | Another piece of ticket! That's four. | Lại một mảnh vé! Bốn mảnh rồi. |
+| Bu | Another piece of the ticket! That's four. | Lại một mảnh vé! Bốn mảnh rồi. |
 | Bu | There's a detective hat on the back. Somebody is leaving these for me! | Mặt sau có chiếc mũ thám tử. Có người để lại mấy mảnh này cho mình! |
 | Chú Kiên | The next boat goes to Detective Town. You should ask there. | Chuyến đò tới đi Thành Phố Thám Tử. Cháu nên hỏi ở đó. |
 | Bu | A detective needs a hat. And it's almost my birthday! | Thám tử thì phải có mũ. Mà sắp tới sinh nhật mình rồi! |

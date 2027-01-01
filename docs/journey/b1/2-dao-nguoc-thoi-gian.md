@@ -21,7 +21,7 @@ Ngữ pháp: quá khứ đơn và tiếp diễn, hiện tại hoàn thành, quá
 
 **Sự thật phía sau.** Chú Quang làm trên tuyến này ba mươi năm mà chưa bao giờ thấy biển, vì tàu luôn quay đầu trước khi chú kịp đi bộ ra bãi. Chú đã mua vé cho chính mình, rồi sợ: hết chuyến này thì mình là ai? Chú tháo kim đồng hồ và ước có thêm một ngày. Chiếc đồng hồ cát cũ trong toa ăn nghe thấy, và nó chỉ biết làm đúng một việc: lật lại. Không ai có ý xấu.
 
-**Mảnh vé và móc.** Trong lòng đồng hồ, cạnh vé của chú Quang, có mảnh vé thứ hai. Mặt sau vẽ một quả táo bé xíu cạnh một toa tàu. Ngoài bãi biển, một quả táo **to hơn cả toa tàu** lăn qua. Sang thế giới 3.
+**Mảnh vé và móc.** Sau đồng hồ, cạnh vé của chú Quang, có mảnh vé thứ hai. Mặt sau vẽ một quả táo bé xíu cạnh một toa tàu. Ngoài bãi biển, một quả táo **to hơn cả toa tàu** lăn qua. Sang thế giới 3.
 
 ### Luật của vòng lặp
 Người chơi phải hiểu trong vòng một phút, không cần đoạn chữ nào:
@@ -569,7 +569,7 @@ Hiệp 3 không thua được.
 | An | Look! The sea! | Nhìn kìa! Biển! |
 | Chú Quang | It's louder than the picture. | Nó ồn hơn trong ảnh. |
 | Khoa | Everybody, smile! I've waited all day for this photo. | Mọi người cười lên! Mình đợi cả ngày để chụp tấm này đấy. |
-| Bu | There was something else behind the clock. It's another piece of ticket! | Sau đồng hồ còn một thứ nữa. Một mảnh vé khác! |
+| Bu | There was something else behind the clock. It's another piece of the ticket! | Sau đồng hồ còn một thứ nữa. Một mảnh vé khác! |
 | Chú Quang | I didn't put it there. | Chú không để nó ở đó. |
 | Bu | There's a tiny apple on the back. | Mặt sau có quả táo bé xíu. |
 | An | Bu... that apple isn't tiny! | Bu ơi... quả táo kia đâu có bé! |

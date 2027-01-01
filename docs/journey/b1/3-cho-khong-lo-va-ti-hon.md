@@ -570,7 +570,7 @@ Hết ba cục tẩy ở hiệp 1 hoặc 2: Trang Giấy thở dài "You see? Em
 | Bu (đọc thư) | "Dear Bu, Thank you for your clear letter. Please tie the two halves together with this string." | "Bu thân mến, cảm ơn lá thư rõ ràng của bạn. Hãy buộc hai nửa lại bằng sợi dây này." |
 | Chú Long | Bigger, smaller... Perfect! Just the right size. | To hơn, nhỏ hơn... Hoàn hảo! Vừa đúng cỡ. |
 | Cô Nga | Next time, tell us. We're your friends. | Lần sau nói với bọn tôi nhé. Mình là bạn mà. |
-| Bu | There's something else in the envelope. A piece of ticket! | Trong phong bì còn thứ khác. Một mảnh vé! |
+| Bu | There's something else in the envelope. Another piece of the ticket! | Trong phong bì còn thứ khác. Lại một mảnh vé! |
 | Na | There's a loudspeaker on the back. | Mặt sau có cái loa. |
 | Tiếng loa | Attention, please! Today's rule: everybody must walk backwards! | Xin chú ý! Luật hôm nay: mọi người phải đi lùi! |
 | Bu | Who makes a rule like that? | Ai lại ra cái luật như thế? |
