@@ -39,6 +39,8 @@ export const strangeFactory: World = {
             load: () => import('./play-1'),
         },
     },
-    lessons: {},
+    lessons: {
+        1: () => import('./lesson-1'),
+    },
     spoken: () => import('./spoken'),
 };
