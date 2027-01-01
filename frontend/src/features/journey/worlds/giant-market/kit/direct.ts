@@ -36,6 +36,13 @@ export function conduct(
                     }
                     break;
                 }
+                case 'judged': {
+                    const { right } = event as { right: boolean };
+                    if (right) sound.effect('right');
+                    else noise.play('fizzle');
+                    if (!right) street.feel('thinks', 1.6);
+                    break;
+                }
                 case 'help':
                     game.help((event as { page?: number }).page);
                     break;

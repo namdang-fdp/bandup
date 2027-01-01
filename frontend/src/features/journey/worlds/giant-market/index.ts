@@ -47,6 +47,10 @@ export const giantMarket: World = {
             title: { en: 'The rising dough', vi: 'Khối bột phồng' },
             load: () => import('./play-1'),
         },
+        2: {
+            title: { en: 'The tower of goods', vi: 'Tháp hàng' },
+            load: () => import('./play-2'),
+        },
     },
     lessons: { 1: () => import('./lesson-1') },
     spoken: async () => ({

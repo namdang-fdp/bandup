@@ -175,6 +175,7 @@ export function createRun(
             if (side.next({ dt, keys }).done) side = undefined;
             return;
         }
+        t.tune = growing() && dough > 0.7 ? 'hurry' : 'market';
         if (growing() && !t.still && t.timed && !t.talking) {
             dough += dt / TO_DOOR;
             if (dough >= 1) {

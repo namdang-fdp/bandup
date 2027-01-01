@@ -17,7 +17,7 @@ import type {
 } from '../../../street/chapter';
 import { createWalker } from '../../../street/engine/walker';
 import { count, HELP_AFTER, type Limit } from '../../../street/logic/sentence';
-import { angle, type Spot } from '../../../street/logic/spot';
+import { angle, away, type Spot } from '../../../street/logic/spot';
 import { createWait, STILL } from '../../../street/play-boss/engine/part';
 import { between } from '../../../street/play-boss/engine/view';
 import { check, type Task, type Verdict } from './task';
@@ -55,6 +55,8 @@ export type TaleEvent =
     | { type: 'turn' }
     /** An answer. `right` is false for one that costs nothing too. */
     | { type: 'answer'; task: Task; verdict: Verdict; misses: number }
+    /** You did something, and it was right or wrong. */
+    | { type: 'judged'; right: boolean }
     /** The notebook should help, or has helped. */
     | { type: 'help'; page?: number }
     /** It is dark for a moment. */
@@ -70,7 +72,13 @@ export type Stage = {
 };
 
 /** The last answer, as it is shown. */
-export type Told = Verdict & { task: string; meaning?: string; n: number };
+export type Told = Verdict & {
+    task: string;
+    meaning?: string;
+    n: number;
+    /** It was something you did, not something you said: no panel is open. */
+    done?: boolean;
+};
 
 export type AskOptions = {
     /** Who hears it: the camera shows both. */
@@ -148,6 +156,8 @@ export function createTale<S extends Saved>(
     let n = 0;
     /** Where Bu walks by itself. */
     const smoothly = { x: 0, z: 0 };
+    let flies = false;
+    let tune = 'market';
 
     const turn = () => emit({ type: 'turn' });
     const keep = (to: Partial<S>) => {
@@ -331,6 +341,59 @@ export function createTale<S extends Saved>(
         locks--;
     }
 
+    /**
+     * Bu goes through the air from point to point, `seconds` for each: up a ladder, or thrown off
+     * something. `high` is how far the arc goes up.
+     */
+    function* fly(
+        points: readonly Point[],
+        { seconds = 0.8, high = 0 }: { seconds?: number; high?: number } = {},
+    ): Beat {
+        locks++;
+        flies = true;
+        for (const to of points) {
+            const from = { x: you.x, y: you.y + you.air, z: you.z };
+            if (away(from, to) > 0.1) you.face = angle(from, to);
+            let time = 0;
+            while (time < 1) {
+                const { dt } = yield;
+                time = Math.min(1, time + dt / seconds);
+                you.x = from.x + (to.x - from.x) * time;
+                you.y = from.y + (to.y - from.y) * time;
+                you.z = from.z + (to.z - from.z) * time;
+                you.air = Math.sin(time * Math.PI) * high;
+                you.stride += dt * 9;
+                you.pace = high ? 0 : 0.7;
+            }
+        }
+        you.air = you.rise = you.speed = you.pace = 0;
+        flies = false;
+        locks--;
+    }
+    /** You did it, right or wrong: shows why, like after an answer. */
+    function judge({
+        lines = [],
+        ...now
+    }: Pick<Verdict, 'right' | 'said' | 'reason'> & {
+        task: string;
+        meaning?: string;
+        lines?: readonly Line[];
+    }) {
+        verdict = { ...now, lines, n: ++n, done: true };
+        if (!now.right)
+            game = {
+                ...game,
+                missed: {
+                    ...game.missed,
+                    [now.task]: (game.missed[now.task] ?? 0) + 1,
+                },
+            };
+        emit({ type: 'judged', right: now.right });
+        emit({ type: 'mission' });
+        turn();
+        if (lines.length) call(lines);
+    }
+
     function enter(to: number) {
         index = to;
         const stage = list[index];
@@ -367,6 +430,8 @@ export function createTale<S extends Saved>(
         hold,
         cut,
         go,
+        fly,
+        judge,
         wait,
         frames,
         get game() {
@@ -414,6 +479,9 @@ export function createTale<S extends Saved>(
         set shot(to: Shot | undefined) {
             shot = to;
         },
+        set tune(to: string) {
+            tune = to;
+        },
         set sky(to: Sky | undefined) {
             sky = to;
         },
@@ -451,11 +519,13 @@ export function createTale<S extends Saved>(
             const frame = { dt: time, keys };
             tick?.(frame);
             if (beat?.next(frame).done) enter(index + 1);
-            walk.step(
-                locks ? { ...STILL, ...smoothly } : steer(keys),
-                dt,
-                pace?.() ?? 1,
-            );
+            if (flies) walk.wait(dt);
+            else
+                walk.step(
+                    locks ? { ...STILL, ...smoothly } : steer(keys),
+                    dt,
+                    pace?.() ?? 1,
+                );
             walk.look();
         },
         get quest() {
@@ -481,6 +551,9 @@ export function createTale<S extends Saved>(
         },
         get sky() {
             return sky;
+        },
+        get tune() {
+            return tune;
         },
         talks(on: boolean) {
             talking = on;
@@ -513,5 +586,4 @@ export function createTale<S extends Saved>(
     };
     return run satisfies Run;
 }
-export type Tale = ReturnType<typeof createTale>['tale'];
-export type TaleRun = ReturnType<typeof createTale>;
+export type TaleRun<S extends Saved = Saved> = ReturnType<typeof createTale<S>>;

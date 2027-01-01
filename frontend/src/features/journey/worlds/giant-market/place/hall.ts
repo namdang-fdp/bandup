@@ -205,6 +205,8 @@ export type HallOptions = {
     start: Spot & { face: number };
     without?: readonly Shop[];
     add?: readonly Group[];
+    /** What never sinks out of the way. */
+    always?: readonly Placed[];
     toys?: readonly Toy[];
     crates?: readonly Box[];
     mood?: MoodLight;
@@ -219,6 +221,7 @@ export function hall({
     start,
     without = [],
     add = [],
+    always: more = [],
     toys = [],
     crates = [],
     mood = DAY,
@@ -235,6 +238,7 @@ export function hall({
                 ...(has('bakery') ? bakery : []),
                 ...(has('tailor') ? tailor : []),
                 ...(has('middle') ? middle : []),
+                ...more,
                 ...(yard ? [] : [parapet(GATE.x0, GATE.x1, 14)]),
             ],
         },

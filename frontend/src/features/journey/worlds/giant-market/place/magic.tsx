@@ -53,7 +53,7 @@ export function Wand({
 }
 
 /** How wide the disc is drawn, from its middle. */
-const DISC = 0.27;
+export const DISC = 0.27;
 const STARS = 14;
 /** Stars fly out of a point for a second. `since` is how long ago it was. */
 export function Sparks({

@@ -16,9 +16,7 @@ export const useText = () => {
 };
 
 /** Draws again when something of the tale is different. */
-export function useTurn(
-    street: StreetState<never> | { listen: StreetState['listen'] },
-) {
+export function useTurn(street: Pick<StreetState, 'listen'>) {
     const [, next] = useReducer((n: number) => n + 1, 0);
     useEffect(
         () =>
@@ -47,7 +45,8 @@ export function Tasks({
     const answer = (pieces: readonly string[]) => tale.answer(pieces);
     if (covered) return null;
     const told =
-        verdict && (task ? verdict.task === task.id : verdict.right)
+        verdict &&
+        (task ? verdict.task === task.id : verdict.right || verdict.done)
             ? verdict
             : undefined;
     return (
@@ -82,7 +81,7 @@ export function Tasks({
 }
 
 function Reason({
-    told: { right, free, said, meaning, reason },
+    told: { right, free, done: acted, said, meaning, reason },
     above,
     onDone,
 }: {
@@ -93,10 +92,10 @@ function Reason({
     const text = useText();
     const done = useEffectEvent(onDone);
     useEffect(() => {
-        if (!right) return;
+        if (!right && !acted) return;
         const timer = setTimeout(() => done(), STAYS * 1000);
         return () => clearTimeout(timer);
-    }, [right]);
+    }, [right, acted]);
     const color = right ? '#1d7a72' : free ? '#b0640c' : '#b8303e';
     return (
         <div
