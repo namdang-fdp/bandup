@@ -296,7 +296,7 @@ export function createHill({
         roofs: [],
         toys,
         // The wet road of the street wants at least one of each. Both lie flat in the yard.
-        puddles: [[-21.2, 6.4, 0.7]],
+        puddles: [[-31.2, 7.2, 0.5]],
         sheets: [],
         crates: [],
         lamps: [{ x: -18.8, z: 7.2 }],

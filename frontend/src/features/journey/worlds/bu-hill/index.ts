@@ -48,14 +48,20 @@ export const buHill: World = {
             title: { en: 'Hand in hand up the hill', vi: 'Chuyền tay lên dốc' },
             load: () => import('./play-2'),
         },
+        3: {
+            title: { en: 'The list in the truck', vi: 'Tờ danh sách trong xe' },
+            load: () => import('./play-3'),
+        },
     },
     lessons: {
         1: () => import('./lesson-1'),
+        2: () => import('./lesson-2'),
     },
     spoken: async () => {
         const all = await Promise.all([
             import('./play-1/spoken'),
             import('./play-2/spoken'),
+            import('./play-3/spoken'),
         ]);
         return {
             lines: all.flatMap(({ lines }) => lines),

@@ -6,6 +6,11 @@ const MORNING = [
     392, 0, 494, 587, 0, 494, 440, 0, 392, 0, 330, 392, 0, 440, 0, 0, 523, 0,
     494, 440, 0, 392, 440, 0, 494, 0, 392, 330, 0, 294, 0, 0,
 ];
+/** On tiptoe, in A minor: much silence between the notes. */
+const TIPTOE = [
+    220, 0, 0, 262, 0, 0, 330, 0, 0, 311, 0, 0, 0, 0, 0, 0, 220, 0, 0, 262, 0,
+    0, 349, 0, 0, 330, 0, 0, 0, 165, 0, 0,
+];
 const STEPS = [98, 0, 147, 0, 131, 0, 147, 0, 110, 0, 165, 0, 147, 0, 185, 0];
 
 export const sound: MoreSound = ({ tone, hiss, pluck }) => ({
@@ -62,10 +67,35 @@ export const sound: MoreSound = ({ tone, hiss, pluck }) => ({
         bell: () => {
             for (const d of [0, 0.16]) tone(2093, 2093, d, 0.3, 0.1);
         },
+        // Tins on a string, or one under your foot
+        tin: () => {
+            for (const [i, f] of [1900, 1450, 2300, 1250].entries())
+                tone(f, f * 0.8, i * 0.06, 0.08, 0.14, 'square');
+        },
+        clang: () => {
+            tone(420, 400, 0, 0.9, 0.34, 'triangle');
+            tone(1130, 1100, 0, 0.5, 0.16, 'square');
+        },
+        squeak: () => {
+            tone(700, 1700, 0, 0.12, 0.25, 'triangle');
+            tone(1500, 800, 0.15, 0.16, 0.22, 'triangle');
+        },
+        flap: () => {
+            for (const d of [0, 0.12, 0.24, 0.36])
+                hiss('bandpass', 500, 1300, 0.09, 0.3, d);
+        },
         water: () => hiss('bandpass', 1600, 2600, 0.8, 0.25),
         slosh: () => hiss('bandpass', 400, 1100, 0.3, 0.4),
     },
     tunes: {
+        sneak: {
+            half: 0.2,
+            note(step, at) {
+                const tune = TIPTOE[step % TIPTOE.length];
+                if (tune) pluck(tune, at, 0.22, 0.09, 'triangle');
+                if (step % 16 === 0) pluck(110, at, 0.4, 0.1, 'sine');
+            },
+        },
         morning: {
             half: 0.24,
             note(step, at) {
