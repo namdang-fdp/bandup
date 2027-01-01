@@ -15,6 +15,9 @@ public interface ClipService {
     /** Reads what is new or changed in content and closes what is gone. Repeating it is free. */
     void compareWithContent();
 
+    /** Reads one source again, though its version is the same. */
+    void reread(UUID sourceId);
+
     /**
      * These tests and lessons no longer exist. Their clips keep only the id, for the results of
      * everybody who practised with them.

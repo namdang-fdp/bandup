@@ -27156,7 +27156,7 @@ export interface operations {
         parameters: {
             query?: {
                 source?: "VSTEP" | "IELTS" | "LESSON";
-                /** @description Only lessons have one, for example DAILY_LIFE */
+                /** @description The kind of a lesson, such as IDIOM, or the subject of a part of a test, such as NATURE */
                 topic?: string;
                 /** @description Only lessons have one: A2, B1, B2 or C1 */
                 level?: string;

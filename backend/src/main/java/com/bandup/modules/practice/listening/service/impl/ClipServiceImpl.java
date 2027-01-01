@@ -92,6 +92,14 @@ public class ClipServiceImpl implements ClipService {
                     failures.size() + " listening sources could not be read", failures.getFirst());
     }
 
+    @Override
+    @Transactional
+    public void reread(UUID sourceId) {
+        content.listeningSources().stream()
+                .filter(source -> source.id().equals(sourceId))
+                .forEach(this::read);
+    }
+
     /** All closed means that the source is back, perhaps with the version it had before. */
     private static boolean upToDate(List<ClipState> stored, ListeningSource source) {
         return stored.stream().anyMatch(ClipState::open)
