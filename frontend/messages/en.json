@@ -4412,7 +4412,10 @@
     },
     "ideas": {
         "title": "Ideas into sentences",
-        "intro": "Pick a question and answer it in English. Where a word is missing, just write that word in Vietnamese.",
+        "suggested": "Next question",
+        "start": "Answer",
+        "another": "Another one",
+        "count": "{count, plural, one {# question} other {# questions}}",
         "left": "{count, plural, one {# answer} other {# answers}} left for feedback today",
         "questions": "Questions",
         "kindLabel": "Kind of question",

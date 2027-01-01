@@ -17,6 +17,7 @@ export default async function Page({
                 'ideas.kind',
                 'ideas.topic',
                 'ideas.off',
+                'ideas.title',
                 'ideas.writeTitle',
                 'ideas.level',
                 'ideas.answer',

@@ -4412,7 +4412,10 @@
     },
     "ideas": {
         "title": "Biến ý thành câu",
-        "intro": "Chọn một câu hỏi và trả lời bằng tiếng Anh. Bí từ nào, cứ viết từ đó bằng tiếng Việt.",
+        "suggested": "Câu tiếp theo",
+        "start": "Trả lời",
+        "another": "Đổi câu khác",
+        "count": "{count} câu",
         "left": "Hôm nay còn {count} lượt nhận xét",
         "questions": "Câu hỏi",
         "kindLabel": "Kiểu câu hỏi",

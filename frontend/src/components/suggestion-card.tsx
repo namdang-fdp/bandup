@@ -16,9 +16,9 @@ export function SuggestionCard({
     heading: string;
     /** Fills the picture half. */
     art: ReactNode;
-    title: string;
+    title: ReactNode;
     meta?: string;
-    /** Only something that is true of this learner. */
+    /** A fact about this learner, or what the thing itself says. */
     note?: string;
     action: ReactNode;
     /** Shows a different suggestion. */

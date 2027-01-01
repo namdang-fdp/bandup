@@ -20,7 +20,7 @@ export function CoverCard({
     pill?: string;
     /** What became of it: green when it is finished. */
     badge?: { text: string; done: boolean };
-    title: string;
+    title: ReactNode;
     lines?: (string | false | null | undefined)[];
     href?: string;
     onClick?: () => void;

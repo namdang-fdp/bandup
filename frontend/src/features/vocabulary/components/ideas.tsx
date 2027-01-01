@@ -26,8 +26,9 @@ import { useToast } from '../hooks/use-toast';
 import { kinds, topics } from '../utils/ai-prompt';
 import { AddQuestions } from './add-questions';
 import { IdeaCover } from './idea-cover';
+import { IdeaShelves } from './idea-shelves';
 import { DeleteDialog } from './delete-dialog';
-import { IdeasOff } from './ideas-off';
+import { blocked, IdeasOff } from './ideas-off';
 import { MissingWord } from './missing-word';
 
 const pageSize = 10;
@@ -45,81 +46,80 @@ export function Ideas() {
         <Workspace
             title={t('title')}
             intro="IDEAS"
+            wide={!topic}
             actions={mayManage && <AddQuestions />}
             description={
                 ideas.data?.available &&
                 t('left', { count: ideas.data.leftToday })
             }
         >
-            <p className="max-w-[65ch] text-pretty">{t('intro')}</p>
             {ideas.data && <IdeasOff ideas={ideas.data} />}
-            <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
-                <section
-                    aria-label={t('questions')}
-                    className="grid min-w-0 gap-4"
-                >
-                    <div className="flex flex-wrap items-center gap-3">
-                        <Segments
-                            label={t('kindLabel')}
-                            value={kind ?? 'ALL'}
-                            items={(['ALL', ...kinds] as const).map(
-                                (value) => ({
-                                    value,
-                                    text: t(`kindShort.${value}`),
-                                }),
-                            )}
-                            onChange={(next) =>
-                                filter({
-                                    kind: next === 'ALL' ? undefined : next,
-                                })
-                            }
-                        />
-                        <Select
-                            value={topic ?? 'ALL'}
-                            onValueChange={(next) =>
-                                filter({
-                                    topic: next === 'ALL' ? undefined : next,
-                                })
-                            }
-                        >
-                            <SelectTrigger aria-label={t('topicLabel')}>
-                                <SelectValue />
-                            </SelectTrigger>
-                            <SelectContent>
-                                <SelectItem value="ALL">
-                                    {t('allTopics')}
+            <div className="flex flex-wrap items-center gap-3">
+                <Segments
+                    label={t('kindLabel')}
+                    value={kind ?? 'ALL'}
+                    items={(['ALL', ...kinds] as const).map((value) => ({
+                        value,
+                        text: t(`kindShort.${value}`),
+                    }))}
+                    onChange={(next) =>
+                        filter({ kind: next === 'ALL' ? undefined : next })
+                    }
+                />
+                {topic && (
+                    <Select
+                        value={topic}
+                        onValueChange={(next) =>
+                            filter({
+                                topic: next === 'ALL' ? undefined : next,
+                            })
+                        }
+                    >
+                        <SelectTrigger aria-label={t('topicLabel')}>
+                            <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                            <SelectItem value="ALL">
+                                {t('allTopics')}
+                            </SelectItem>
+                            {topics.map((value) => (
+                                <SelectItem key={value} value={value}>
+                                    {t(`topic.${value}`)}
                                 </SelectItem>
-                                {topics.map((value) => (
-                                    <SelectItem key={value} value={value}>
-                                        {t(`topic.${value}`)}
-                                    </SelectItem>
-                                ))}
-                            </SelectContent>
-                        </Select>
-                    </div>
-                    <ListState query={ideas} rows={6}>
-                        {({ questions }) => (
-                            <ul className="grid gap-3">
-                                {questions
-                                    .filter(
-                                        (question) =>
-                                            (!kind || question.kind === kind) &&
-                                            (!topic ||
-                                                question.topic === topic),
-                                    )
-                                    .map((question) => (
-                                        <Question
-                                            key={question.id}
-                                            question={question}
-                                            deletable={mayManage}
-                                        />
-                                    ))}
-                            </ul>
-                        )}
-                    </ListState>
-                </section>
-                <Missing filters={filters} />
+                            ))}
+                        </SelectContent>
+                    </Select>
+                )}
             </div>
+            <ListState query={ideas} rows={6}>
+                {(data) => {
+                    const shown = data.questions.filter(
+                        (question) => !kind || question.kind === kind,
+                    );
+                    return topic ? (
+                        <ul aria-label={t('questions')} className="grid gap-3">
+                            {shown
+                                .filter((question) => question.topic === topic)
+                                .map((question) => (
+                                    <Question
+                                        key={question.id}
+                                        question={question}
+                                        deletable={mayManage}
+                                    />
+                                ))}
+                        </ul>
+                    ) : (
+                        <div className="grid min-w-0 gap-8">
+                            <IdeaShelves
+                                questions={shown}
+                                kind={kind}
+                                closed={blocked(data) !== undefined}
+                            />
+                        </div>
+                    );
+                }}
+            </ListState>
+            <Missing filters={filters} />
         </Workspace>
     );
 }
