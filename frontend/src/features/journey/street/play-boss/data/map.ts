@@ -96,8 +96,8 @@ export const STANDS: Record<ProofId, Place> = {
 };
 /** From the middle of the seats: the whole stage is in the picture. */
 export const VIEW = {
-    from: { x: 32, y: 8.3, z: 13.4 },
-    at: { x: 32, y: 2.5, z: -0.9 },
+    from: { x: 32, y: 7.7, z: 11.9 },
+    at: { x: 32, y: 2.6, z: -0.9 },
 };
 /** Nearer, and low, like somebody in the first row. */
 export const CURTAIN = {
@@ -124,14 +124,14 @@ export const DOORS = {
 export const CALLS: readonly { who: Suspect; at: Stand; area: Area }[] = [
     { who: 'hoa', at: { x: 46.5, z: 8.7, face: 0 }, area: [39, 58, 8, 13] },
     { who: 'tu', at: { x: 50.5, z: -3.2, face: 0 }, area: FOYER },
-    { who: 'nam', at: { x: 52.8, z: -6, face: -0.6 }, area: MUSIC },
+    { who: 'nam', at: { x: 53, z: -8.4, face: -0.3 }, area: MUSIC },
 ];
 /** You took this way when you are here. */
 export const WAYS: Record<Way, Area> = {
     blueCurtain: [42.6, 45.4, 5.2, 7.2],
     redCurtain: [47.8, 50.2, 3, 6.6],
     redDoor: [52.6, 55.4, 5.2, 7.2],
-    stairs: [41.5, 45.4, -3.6, -0.4],
+    stairs: [41.5, 46.2, -3.6, -0.2],
     arch: [54, 56, -6, -4.3],
     piano: [41.5, 45.6, -12.5, -10.3],
     drums: [48.4, 51.2, -12.5, -11.1],
@@ -162,7 +162,13 @@ export const CORNER: Stand = { x: 28.6, z: -9.4, face: 1.2 };
 export const FACING: Spot = { x: 31, z: -8.9 };
 /** From the stairs to the middle. */
 export const STEPS_UP: Stand = { x: 36, z: -10.6, face: -1.2 };
-export const CONFESSES: Stand = { x: 32.6, z: -9.9, face: -0.4 };
+/** The others have run after you. */
+export const LISTEN: Record<Suspect, Stand> = {
+    nam: { x: 32.6, z: -11.5, face: -0.9 },
+    hoa: { x: 33.8, z: -10.7, face: -1.1 },
+    tu: { x: 35, z: -9.8, face: -1.2 },
+};
+export const CONFESSES: Stand = { x: 32.4, z: -9.9, face: -0.4 };
 /** You go on here after a reload, by how many corners you have passed. */
 export const RESUME: readonly Stand[] = [
     { x: 32, z: 4.9, face: 0 },

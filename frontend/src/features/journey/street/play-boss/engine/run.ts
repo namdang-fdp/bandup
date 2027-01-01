@@ -13,8 +13,11 @@ import {
     ENTER,
     FACING,
     INSIDE,
+    PUPPETS,
     RESUME,
     ROWS,
+    TOP,
+    UP,
 } from '../data/map';
 import {
     forks,
@@ -33,6 +36,7 @@ import { createFinale } from './finale';
 import type { Event, Keys, Near, Stagehand } from './part';
 import { SKIES } from './sky';
 import { createSneak } from './sneak';
+import { between } from './view';
 
 export type { Event } from './part';
 export type BossRun = ReturnType<typeof createRun>;
@@ -246,8 +250,10 @@ export function createRun(
                 sneak.step(keys, time);
             } else if (stage === 'duel') duel.step(keys, time);
             else if (stage === 'chase') chase.step(keys, time);
-            else if (stage === 'tell') walk.wait(time);
-            else finale.step(keys, time);
+            else if (stage === 'tell') {
+                walk.wait(time);
+                finale.gather(time);
+            } else finale.step(keys, time);
             walk.look();
         },
 
@@ -263,6 +269,7 @@ export function createRun(
                 return game.round === 1 ? goals.hear : goals.show;
             }
             if (stage !== 'party') return goals[stage];
+            if (finale.now === 'why') return goals.tell;
             if (finale.now !== 'party') return goals.party;
             return game.opened ? goals.tin : goals.box;
         },
@@ -283,11 +290,13 @@ export function createRun(
         get shot(): Run['shot'] {
             const { stage } = game;
             if (stage === 'door') return { zoom: 0.92 };
-            if (stage === 'sneak') return { zoom: 1.08 };
+            if (stage === 'sneak') return { zoom: 1.2 };
             if (stage === 'duel') return duel.shot;
             if (stage === 'chase')
-                return chase.shocked ? { talk: duel.fox } : { zoom: 1.1 };
-            return stage === 'tell' ? { talk: duel.fox } : finale.shot;
+                return chase.shocked
+                    ? between(you, duel.fox, UP)
+                    : { zoom: 1.1 };
+            return stage === 'tell' ? between(you, duel.fox, TOP) : finale.shot;
         },
         get pose() {
             const asks = asking === 'clear' || asking === 'tell';
@@ -338,6 +347,11 @@ export function createRun(
         },
         /** Where he looks, where he ran, what was true: all of that is the game. */
         hidesMeaning: (line: Line) => HIDDEN.has(line.en),
+        /** Bubbles leave his tricks in sight. */
+        things: () => {
+            const at = chase.puppet && PUPPETS[chase.puppet.way];
+            return at ? [{ x: at.x, y: 1.3, z: at.z, size: 0.6 }] : [];
+        },
         save: () => rules.store.save(game),
         probe: () => ({
             game,

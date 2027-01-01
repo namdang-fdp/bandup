@@ -11,7 +11,15 @@ import type { Placed } from '@/features/town/kit';
 import { toPlace } from '@/features/town/kit/assemble';
 import { C } from '@/features/town/kit/draw';
 import type { Group, StreetMap } from '../../chapter';
-import { drawn, ground, own, solid, wallX, wallZ } from '../../data/parts';
+import {
+    drawn,
+    ground,
+    lantern,
+    own,
+    solid,
+    wallX,
+    wallZ,
+} from '../../data/parts';
 import type { Area } from '../../logic/spot';
 import type { HideId } from './talk';
 import {
@@ -230,6 +238,8 @@ const doorway = drawn(
     [DOOR.x, DOOR.z],
 );
 const porch = [
+    lantern(DOOR.x - 1.35, 5.35),
+    lantern(DOOR.x + 3.9, 5.35),
     wallX(-1, 9, 8.7, 0.5),
     wallZ(-1.1, 4.6, 8.7, 1.3),
     wallZ(9.1, 5, 8.7, 1.3),
@@ -728,7 +738,7 @@ const loft: readonly Placed[] = [
     }),
     solid(36.9, 37.1, -12.6, -12, TOP + 2),
     // The lamps of the whole house
-    ...[26.6, 34.6].map((x) =>
+    ...[26.2, 36.2].map((x) =>
         own([x, -6.8], {
             draw({ inked, glow }) {
                 for (const a of [0, 2.1, 4.2])
@@ -810,7 +820,10 @@ export const map: StreetMap = {
     ],
     sheets: [],
     crates: CRATES,
-    lamps: [{ x: DOOR.x - 1.9, z: 5.4 }],
+    lamps: [
+        { x: DOOR.x - 1.35, z: 5.35 },
+        { x: DOOR.x + 3.9, z: 5.35 },
+    ],
     shines: [{ x: DOOR.x, z: 5.2, w: 1, color: '#ffcf7a' }],
     middle: 0,
     time: [9, 0],

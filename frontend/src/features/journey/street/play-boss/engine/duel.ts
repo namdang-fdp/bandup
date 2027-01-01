@@ -26,6 +26,7 @@ import {
     type ProofId,
 } from '../data/talk';
 import * as rules from '../logic/boss';
+import { between } from './view';
 import * as falls from '../logic/falls';
 import { begin, partAt, readOn, type Reading } from '../logic/reading';
 import {
@@ -79,7 +80,7 @@ export function createDuel(
     let holding: ProofId | undefined;
     /** Somebody shows you a paper that fits. */
     let shows: { who: Suspect; left: number } | undefined;
-    let curtain = { at: 0, to: 0 };
+    const curtain = { at: 0, to: 0 };
 
     const round = () => hand.game.round;
     const lit = () =>
@@ -345,8 +346,9 @@ export function createDuel(
         },
         get shot() {
             if (curtain.to === 1 || curtain.at > 0.5) return { still: CURTAIN };
-            if (phase === 'claim' || phase === 'ask') return { talk: fox };
-            const dx = (you.x - 32) * 0.3;
+            if (phase === 'claim' || phase === 'ask')
+                return between(you, fox, UP);
+            const dx = (you.x - 32) * 0.4;
             return {
                 still: {
                     from: { ...VIEW.from, x: VIEW.from.x + dx },

@@ -1,11 +1,20 @@
 /** What happened, why, and what all of this was for. */
-import { person, stand, turnTo, walkTo } from '../../engine/person';
+import {
+    person,
+    stand,
+    turnTo,
+    walkTo,
+    type Person,
+} from '../../engine/person';
+import { SUSPECTS, type Suspect } from '../../../data/types';
+import { VIEW } from '../../engine/view';
 import { angle, away } from '../../logic/spot';
 import {
     AISLE,
     CONFESSES,
     CURTAIN,
     GUESTS,
+    LISTEN,
     PRESENT,
     STEPS_UP,
     TOP,
@@ -13,6 +22,7 @@ import {
 } from '../data/map';
 import { confession, guests, said, type GuestId } from '../data/talk';
 import * as rules from '../logic/boss';
+import { between } from './view';
 import {
     createWait,
     STILL,
@@ -24,7 +34,7 @@ import {
 /** Seconds in the dark, until the curtain is open, and until you may walk. */
 const DARK = 2.3;
 const OPENS = 1.5;
-const VIEW = 4.2;
+const SHOWN = 4.2;
 /** Seconds E is held for the present. */
 const UNPACKS = 1.3;
 const PATIENCE = 22;
@@ -33,8 +43,14 @@ export function createFinale(hand: Stagehand) {
     const { walk } = hand;
     const { you } = walk;
     const wait = createWait(() => hand.talks);
-    const guilty = person(STEPS_UP);
-    guilty.y = TOP;
+    /** They come up the stairs after you, one by one. */
+    const crowd = Object.fromEntries(
+        SUSPECTS.map((who, i) => [
+            who,
+            { ...person({ ...STEPS_UP, x: STEPS_UP.x + 1 + i }), y: TOP },
+        ]),
+    ) as Record<Suspect, Person>;
+    const guilty = crowd[hand.game.culprit];
     /** `party` is with lights on. */
     let now:
         'answers' | 'why' | 'dark' | 'opens' | 'party' | 'ticket' | 'over' =
@@ -44,6 +60,17 @@ export function createFinale(hand: Stagehand) {
     /** Everybody jumps and shouts. */
     let cheer = 0;
 
+    /** Everybody to their place; the one who did it comes forward when it is out. */
+    function gather(dt: number) {
+        for (const who of SUSPECTS) {
+            const one = crowd[who];
+            const to =
+                now === 'why' && one === guilty ? CONFESSES : LISTEN[who];
+            if (!walkTo(one, to, 2.8, dt)) continue;
+            stand(one, dt);
+            turnTo(one, angle(one, one === guilty ? you : guilty), 6, dt);
+        }
+    }
     function lightsOut() {
         now = 'dark';
         time = 0;
@@ -61,7 +88,8 @@ export function createFinale(hand: Stagehand) {
     }
 
     return {
-        guilty,
+        crowd,
+        gather,
         get now() {
             return now;
         },
@@ -80,7 +108,6 @@ export function createFinale(hand: Stagehand) {
         /** The right sentence is said. */
         confess() {
             now = 'why';
-            Object.assign(guilty, STEPS_UP);
             wait.for(PATIENCE, 1);
             hand.say([...confession(hand.game.culprit), said.told]);
         },
@@ -121,6 +148,7 @@ export function createFinale(hand: Stagehand) {
             if (near.kind === 'guest') hand.say([guests[near.id]]);
             if (near.kind !== 'tin') return;
             hand.change(rules.open(hand.game));
+            walk.put(you, VIEW.yaw);
             now = 'ticket';
             hand.effect('tin');
             hand.emit({ type: 'tune' });
@@ -134,10 +162,7 @@ export function createFinale(hand: Stagehand) {
             cheer = Math.max(0, cheer - dt);
             if (now === 'why') {
                 walk.wait(dt);
-                if (walkTo(guilty, CONFESSES, 2.6, dt)) {
-                    stand(guilty, dt);
-                    turnTo(guilty, angle(guilty, you), 7, dt);
-                }
+                gather(dt);
                 if (wait.step(dt)) lightsOut();
                 return;
             }
@@ -154,7 +179,7 @@ export function createFinale(hand: Stagehand) {
             }
             if (now === 'opens') {
                 walk.wait(dt);
-                if (time > VIEW) now = 'party';
+                if (time > SHOWN) now = 'party';
                 return;
             }
             if (now !== 'party') {
@@ -174,6 +199,8 @@ export function createFinale(hand: Stagehand) {
                 holds += dt;
                 if (holds >= UNPACKS) {
                     hand.change(rules.open(hand.game));
+                    // So that everybody sees it
+                    walk.put(you, VIEW.yaw);
                     cheer = 4;
                     hand.emit({ type: 'hat' });
                     hand.effect('tada');
@@ -183,8 +210,8 @@ export function createFinale(hand: Stagehand) {
         },
         get shot() {
             if (now === 'dark' || now === 'opens') return { still: CURTAIN };
-            if (now === 'why') return { talk: guilty };
-            return { zoom: now === 'ticket' ? 0.85 : 1.12 };
+            if (now === 'why') return between(you, guilty, TOP);
+            return { zoom: now === 'ticket' ? 0.72 : 0.98 };
         },
     };
 }

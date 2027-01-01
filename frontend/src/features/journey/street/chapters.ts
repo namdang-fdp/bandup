@@ -26,4 +26,8 @@ export const chapters: Partial<Record<string, Entry>> = {
         title: { en: 'Ten Past Eight', vi: 'Tám giờ mười' },
         load: () => import('./play-4'),
     },
+    boss: {
+        title: { en: 'The Trickster Fox', vi: 'Cáo Bẫy' },
+        load: () => import('./play-boss'),
+    },
 };

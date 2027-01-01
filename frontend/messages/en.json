@@ -6869,6 +6869,7 @@
             "map": "Back to the island"
         },
         "map": {
+            "ticket": "Your piece of a train ticket",
             "progress": "{done}/{all} places",
             "kind": {
                 "play": "Play {n}",
@@ -7028,6 +7029,19 @@
                 "next": "What comes next",
                 "nextText": "Nine o'clock, the theatre, the back door.",
                 "again": "Said again"
+            },
+            "boss": {
+                "title": "Case closed!",
+                "shields": "Bu's shields: {n} of 3",
+                "cards": "The Fox's cards: {n} of 3",
+                "push": "Push",
+                "shoes": "All three, tonight",
+                "skip": "Skip",
+                "ticket": "A torn piece of a train ticket",
+                "tree": "A tree, drawn on the back",
+                "music": "The music in the theatre was the whole street, learning Bu's birthday song.",
+                "papers": "The Fox put up the papers and left the cards: a party needs a little mystery.",
+                "open": "Who put the piece of a train ticket into the box?"
             }
         }
     }
