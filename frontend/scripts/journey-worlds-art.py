@@ -41,6 +41,28 @@ WORLDS = {
         "bao": ("bao", "sleepy panic happy"),
         "co-yen": ("yen", "tired calm surprised"),
     }),
+    "if-forest": (6, 26, {
+        "ms-lam": ("lam", "calm worried happy"),
+        "duy": ("duy", "tired sad happy"),
+        "mrs-bay": ("bay", "calm confused laugh"),
+        "pip": ("pip", "smirk panic sad"),
+        "colonel": ("colonel", "proud wary shy"),
+        "boss-mat": ("tree", "confused surprised happy"),
+    }),
+    "strange-factory": (7, 26, {
+        "mrs-cuc": ("cuc", "busy surprised proud"),
+        "ms-thoa": ("thoa", "busy confused happy"),
+        "vinh": ("vinh", "shy worried happy"),
+        "bolt": ("bolt", "cross wary happy"),
+        "boss-mat": ("reword", "smirk confused happy"),
+    }),
+    "tomorrow-station": (8, 26, {
+        "ms-ngan": ("ngan", "calm panic happy"),
+        "khang": ("khang", "happy confused panic"),
+        "thu": ("thu", "nervous surprised proud"),
+        "mr-ba": ("ba", "calm surprised wary"),
+        "boss-mat": ("scribble", "smirk sad happy"),
+    }),
 }
 # Her white hair is close to the colour of the sheet.
 SOFT = {"ba-sau": (30, 75)}
