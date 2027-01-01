@@ -2558,7 +2558,23 @@
     },
     "mockExam": {
         "title": "Mock exam",
-        "text": "All four skills in one go, with the times and the order of the real exam.",
+        "showLabel": "Filter by progress",
+        "show": {
+            "all": "All",
+            "doing": "Started",
+            "new": "Not started"
+        },
+        "suggested": "Your next test",
+        "start": "Start",
+        "another": "Another test",
+        "progress": "You have taken {done} of the {total} tests in this book",
+        "count": "{count, plural, one {# test} other {# tests}}",
+        "state": {
+            "done": "Taken",
+            "doing": "Running"
+        },
+        "otherTests": "Other tests",
+        "noneShown": "No book here yet.",
         "empty": "No test has all four skills yet.",
         "others": "See other tests",
         "offer": {

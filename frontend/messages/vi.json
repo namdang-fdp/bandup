@@ -2558,7 +2558,23 @@
     },
     "mockExam": {
         "title": "Thi thử",
-        "text": "Làm trọn bốn kỹ năng, đúng thời gian và thứ tự của kỳ thi thật.",
+        "showLabel": "Lọc theo tiến độ",
+        "show": {
+            "all": "Tất cả",
+            "doing": "Đang làm",
+            "new": "Chưa làm"
+        },
+        "suggested": "Đề tiếp theo của bạn",
+        "start": "Bắt đầu",
+        "another": "Đổi đề khác",
+        "progress": "Bạn đã thi {done}/{total} đề của cuốn này",
+        "count": "{count} đề",
+        "state": {
+            "done": "Đã thi",
+            "doing": "Đang thi"
+        },
+        "otherTests": "Đề khác",
+        "noneShown": "Không có cuốn nào ở mục này.",
         "empty": "Chưa có đề nào đủ bốn kỹ năng.",
         "others": "Xem đề khác",
         "offer": {
