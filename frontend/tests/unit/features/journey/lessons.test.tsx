@@ -43,7 +43,10 @@ const RIGHT: Record<string, string[]> = {
     'l3-4': ['where she had been.'],
     'l3-5': ['not to tell', 'to not tell'],
     'l3-6': ['I asked her if she had seen the parcel.'],
-    'l3-7': ['I am writing to complain about the noise from the old theatre.'],
+    // What is written between the opening and the closing.
+    'l3-7': [
+        'I am sorry about the noise. I will investigate the theatre tonight and talk to the people who use it. If there is a problem, I will sort it out quickly. I will contact you tomorrow.',
+    ],
     'l4-1': ['must have'],
     'l4-2': ["can't have"],
     'l4-3': ['must have taken it.'],
@@ -63,6 +66,10 @@ const WRONG: Record<string, string[]> = {
     'l3-2': ['has left', 'leave'],
     'l3-3': ['will', 'would to'],
     'l3-5': ['to not told', 'not tell'],
+    'l3-7': [
+        'I will investigate it and sort it out.',
+        'I am sorry about the noise. I investigate the theatre tonight and talk to the people who use it. If there is a problem, I sort it out quickly. I contact you tomorrow morning.',
+    ],
     'l4-4': ['might to'],
     'l4-5': ['turns'],
     'l4-7': ['He might have go home.', 'He might move it.'],
@@ -100,6 +107,20 @@ async function answer(task: Exercise, given: string): Promise<boolean> {
             left = left.slice(tile.textContent!.length).trim();
             await press(tile);
         }
+    } else if (task.type === 'letter') {
+        const pick = (text: string) =>
+            press(
+                [...document.querySelectorAll('button')].find(
+                    (b) => b.textContent === text,
+                ),
+            );
+        await pick('Thank you for your letter.');
+        await pick('say you will investigate');
+        await pick('say you will report back');
+        await write(document.querySelector('textarea')!, given);
+        await pick('Yours sincerely,');
+        const send = document.querySelector('[data-play=send]');
+        if (send) await press(send);
     } else
         await press(
             [...document.querySelectorAll('[data-play=option]')].find(

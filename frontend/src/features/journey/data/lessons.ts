@@ -1,9 +1,14 @@
 /** The four lessons of Detective Town. Each teaches what the chapter before it made you use. */
 import type { PlaceId } from '../logic/places';
+import { LAN_LETTER, REPLY } from './levels';
 import type { Line, Scene, Task, Text } from './types';
 
 /** A question, and in a few words why another answer does not fit. */
-export type Exercise = Task & { why: string };
+export type Exercise = Task & {
+    why: string;
+    /** What to read before answering. */
+    read?: { ask: string; from: Text[] };
+};
 
 export type Lesson = {
     id: PlaceId;
@@ -397,20 +402,15 @@ const third: Lesson = {
             ['I asked her', 'if', 'she', 'had seen', 'the parcel.'],
             'Câu hỏi Yes/No: “if” rồi tới chủ ngữ, rồi động từ lùi thì.',
         ),
-        tiles(
-            'l3-7',
-            t(
-                'Start a letter of complaint.',
-                'Viết câu mở đầu của một lá thư khiếu nại.',
-            ),
-            [
-                'I am writing',
-                'to complain',
-                'about the noise',
-                'from the old theatre.',
-            ],
-            'Nói mục đích trước (“to complain”), rồi tới chuyện gì, từ đâu.',
-        ),
+        {
+            id: 'l3-7',
+            ...REPLY,
+            read: {
+                ask: 'Lan gửi thư khiếu nại cho chú Tư. Viết thư trả lời giúp chú.',
+                from: LAN_LETTER,
+            },
+            why: 'Thư trang trọng mở bằng lời cảm ơn, hứa sẽ điều tra và báo lại (có “will”), rồi kết bằng “Yours sincerely,”.',
+        },
     ],
     words: [
         t('rumour', 'tin đồn'),

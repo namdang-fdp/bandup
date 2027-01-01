@@ -161,6 +161,22 @@ function Play({ lesson, n }: { lesson: Lesson; n: number }) {
                                 'animate-enter grid gap-3 p-4',
                             )}
                         >
+                            {exercise.read && (
+                                <>
+                                    <p lang="vi" className="font-bold">
+                                        {exercise.read.ask}
+                                    </p>
+                                    <div className="rounded-xl bg-white p-3 text-sm font-semibold">
+                                        {exercise.read.from.map((text) => (
+                                            <Meaning
+                                                key={text.en}
+                                                text={text}
+                                                className="py-0.5"
+                                            />
+                                        ))}
+                                    </div>
+                                </>
+                            )}
                             <TaskView
                                 task={exercise}
                                 done={feedback === 'right'}

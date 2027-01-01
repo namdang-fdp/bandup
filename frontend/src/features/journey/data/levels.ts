@@ -1152,6 +1152,47 @@ function rumours(): Level {
 const SAMPLE_LETTER =
     'Dear Lan, Thank you for your letter. I am sorry about the noise. I will investigate the theatre tonight and talk to the people who use it. If there is a problem, I will sort it out quickly. I will contact you tomorrow and tell you what I have found. Yours sincerely, Tu';
 
+/** Lan's complaint to Mr. Tu. Lesson 3 answers it too. */
+export const LAN_LETTER: Text[] = [
+    t('Dear Mr. Tu,', 'Gửi chú Tư,'),
+    t(
+        'I am writing to complain about the noise from the old theatre. Last night three people went in at ten o’clock with boxes and balloons. I asked them to be quiet, but they refused to explain what was going on.',
+        'Cháu viết thư để phàn nàn về tiếng ồn từ nhà hát cũ. Tối qua lúc 10 giờ có ba người mang hộp và bóng bay đi vào. Cháu nhờ họ giữ yên lặng, nhưng họ không chịu giải thích đang làm gì.',
+    ),
+    t(
+        'Could you please investigate and sort it out?',
+        'Chú xem xét và giải quyết giúp cháu được không?',
+    ),
+    t('Yours sincerely, Lan', 'Trân trọng, Lan'),
+];
+
+export const REPLY = {
+    type: 'letter' as const,
+    openings: [
+        'Hey Lan, what’s up?',
+        'Thank you for your letter.',
+        'I want money.',
+    ],
+    ideas: [
+        { text: 'say you will investigate', right: true },
+        { text: 'say you will report back', right: true },
+        { text: 'say it is not your problem', right: false },
+        { text: 'invite her to a party', right: false },
+    ],
+    closings: ['Bye bye!', 'Yours sincerely,', 'Love you,'],
+    words: [
+        'investigate',
+        'sort',
+        'complain',
+        'warn',
+        'refuse',
+        'convince',
+        'theory',
+        'purpose',
+    ],
+    sample: SAMPLE_LETTER,
+};
+
 function complaint(): Level {
     return {
         n: 9,
@@ -1167,18 +1208,7 @@ function complaint(): Level {
         },
         desk: {
             type: 'letter',
-            from: [
-                t('Dear Mr. Tu,', 'Gửi chú Tư,'),
-                t(
-                    'I am writing to complain about the noise from the old theatre. Last night three people went in at ten o’clock with boxes and balloons. I asked them to be quiet, but they refused to explain what was going on.',
-                    'Cháu viết thư để phàn nàn về tiếng ồn từ nhà hát cũ. Tối qua lúc 10 giờ có ba người mang hộp và bóng bay đi vào. Cháu nhờ họ giữ yên lặng, nhưng họ không chịu giải thích đang làm gì.',
-                ),
-                t(
-                    'Could you please investigate and sort it out?',
-                    'Chú xem xét và giải quyết giúp cháu được không?',
-                ),
-                t('Yours sincerely, Lan', 'Trân trọng, Lan'),
-            ],
+            from: LAN_LETTER,
         },
         intro: [
             say(
@@ -1222,33 +1252,7 @@ function complaint(): Level {
                     ),
                 ],
             ),
-            {
-                id: '9-letter',
-                type: 'letter',
-                openings: [
-                    'Hey Lan, what’s up?',
-                    'Thank you for your letter.',
-                    'I want money.',
-                ],
-                ideas: [
-                    { text: 'say you will investigate', right: true },
-                    { text: 'say you will report back', right: true },
-                    { text: 'say it is not your problem', right: false },
-                    { text: 'invite her to a party', right: false },
-                ],
-                closings: ['Bye bye!', 'Yours sincerely,', 'Love you,'],
-                words: [
-                    'investigate',
-                    'sort',
-                    'complain',
-                    'warn',
-                    'refuse',
-                    'convince',
-                    'theory',
-                    'purpose',
-                ],
-                sample: SAMPLE_LETTER,
-            },
+            { id: '9-letter', ...REPLY },
         ],
         hook: [
             bu(
