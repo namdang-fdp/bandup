@@ -5,15 +5,21 @@ import {
     suggestedTests,
 } from '@/features/practice/utils/collections';
 
+const booked = (title: string, book?: string, bookTest?: number) => ({
+    title,
+    examCode: book?.startsWith('VSTEP') ? 'VSTEP' : 'IELTS',
+    book: book ?? null,
+    bookTest: bookTest ?? null,
+});
 const tests = [
-    'Cambridge IELTS 9 – Test 2',
-    'Cambridge IELTS 18 – Test 2',
-    'Chuyến tàu sớm',
-    'Cambridge IELTS 18 – Test 1',
-    'VSTEP Collection - Đề 1',
-].map((title, i) => ({ id: `t-${i}`, title }));
+    booked('Second of nine', 'Cambridge IELTS 9', 2),
+    booked('Second of eighteen', 'Cambridge IELTS 18', 2),
+    booked('Chuyến tàu sớm'),
+    booked('First of eighteen', 'Cambridge IELTS 18', 1),
+    booked('VSTEP đầu', 'VSTEP Collection', 1),
+].map((test, i) => ({ id: `t-${i}`, ...test }));
 
-it('groups by book, the newest first, and keeps titles that name none', () => {
+it('groups by book, the newest first, and keeps the tests of no book', () => {
     const books = collectionsOf(tests, 'Đề khác');
     expect(books.map((book) => book.name)).toEqual([
         'VSTEP Collection',
@@ -25,6 +31,7 @@ it('groups by book, the newest first, and keeps titles that name none', () => {
         'Test 1',
         'Test 2',
     ]);
+    expect(books[0].tests[0].label).toBe('Đề 1');
     expect(books[3].tests[0].test.title).toBe('Chuyến tàu sớm');
 });
 

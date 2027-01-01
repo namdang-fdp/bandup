@@ -26,6 +26,8 @@ export function draft(): TestDraft {
         editVersion: 3,
         sourceType: 'BOOK',
         sourceRef: 'A book',
+        book: 'Cambridge IELTS 18',
+        bookTest: 3,
         topic: 'HEALTH',
         difficulty: 'HARD',
         derivedFromTestId: null,

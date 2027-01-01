@@ -101,7 +101,8 @@ public class TestIntakeServiceImpl implements IntakeEditor<SaveTestRequest> {
                                 "The library opens at eight on weekdays and at nine on Saturdays.",
                                 null),
                         List.of(),
-                        List.of(group));
+                        List.of(group),
+                        null);
         return new SaveTestRequest(
                 ExamCode.VSTEP,
                 TestKind.PART,
@@ -112,7 +113,9 @@ public class TestIntakeServiceImpl implements IntakeEditor<SaveTestRequest> {
                 "Written for this example",
                 TestTopic.SOCIETY,
                 TestDifficulty.EASY,
-                List.of(section));
+                List.of(section),
+                null,
+                null);
     }
 
     @Override

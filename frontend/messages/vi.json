@@ -1533,6 +1533,8 @@
             "sourceType": "Đề lấy từ đâu?",
             "sourceRef": "Tên nguồn, không bắt buộc",
             "sourceRefExample": "Tên sách hoặc trang web",
+            "book": "Cuốn, không bắt buộc",
+            "bookTest": "Đề số mấy trong cuốn",
             "topic": "Chủ đề",
             "difficulty": "Độ khó",
             "unsaid": "Không ghi"

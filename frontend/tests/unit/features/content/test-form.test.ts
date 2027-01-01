@@ -18,6 +18,9 @@ const numbers = (form: ReturnType<typeof toForm>) =>
 
 it('keeps the fields the editor does not show', () => {
     const request = toRequest(toForm(draft()));
+    // Leaving them out would keep what the server has, even after they were erased.
+    expect(request).toMatchObject({ book: 'Cambridge IELTS 18', bookTest: 3 });
+    expect(toRequest({ ...toForm(draft()), book: '' }).book).toBe('');
     const [listening, reading] = request.sections!;
     expect(request).toMatchObject({
         title: 'A test',
