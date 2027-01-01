@@ -52,7 +52,7 @@ export const giantMarket: World = {
             load: () => import('./play-2'),
         },
     },
-    lessons: { 1: () => import('./lesson-1') },
+    lessons: { 1: () => import('./lesson-1'), 2: () => import('./lesson-2') },
     spoken: async () => ({
         lines: (await import('./spoken')).lines,
         built: [],
