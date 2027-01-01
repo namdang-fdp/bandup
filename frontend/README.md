@@ -184,7 +184,10 @@ http://localhost:3000/alley.
   before the page like the probe, with the cookie `bandup.session_token=any`, and open
   `/alley?crowd=11`.
 
-## The detective map
+## The worlds of the roadmap
+
+Every world of the story game is a folder in `src/features/journey/worlds`, with its map at
+`/journey/<id>`. [Their README](src/features/journey/worlds/README.md) tells how to build one.
 
 `/journey/detective-town` is map 5 of the learning roadmap
 ([design](../docs/superpowers/specs/2026-12-31-band-148-detective-map-design.md),
@@ -199,10 +202,11 @@ in `data/lessons.ts`. The fourteen levels of `data/levels.ts` are no longer open
 
 The story and questions are data in `src/features/journey/data`, one Three.js canvas draws the
 places and the text and buttons are HTML above it. The chapters are at `/play/<n>`, and
-[their README](src/features/journey/street/README.md) tells how to add one. Three scripts make what is
+[their README](src/features/journey/street/README.md) tells how to add one. These scripts make what is
 not written by hand:
 
-- `scripts/journey-art.py <folder>` cuts and shrinks the drawings into `public/journey`.
+- `scripts/journey-art.py <folder>` cuts and shrinks the drawings of the town into `public/journey`,
+  and `scripts/journey-worlds-art.py <folder>` those of the other worlds.
 - `scripts/journey-voices.ts` then `journey-voices.py` make the Amazon Polly voices of changed
   sentences. Run them after changing a spoken line; a line without a file uses the voice of the device.
 - `scripts/journey-asr.sh` downloads the TinyASR model (35 MB, not in Git) into `public/asr`.

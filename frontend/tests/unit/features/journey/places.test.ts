@@ -6,23 +6,25 @@ import {
     loadPlaces,
 } from '@/features/journey/logic/places';
 
+const WORLD = 'detective-town';
 const KEY = 'bandup.journey.detective-town.v1';
 
 describe('places', () => {
     beforeEach(() => localStorage.clear());
 
     it('remembers a place once, in the order of the map', () => {
-        finishPlace('lesson-1');
-        finishPlace('play-1');
-        finishPlace('play-1');
-        expect(loadPlaces().done).toEqual(['play-1', 'lesson-1']);
+        finishPlace(WORLD, 'lesson-1');
+        finishPlace(WORLD, 'play-1');
+        finishPlace(WORLD, 'play-1');
+        expect(loadPlaces(WORLD).done).toEqual(['play-1', 'lesson-1']);
+        expect(loadPlaces('bu-hill').done).toEqual([]);
     });
 
     it('keeps the last try of a sentence and the places beside it', () => {
-        finishPlace('play-2');
-        keepBuilt({ place: 'play-2', text: 'Did you ring?', misses: 2 });
-        keepBuilt({ place: 'play-2', text: 'Did you ring?', misses: 0 });
-        expect(loadPlaces()).toEqual({
+        finishPlace(WORLD, 'play-2');
+        keepBuilt(WORLD, { place: 'play-2', text: 'Did you ring?', misses: 2 });
+        keepBuilt(WORLD, { place: 'play-2', text: 'Did you ring?', misses: 0 });
+        expect(loadPlaces(WORLD)).toEqual({
             done: ['play-2'],
             built: [{ place: 'play-2', text: 'Did you ring?', misses: 0 }],
         });
@@ -32,7 +34,7 @@ describe('places', () => {
         'starts empty from a broken save: %s',
         (saved) => {
             localStorage.setItem(KEY, saved);
-            expect(loadPlaces()).toEqual({ done: [], built: [] });
+            expect(loadPlaces(WORLD)).toEqual({ done: [], built: [] });
         },
     );
 });

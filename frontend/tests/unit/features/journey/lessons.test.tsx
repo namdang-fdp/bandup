@@ -5,7 +5,8 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { GameContext } from '@/features/journey/components/game';
 import { LessonPage } from '@/features/journey/components/lesson';
 import { TaskView } from '@/features/journey/components/tasks';
-import { LESSONS, type Exercise } from '@/features/journey/data/lessons';
+import type { Exercise } from '@/features/journey/data/lesson';
+import { LESSONS } from '@/features/journey/data/lessons';
 import { levels } from '@/features/journey/data/levels';
 import { createJourneySound } from '@/features/journey/engine/sound';
 import { openingLine } from '@/features/journey/logic/lesson';
@@ -223,7 +224,7 @@ describe('a whole lesson', () => {
         );
 
     it('says why, asks the same again, and ends on the map', async () => {
-        await screen.render(<LessonPage n={1} />);
+        await screen.render(<LessonPage id="detective-town" n="1" />);
         await press('next');
         await press('next');
         const pick = (text: string) =>
@@ -259,9 +260,9 @@ describe('a whole lesson', () => {
             await pick(piece);
         await pick('calling you back.');
         await press('next');
-        expect(loadPlaces().done).toEqual([]);
+        expect(loadPlaces('detective-town').done).toEqual([]);
         await press('finish');
-        expect(loadPlaces().done).toEqual(['lesson-1']);
+        expect(loadPlaces('detective-town').done).toEqual(['lesson-1']);
         expect(router.push).toHaveBeenCalledWith('/journey/detective-town');
     });
 });

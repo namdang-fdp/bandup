@@ -210,21 +210,26 @@ function Gap({ task, onAnswer, done }: Props<'gap'>) {
 
 function Tiles({ task, onAnswer, done }: Props<'tiles'>) {
     const t = useTranslations('journey');
+    const texts = [...task.answer, ...(task.extra ?? [])];
     const [pieces] = useState(() =>
         mixed(
-            task.answer.map((text, id) => ({ text, id })),
+            texts.map((text, id) => ({ text, id })),
             task.id,
         ),
     );
     const [placed, setPlaced] = useState<number[]>([]);
     const [misses, setMisses] = useState(0);
-    const line = placed.map((id) => task.answer[id]);
+    const line = placed.map((id) => texts[id]);
 
     function add(id: number) {
         const now = [...placed, id];
         setPlaced(now);
-        if (now.length < task.answer.length) return;
-        const ok = now.every((p, i) => task.answer[p] === task.answer[i]);
+        const ok = [task.answer, ...(task.also ?? [])].some(
+            (right) =>
+                right.length === now.length &&
+                now.every((p, i) => texts[p] === right[i]),
+        );
+        if (!ok && now.length < task.answer.length) return;
         onAnswer(ok);
         if (!ok) {
             setMisses(misses + 1);
@@ -258,7 +263,7 @@ function Tiles({ task, onAnswer, done }: Props<'tiles'>) {
                             setPlaced(placed.filter((p) => p !== id))
                         }
                     >
-                        {task.answer[id]}
+                        {texts[id]}
                     </InkButton>
                 ))}
                 {!placed.length && (

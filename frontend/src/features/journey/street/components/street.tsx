@@ -1,6 +1,6 @@
 'use client';
 
-/** A chapter of Detective Town: a street to walk through, on a computer. */
+/** A chapter of a world: a place to walk through, on a computer. */
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { useLocale, useTranslations } from 'next-intl';
@@ -13,7 +13,8 @@ import {
 } from '@/features/town/engine/support';
 import { headingFont, signFamily } from '@/features/town/fonts';
 import type { Chapter } from '../chapter';
-import { chapters } from '../chapters';
+import { worldOf } from '../../worlds';
+import { addressOf, type World } from '../../worlds/world';
 
 const Game = dynamic(() => import('./game').then((game) => game.StreetGame), {
     ssr: false,
@@ -22,29 +23,42 @@ const Game = dynamic(() => import('./game').then((game) => game.StreetGame), {
 
 /** Loaded once: `use` wants the same promise every time. */
 const loaded = new Map<string, Promise<Chapter>>();
-function load(id: string) {
-    const old = loaded.get(id);
+function load(world: World, id: string) {
+    const key = `${world.id}/${id}`;
+    const old = loaded.get(key);
     if (old) return old;
-    const next = Promise.all([chapters[id]!.load(), loadFont(signFamily)]).then(
-        ([{ chapter }]) => chapter,
-    );
-    loaded.set(id, next);
+    const next = Promise.all([
+        world.chapters[id]!.load(),
+        loadFont(signFamily),
+    ]).then(([{ chapter }]) => chapter);
+    loaded.set(key, next);
     return next;
 }
-function Loaded({ id, small }: { id: string; small: boolean }) {
-    return <Game chapter={use(load(id))} small={small} />;
+function Loaded({
+    world,
+    id,
+    small,
+}: {
+    world: World;
+    id: string;
+    small: boolean;
+}) {
+    return <Game world={world} chapter={use(load(world, id))} small={small} />;
 }
 
-function Notice({ text }: { text: 'loading' | 'needsComputer' }) {
+function Notice({
+    text,
+    map = '/',
+}: {
+    text: 'loading' | 'needsComputer';
+    map?: string;
+}) {
     const t = useTranslations('journey.street');
     return (
         <div className="flex h-full flex-col items-center justify-center gap-5 p-6 text-center text-xl font-semibold text-balance">
             <p role="status">{t(text)}</p>
             {text === 'needsComputer' && (
-                <Link
-                    href="/journey/detective-town"
-                    className="underline underline-offset-4"
-                >
+                <Link href={map} className="underline underline-offset-4">
                     {t('back')}
                 </Link>
             )}
@@ -60,8 +74,9 @@ function subscribeWide(onChange: () => void) {
     return () => query.removeEventListener('change', onChange);
 }
 
-/** `id` is one of `chapters`. */
-export function Street({ id }: { id: string }) {
+/** `of` is one of `WORLDS`, `id` one of its chapters. */
+export function Street({ of, id }: { of: string; id: string }) {
+    const world = worldOf(of)!;
     const locale = useLocale() === 'en' ? 'en' : 'vi';
     const support = useSyncExternalStore<Support>(
         subscribeSupport,
@@ -80,13 +95,14 @@ export function Street({ id }: { id: string }) {
         <main
             className={`${headingFont} fixed inset-0 overflow-hidden bg-[#2b2350] text-[#fff4e6] select-none`}
         >
-            <h1 className="sr-only">{chapters[id]!.title[locale]}</h1>
+            <h1 className="sr-only">{world.chapters[id]!.title[locale]}</h1>
             {runs ? (
                 <Suspense fallback={<Notice text="loading" />}>
-                    <Loaded id={id} small={!fits} />
+                    <Loaded world={world} id={id} small={!fits} />
                 </Suspense>
             ) : (
                 <Notice
+                    map={addressOf(world)}
                     text={support === 'checking' ? 'loading' : 'needsComputer'}
                 />
             )}

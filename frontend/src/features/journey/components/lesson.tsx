@@ -2,15 +2,19 @@
 
 /** One lesson: a sentence of the chapter before, its rule, the exercises, the words. */
 import { ArrowRight, Check, Map as MapIcon, Volume2, X } from 'lucide-react';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
-import { useEffect, useRef, useState } from 'react';
-import { LESSONS, type Lesson } from '../data/lessons';
+import { Suspense, use, useEffect, useRef, useState } from 'react';
+import { portrait } from '../data/cast';
+import type { Lesson } from '../data/lesson';
+import type { Line } from '../data/types';
 import type { BuMood, Text } from '../data/types';
 import { coverView, WORLD } from '../engine/camera';
 import { openingLine } from '../logic/lesson';
 import { standAt } from '../logic/map';
 import { finishPlace, loadPlaces } from '../logic/places';
+import { worldOf } from '../worlds';
+import { addressOf, type World } from '../worlds/world';
 import { Dialogue } from './dialogue';
 import { InkButton, Meaning, paper, useGame, useSpeak } from './game';
 import { Shell } from './shell';
@@ -18,24 +22,49 @@ import { Stage } from './stage';
 import { TaskView } from './tasks';
 import { cn } from '@/lib/utils';
 
-const MAP = '/journey/detective-town';
+/** Loaded once: `use` wants the same promise every time. */
+const loaded = new Map<string, Promise<{ lesson: Lesson }>>();
+function load(world: World, n: string) {
+    const key = `${world.id}/${n}`;
+    const next = loaded.get(key) ?? world.lessons[n]!();
+    loaded.set(key, next);
+    return next;
+}
 
-export function LessonPage({ n }: { n: number }) {
+/** `id` is one of `WORLDS`, `n` one of its lessons. */
+export function LessonPage({ id, n }: { id: string; n: string }) {
+    const world = worldOf(id)!;
     return (
         <Shell>
-            <Play lesson={LESSONS[n - 1]} n={n} />
+            <Suspense>
+                <Loaded world={world} n={n} />
+            </Suspense>
         </Shell>
     );
 }
+function Loaded({ world, n }: { world: World; n: string }) {
+    const { lesson } = use(load(world, n));
+    return <Play world={world} lesson={lesson} n={n} />;
+}
 
-function Play({ lesson, n }: { lesson: Lesson; n: number }) {
+function Play({
+    world,
+    lesson,
+    n,
+}: {
+    world: World;
+    lesson: Lesson;
+    n: string;
+}) {
+    const locale = useLocale() === 'en' ? 'en' : 'vi';
+    const map = addressOf(world);
     const t = useTranslations('journey.lesson');
     const tTown = useTranslations('journey');
     const router = useRouter();
     const { sound, calm } = useGame();
     const { scene, rule, exercises, words } = lesson;
     const [{ line, misses }] = useState(() =>
-        openingLine(lesson, loadPlaces().built),
+        openingLine(lesson, loadPlaces(world.id).built),
     );
     /** The sentence, the rule, each exercise, the words. */
     const [step, setStep] = useState(0);
@@ -47,12 +76,12 @@ function Play({ lesson, n }: { lesson: Lesson; n: number }) {
     const panel = useRef<HTMLElement>(null);
     const steps = exercises.length + 3;
     const exercise = exercises[step - 2];
-    const title = tTown(`map.title.${lesson.id as 'lesson-1'}`);
+    const title = world.titles[lesson.id][locale];
 
     useEffect(() => {
-        standAt(lesson.id);
+        standAt(world.id, lesson.id);
         sound.weather(scene.rain ? 0.4 : 0.1);
-    }, [sound, lesson.id, scene.rain]);
+    }, [sound, world.id, lesson.id, scene.rain]);
 
     useEffect(() => {
         panel.current?.scrollTo({ top: 0 });
@@ -82,7 +111,10 @@ function Play({ lesson, n }: { lesson: Lesson; n: number }) {
                     rain: !!scene.rain,
                     actors: scene.actors.map((a) => ({
                         key: a.who,
-                        image: `/journey/${a.who}-${a.who === line.who ? (line.pose ?? a.pose) : a.pose}.webp`,
+                        image: portrait(
+                            a.who,
+                            a.who === line.who ? (line.pose ?? a.pose) : a.pose,
+                        ),
                         x: a.x * WORLD.w,
                         y: a.y * WORLD.h,
                         height: a.size * WORLD.h,
@@ -177,6 +209,12 @@ function Play({ lesson, n }: { lesson: Lesson; n: number }) {
                                     </div>
                                 </>
                             )}
+                            {exercise.hear && (
+                                <Hear
+                                    line={exercise.hear}
+                                    shown={feedback === 'right'}
+                                />
+                            )}
                             <TaskView
                                 task={exercise}
                                 done={feedback === 'right'}
@@ -194,9 +232,9 @@ function Play({ lesson, n }: { lesson: Lesson; n: number }) {
                         <Words
                             words={words}
                             onDone={() => {
-                                finishPlace(lesson.id);
+                                finishPlace(world.id, lesson.id);
                                 sound.effect('win');
-                                router.push(MAP);
+                                router.push(map);
                             }}
                         />
                     )}
@@ -250,11 +288,38 @@ function Play({ lesson, n }: { lesson: Lesson; n: number }) {
                 tone="night"
                 data-play="map"
                 aria-label={t('map')}
-                onClick={() => router.push(MAP)}
+                onClick={() => router.push(map)}
                 className="absolute top-[max(0.5rem,env(safe-area-inset-top))] left-2 z-20 px-3"
             >
                 <MapIcon aria-hidden className="size-5" />
             </InkButton>
+        </div>
+    );
+}
+
+/** Only the sound, until you are right or nothing can read it aloud. */
+function Hear({ line, shown }: { line: Line; shown: boolean }) {
+    const t = useTranslations('journey');
+    const speak = useSpeak();
+    const [silent, setSilent] = useState(false);
+    return (
+        <div className="grid gap-2">
+            <InkButton
+                data-play="hear"
+                onClick={async () => setSilent(!(await speak(line)))}
+                className="flex items-center gap-2 justify-self-start"
+            >
+                <Volume2 aria-hidden className="size-5" />
+                {t('lesson.listen')}
+            </InkButton>
+            {silent && (
+                <p role="status" className="text-sm font-bold text-[#7a4f8f]">
+                    {t('noVoice')}
+                </p>
+            )}
+            {(shown || silent) && (
+                <Meaning text={line} className="text-lg font-bold" />
+            )}
         </div>
     );
 }

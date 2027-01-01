@@ -16,7 +16,7 @@ const { render } = setup();
 beforeEach(() => localStorage.clear());
 
 it('shows the nine places at once, and the first one opens chapter 1', async () => {
-    await render(<Journey />);
+    await render(<Journey id="detective-town" />);
     // The films of the chapters tell the story now.
     expect(text()).not.toContain('My birthday present is here!');
     expect(button('Chơi 1')).toBeDefined();
@@ -31,9 +31,9 @@ it('shows the nine places at once, and the first one opens chapter 1', async () 
 it('keeps the ticket of the last place on the map', async () => {
     const ticket = () =>
         document.querySelector('img[alt="Mảnh vé tàu của bạn"]');
-    await render(<Journey />);
+    await render(<Journey id="detective-town" />);
     expect(ticket()).toBeNull();
-    finishPlace('boss');
-    await render(<Journey key="again" />);
+    finishPlace('detective-town', 'boss');
+    await render(<Journey key="again" id="detective-town" />);
     expect(ticket()).not.toBeNull();
 });

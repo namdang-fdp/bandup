@@ -13,6 +13,7 @@ import type { Line } from '../../data/types';
 import { createJourneySound } from '../../engine/sound';
 import { finishPlace, keepBuilt } from '../../logic/places';
 import { loadMuted, saveMuted } from '../../logic/progress';
+import { addressOf, type World } from '../../worlds/world';
 import type {
     AnyEvent,
     Chapter,
@@ -82,16 +83,18 @@ function Ink({
 }
 
 type GameProps = {
+    world: World;
     chapter: Chapter;
     /** The window is too small to play in, for now. */
     small: boolean;
 };
 
-export function StreetGame({ chapter, small }: GameProps) {
+export function StreetGame({ world, chapter, small }: GameProps) {
     const [round, setRound] = useState(0);
     return (
         <Play
             key={round}
+            world={world}
             chapter={chapter}
             small={small}
             onAgain={() => {
@@ -111,6 +114,7 @@ const shownBy = ({ goal, quest, busy = false, done }: Run) => ({
 });
 
 function Play({
+    world,
     chapter,
     small,
     onAgain,
@@ -206,7 +210,7 @@ function Play({
         help: setHelp,
         knows: (key) => setTeaching((now) => (now === key ? undefined : now)),
         built: (text, misses) =>
-            keepBuilt({ place: chapter.place, text, misses }),
+            keepBuilt(world.id, { place: chapter.place, text, misses }),
     }));
     const [director] = useState(() => chapter.direct?.(game) ?? {});
 
@@ -267,8 +271,8 @@ function Play({
 
     const { place } = chapter;
     useEffect(() => {
-        if (shown.done) finishPlace(place);
-    }, [shown.done, place]);
+        if (shown.done) finishPlace(world.id, place);
+    }, [shown.done, place, world.id]);
 
     useEffect(() => {
         const start = () => {
@@ -539,7 +543,7 @@ function Play({
                             className={`${plate} journey-flash bg-[#fbd452] px-4 pt-2 pb-2`}
                         >
                             <span className="block text-[13px] font-semibold">
-                                {shown.quest?.[locale] ?? t('goal.case')}
+                                {(shown.quest ?? world.quest)[locale]}
                             </span>
                             <span className="mt-1 block text-lg leading-tight text-balance">
                                 {goal[locale]}
@@ -595,6 +599,7 @@ function Play({
             )}
             {open === 'pause' && (
                 <Menu
+                    map={addressOf(world)}
                     tip={chapter.tip}
                     sound={!muted}
                     onSound={toggleMute}
@@ -627,6 +632,7 @@ function Play({
             {film && shots && (
                 <Film
                     film={shots}
+                    place={world.title[locale]}
                     title={title[locale]}
                     calm={street.calm}
                     held={small || !allowed}
@@ -646,7 +652,7 @@ function Play({
                 <div className="absolute inset-0 z-50 grid place-content-center justify-items-center gap-6 bg-[#1c1236] text-center font-bold">
                     <p>
                         <span className="block text-2xl">
-                            {t('film.place')}
+                            {world.title[locale]}
                         </span>
                         <span className="text-7xl leading-tight">
                             {title[locale]}
@@ -666,7 +672,7 @@ function Play({
                 <div className="absolute inset-0 z-50 grid place-content-center justify-items-center gap-5 bg-[#1c1236] p-6 text-center text-xl font-semibold text-balance">
                     <p role="alert">{t('small')}</p>
                     <Link
-                        href="/journey/detective-town"
+                        href={addressOf(world)}
                         className="underline underline-offset-4"
                     >
                         {t('back')}

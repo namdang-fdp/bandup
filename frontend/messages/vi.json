@@ -6847,7 +6847,6 @@
         "forward": "{name}: xem thêm"
     },
     "journey": {
-        "title": "Thành Phố Thám Tử",
         "board": "Bảng điều tra",
         "noClues": "Chưa có manh mối nào. Chơi màn 1 để tìm manh mối đầu tiên.",
         "close": "Đóng",
@@ -6937,17 +6936,6 @@
                 "lesson": "Học {n}",
                 "boss": "Boss"
             },
-            "title": {
-                "play-1": "Gói hàng mất",
-                "lesson-1": "Gọi điện và nhắn tin",
-                "play-2": "Ba nghi phạm",
-                "lesson-2": "Đặt câu hỏi, tả người",
-                "play-3": "Cả xóm giấu gì",
-                "lesson-3": "Kể lại lời người khác",
-                "play-4": "Lật lời khai",
-                "lesson-4": "Suy luận chuyện đã qua",
-                "boss": "Cáo Bẫy"
-            },
             "node": "{name}: {title}, {state, select, done {đã xong} current {đang ở đây} open {mở được} other {còn khoá}}",
             "wait": "{name} còn khoá. Xong {first} trước đã.",
             "locked": "{name} còn khoá.",
@@ -6963,7 +6951,8 @@
             "words": "Từ đã gặp",
             "hear": "Nghe từ {word}, nghĩa là {vi}",
             "finish": "Xong, về bản đồ",
-            "map": "Về bản đồ"
+            "map": "Về bản đồ",
+            "listen": "Nghe câu này"
         },
         "street": {
             "loading": "Đang dựng khu phố…",
@@ -7020,15 +7009,11 @@
                 "next": "Hỏi cả phố xem tối nay ai thấy gì."
             },
             "small": "Mở cửa sổ rộng hơn để chơi tiếp",
-            "goal": {
-                "case": "Tìm quà sinh nhật của Bu"
-            },
             "film": {
                 "label": "Đoạn mở đầu",
                 "start": "Bắt đầu",
                 "skip": "Bỏ qua (Esc)",
                 "again": "Xem lại đoạn mở đầu",
-                "place": "Thành Phố Thám Tử",
                 "delivered": "Ứng dụng giao hàng"
             },
             "meanings": "Nghĩa tiếng Việt (T)",

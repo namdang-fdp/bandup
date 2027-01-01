@@ -1,5 +1,5 @@
 /** The sentence a lesson starts with. */
-import type { Lesson } from '../data/lessons';
+import type { Lesson } from '../data/lesson';
 import type { Line } from '../data/types';
 import type { Built } from './places';
 

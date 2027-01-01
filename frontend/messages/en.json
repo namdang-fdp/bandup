@@ -6847,7 +6847,6 @@
         "forward": "{name}: more"
     },
     "journey": {
-        "title": "Detective Town",
         "board": "Investigation board",
         "noClues": "No clues yet. Play the first place to find one.",
         "close": "Close",
@@ -6937,17 +6936,6 @@
                 "lesson": "Lesson {n}",
                 "boss": "Boss"
             },
-            "title": {
-                "play-1": "The missing parcel",
-                "lesson-1": "Calls and messages",
-                "play-2": "Three suspects",
-                "lesson-2": "Asking and describing",
-                "play-3": "What the street hides",
-                "lesson-3": "Reporting what people said",
-                "play-4": "Breaking the stories",
-                "lesson-4": "Working out the past",
-                "boss": "The Trickster Fox"
-            },
             "node": "{name}: {title}, {state, select, done {already done} current {you are here} open {ready to open} other {still locked}}",
             "wait": "{name} is locked. Finish {first} first.",
             "locked": "{name} is locked.",
@@ -6963,7 +6951,8 @@
             "words": "Words you have met",
             "hear": "Hear {word}, meaning {vi}",
             "finish": "Done, back to the map",
-            "map": "Back to the map"
+            "map": "Back to the map",
+            "listen": "Listen"
         },
         "street": {
             "loading": "Building the street…",
@@ -7020,15 +7009,11 @@
                 "next": "Ask the whole street who saw something tonight."
             },
             "small": "Make the window bigger to play on",
-            "goal": {
-                "case": "Find Bu's birthday present"
-            },
             "film": {
                 "label": "The opening",
                 "start": "Start",
                 "skip": "Skip (Esc)",
                 "again": "Watch the opening again",
-                "place": "Detective Town",
                 "delivered": "Delivery app"
             },
             "meanings": "Vietnamese (T)",

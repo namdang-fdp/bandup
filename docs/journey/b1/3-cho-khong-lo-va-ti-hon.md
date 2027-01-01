@@ -7,9 +7,9 @@ BAND-152. Kịch bản cho người làm màn 3D và bài học. Luật chung: [
 - **Mảnh** là các mảnh chữ trên thanh ghép, cách nhau bằng ` / `. Có thể có mảnh thừa.
 - **Cũng đúng** là mọi cách ghép khác phải nhận. Ghi "Không" nghĩa là chỉ có một đáp án.
 - **Thiếu ý:** câu đúng ngữ pháp nhưng bỏ mất phần cần nói thì người nghe hỏi lại đúng phần thiếu, không phạt. Câu ngắn hơn mà vẫn đủ dùng thì ghi ở cột Cũng đúng. Ở bài học, câu ghép phải đủ ý của câu tiếng Việt.
-- **Viết** nghĩa là tự gõ. Máy chỉ kiểm những điều ghi trong bảng "Máy kiểm gì", rồi cho xem bài mẫu. Không chấm điểm, không cần AI.
+- Không có bài gõ chữ. Chỗ nào trong truyện là "viết" thì người chơi chọn, ghép hoặc xếp thứ tự, và luôn thấy lý do.
 
-Ngữ pháp: danh từ đếm được và không đếm được, mạo từ, so sánh, *too* và *enough*. Từ vựng: mua bán. Trọng tâm: **Viết**.
+Ngữ pháp: danh từ đếm được và không đếm được, mạo từ, so sánh, *too* và *enough*. Từ vựng: mua bán. Trọng tâm: **Thư từ và giấy tờ**.
 
 ## 1. Câu chuyện
 
@@ -17,7 +17,7 @@ Ngữ pháp: danh từ đếm được và không đếm được, mạo từ, s
 2. Cả chợ dùng chung một cây đũa đổi cỡ, và nó làm **đúng từng chữ** người ta nói, nên nói sai một chút là ra chuyện.
 3. Bu cứu tiệm bánh khỏi khối bột đang phồng, gặp Na, cô bé bị thu nhỏ bằng ngón tay, rồi chính Bu cũng bị thu nhỏ.
 4. Bu tìm ra cây đũa bị nứt đôi, và chú Long thợ may đã lỡ ngồi lên nó mà không dám nói với ai.
-5. Muốn sửa phải viết thư cho xưởng làm đũa, nên Bu đấu với Trang Giấy Trắng và viết được lá thư phàn nàn đầu tiên của khu chợ.
+5. Muốn sửa phải viết thư cho xưởng làm đũa, nên Bu đấu với Trang Giấy Trắng và dựng được lá thư phàn nàn đầu tiên của khu chợ.
 
 **Sự thật phía sau.** Chú Long thương bạn bè: táo của cô Nga *không đủ to để bán*, nên chú mượn đũa giúp. Chú đặt đũa xuống ghế, rồi ngồi lên. Nứt đôi, nửa vàng chỉ còn nghe chữ *too*, nửa xanh chỉ còn nghe chữ *enough*. Chú ngượng nên giấu. Mọi người thì bực nhưng chỉ càu nhàu, không ai viết ra, nên cuốn sổ góp ý của chợ trống trơn suốt nhiều năm. Trang Giấy Trắng lớn lên từ đó: nó buồn vì chưa ai viết gì cho nó.
 
@@ -46,7 +46,7 @@ Xem xong phải trả lời được: cây đũa làm mọi món sai cỡ, và n
 | Học 3 | To hơn, to nhất, to bằng | | | So sánh hơn, nhất, bằng |
 | Chơi 4 | Mái chợ thấp dần | Dùng hai nửa đũa để mở lối | Mái nhà hạ xuống | too và enough |
 | Học 4 | Quá, đủ, và lá thư | | | too, enough, thư phàn nàn |
-| Boss | Trang Giấy Trắng | Bốn hiệp viết thư | Né máy bay giấy, rượt | Cả thế giới |
+| Boss | Trang Giấy Trắng | Bốn hiệp dựng lá thư | Né máy bay giấy, rượt | Cả thế giới |
 
 **Bản đồ chung: nhà chợ 50 x 28 mét**, một nhà lồng lớn có mái, bốn khu: tiệm bánh, hàng trái cây, tháp hàng ở giữa, tiệm may. Chơi 3 dùng đúng bản đồ này với Bu nhỏ bằng ngón tay, nên chân bàn thành cột nhà và khe gạch thành rãnh. Cỡ của mọi món là một con số nhân, nên đổi cỡ chỉ là phóng to thu nhỏ khối có sẵn.
 
@@ -65,7 +65,7 @@ Khoảng 9 phút.
 | 1 | 1 phút | Vào tiệm bánh của bác Phúc |
 | 2 | 5,5 phút | Gom đồ làm bánh trước khi bột tràn ra cửa · 0/6 |
 | 3 | 1 phút | Đẩy khối bột vào lò |
-| 4 | 1,5 phút | Viết giấy đi chợ cho bác Phúc |
+| 4 | 1,5 phút | Làm giấy đi chợ cho bác Phúc |
 
 ### Người chơi làm gì
 1. Công thức dán trên tường bị bột che mất nửa. Phải hỏi bác Phúc cần bao nhiêu (G1, G2).
@@ -123,16 +123,14 @@ Hai lượng bột và trứng không phải ghép với đũa: bác Phúc trả
 | 1.12 | Na | Hey! Down here! Don't step on me! | Này! Dưới này! Đừng giẫm lên mình! |
 | 1.13 | Bu | Who said that? The biscuit? | Ai nói vậy? Cái bánh quy à? |
 
-### Viết: giấy đi chợ
-Gõ ba dòng cho ba hình: sữa, trứng, muối.
+### Chọn: giấy đi chợ
+Tờ giấy có ba hình: sữa, trứng, muối. Mỗi hình chọn một trong ba mẩu rồi dán lên. Không gõ chữ. Dán đúng hay sai đều có một câu lý do.
 
-| Máy kiểm gì | Ví dụ được nhận |
-|---|---|
-| Sữa: có số hoặc lượng, rồi *bottle(s) / litre(s) / glass(es) / carton(s) of milk*, hoặc *some / a little milk* | two bottles of milk; a carton of milk; some milk |
-| Trứng: có số từ hai trở lên, *a few* hoặc *some*, rồi *eggs*; hoặc *a box of eggs*, *a dozen eggs*; hoặc *one / an egg* | six eggs; a few eggs; an egg |
-| Muối: *a little / some salt*, hoặc *a bag / packet / spoon of salt* | a little salt; a packet of salt |
-
-Không đạt thì nói ngắn cái thiếu, ví dụ "Sữa không đếm được. Đếm bằng chai nhé." Mẫu: *two bottles of milk, six eggs, a little salt*.
+| Hình | ✔ | Hai mẩu kia | Lý do |
+|---|---|---|---|
+| Sữa | two bottles of milk | two milks · two bottle of milk | Sữa không đếm được nên đếm bằng chai; hai chai thì có *-s*. |
+| Trứng | a few eggs | a little eggs · six egg | Trứng đếm được: *a few*, và có *-s*. |
+| Muối | a little salt | a few salt · many salt | Muối không đếm được: *a little*. |
 
 ### Hồi hộp: khối bột
 - Bột là một khối tròn lớn dần, sau 5 phút thì chạm cửa. Nó đẩy bàn ghế và chặn bớt lối đi, nên càng chậm càng phải đi vòng.
@@ -160,7 +158,7 @@ Khoảng 9 phút.
 | 1 | 1 phút | Nghe Na kể |
 | 2 | 1,5 phút | Xin đồ nghề để leo · 0/2 |
 | 3 | 5 phút | Rút túi của Na ra mà không làm đổ tháp |
-| 4 | 1,5 phút | Viết giấy tìm đồ |
+| 4 | 1,5 phút | Làm giấy tìm đồ |
 
 ### Câu phải ghép
 
@@ -201,18 +199,18 @@ Giữa lượt 3 và 4 con mèo ngủ chặn đường lên: G5, cô Nga ném c�
 - Độ nghiêng của tháp nhìn thấy được, kèm tiếng gỗ kẽo kẹt. Rút đúng món thì tháp lắc nhẹ rồi đứng. Giữ E nhanh một hơi thì lắc mạnh hơn, rút từng nhịp thì êm.
 - Rút nhầm: tháp nghiêng một nấc. Ba nấc: tháp đổ vào đống gối khổng lồ, lông bay khắp chợ. Cô Nga: "Again? I like building it!" (Nữa à? Cô thích xếp mà!) và tháp được xếp lại **không có** những món đã rút đúng.
 
-### Viết: giấy tìm đồ
-Trong túi của Na chỉ còn tờ biên lai. Cây bút chì và quả táo rơi đâu mất (quả táo chính là quả táo khổng lồ ở đầu truyện). Na muốn dán một tờ giấy. Bốn chỗ trống, gõ hoặc chọn.
+### Chọn: giấy tìm đồ
+Trong túi của Na chỉ còn tờ biên lai. Cây bút chì và quả táo rơi đâu mất (quả táo chính là quả táo khổng lồ ở đầu truyện). Na muốn dán một tờ giấy. Bốn chỗ trống, mỗi chỗ chọn một mẩu. Không gõ chữ. Chọn xong chỗ nào thì hiện lý do chỗ đó.
 
 "LOST! I lost **(1)** small yellow pencil at the market today. **(2)** pencil has my name on it. I also lost **(3)** apple. If you find them, please come to **(4)** bakery next to the gate. Thank you! Na"
 (MẤT ĐỒ! Hôm nay mình làm mất một cây bút chì nhỏ màu vàng ở chợ. Trên cây bút có tên mình. Mình cũng mất một quả táo. Ai thấy thì tới tiệm bánh cạnh cổng giúp mình. Cảm ơn! Na)
 
-| Chỗ | ✔ | Cũng nhận | Vì sao |
+| Chỗ | ✔ | Hai mẩu kia | Lý do |
 |---|---|---|---|
-| 1 | a | my | Nhắc lần đầu |
-| 2 | The | My, This | Cây bút vừa nhắc |
-| 3 | an | my | Trước âm *a* |
-| 4 | the | Không | Chỉ có một tiệm bánh cạnh cổng |
+| 1 | a | an · the | Nhắc lần đầu nên dùng *a*; *small* bắt đầu bằng phụ âm. |
+| 2 | The | A · An | Cây bút vừa nhắc ở câu trước. |
+| 3 | an | a · the | Nhắc lần đầu, và *apple* bắt đầu bằng nguyên âm. |
+| 4 | the | a · an | Chỉ có một tiệm bánh cạnh cổng. |
 
 ### Lời thoại
 
@@ -252,7 +250,7 @@ Khoảng 9 phút.
 | 1 | 3 phút | Băng qua sàn chợ · qua khe gạch, lên bàn |
 | 2 | 3 phút | Con gà thấy rồi. Chạy! |
 | 3 | 1,5 phút | Vào tiệm may, xin trở lại cỡ cũ |
-| 4 | 1,5 phút | Viết bưu thiếp cho Na |
+| 4 | 1,5 phút | Làm bưu thiếp cho Na |
 
 ### Câu phải ghép (nói với đũa)
 
@@ -285,13 +283,14 @@ Ba chặng. Na ngồi trên vai Bu, nhìn phía trước và gọi ◆. Gà ch�
 - Lối nhầm: cụt, hoặc gà thò mỏ vào. Nó **mổ nhẹ** rồi tha Bu về ổ đầu chặng, kêu cục cục và đắp rơm cho Bu. Không đau, không thua, mất khoảng 10 giây.
 - Cuối chặng ba bị dồn vào góc: G3, tính giờ 25 giây. Hết giờ thì gà ấp cả hai đứa; Na thò đầu ra: "It's warm in here. But try again." (Trong này ấm ghê. Nhưng thử lại đi.) và ghép tiếp không tính giờ.
 
-### Viết: bưu thiếp
-Na gửi bưu thiếp cho bạn. Viết **một câu** so sánh hai thứ trong chợ.
+### Ghép: bưu thiếp
+Na gửi bưu thiếp cho bạn. Người chơi chọn một trong ba tấm hình rồi ghép câu so sánh cho tấm đó. Tấm nào cũng được. Không gõ chữ.
 
-| Máy kiểm gì | Ví dụ được nhận |
-|---|---|
-| Từ 5 tới 20 từ, và có một trong ba: tính từ so sánh hơn + *than*; *as* + tính từ + *as*; *the* + so sánh nhất | The hen is bigger than a house. · This market is as noisy as my school. · It's the strangest place in the world. |
-| Bắt lỗi *more* + tính từ đã có *-er*, và *more* + tính từ một âm tiết trong danh sách (big, small, tall, long, cheap, short, high, old) | *more bigger* → "Chỉ cần *bigger*." |
+| Hình | Mảnh | Đáp án | Cũng đúng | Nghĩa | Lý do |
+|---|---|---|---|---|---|
+| Con gà và căn nhà | the hen / more big / is / a house / bigger / than | The hen is bigger than a house. | Không | Con gà to hơn cả căn nhà. | *big* ngắn nên thêm *-er*, rồi tới *than*. |
+| Khu chợ và trường học | this market / than / as noisy as / is / my school | This market is as noisy as my school. | My school is as noisy as this market. | Chợ này ồn như trường mình. | Bằng nhau: *as ... as*. |
+| Cả thế giới | the strangest / in the world / it's / stranger / place | It's the strangest place in the world. | Không | Đây là nơi lạ nhất thế giới. | Nhất trong tất cả: *the ...-est*. |
 
 ### Lời thoại
 
@@ -332,7 +331,7 @@ Khoảng 10 phút.
 |---|---|---|
 | 1 | 2 phút | Xem ba lời càu nhàu của khách |
 | 2 | 5 phút | Mở lối cho mọi người ra trước khi mái hạ xuống · 0/5 |
-| 3 | 3 phút | Nói chuyện với chú Long, và viết một lời nhắn |
+| 3 | 3 phút | Nói chuyện với chú Long, và dán một lời nhắn |
 
 ### Đoạn 1. Ba lời càu nhàu ◆
 Trên quầy tiệm may có ba món khách trả lại, mỗi món kèm một mẩu giấy. Ghép mẩu giấy với món. Đọc *too* và *enough* mới biết.
@@ -374,12 +373,11 @@ G2 dùng được nhiều lần: mỗi phút một lần, nâng mái lên một 
 ### Đoạn 3. Chú Long và lời nhắn
 Ngoài sân, chú Long đưa hộp đựng đũa. Trong nắp hộp có giấy bảo hành ◆: "Is your wand broken? Write to us! Tell us what you bought, what is wrong, and what you want us to do." (Đũa của bạn hỏng? Viết cho chúng tôi! Cho biết bạn mua gì, nó bị làm sao, và bạn muốn chúng tôi làm gì.) Đây chính là dàn ý của lá thư ở boss.
 
-**Viết:** một lời nhắn dán lên cổng chợ, 10 tới 25 từ, nói một món bị làm sao.
+**Ghép:** lời nhắn dán lên cổng chợ. Câu đầu in sẵn: "Sorry, the market is closed today." (Xin lỗi, hôm nay chợ đóng cửa.) Người chơi ghép câu sau. Không gõ chữ.
 
-| Máy kiểm gì | Ví dụ được nhận |
-|---|---|
-| Đủ số từ; có *too* + tính từ, *too much / too many* + danh từ, hoặc tính từ + *enough*, *enough* + danh từ | Sorry, the market is closed today. The roof is too low, and there isn't enough light. |
-| Bắt lỗi *enough* đứng trước các tính từ trong màn (wide, tall, big, long, strong, high, low) | *enough big* → "*big enough* nhé." |
+| Mảnh | Đáp án | Cũng đúng | Nghĩa | Lý do |
+|---|---|---|---|---|
+| for our customers / it / enough safe / isn't / safe enough | It isn't safe enough for our customers. | Không | Nó không đủ an toàn cho khách. | *enough* đứng sau tính từ: *safe enough*. |
 
 ### Lời thoại
 
@@ -464,7 +462,7 @@ Cặp đối: *Na is **as tall as** Bu.* (cao bằng) · *Na is **taller than** 
 | 4 | Chọn | My old phone was ___ than this one. I want it back! | good / better / the best | better | Không | *good* đổi thành *better*. |
 | 5 | Ghép | Con gà mái to hơn con mèo. | the cat / is / than / bigger / the hen / more big | The hen is bigger than the cat. | Không | Nói con gà trước, và chỉ cần *bigger*. |
 | 6 | Ghép | Cái túi này không to bằng cái kia. | as / isn't / that one / as big / this bag / than | This bag isn't as big as that one. | Không | *not as ... as*: không bằng. |
-| 7 | Viết | So sánh hai món trong phòng bạn. 5 tới 20 từ. | | My chair is older than my desk. | Câu nào qua phần "Máy kiểm gì" của Chơi 3 | Cần *-er than*, *more ... than*, *as ... as* hoặc *the ...-est*. |
+| 7 | Ghép | Cái ghế của mình cũ hơn cái bàn. | older / my chair / more old / than / is / my desk | My chair is older than my desk. | Không | *old* ngắn nên thêm *-er*, rồi tới *than*. |
 
 Từ: narrow (hẹp), wide (rộng), cheap (rẻ), dangerous (nguy hiểm), gap (khe hở), path (lối đi), button (cái cúc), follow (đi theo).
 
@@ -485,9 +483,7 @@ Cặp đối: *It's **too** small.* · *It isn't big **enough**.* (cùng một �
 | 4 | Ghép | Cái hộp nặng quá, không bê nổi. | to carry / too heavy / is / enough heavy / the box | The box is too heavy to carry. | Không | *too* + tính từ + *to* + động từ. |
 | 5 | Ghép | Nhờ lịch sự: gửi cho tôi cái mới. | send me / please / a new one / you / could | Could you please send me a new one? | Could you send me a new one, please? · Please could you send me a new one? | *Could you* đứng trước động từ. |
 | 6 | Chọn | Thư mở bằng "Dear Sir or Madam," thì kết bằng: | Yours faithfully, / See you soon, / Lots of love, | Yours faithfully, | Không | Thư trang trọng, chưa biết tên người nhận. |
-| 7 | Viết | Bạn mua cái mũ trên mạng mà nó quá nhỏ. Viết hai hoặc ba câu cho cửa hàng, 20 tới 45 từ: món gì, sai thế nào, bạn muốn gì. | | I bought a hat from your shop last week, but it is too small. Could you please send me a bigger one? | Bài nào qua ba điều kiểm bên dưới | Nói điều còn thiếu. |
-
-Câu 7, máy kiểm: đủ số từ; có *too* hoặc *enough*; có một câu nhờ bắt đầu bằng *Could you*, *Can you*, *Please*, hoặc *I would like*.
+| 7 | Ghép | Bạn mua cái mũ trên mạng mà nó quá nhỏ. Xếp lá thư cho đúng thứ tự: chào, vì sao viết, sai thế nào, muốn gì, chào cuối. | But it is too small. / Yours faithfully, / Could you please send me a bigger one? / Dear Sir or Madam, / I bought a hat from your shop last week. | Dear Sir or Madam, I bought a hat from your shop last week. But it is too small. Could you please send me a bigger one? Yours faithfully, | Không | Nói chuyện đã xảy ra trước, rồi mới nhờ. |
 
 Từ: complain (phàn nàn), factory (xưởng, nhà máy), heavy (nặng), low (thấp), reach (với tới), embarrassed (ngượng), broken (hỏng, gãy), sell (bán).
 
@@ -497,7 +493,7 @@ Từ: complain (phàn nàn), factory (xưởng, nhà máy), heavy (nặng), low 
 
 Sân chợ lúc hoàng hôn, 30 x 20 mét, trải đầy giấy. Trang Giấy Trắng cao bằng toà nhà, mặt là hai nếp gấp buồn. Khoảng 8 phút.
 
-**Luật.** Chữ là vũ khí: mỗi câu đúng in lên trang giấy, và chỗ đã có chữ thì không tấn công được nữa. Bu có ba cục tẩy làm khiên. Chọn câu sai hoặc trúng máy bay giấy thì mất một. Cuối trận, trang giấy chính là lá thư người chơi vừa viết.
+**Luật.** Chữ là vũ khí: mỗi câu đúng in lên trang giấy, và chỗ đã có chữ thì không tấn công được nữa. Bu có ba cục tẩy làm khiên. Chọn câu sai hoặc trúng máy bay giấy thì mất một. Cuối trận, trang giấy chính là lá thư người chơi vừa dựng.
 
 | Ai | Lúc | Câu | Nghĩa |
 |---|---|---|---|
@@ -528,29 +524,27 @@ Mực rơi từ trên xuống, vũng mực làm chậm chân. Trên trang giấy
 ### Hiệp 3. Rượt câu hỏi lịch sự
 Trang Giấy gấp mình thành con chim và bay đi, rải chữ sau lưng. Bu chạy theo qua sân, lên dốc, nhảy qua quầy. Phải nhặt chữ **theo đúng thứ tự** để ghép thành câu nhờ:
 
-Chữ rơi: *repair · could · please · the wand · you · can you to*
+Chữ rơi: *repair · could · please · the wand · you · can · to*
 **✔ Could you please repair the wand?** (Xin quý xưởng sửa giúp cây đũa.)
 Cũng đúng: *Could you repair the wand, please?* · *Please could you repair the wand?*
 Chữ kế chưa hợp thì nó trượt khỏi tay, chữ hợp thì nằm yên. Chữ bay vòng lại sau vài giây. Không mất khiên, không thua.
 
-### Hiệp 4. Viết lá thư
-Con chim đậu xuống, mở ra thành trang giấy. Giờ người chơi viết thư thật, 45 tới 90 từ. Những câu đã in ở ba hiệp trước nằm sẵn bên cạnh làm gợi ý, và **được phép dùng lại**. Không tính giờ.
+### Hiệp 4. Dựng lá thư
+Con chim đậu xuống, mở ra thành trang giấy. Ba câu của hiệp 1 đã in sẵn. Còn bốn chỗ trống, mỗi chỗ có ba dải giấy. Người chơi chọn dải mình muốn: ở ba chỗ đầu có **hai dải đúng**, nên mỗi người có một lá thư của riêng mình. Không gõ chữ, không tính giờ.
 
-| Máy kiểm gì | Thiếu thì nói |
-|---|---|
-| 45 tới 90 từ | "Còn thiếu khoảng ... từ." / "Hơi dài, bớt một câu nhé." |
-| Mở bằng *Dear* | "Chào người nhận đã: *Dear Sir or Madam,*" |
-| Có *complain*, *problem*, *broken* hoặc *doesn't / does not work* | "Nói rõ vì sao bạn viết." |
-| Có *too*, *enough*, *than* hoặc *as ... as* | "Kể một món sai cỡ: quá to, không đủ rộng..." |
-| Có câu nhờ: *Could you*, *Can you*, *Please* hoặc *would like* | "Bạn muốn xưởng làm gì?" |
-| Kết bằng *Yours faithfully* hoặc *Yours sincerely*, rồi tên | "Chào cuối thư nhé." |
+| Chỗ | Cần gì | ✔ Dải nào cũng được | Dải sai | Lý do |
+|---|---|---|---|---|
+| 1 | Chuyện gì sai | Yesterday it made an apple bigger than a train. · It made a girl as small as a button. | It made an apple more big than a train. | *big* ngắn: *bigger than*. |
+| 2 | Hậu quả | There was too much flour in the bakery. · The market is not safe enough for our customers. | There was too many flour in the bakery. | Bột không đếm được: *too much*. |
+| 3 | Muốn xưởng làm gì | Could you please repair the wand? · Could you please send us a new one? | Send me a new wand now! | Nhờ thì dùng *Could you please*; ra lệnh là bất lịch sự. |
+| 4 | Chào cuối | Yours faithfully, | Lots of love, · See you soon, | Mở bằng *Dear Sir or Madam,* thì kết bằng *Yours faithfully,*. |
 
-Mỗi điều đạt thì một nếp nhăn trên mặt Trang Giấy giãn ra. Thiếu điều nào, nó chỉ vào chỗ trống đó; không mất khiên.
+Mỗi chỗ đúng thì một nếp nhăn trên mặt Trang Giấy giãn ra. Dán dải sai thì nó rơi ra kèm lý do; không mất khiên.
 
-**Bài mẫu**, xem sau khi gửi:
+**Lá thư xong** (một trong các bản có thể có), Bu đọc to từng câu đã chọn:
 
-"Dear Sir or Madam, I am writing to complain about a wand from your factory. We bought it last month, but now it is broken. Yesterday it made an apple bigger than a train, and there was too much flour in the bakery. The market is not safe enough for our customers. Could you please repair the wand or send us a new one? Yours faithfully, Bu"
-(Kính gửi ông hoặc bà, tôi viết thư để phàn nàn về một cây đũa của xưởng. Chúng tôi mua tháng trước, nhưng nay nó đã hỏng. Hôm qua nó làm một quả táo to hơn cả đoàn tàu, và tiệm bánh thì có quá nhiều bột. Khu chợ không đủ an toàn cho khách. Xin xưởng sửa cây đũa hoặc gửi cho chúng tôi cây mới. Trân trọng, Bu)
+"Dear Sir or Madam, I am writing to complain about a wand. We bought it from your factory last month. Yesterday it made an apple bigger than a train. The market is not safe enough for our customers. Could you please repair the wand? Yours faithfully, Bu"
+(Kính gửi ông hoặc bà, tôi viết thư để phàn nàn về một cây đũa. Chúng tôi mua nó của xưởng tháng trước. Hôm qua nó làm một quả táo to hơn cả đoàn tàu. Khu chợ không đủ an toàn cho khách. Xin quý xưởng sửa giúp cây đũa. Trân trọng, Bu)
 
 ### Thua thì sao
 Hết ba cục tẩy ở hiệp 1 hoặc 2: Trang Giấy thở dài "You see? Empty again." (Thấy chưa? Lại trống trơn.) và phủ lên Bu như cái chăn. Na kéo Bu ra, hai đứa luyện ba câu rồi đánh lại từ đầu hiệp đó.
@@ -575,7 +569,7 @@ Hết ba cục tẩy ở hiệp 1 hoặc 2: Trang Giấy thở dài "You see? Em
 | Tiếng loa | Attention, please! Today's rule: everybody must walk backwards! | Xin chú ý! Luật hôm nay: mọi người phải đi lùi! |
 | Bu | Who makes a rule like that? | Ai lại ra cái luật như thế? |
 
-**Màn kết "Chợ mở cửa lại":** Đã biết (ai làm gãy đũa, vì sao giấu) · Chưa biết (ai bỏ mảnh vé vào phong bì) · Đi tiếp (đò ra hòn đảo có cái loa). Lá thư người chơi viết hiện đầy đủ và được giữ trong sổ tay.
+**Màn kết "Chợ mở cửa lại":** Đã biết (ai làm gãy đũa, vì sao giấu) · Chưa biết (ai bỏ mảnh vé vào phong bì) · Đi tiếp (đò ra hòn đảo có cái loa). Lá thư người chơi dựng hiện đầy đủ và được giữ trong sổ tay.
 
 ---
 
@@ -609,8 +603,8 @@ Mọi ảnh: không có chữ, không có Bu. Thêm vào cuối mỗi lời nh�
 
 ## 7. Cần điều phối xem
 
-1. **Kiểm bài viết.** Máy chỉ tìm từ khoá và đếm từ, nên một lá thư có lỗi nhỏ vẫn qua. Chọn vậy vì bắt lỗi sai còn tệ hơn bỏ sót. Nếu muốn nhận xét kỹ thì để nút gửi chấm ở ngoài game, không nằm trong boss.
-2. **Thư phàn nàn cũng có ở thế giới 5** (thư của Lan, bài học 3). Ở đây người chơi viết thư mua bán, mở bằng *Dear Sir or Madam*; ở thế giới 5 là thư cho người quen tên, kết bằng *Yours sincerely*. Hai bài bổ sung nhau.
+1. **Không có bài viết.** Owner chơi thế giới 5 xong thì bỏ hết bài gõ chữ trong game. Những chỗ từng là bài viết giờ là chọn, ghép và xếp thứ tự.
+2. **Thư phàn nàn cũng có ở thế giới 5** (thư của Lan, bài học 3). Ở đây người chơi dựng thư mua bán, mở bằng *Dear Sir or Madam*; ở thế giới 5 là thư cho người quen tên, kết bằng *Yours sincerely*. Hai bài bổ sung nhau.
 3. **Trò chơi chữ *flour / flower*** đọc giống nhau. Giọng máy đọc cả hai như nhau là đúng, không phải lỗi.
 4. **"Coins"** là tiền của chợ, để không phải chọn đồng hay đô la.
 5. **Con gà mái mổ:** chỉ tha về ổ, không có cảnh đau.
