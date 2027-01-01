@@ -64,6 +64,11 @@ public class ExamTest extends BaseEntity {
     @Enumerated(EnumType.STRING)
     private TestDifficulty difficulty;
 
+    /** Such as "Cambridge IELTS 18"; null when it is from no book. */
+    private String book;
+
+    private Integer bookTest;
+
     private UUID derivedFromTestId;
     private UUID createdBy;
     private Instant publishedAt;
@@ -148,6 +153,8 @@ public class ExamTest extends BaseEntity {
         draft.sourceRef = sourceRef;
         draft.topic = topic;
         draft.difficulty = difficulty;
+        draft.book = book;
+        draft.bookTest = bookTest;
         draft.replaceSections(sections.stream().map(TestSection::copy).toList());
         return draft;
     }

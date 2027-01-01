@@ -53,7 +53,8 @@ class SourceCheckPolicyTest {
                                 "Complete the notes. Write **ONE WORD ONLY**.",
                                 new GroupContent(shared, List.of(), null),
                                 null,
-                                List.of(questions))));
+                                List.of(questions))),
+                null);
     }
 
     private static List<ImportMark> check(SaveTestRequest.Section section, String answers) {

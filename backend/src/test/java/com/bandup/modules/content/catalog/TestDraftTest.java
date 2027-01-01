@@ -276,4 +276,36 @@ class TestDraftTest extends CatalogApiTestBase {
         assertThat(api.send("POST", TESTS, "reviewer", body).status()).isEqualTo(400);
         assertThat(count("test")).isZero();
     }
+
+    private String bookAndTopic(String id) {
+        return jdbc.queryForObject(
+                "SELECT concat_ws('|', t.book, t.book_test, s.topic) FROM content.test t"
+                        + " JOIN content.section s ON s.test_id = t.id WHERE t.id = ?::uuid",
+                String.class,
+                id);
+    }
+
+    @Test
+    void aSaveThatSaysNothingKeepsTheBookAndTheSubject() {
+        var first = reading().put("book", " Cambridge IELTS 14 ").put("bookTest", 2);
+        ((ObjectNode) section(first)).put("topic", "NATURE");
+        String id = draft(first).path("id").asString();
+        assertThat(read(id).path("book").asString()).isEqualTo("Cambridge IELTS 14");
+        assertThat(read(id).path("bookTest").asInt()).isEqualTo(2);
+
+        put(id, reading().put("title", "Fixed a typo"));
+        assertThat(bookAndTopic(id)).isEqualTo("Cambridge IELTS 14|2|NATURE");
+
+        put(id, reading().put("book", ""));
+        assertThat(bookAndTopic(id)).isEqualTo("NATURE");
+    }
+
+    @Test
+    void theListTellsTheBook() {
+        var request = reading().put("book", "Cambridge IELTS 14").put("bookTest", 2);
+        stored(request, "PUBLISHED");
+        var listed = api.send("GET", "/tests", "learner", null).data().get(0);
+        assertThat(listed.path("book").asString()).isEqualTo("Cambridge IELTS 14");
+        assertThat(listed.path("bookTest").asInt()).isEqualTo(2);
+    }
 }

@@ -27,4 +27,6 @@ public record TestSummaryResponse(
                         types = {"string", "null"},
                         description =
                                 "The uploaded picture of its first part with one. Signed; works for one hour")
-                String coverUrl) {}
+                String coverUrl,
+        @Schema(types = {"string", "null"}) String book,
+        @Schema(types = {"integer", "null"}) Integer bookTest) {}

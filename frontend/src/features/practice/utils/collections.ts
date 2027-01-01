@@ -1,32 +1,43 @@
-// A book or collection of tests is only told by the title: "Cambridge IELTS 18 – Test 3".
-// shortcut: read from the title, give tests a real collection field before the bulk import.
-const numbered = /^(.*?)\s*[–—-]\s*((?:Test|Đề)\s*(\d+))\s*$/i;
-
 export type Collection<T> = {
     name: string;
     tests: { test: T; label?: string }[];
 };
 
-/** The newest book first, its tests by number. Titles that name no book go last, under `other`. */
-export function collectionsOf<T extends { title: string }>(
+/** A test says itself which book it is printed in, and which test of it it is. */
+type Booked = {
+    examCode: string;
+    book?: string | null;
+    bookTest?: number | null;
+};
+
+/** The newest book first, its tests by number. Tests of no book go last, under `other`. */
+export function collectionsOf<T extends Booked>(
     tests: T[],
     other: string,
 ): Collection<T>[] {
-    const books = new Map<string, { test: T; label: string; at: number }[]>();
+    const books = new Map<string, T[]>();
     const rest: Collection<T>['tests'] = [];
     for (const test of tests) {
-        const [, book, label, at] = numbered.exec(test.title) ?? [];
-        if (!book) rest.push({ test });
+        // The previous backend sends no book.
+        if (!test.book) rest.push({ test });
         else {
-            if (!books.has(book)) books.set(book, []);
-            books.get(book)!.push({ test, label, at: Number(at) });
+            if (!books.has(test.book)) books.set(test.book, []);
+            books.get(test.book)!.push(test);
         }
     }
     const sorted: Collection<T>[] = [...books]
         .sort(([a], [b]) => b.localeCompare(a, 'vi', { numeric: true }))
         .map(([name, own]) => ({
             name,
-            tests: own.sort((a, b) => a.at - b.at),
+            tests: own
+                .toSorted((a, b) => (a.bookTest ?? 1000) - (b.bookTest ?? 1000))
+                .map((test) => ({
+                    test,
+                    // Printed so in the books themselves.
+                    label: test.bookTest
+                        ? `${test.examCode === 'VSTEP' ? 'Đề' : 'Test'} ${test.bookTest}`
+                        : undefined,
+                })),
         }));
     if (rest.length) sorted.push({ name: other, tests: rest });
     return sorted;

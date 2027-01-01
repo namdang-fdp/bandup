@@ -13,7 +13,11 @@ import {
     PLACES,
 } from '@/features/journey/logic/places';
 import { WORLDS } from '@/features/journey/worlds';
-import { casts, worldCast } from '@/features/journey/worlds/cast';
+import {
+    casts,
+    worldCast,
+    type Somebody,
+} from '@/features/journey/worlds/cast';
 import { buHill } from '@/features/journey/worlds/bu-hill';
 import { routesOf, type World } from '@/features/journey/worlds/world';
 import { router } from '../../navigation';
@@ -78,7 +82,9 @@ describe('the people of the worlds', () => {
 
     it('have their portraits in the folder of their world', () => {
         expect(portrait('nam', 'calm')).toBe('/journey/nam-calm.webp');
-        for (const { id } of WORLDS.slice(0, 4)) {
+        for (const id of new Set(
+            casts.flatMap(Object.values<Somebody>).map(({ world }) => world),
+        )) {
             const files = readdirSync(`public/journey/${id}`);
             for (const [, who, pose] of files
                 .map((file) => /^([a-z]+)-([a-z]+)\.webp$/.exec(file))

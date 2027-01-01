@@ -37,7 +37,19 @@ public record SaveTestRequest(
                 TestTopic topic,
         @Schema(description = "Among tests of the same exam. Leave it out when you cannot tell")
                 TestDifficulty difficulty,
-        @Size(max = 20) List<@NotNull @Valid Section> sections) {
+        @Size(max = 20) List<@NotNull @Valid Section> sections,
+        @Size(max = 200)
+                @Pattern(regexp = "[^\\p{Cntrl}\\p{Cs}]*")
+                @Schema(
+                        description =
+                                "The book or collection it is printed in, with its number, such as"
+                                        + " \"Cambridge IELTS 18\". Tests are listed by it. Leave it"
+                                        + " out to keep what is there, send \"\" to remove it")
+                String book,
+        @Min(1)
+                @Max(999)
+                @Schema(description = "Which test of that book it is: 3 for Test 3 or Đề 3")
+                Integer bookTest) {
     /** Postgres stores neither NUL nor half a surrogate pair. */
     private static final String TEXT = "[^\\x00\\p{Cs}]*";
 
@@ -48,6 +60,7 @@ public record SaveTestRequest(
     public SaveTestRequest {
         title = title == null ? null : title.strip();
         sections = orEmpty(sections);
+        book = book == null ? null : book.strip();
     }
 
     @Schema(name = "TestSectionRequest")
@@ -61,7 +74,12 @@ public record SaveTestRequest(
             @Min(1) @Max(DAY) Integer durationSeconds,
             @Valid SectionContent content,
             @Size(max = 5) List<@NotNull @Valid Media> media,
-            @Size(max = 20) List<@NotNull @Valid Group> groups) {
+            @Size(max = 20) List<@NotNull @Valid Group> groups,
+            @Schema(
+                            description =
+                                    "What this Listening or Speaking part is about. Learners browse"
+                                            + " by it. Leave it out when it has no single topic")
+                    TestTopic topic) {
         public Section {
             media = orEmpty(media);
             groups = orEmpty(groups);

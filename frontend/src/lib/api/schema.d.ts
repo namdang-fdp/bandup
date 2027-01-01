@@ -11899,6 +11899,13 @@ export interface components {
             name: string;
         };
         SaveTestRequest: {
+            /** @description The book or collection it is printed in, with its number, such as "Cambridge IELTS 18". Tests are listed by it. Leave it out to keep what is there, send "" to remove it */
+            book?: string;
+            /**
+             * Format: int32
+             * @description Which test of that book it is: 3 for Test 3 or Đề 3
+             */
+            bookTest?: number;
             description?: string;
             /**
              * @description Among tests of the same exam. Leave it out when you cannot tell
@@ -12989,6 +12996,9 @@ export interface components {
             prompt: components["schemas"]["TestDraftPrompt"];
         };
         TestDraftResponse: {
+            book: string | null;
+            /** Format: int32 */
+            bookTest: number | null;
             /** Format: uuid */
             createdBy: string;
             createdByName: string | null;
@@ -13237,6 +13247,11 @@ export interface components {
             /** @example LISTENING_PART_1 */
             partCode: string;
             title?: string;
+            /**
+             * @description What this Listening or Speaking part is about. Learners browse by it. Leave it out when it has no single topic
+             * @enum {string}
+             */
+            topic?: "EDUCATION" | "ENVIRONMENT" | "TECHNOLOGY" | "HEALTH" | "TRAVEL" | "FAMILY" | "WORK" | "SOCIETY" | "CULTURE" | "SCIENCE" | "HISTORY" | "NATURE" | "OTHER";
         };
         TestSourceFile: {
             mimeType: string;
@@ -13286,6 +13301,9 @@ export interface components {
         TestSummaryResponse: {
             /** @description Written by AI, then checked by a person */
             aiGenerated: boolean;
+            book: string | null;
+            /** Format: int32 */
+            bookTest: number | null;
             /** @description The uploaded picture of its first part with one. Signed; works for one hour */
             coverUrl: string | null;
             /** @enum {string|null} */

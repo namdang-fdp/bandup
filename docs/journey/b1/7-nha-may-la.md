@@ -179,7 +179,7 @@ Từ lần hai: **Bolt:** "Hey! Hands off!" (Này! Bỏ tay ra!) và thêm một
 
 Đủ ba mức: "You are being taken outside. Mind the step." (Bạn đang được đưa ra ngoài. Coi chừng bậc thềm.) Bolt bế Bu ra cửa. Các trạm đã xếp vẫn ở nguyên, vào lại ngay.
 
-### Đoạn 3. Viết lại ba tờ hướng dẫn (khoảng 3 phút) · Mục tiêu: "Sửa giấy cho ba trạm · 0/3"
+### Đoạn 3. Sửa ba tờ hướng dẫn (khoảng 3 phút) · Mục tiêu: "Sửa giấy cho ba trạm · 0/3"
 
 Xếp đúng rồi, bình vẫn hỏng vì giấy trong máy sai. Câu đầu không tính giờ, câu sau 25 giây.
 
@@ -268,7 +268,7 @@ Ghép sai thứ tự:
 - Kim tới 10: van tự xả, hơi trắng cả hành lang, Bu bị đẩy lùi một chỗ, kim về 5. Việc đã xong vẫn giữ. Không có màn hình thua.
 - **Không tính giờ** trong menu dừng: kim chỉ lên khi nhờ sai.
 
-Bánh xe chạy trơn, Bu đu lên để vặn. Kim về 0. **Vinh:** "You did it! I have everything done by other people." (Bạn làm được rồi! Em thì việc gì cũng đi nhờ.) **Bu:** "So did I! I had four things done in five minutes." (Mình cũng vậy mà! Năm phút mình nhờ được bốn việc.)
+Bánh xe chạy trơn, Bu đu lên để vặn. Kim về 0. **Vinh:** "You did it! I have everything done by other people." (Bạn làm được rồi! Em thì việc gì cũng đi nhờ.) **Bu:** "Me too! I had four things done in five minutes." (Mình cũng vậy mà! Năm phút mình nhờ được bốn việc.)
 
 ### Đoạn 3. Phòng điều khiển (khoảng 1 phút) · Mục tiêu: "Xem ai đang viết"
 
@@ -298,7 +298,7 @@ Cặp đối nhau: *I washed my bike.* (tự rửa) · *I had my bike washed.* (
 | 4 | Ghép | We · had the roof · repaired · last month | We had the roof repaired last month. / Last month we had the roof repaired. | Món đồ đứng giữa *had* và V3. |
 | 5 | Điền | A man is going to paint our gate for us. → We're going to have our gate ___. (paint) | painted | Sau món đồ là V3. |
 | 6 | Nối | a. My phone screen is broken. · b. My hair is too long. · c. I want these photos on my wall. — 1. I'll have it cut. · 2. I'll have them printed. · 3. I'll have it repaired. | a3, b1, c2 | Việc nào hợp với món nào? *them* là nhiều thứ. |
-| 7 | Sửa lỗi | I had my bike **to wash** yesterday. (washed / washing / wash) | washed | *had* + món đồ + V3. |
+| 7 | Sửa lỗi | I had my bike **was washed** yesterday. (washed / washes / to washed) | washed | *had* + món đồ + V3. |
 
 **Từ:** repair (sửa) · pipe (ống) · wheel (bánh xe) · roof (mái nhà) · oil (tra dầu) · remove (tháo ra) · measure (đo) · pressure (áp suất)
 
@@ -404,7 +404,7 @@ Máy giơ một nhãn có một cụm sáng lên. Ba thùng trôi tới, mỗi t
 | "Putting this in the oven **is not allowed**." (không được phép) | is not necessary · is against the rules · is not expensive | is against the rules |
 | "The handle can **be removed**." (tháo ra được) | be taken off · be put on · be turned on | be taken off |
 
-### Hiệp 3. Viết lại nhãn
+### Hiệp 3. Ghép lại nhãn
 
 Máy đọc một câu, Bu ghép câu cùng ý bằng khung có sẵn, né thùng mỗi 6 giây. 25 giây một câu, hết giờ mất một khiên một lần rồi ghép tiếp không tính giờ.
 

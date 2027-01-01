@@ -49,7 +49,8 @@ class GenerationPoliciesTest {
                 null,
                 new SectionContent("Rivers move sand.", null),
                 List.of(),
-                List.of(new Group(type, null, null, List.of(), List.of(question))));
+                List.of(new Group(type, null, null, List.of(), List.of(question))),
+                null);
     }
 
     private static Question shuffled(Section section, UUID id) {
@@ -115,7 +116,8 @@ class GenerationPoliciesTest {
                                         null,
                                         null,
                                         List.of(),
-                                        Collections.nCopies(10, one.questions().getFirst()))));
+                                        Collections.nCopies(10, one.questions().getFirst()))),
+                        null);
         int letters = 0;
         for (int i = 0; i < 1000; i++)
             letters +=
@@ -204,7 +206,7 @@ class GenerationPoliciesTest {
 
     private static GeneratedPart heard(List<Group> groups, String... scripts) {
         return new GeneratedPart(
-                new Section("LISTENING_PART_1", null, null, null, null, null, groups),
+                new Section("LISTENING_PART_1", null, null, null, null, null, groups, null),
                 Arrays.stream(scripts)
                         .map(text ->
                                 text.isEmpty()

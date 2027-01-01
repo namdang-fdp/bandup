@@ -41653,6 +41653,20 @@
       "SaveTestRequest" : {
         "type" : "object",
         "properties" : {
+          "book" : {
+            "type" : "string",
+            "description" : "The book or collection it is printed in, with its number, such as \"Cambridge IELTS 18\". Tests are listed by it. Leave it out to keep what is there, send \"\" to remove it",
+            "maxLength" : 200,
+            "minLength" : 0,
+            "pattern" : "[^\\p{Cntrl}\\p{Cs}]*"
+          },
+          "bookTest" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Which test of that book it is: 3 for Test 3 or Đề 3",
+            "maximum" : 999,
+            "minimum" : 1
+          },
           "description" : {
             "type" : "string",
             "maxLength" : 50000,
@@ -44061,6 +44075,13 @@
       "TestDraftResponse" : {
         "type" : "object",
         "properties" : {
+          "book" : {
+            "type" : [ "string", "null" ]
+          },
+          "bookTest" : {
+            "type" : [ "integer", "null" ],
+            "format" : "int32"
+          },
           "createdBy" : {
             "type" : "string",
             "format" : "uuid"
@@ -44136,7 +44157,7 @@
             "enum" : [ "EDUCATION", "ENVIRONMENT", "TECHNOLOGY", "HEALTH", "TRAVEL", "FAMILY", "WORK", "SOCIETY", "CULTURE", "SCIENCE", "HISTORY", "NATURE", "OTHER" ]
           }
         },
-        "required" : [ "createdBy", "createdByName", "derivedFromTestId", "description", "difficulty", "durationSeconds", "editVersion", "examCode", "id", "kind", "problems", "publishedAt", "sections", "sourceRef", "sourceType", "status", "title", "topic" ]
+        "required" : [ "book", "bookTest", "createdBy", "createdByName", "derivedFromTestId", "description", "difficulty", "durationSeconds", "editVersion", "examCode", "id", "kind", "problems", "publishedAt", "sections", "sourceRef", "sourceType", "status", "title", "topic" ]
       },
       "TestDraftSection" : {
         "type" : "object",
@@ -44798,6 +44819,11 @@
             "maxLength" : 200,
             "minLength" : 0,
             "pattern" : "[^\\x00\\p{Cs}]*"
+          },
+          "topic" : {
+            "type" : "string",
+            "description" : "What this Listening or Speaking part is about. Learners browse by it. Leave it out when it has no single topic",
+            "enum" : [ "EDUCATION", "ENVIRONMENT", "TECHNOLOGY", "HEALTH", "TRAVEL", "FAMILY", "WORK", "SOCIETY", "CULTURE", "SCIENCE", "HISTORY", "NATURE", "OTHER" ]
           }
         },
         "required" : [ "partCode" ]
@@ -44912,6 +44938,13 @@
             "type" : "boolean",
             "description" : "Written by AI, then checked by a person"
           },
+          "book" : {
+            "type" : [ "string", "null" ]
+          },
+          "bookTest" : {
+            "type" : [ "integer", "null" ],
+            "format" : "int32"
+          },
           "coverUrl" : {
             "type" : [ "string", "null" ],
             "description" : "The uploaded picture of its first part with one. Signed; works for one hour"
@@ -44955,7 +44988,7 @@
             "enum" : [ "EDUCATION", "ENVIRONMENT", "TECHNOLOGY", "HEALTH", "TRAVEL", "FAMILY", "WORK", "SOCIETY", "CULTURE", "SCIENCE", "HISTORY", "NATURE", "OTHER" ]
           }
         },
-        "required" : [ "aiGenerated", "coverUrl", "difficulty", "durationSeconds", "examCode", "id", "kind", "publishedAt", "skills", "title", "topic" ]
+        "required" : [ "aiGenerated", "book", "bookTest", "coverUrl", "difficulty", "durationSeconds", "examCode", "id", "kind", "publishedAt", "skills", "title", "topic" ]
       },
       "TimerActionRequest" : {
         "type" : "object",

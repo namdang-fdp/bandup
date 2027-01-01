@@ -68,6 +68,12 @@ beforeEach(() => {
     vi.mocked(attempts.getPaper).mockResolvedValue(paper());
 });
 
+/** What the backend says about a test with such a title. */
+const bookOf = (title: string) => {
+    const [book, test] = title.split(' – Test ');
+    return { examCode: 'IELTS', book, bookTest: Number(test) };
+};
+
 it('offers only tests with all four skills', async () => {
     vi.mocked(attempts.listTests).mockResolvedValue({
         data: [],
@@ -84,6 +90,7 @@ it('suggests the next test of the book being worked on, and shows what was taken
     const test = (id: string, title: string) => ({
         id,
         title,
+        ...bookOf(title),
         skills: ['LISTENING', 'READING'],
         durationSeconds: 6000,
         coverUrl: null,
@@ -118,6 +125,7 @@ it('shows a series book by book, or the one book that was picked', async () => {
         data: ['18 – Test 1', '15 – Test 1'].map((rest, i) => ({
             id: `t-${i}`,
             title: `Cambridge IELTS ${rest}`,
+            ...bookOf(`Cambridge IELTS ${rest}`),
             skills: ['LISTENING'],
             durationSeconds: 6000,
             coverUrl: null,

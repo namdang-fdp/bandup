@@ -31,6 +31,8 @@ public record TestDraftResponse(
         SourceType sourceType,
         @Schema(types = {"string", "null"}) String sourceRef,
         @Schema(types = {"string", "null"}) TestTopic topic,
+        @Schema(types = {"string", "null"}) String book,
+        @Schema(types = {"integer", "null"}) Integer bookTest,
         @Schema(types = {"string", "null"}) TestDifficulty difficulty,
         @Schema(types = {"string", "null"}) UUID derivedFromTestId,
         UUID createdBy,

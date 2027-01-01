@@ -383,8 +383,9 @@ public class TestDraftServiceImpl implements TestDraftService {
                                 if (next == null) next = original.next(actorId);
                                 next.setEditVersion(next.getEditVersion() + 1);
                                 replaced.addAll(rewrite(next, request, stored, media(original)));
-                                // A new version has no parts of its own to carry them from.
+                                // A new version has nothing of its own to carry them from.
                                 keepTopics(original.getSections(), next.getSections());
+                                settleBook(next, request, original);
                                 submit.accept(next.getId());
                                 return next.getId();
                             });
@@ -513,10 +514,13 @@ public class TestDraftServiceImpl implements TestDraftService {
                         .collect(Collectors.toMap(MediaAsset::getId, Function.identity()));
         var sections = request.sections().stream().map(s -> section(s, known, stored)).toList();
         keepTopics(test.getSections(), sections);
+        String book = test.getBook();
+        Integer bookTest = test.getBookTest();
         boolean generated = test.isAiGenerated();
         // Nobody else may say that AI wrote a test, and nobody can hide it.
         if (!generated && request.sourceType() == SourceType.AI_GENERATED) throw invalid();
         mapper.update(test, request);
+        settleBook(test, request, book, bookTest);
         if (generated) test.setSourceType(SourceType.AI_GENERATED);
         test.replaceSections(List.of());
         tests.saveAndFlush(test);
@@ -531,13 +535,29 @@ public class TestDraftServiceImpl implements TestDraftService {
         return dropped;
     }
 
-    /** A request does not carry topics, and saving rebuilds the parts. */
+    /** A request need not carry topics, and saving rebuilds the parts. */
     private static void keepTopics(List<TestSection> before, List<TestSection> after) {
-        for (var section : after)
+        for (var section : after.stream().filter(part -> part.getTopic() == null).toList())
             before.stream()
                     .filter(old -> old.getPartCode().equals(section.getPartCode()))
                     .findFirst()
                     .ifPresent(old -> section.setTopic(old.getTopic()));
+    }
+
+    private static void settleBook(ExamTest test, SaveTestRequest request, ExamTest before) {
+        settleBook(test, request, before.getBook(), before.getBookTest());
+    }
+
+    /** A sender that says nothing about the book keeps it; "" takes the test out of it. */
+    private static void settleBook(
+            ExamTest test, SaveTestRequest request, String book, Integer bookTest) {
+        if (request.book() == null) {
+            if (test.getBook() == null) test.setBook(book);
+            if (test.getBookTest() == null) test.setBookTest(bookTest);
+        } else if (request.book().isEmpty()) {
+            test.setBook(null);
+            test.setBookTest(null);
+        }
     }
 
     private TestSection section(

@@ -21,6 +21,8 @@ export type TestForm = {
     durationSeconds: number | null;
     sourceType: TestDraft['sourceType'];
     sourceRef: string;
+    book: string;
+    bookTest: number | null;
     topic: TestDraft['topic'];
     difficulty: TestDraft['difficulty'];
     sections: SectionForm[];
@@ -33,6 +35,8 @@ export type SectionForm = {
     content: { passage: string; transcript: string };
     media: MediaForm[];
     groups: GroupForm[];
+    /** Only from pasted JSON: the server keeps the topic of a part that sends none. */
+    topic?: TestDraft['topic'];
 };
 export type GroupForm = {
     questionType: QuestionType;
@@ -110,6 +114,7 @@ export const toSection = (section: DraftSection): SectionForm => ({
     },
     media: (section.media ?? []).map(toMedia),
     groups: (section.groups ?? []).map(toGroup),
+    topic: 'topic' in section ? section.topic : undefined,
 });
 
 export const toForm = (test: Draft): TestForm => ({
@@ -120,6 +125,8 @@ export const toForm = (test: Draft): TestForm => ({
     durationSeconds: test.durationSeconds ?? null,
     sourceType: test.sourceType,
     sourceRef: test.sourceRef ?? '',
+    book: test.book ?? '',
+    bookTest: test.bookTest ?? null,
     topic: test.topic ?? null,
     difficulty: test.difficulty ?? null,
     sections: (test.sections ?? []).map(toSection),
@@ -136,6 +143,9 @@ export const toRequest = (form: TestForm): SaveTest => ({
     durationSeconds: form.durationSeconds ?? undefined,
     sourceType: form.sourceType,
     sourceRef: form.sourceRef || undefined,
+    // Sent when empty too: leaving it out would keep what the server has.
+    book: form.book,
+    bookTest: form.bookTest ?? undefined,
     topic: form.topic ?? undefined,
     difficulty: form.difficulty ?? undefined,
     sections: form.sections.map((section) => ({
@@ -145,6 +155,7 @@ export const toRequest = (form: TestForm): SaveTest => ({
         durationSeconds: section.durationSeconds ?? undefined,
         content: section.content,
         media: section.media.map(toMediaRequest),
+        topic: section.topic ?? undefined,
         groups: section.groups.map((group) => ({
             questionType: group.questionType,
             instructions: group.instructions || undefined,
