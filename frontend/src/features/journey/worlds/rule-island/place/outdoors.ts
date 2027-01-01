@@ -128,6 +128,8 @@ type Options = {
     /** The bridge can move: then the chapter draws it. */
     bridge?: boolean;
     bell?: boolean;
+    /** The door of the tower can open: then the chapter draws it. */
+    door?: boolean;
     mood?: MoodLight;
 };
 
@@ -139,6 +141,7 @@ export function outdoors({
     play = false,
     bridge = true,
     bell = true,
+    door = true,
     mood = MORNING,
 }: Options): StreetMap {
     const always: readonly Placed[] = [
@@ -176,7 +179,10 @@ export function outdoors({
     ];
     const all: readonly Group[] = [
         { key: 'always', list: always },
-        { key: 'tower', list: [towerOutside(TOWER), towerDoor(TOWER)] },
+        {
+            key: 'tower',
+            list: [towerOutside(TOWER), ...(door ? [towerDoor(TOWER)] : [])],
+        },
         ...groups,
     ];
     return {

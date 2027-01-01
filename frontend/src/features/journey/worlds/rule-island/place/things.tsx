@@ -119,3 +119,43 @@ export function Waves({
         </group>
     );
 }
+
+/** A leaf that turns around its left edge. */
+export function Leaf({
+    street,
+    at,
+    w,
+    h,
+    color,
+    open,
+    way = 1,
+}: {
+    street: StreetState;
+    at: { x: number; z: number };
+    w: number;
+    h: number;
+    color: string;
+    open: () => boolean;
+    way?: number;
+}) {
+    const leaf = useRef<Group>(null);
+    const shape = useMade(street, (b) => {
+        b.box(w, h, 0.08, color, w / 2, 0, 0);
+        b.box(w - 0.3, h * 0.36, 0.1, '#fff4e6', w / 2, h * 0.5, 0);
+        b.add(new SphereGeometry(0.05, 8, 6), '#fbd452', {
+            pos: [w - 0.14, h * 0.42, 0.08],
+        });
+    });
+    useFrame((_, dt) => {
+        if (!leaf.current) return;
+        const wanted = open() ? 1.75 * way : 0;
+        leaf.current.rotation.y +=
+            (wanted - leaf.current.rotation.y) *
+            (street.calm ? 1 : Math.min(1, dt * 4));
+    });
+    return (
+        <group ref={leaf} position={[at.x - w / 2, 0, at.z]}>
+            <mesh geometry={shape} material={street.materials.toon} />
+        </group>
+    );
+}
