@@ -6787,8 +6787,6 @@
     },
     "journey": {
         "title": "Thành Phố Thám Tử",
-        "progress": "{done}/14 nơi",
-        "island": "Đảo",
         "board": "Bảng điều tra",
         "noClues": "Chưa có manh mối nào. Chơi màn 1 để tìm manh mối đầu tiên.",
         "close": "Đóng",
@@ -6823,19 +6821,6 @@
         "speaking": "Đang đọc…",
         "noVoice": "Máy này không có giọng đọc, bạn đọc chữ nhé.",
         "present": "Trình bằng chứng",
-        "node": "Nơi {n}: {title}{state, select, done {, đã qua} current {, đang tới} other {}}",
-        "side": "Đường phụ: {skill}",
-        "boss": "Trùm cuối",
-        "place": "Nơi {n}",
-        "optional": "bỏ qua được",
-        "playLevel": "Vào",
-        "replayLevel": "Chơi lại",
-        "skill": {
-            "vocabulary": "Từ vựng",
-            "grammar": "Ngữ pháp",
-            "listening": "Nghe",
-            "reading": "Đọc"
-        },
         "lost": {
             "title": "Hết lá chắn!",
             "round": "Bạn vấp ở hiệp {n}. Luyện đúng hiệp đó rồi đấu lại.",
@@ -6884,6 +6869,41 @@
             "again": "Chơi lại thì thủ phạm sẽ là người khác.",
             "replay": "Chơi lại, vụ án khác",
             "map": "Về đảo"
+        },
+        "map": {
+            "progress": "{done}/{all} nơi",
+            "kind": {
+                "play": "Chơi {n}",
+                "lesson": "Học {n}",
+                "boss": "Boss"
+            },
+            "title": {
+                "play-1": "Gói hàng mất",
+                "lesson-1": "Gọi điện và nhắn tin",
+                "play-2": "Ba nghi phạm",
+                "lesson-2": "Đặt câu hỏi, tả người",
+                "play-3": "Cả xóm giấu gì",
+                "lesson-3": "Kể lại lời người khác",
+                "play-4": "Lật lời khai",
+                "lesson-4": "Suy luận chuyện đã qua",
+                "boss": "Cáo Bẫy"
+            },
+            "node": "{name}: {title}, {state, select, done {đã xong} current {đang ở đây} open {mở được} other {còn khoá}}",
+            "wait": "{name} còn khoá. Xong {first} trước đã.",
+            "locked": "{name} còn khoá.",
+            "allDone": "Đã xong mọi nơi đang mở",
+            "go": "Chơi tiếp",
+            "again": "Chơi lại"
+        },
+        "lesson": {
+            "step": "Bước {n} trên {all}",
+            "missed": "Câu này lúc nãy bạn ghép sai {n} lần.",
+            "rule": "Quy tắc",
+            "try": "Làm thử",
+            "words": "Từ đã gặp",
+            "hear": "Nghe từ {word}, nghĩa là {vi}",
+            "finish": "Xong, về bản đồ",
+            "map": "Về bản đồ"
         },
         "street": {
             "title": "Hỏi cung Nam",

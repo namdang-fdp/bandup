@@ -189,8 +189,13 @@ http://localhost:3000/alley.
 `/journey/detective-town` is map 5 of the learning roadmap
 ([design](../docs/superpowers/specs/2026-12-31-band-148-detective-map-design.md),
 [script](../docs/superpowers/specs/2026-12-31-band-148-detective-map-levels.md)). It needs no
-backend: progress stays in the browser. A developer build opens it for anybody and shows a
-`dev` panel (culprit, jump to a place); elsewhere only an admin gets in.
+backend: progress stays in the browser. A developer build opens it for anybody; elsewhere
+only an admin gets in.
+
+The island has nine places: four chapters, the four lessons at `lesson/1` to `lesson/4`, and the
+boss. `logic/places.ts` remembers what is done. A new chapter is one line in `ROUTES`
+(`data/map.ts`); a place without a page is drawn locked and holds nobody up. The lessons are data
+in `data/lessons.ts`. The fourteen levels of `data/levels.ts` are no longer opened from the map.
 
 The story and questions are data in `src/features/journey/data`, one Three.js canvas draws the
 places and the text and buttons are HTML above it. Three scripts make what is not written by hand:

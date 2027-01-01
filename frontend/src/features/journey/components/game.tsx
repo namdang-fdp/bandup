@@ -137,7 +137,7 @@ export function Meaning({
                     className="absolute top-1 right-0 size-3.5 opacity-45"
                 />
             )}
-            {open && (
+            {open && text.en !== text.vi && (
                 <span
                     lang="vi"
                     className="mt-1 block text-[0.86em] font-semibold text-[#7a4f8f]"
