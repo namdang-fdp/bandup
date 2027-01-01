@@ -31,9 +31,13 @@ import org.springframework.transaction.support.TransactionTemplate;
 
 import java.time.Duration;
 import java.util.Collection;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import java.util.function.Predicate;
+import java.util.regex.Pattern;
 
 @Slf4j
 @Service
@@ -44,6 +48,10 @@ public class PostPictureServiceImpl implements PostPictureService {
     private static final UploadPolicy UPLOAD =
             new UploadPolicy("post-image", Set.of(JPEG), 2 << 20);
     private static final RateLimit UPLOAD_LIMIT = new RateLimit("post-image-upload", 10, 30);
+    private static final RateLimit BULK_UPLOAD_LIMIT =
+            new RateLimit("post-image-upload-bulk", 60, 1_000);
+    private static final Pattern UPLOAD_KEY =
+            Pattern.compile("tmp/post-image(/[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}){2}");
     private static final int MAX_PICTURES = 40;
     private static final Duration AUTHOR_TTL = Duration.ofHours(1);
 
@@ -71,27 +79,51 @@ public class PostPictureServiceImpl implements PostPictureService {
     public PostPictureResponse add(UUID actorId, UUID postId, String uploadKey) {
         requireRoom(actorId, postId);
         // Outside a transaction: moving a file can take seconds.
-        var clean =
-                JpegCleaner.clean(storage.readUpload(UPLOAD, actorId, uploadKey))
-                        .orElseThrow(() -> new ApiException(CommunityError.PICTURE_REFUSED, null));
-        var stored = storage.store(UPLOAD, JPEG, clean.bytes());
+        var stored = store(actorId, uploadKey);
         try {
             var image =
                     transaction.execute(status -> {
                         posts.findLockedById(postId);
                         requireRoom(actorId, postId);
-                        return images.save(
-                                new PostImage(
-                                        postId,
-                                        stored.key(),
-                                        clean.width(),
-                                        clean.height(),
-                                        stored.size()));
+                        return images.save(stored.of(postId));
                     });
             return forAuthor(image);
         } catch (RuntimeException e) {
-            deleteFile(stored.key());
+            deleteFile(stored.objectKey());
             throw e;
+        }
+    }
+
+    private Stored store(UUID actorId, String uploadKey) {
+        var clean =
+                JpegCleaner.clean(storage.readUpload(UPLOAD, actorId, uploadKey))
+                        .orElseThrow(() -> new ApiException(CommunityError.PICTURE_REFUSED, null));
+        var file = storage.store(UPLOAD, JPEG, clean.bytes());
+        return new Stored(file.key(), clean.width(), clean.height(), file.size());
+    }
+
+    @Override
+    public PostUploadResponse createUpload(UUID actorId, boolean bulk, String contentType) {
+        limiter.check(bulk ? BULK_UPLOAD_LIMIT : UPLOAD_LIMIT, actorId);
+        return mapper.toResponse(storage.presignUpload(UPLOAD, actorId, contentType));
+    }
+
+    @Override
+    public boolean isUploadKey(String address) {
+        return UPLOAD_KEY.matcher(address).matches();
+    }
+
+    @Override
+    public boolean store(
+            UUID actorId, Collection<String> uploadKeys, Predicate<Map<String, Stored>> save) {
+        Map<String, Stored> stored = new LinkedHashMap<>();
+        boolean saved = false;
+        try {
+            for (var key : uploadKeys) stored.put(key, store(actorId, key));
+            saved = save.test(stored);
+            return saved;
+        } finally {
+            if (!saved) stored.values().forEach(file -> deleteFile(file.objectKey()));
         }
     }
 

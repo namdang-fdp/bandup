@@ -88,6 +88,7 @@ public class ItemServiceImpl implements ItemService, IntakeItemApi {
         var content = content(own, editor);
         if (!editor.revisable() || !ItemPolicy.published(content)) requireUnpublished(content);
         T before = editor.read(senderId, own.item().getId());
+        if (before == null) throw notEditable(content.state());
         if (!version(before).equals(request.version())
                 || !replace(
                         senderId,
@@ -113,6 +114,7 @@ public class ItemServiceImpl implements ItemService, IntakeItemApi {
             var content = content(own, known);
             requireUnpublished(content);
             T before = known.read(senderId, itemId);
+            if (before == null) throw notEditable(content.state());
             T after = change.apply(before);
             if (after.equals(before)
                     || replace(

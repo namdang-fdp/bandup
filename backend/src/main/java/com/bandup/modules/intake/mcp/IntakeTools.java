@@ -184,13 +184,13 @@ class IntakeTools {
     @McpTool(
             name = "prepare_upload",
             description =
-                    "Gives a place for one recording or picture of an item. Then send the file yourself, outside these tools: POST multipart/form-data to url with every one of fields unchanged and the file last, named file. Put key into the item within a day: as uploadKey in a test, as mediaUploadKey or posterUploadKey in a lesson. If you cannot send HTTP requests, tell the person to add the file on the web.",
+                    "Gives a place for one recording or picture of an item. Then send the file yourself, outside these tools: POST multipart/form-data to url with every one of fields unchanged and the file last, named file. Put key into the item within a day: as uploadKey in a test, as mediaUploadKey or posterUploadKey in a lesson, as the address of a picture in the markdown or as cover in a POST. If you cannot send HTTP requests, tell the person to add the file on the web.",
             annotations = @McpTool.McpAnnotations(destructiveHint = false, openWorldHint = false))
     CallToolResult prepareUpload(
             @McpToolParam(description = TYPE) String type,
             @McpToolParam(
                             description =
-                                    "For TEST: AUDIO, IMAGE or COVER. For LESSON: AUDIO, VIDEO or POSTER")
+                                    "For TEST: AUDIO, IMAGE or COVER. For LESSON: AUDIO, VIDEO or POSTER. For POST: IMAGE, only image/jpeg up to 2 MB")
                     String kind,
             @McpToolParam(description = "Such as audio/mpeg, audio/mp4, image/png or image/jpeg")
                     String contentType) {
@@ -213,7 +213,7 @@ class IntakeTools {
     @McpTool(
             name = "update_item",
             description =
-                    "Replaces the whole content of one TEST or DECK that was sent. A published TEST stays as it is for learners: the change makes a new version, or changes the one there is, and sends it to a reviewer, who publishes it on the web. A published DECK cannot be changed here. Start from the data of get_item, or what you leave out is lost: files keep their id, a new file needs a key from prepare_upload. An item that waits for a review is sent for review again. A draft that was never published stays a draft: the person sends it for review on the web. Refused with the findings when the new content is not accepted; nothing is changed then.",
+                    "Replaces the whole content of one TEST, DECK or POST that was sent. A published TEST stays as it is for learners: the change makes a new version, or changes the one there is, and sends it to a reviewer, who publishes it on the web. A published DECK or POST cannot be changed here. Start from the data of get_item, or what you leave out is lost: files keep their id, a new file needs a key from prepare_upload. An item that waits for a review is sent for review again. A draft that was never published stays a draft: the person sends it for review on the web. Refused with the findings when the new content is not accepted; nothing is changed then.",
             annotations = @McpTool.McpAnnotations(destructiveHint = true, openWorldHint = false))
     CallToolResult updateItem(
             @McpToolParam(description = ITEM_ID) String id,
@@ -240,7 +240,7 @@ class IntakeTools {
     @McpTool(
             name = "delete_draft",
             description =
-                    "Deletes one TEST or DECK that was sent and is still a draft, for good. Of a published TEST it deletes only a new version that is a draft, and state in the answer is PUBLISHED. Only when the person asked for it. What waits for a review or is published stays.",
+                    "Deletes one TEST, DECK or POST that was sent and is still a draft, for good. Of a published TEST it deletes only a new version that is a draft, and state in the answer is PUBLISHED. Only when the person asked for it. What waits for a review or is published stays.",
             annotations = @McpTool.McpAnnotations(destructiveHint = true, openWorldHint = false))
     CallToolResult deleteDraft(@McpToolParam(description = ITEM_ID) String id) {
         return calls.answer((user, token) -> {

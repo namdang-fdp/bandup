@@ -240,7 +240,7 @@ it('prints everything under a name that says what it is', async () => {
     });
     await open();
     await click(t.pdf);
-    expect(name).toBe('BandUp Kết quả Nói Nói VSTEP 26-12');
+    expect(name).toBe('BandUp Kết quả Nói Nói VSTEP 26-12-2026');
     expect(document.title).toBe('BandUp');
     // What is in the other tabs is in the page too.
     expect(text()).toContain('Where do you live?');

@@ -6,7 +6,6 @@ import com.bandup.modules.community.dto.request.SendPostRequest;
 import com.bandup.modules.community.entity.Post;
 import com.bandup.modules.community.entity.PostPublication;
 import com.bandup.modules.community.entity.PostReview;
-import com.bandup.modules.community.entity.RichNode;
 import com.bandup.modules.community.entity.Tag;
 import com.bandup.modules.community.enumType.PostProblem;
 import com.bandup.modules.community.enumType.PostReviewAction;
@@ -14,13 +13,16 @@ import com.bandup.modules.community.enumType.PostStatus;
 import com.bandup.modules.community.exception.CommunityError;
 import com.bandup.modules.community.policy.MarkdownPolicy;
 import com.bandup.modules.community.policy.MarkdownPolicy.RefusedMarkdown;
+import com.bandup.modules.community.repository.PostImageRepository;
 import com.bandup.modules.community.repository.PostPublicationRepository;
 import com.bandup.modules.community.repository.PostRepository;
 import com.bandup.modules.community.repository.PostReviewRepository;
 import com.bandup.modules.community.repository.TagRepository;
+import com.bandup.modules.community.service.PostPictureService;
+import com.bandup.modules.community.service.PostPictureService.Stored;
 import com.bandup.modules.community.service.PostReviewService;
 import com.bandup.modules.community.service.PostService;
-import com.bandup.modules.intake.api.IntakeHandler;
+import com.bandup.modules.intake.api.IntakeEditor;
 import com.bandup.modules.intake.api.dto.IntakeActor;
 import com.bandup.modules.intake.api.dto.IntakeCheck;
 import com.bandup.modules.intake.api.dto.IntakeContent;
@@ -36,20 +38,25 @@ import org.springframework.stereotype.Service;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashSet;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
+import java.util.function.Predicate;
 import java.util.stream.Collectors;
 
 /** Articles at the gate, written in Markdown: the drafts and the review of the web. */
 @Service
 @RequiredArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
-public class PostIntakeServiceImpl implements IntakeHandler<SendPostRequest> {
+public class PostIntakeServiceImpl implements IntakeEditor<SendPostRequest> {
     PostService service;
     PostReviewService reviews;
+    PostPictureService pictures;
     PostRepository posts;
+    PostImageRepository images;
     PostPublicationRepository publications;
     PostReviewRepository steps;
     TagRepository tags;
@@ -83,7 +90,8 @@ public class PostIntakeServiceImpl implements IntakeHandler<SendPostRequest> {
                 Chọn một đoạn khoảng một phút rồi nói theo ngay sau người đọc. Để ý chỗ họ nối âm và \
                 chỗ họ nghỉ.
                 """,
-                List.of("listening"));
+                List.of("listening"),
+                null);
     }
 
     @Override
@@ -106,6 +114,7 @@ public class PostIntakeServiceImpl implements IntakeHandler<SendPostRequest> {
         var known = tags.findAll().stream().map(Tag::getSlug).collect(Collectors.toSet());
         var published = published(items.stream().map(SendPostRequest::title).toList());
         var before = new HashSet<String>();
+        var own = pictureIds(check.itemIds());
         return items.stream()
                 .map(item -> {
                     var findings = new ArrayList<IntakeFinding>();
@@ -118,7 +127,9 @@ public class PostIntakeServiceImpl implements IntakeHandler<SendPostRequest> {
                                             tag + " · " + String.join(", ", known),
                                             null));
                     try {
-                        var content = MarkdownPolicy.read(item.markdown());
+                        var content =
+                                MarkdownPolicy.read(
+                                        item.markdown(), address -> placeholder(address, own));
                         for (var problem : PostServiceImpl.problems(item.title(), content))
                             findings.add(finding(check.submit(), problem.name(), null, null));
                     } catch (RefusedMarkdown e) {
@@ -129,6 +140,13 @@ public class PostIntakeServiceImpl implements IntakeHandler<SendPostRequest> {
                                         e.getMessage(),
                                         null));
                     }
+                    if (item.cover() != null && placeholder(item.cover(), own) == null)
+                        findings.add(
+                                finding(
+                                        true,
+                                        CommunityError.CONTENT_REFUSED.name(),
+                                        "cover: needs a key from prepare_upload",
+                                        null));
                     if (item.tags().isEmpty())
                         findings.add(
                                 finding(
@@ -144,6 +162,19 @@ public class PostIntakeServiceImpl implements IntakeHandler<SendPostRequest> {
                     return (List<IntakeFinding>) findings;
                 })
                 .toList();
+    }
+
+    /** What the articles of these items show already. */
+    private Set<String> pictureIds(Collection<UUID> itemIds) {
+        var ids = posts.findByIntakeItemIdIn(itemIds).stream().map(Post::getId).toList();
+        return images.findByPostIdIn(ids).stream()
+                .map(image -> image.getId().toString())
+                .collect(Collectors.toSet());
+    }
+
+    /** Some id for a picture that could be there: a check stores nothing. */
+    private UUID placeholder(String address, Set<String> own) {
+        return own.contains(address) || pictures.isUploadKey(address) ? UUID.randomUUID() : null;
     }
 
     private static String key(String title) {
@@ -170,18 +201,60 @@ public class PostIntakeServiceImpl implements IntakeHandler<SendPostRequest> {
 
     @Override
     public void create(UUID senderId, boolean limited, UUID itemId, SendPostRequest data) {
-        RichNode content;
+        if (posts.existsByIntakeItemId(itemId)) return;
+        withPictures(
+                senderId,
+                data,
+                files -> service.createFromIntake(senderId, limited, itemId, data, files));
+    }
+
+    private boolean withPictures(
+            UUID senderId, SendPostRequest data, Predicate<Map<String, Stored>> save) {
+        Set<String> keys = new LinkedHashSet<>();
+        if (data.cover() != null) keys.add(data.cover());
         try {
-            content = MarkdownPolicy.read(data.markdown());
+            MarkdownPolicy.read(
+                    data.markdown(),
+                    address -> {
+                        keys.add(address);
+                        return UUID.randomUUID();
+                    });
         } catch (RefusedMarkdown e) {
             throw new ApiException(CommunityError.CONTENT_REFUSED, null);
         }
-        var chosen =
-                tags.findAll().stream()
-                        .filter(tag -> data.tags().contains(tag.getSlug()))
-                        .map(Tag::getId)
-                        .toList();
-        service.createFromIntake(senderId, limited, itemId, data.title(), content, chosen);
+        keys.removeIf(address -> !pictures.isUploadKey(address));
+        try {
+            return pictures.store(senderId, keys, save);
+        } catch (ApiException e) {
+            // Storage answers these, and "not found" alone would tell the sender nothing.
+            if (e.code() == CommonError.NOT_FOUND || e.code() == CommonError.FORBIDDEN)
+                throw new ApiException(CommunityError.UPLOAD_MISSING, null);
+            throw e;
+        }
+    }
+
+    @Override
+    public SendPostRequest read(UUID senderId, UUID itemId) {
+        return service.toRequest(senderId, current(itemId).getId());
+    }
+
+    @Override
+    public boolean replace(
+            UUID senderId,
+            boolean limited,
+            UUID itemId,
+            SendPostRequest before,
+            SendPostRequest data) {
+        var postId = current(itemId).getId();
+        return withPictures(
+                senderId,
+                data,
+                files -> service.replaceFromIntake(senderId, postId, before, data, files));
+    }
+
+    @Override
+    public void delete(UUID senderId, UUID itemId) {
+        service.delete(senderId, current(itemId).getId());
     }
 
     @Override
@@ -246,10 +319,11 @@ public class PostIntakeServiceImpl implements IntakeHandler<SendPostRequest> {
         reviews.remove(actor.id(), actor.ownAllowed(), current(itemId).getId(), note, packageId);
     }
 
-    /** Pictures are added on the web. */
     @Override
     public IntakeUpload upload(UUID senderId, boolean bulk, String kind, String contentType) {
-        throw new ApiException(CommonError.INVALID_REQUEST, null);
+        if (!kind.equals("IMAGE")) throw new ApiException(CommonError.INVALID_REQUEST, null);
+        var form = pictures.createUpload(senderId, bulk, contentType);
+        return new IntakeUpload(form.key(), form.url(), form.fields(), form.expiresAt());
     }
 
     private Post current(UUID itemId) {
