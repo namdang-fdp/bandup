@@ -6996,6 +6996,21 @@
                 "next": "Tiếp theo",
                 "nextText": "Đi theo dấu giày.",
                 "again": "Câu phải thử lại"
+            },
+            "play3": {
+                "told": "Mình đã kể lại",
+                "nothing": "Chưa có gì",
+                "chain": "Ai nói với ai",
+                "rumours": "Đã xé",
+                "card": "Lá bài có mùi bụi và rèm cũ. Ở thềm nhà Bu cũng có một lá giống vậy.",
+                "known": "Tối qua có ba người mang hộp và bóng bay vào nhà hát cũ. Chuyện ma chỉ là tin đồn.",
+                "open1": "Ba người đó là ai?",
+                "open2": "Ai để lại lá bài?",
+                "next": "Làm gì tiếp",
+                "nextText": "Xem lại chuyện lúc 8:10.",
+                "kept": "Chữ không bị ướt",
+                "believed": "Cửa sổ tin có ma",
+                "again": "Phải kể lại"
             }
         }
     }

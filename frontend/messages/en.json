@@ -6996,6 +6996,21 @@
                 "next": "Next",
                 "nextText": "Follow the footprints.",
                 "again": "Sentences tried again"
+            },
+            "play3": {
+                "told": "What I passed on",
+                "nothing": "Nothing yet",
+                "chain": "Who told whom",
+                "rumours": "Torn down",
+                "card": "A card that smells of dust and old curtains. One like it lay at Bu's door.",
+                "known": "Last night three people took boxes and balloons into the old theatre. The ghost is only a rumour.",
+                "open1": "Who are the three people?",
+                "open2": "Who left the card?",
+                "next": "What to do next",
+                "nextText": "Look again at what happened at 8:10.",
+                "kept": "Words kept dry",
+                "believed": "Windows that saw a ghost",
+                "again": "Told again"
             }
         }
     }
