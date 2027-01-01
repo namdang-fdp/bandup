@@ -192,7 +192,8 @@ public class TestGenerationJob {
                         ? List.of()
                         : List.of(
                                 new SaveTestRequest.Media(MediaKind.AUDIO, null, recording.key())),
-                section.groups());
+                section.groups(),
+                section.topic());
     }
 
     private static SaveTestRequest test(
@@ -207,7 +208,9 @@ public class TestGenerationJob {
                 null,
                 null,
                 null,
-                List.of(section));
+                List.of(section),
+                null,
+                null);
     }
 
     // Writing
