@@ -33,6 +33,7 @@ import {
     beside,
     slots,
     tellers,
+    WONDERS,
     type Somebody,
 } from '../data/map';
 import {
@@ -64,10 +65,10 @@ const DARK = 0.45;
 /** Seconds somebody is angry, and the sign falls. */
 const ANGRY = 2.6;
 export const FALL = 0.55;
-/** The street, seen from where the uncle stands. */
+/** The end of the street and the theatre. None of the three may be in these two: it would look like a hint. */
 const THERE = {
-    from: { x: 53.2, y: 1.9, z: 2.3 },
-    at: { x: 57.6, y: 0.95, z: -1.5 },
+    from: { x: 57.1, y: 1.8, z: 2.9 },
+    at: { x: 55.9, y: 0.95, z: -1.6 },
 };
 /** While you talk: from the side, so you see both faces. Lower than the awnings, before the lamps. */
 const besides = ({ x, z }: Spot) => ({
@@ -75,8 +76,8 @@ const besides = ({ x, z }: Spot) => ({
     at: { x: x - 0.3, y: 0.62, z: z + 0.2 },
 });
 const THEATRE = {
-    from: { x: 56.5, y: 1.7, z: 1.5 },
-    at: { x: 80, y: 4.6, z: 0 },
+    from: { x: 58, y: 1.9, z: 2.5 },
+    at: { x: 80, y: 3.4, z: 0.6 },
 };
 
 const light = (dim: number, sky: string, ambient: string): MoodLight => ({
@@ -108,8 +109,6 @@ type Near = Target &
 
 export type Event =
     | StreetEvent
-    /** Words have run away: `all` of them, or the first ones. */
-    | { type: 'wash'; all?: boolean }
     | { type: 'shower'; now: 'thunder' | 'pour' | 'drizzle' }
     | { type: 'angry'; who: Talker }
     | { type: 'fell' }
@@ -366,7 +365,6 @@ export function createRun(start: rules.Mission, emit: (event: Event) => void) {
             }
             if (lost >= words && !told.all) {
                 told = { ...told, all: true };
-                emit({ type: 'wash', all: true });
                 emit({ type: 'say', lines: [said.gone] });
             }
         }
@@ -587,10 +585,6 @@ export function createRun(start: rules.Mission, emit: (event: Event) => void) {
         readLetter() {
             letterIn = Math.min(letterIn ?? 0, 0.1);
         },
-        finish() {
-            over = true;
-            you.face = Math.PI / 2;
-        },
         step(keys: Input & { hold?: boolean }, dt: number) {
             const time = Math.min(dt, 0.05);
             const held =
@@ -729,6 +723,7 @@ export function createRun(start: rules.Mission, emit: (event: Event) => void) {
             }
             reading = false;
             over = true;
+            walk.put(WONDERS, Math.PI / 2);
             change(next);
             return true;
         },

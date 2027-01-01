@@ -84,7 +84,7 @@ export const POSTER = { x: 9.3, z: 2.1, y: 1.1 };
 /* The chase: up the way back, over the plaza, and along the lane behind the houses */
 
 /** Where they put up the last one, when you see them. */
-export const SEEN = { x: 58.9, z: -1.6, face: Math.PI };
+export const SEEN = { x: 56.7, z: -1.6, face: Math.PI };
 export const rests: readonly Rest[] = [
     {
         way: [
@@ -166,6 +166,8 @@ export const BEHIND: readonly Area[] = [
 export const DEAD_END: Area = [28, 30.6, -15, -9.9];
 export const CARD: Spot = { x: 29.3, z: -12.2 };
 
+/** Where Bu wonders in the end: in front of the theatre, with nobody else in sight. */
+export const WONDERS: Spot = { x: 61.3, z: 1.4 };
 /** Where you go on after a reload. */
 export const RESUME = {
     booth: { x: 59.6, z: -0.5 },
