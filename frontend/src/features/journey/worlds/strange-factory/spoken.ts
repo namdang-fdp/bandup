@@ -2,8 +2,14 @@
 import { questionOf, type Ask } from './kit/ask';
 import * as one from './play-1/data';
 import * as two from './play-2/data';
+import * as three from './play-3/data';
 
-const asks: readonly Ask[] = [...one.reports, two.excuse, ...two.papers];
+const asks: readonly Ask[] = [
+    ...one.reports,
+    two.excuse,
+    ...two.papers,
+    ...three.jobs,
+];
 
 export const lines: readonly unknown[] = [
     one.film,
@@ -11,6 +17,10 @@ export const lines: readonly unknown[] = [
     one.said,
     two.mutters,
     two.said,
+    three.talks,
+    three.guesses,
+    three.said,
+    three.jobs.map(({ wrong }) => wrong),
     asks.map(({ slips }) => slips),
 ];
 export const built = asks.map(questionOf);

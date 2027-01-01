@@ -186,6 +186,7 @@ export function createRun(
             true,
             'Hai nửa khớp nhau. Mỗi câu nói một việc, và có từ chỉ thứ tự: first, before, after, when, finally.',
             {
+                head: t('The plan is whole again', 'Sơ đồ đã đủ hai nửa'),
                 text: { en: plan.en, vi: '' },
                 waits: true,
                 then: () => {

@@ -110,7 +110,9 @@ export function checkAsk(ask: Ask) {
         const { right: is, why, line } = judgeAsk(ask, pieces);
         expect(is, pieces.join(' ')).toBe(right.includes(pieces.join(' ')));
         expect(why.length).toBeGreaterThan(15);
-        if (!is) expect(line?.en).toBeTruthy();
+        // Somebody reacts, unless what happens is the answer
+        const quiet = ask.slips.some((slip) => slip.quiet && slip.why === why);
+        if (!is) expect(!!line?.en).toBe(!quiet);
     }
     for (const { when, why } of ask.slips) {
         if (typeof when === 'string') expect(ask.pieces).toContain(when);

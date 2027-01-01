@@ -13,6 +13,8 @@ export const say = (who: Who, en: string, vi: string): Line => ({
 export type Slip = {
     when: string | ((pieces: readonly string[]) => boolean);
     line?: Line;
+    /** Nobody says anything: what happens is the answer. */
+    quiet?: boolean;
     why: string;
 };
 export type Ask<Id extends string = string> = {
@@ -74,7 +76,7 @@ export function judgeAsk(
     if (slip)
         return {
             right,
-            line: slip.line ?? echo(ask.to, pieces),
+            line: slip.line ?? (slip.quiet ? undefined : echo(ask.to, pieces)),
             why: slip.why,
         };
     const short = pieces.length < ask.answer.length;

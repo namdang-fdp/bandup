@@ -16,6 +16,8 @@ export type Verdict = {
     /** Counts up. */
     n: number;
     right: boolean;
+    /** Over it, when there was no answer to give. */
+    head?: Text;
     /** What was said or read, with its meaning once it is right. */
     text?: Text;
     why: string;
@@ -118,6 +120,7 @@ export function createDesk(
             right: boolean,
             why: string,
             more: {
+                head?: Text;
                 text?: Text;
                 face?: Face;
                 waits?: boolean;
@@ -128,6 +131,7 @@ export function createDesk(
                 n: ++n,
                 right,
                 why,
+                head: more.head,
                 text: more.text,
                 face: more.face,
                 waits: !!more.waits,

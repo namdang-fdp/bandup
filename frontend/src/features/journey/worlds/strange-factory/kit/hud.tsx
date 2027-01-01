@@ -125,7 +125,7 @@ function BriefCard({ brief, onDone }: { brief: Brief; onDone: () => void }) {
 }
 
 function Said({ verdict }: { verdict: Verdict }) {
-    const { right, text, why } = verdict;
+    const { right, head, text, why } = verdict;
     const words = useWords();
     return (
         <div className="grid gap-1.5 leading-snug">
@@ -138,9 +138,10 @@ function Said({ verdict }: { verdict: Verdict }) {
                     <X aria-hidden strokeWidth={4} className="size-6" />
                 )}
                 {words(
-                    right
-                        ? t('Right!', 'Đúng rồi!')
-                        : t('Not yet', 'Chưa đúng'),
+                    head ??
+                        (right
+                            ? t('Right!', 'Đúng rồi!')
+                            : t('Not yet', 'Chưa đúng')),
                 )}
             </p>
             {text && (

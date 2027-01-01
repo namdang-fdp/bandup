@@ -42,10 +42,15 @@ export const strangeFactory: World = {
             title: { en: 'Put the line in order', vi: 'Xếp lại dây chuyền' },
             load: () => import('./play-2'),
         },
+        3: {
+            title: { en: 'Ask a robot', vi: 'Nhờ làm hộ' },
+            load: () => import('./play-3'),
+        },
     },
     lessons: {
         1: () => import('./lesson-1'),
         2: () => import('./lesson-2'),
+        3: () => import('./lesson-3'),
     },
     spoken: () => import('./spoken'),
 };
