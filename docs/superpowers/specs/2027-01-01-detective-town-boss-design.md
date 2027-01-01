@@ -2,7 +2,7 @@
 
 Bổ sung cho [kế hoạch của epic](2027-01-01-detective-town-epic-design.md) và [spec bốn chương](2027-01-01-detective-town-chapters-design.md). "Luật chung" của epic và phần "Chung cho cả bốn chương" vẫn áp dụng. Lời gốc: màn 14 trong [lời thoại](2026-12-31-band-148-detective-map-levels.md).
 
-**Trạng thái: bản nháp, chờ owner duyệt ý chính.** Làm sau chương 2 và chương 4.
+**Trạng thái: owner đã duyệt ý chính ngày 01/01/2027.** Chi tiết là của điều phối, owner xem khi chơi. Nhà hát là bản đồ riêng nên làm được ngay khi có agent rảnh, không phải chờ chương 2 và 4; gộp sau cùng.
 
 `boss` · 8 đến 10 phút · đổi theo thủ phạm
 
