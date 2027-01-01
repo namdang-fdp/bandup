@@ -11,6 +11,7 @@ import { SuggestionCard } from '@/components/suggestion-card';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useAccount } from '@/lib/auth/use-account';
+import { topics as subjects } from '@/lib/exam/exam-structure';
 import { useSessions, useSpeakingParts } from '../hooks/use-sessions';
 import { topicsOf, type SpeakingTopic } from '../utils/topics';
 import { useSpeakingUses } from './uses-note';
@@ -18,9 +19,12 @@ import { useSpeakingUses } from './uses-note';
 const parts = ['1', '2', '3'] as const;
 const modes = ['PRACTICE', 'EXAM'] as const;
 
-/** What to talk about: one suggestion, then the topics of each part. */
+const subjectOf = ({ topic }: SpeakingTopic) => topic ?? 'OTHER';
+
+/** What to talk about: one suggestion, then rows by subject, or by part where no subject is known. */
 export function TopicPicker() {
     const t = useTranslations('speaking.home');
+    const subjectName = useTranslations('content.topic');
     const goal = useAccount().profile.targetExam;
     const filters = useListFilters();
     const { params, filter } = filters;
@@ -34,6 +38,22 @@ export function TopicPicker() {
     const sessions = useSessions(0, 50);
     const { trying } = useSpeakingUses();
     const topics = topicsOf(tests.data ?? [], exam);
+    // VSTEP has no subjects.
+    const filed = topics.some(({ topic }) => topic);
+    const about = filed ? known(params.get('topic'), subjects) : undefined;
+    const rows = filed
+        ? subjects.map((code) => ({
+              key: code,
+              name: subjectName(code),
+              filter: { topic: code },
+              own: topics.filter((topic) => subjectOf(topic) === code),
+          }))
+        : parts.map((number) => ({
+              key: number,
+              name: t(`${exam}.${number}`),
+              filter: { part: number },
+              own: topics.filter((topic) => topic.part === Number(number)),
+          }));
     // A session without a grade is one in which nothing was said.
     const spoken = new Set(
         sessions.data?.data
@@ -64,7 +84,9 @@ export function TopicPicker() {
                     label={t('examLabel')}
                     value={exam}
                     items={exams.map((code) => ({ value: code, text: code }))}
-                    onChange={(next) => filter({ exam: next })}
+                    onChange={(next) =>
+                        filter({ exam: next, topic: undefined })
+                    }
                 />
                 <Segments
                     label={t('modeLabel')}
@@ -102,10 +124,14 @@ export function TopicPicker() {
                 <Button size="lg" className="justify-self-start" asChild>
                     <Link href="/speaking/new">{t('start')}</Link>
                 </Button>
-            ) : part ? (
+            ) : part || about ? (
                 <ul className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
                     {topics
-                        .filter((topic) => topic.part === Number(part))
+                        .filter(
+                            (topic) =>
+                                (!part || topic.part === Number(part)) &&
+                                (!about || subjectOf(topic) === about),
+                        )
                         .map((topic) => (
                             <li key={topic.sectionId} className="min-w-0">
                                 {card(topic)}
@@ -121,21 +147,18 @@ export function TopicPicker() {
                         address={address}
                         full={!trying}
                     />
-                    {parts.map((number) => {
-                        const own = topics.filter(
-                            (topic) => topic.part === Number(number),
-                        );
-                        if (!own.length) return null;
-                        return (
-                            <Row
-                                key={number}
-                                name={t(`${exam}.${number}`)}
-                                href={`/speaking?${new URLSearchParams({ exam, part: number, ...(mode === 'EXAM' && { mode }) })}`}
-                                topics={own}
-                                card={card}
-                            />
-                        );
-                    })}
+                    {rows.map(
+                        ({ key, name, filter, own }) =>
+                            own.length > 0 && (
+                                <Row
+                                    key={key}
+                                    name={name}
+                                    href={`/speaking?${new URLSearchParams({ exam, ...filter, ...(mode === 'EXAM' && { mode }) })}`}
+                                    topics={own}
+                                    card={card}
+                                />
+                            ),
+                    )}
                 </>
             )}
         </>
