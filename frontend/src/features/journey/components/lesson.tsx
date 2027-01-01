@@ -219,9 +219,17 @@ function Play({ lesson, n }: { lesson: Lesson; n: number }) {
                             <X aria-hidden className="size-6 shrink-0" />
                         )}
                         <p className="flex-1">
-                            {feedback === 'right'
-                                ? tTown('right')
-                                : exercise.why}
+                            {feedback === 'right' && (
+                                <span className="block">{tTown('right')}</span>
+                            )}
+                            <span
+                                lang="vi"
+                                className={
+                                    feedback === 'right' ? 'font-medium' : ''
+                                }
+                            >
+                                {exercise?.why}
+                            </span>
                         </p>
                         {feedback === 'right' && (
                             <InkButton

@@ -1,6 +1,6 @@
 /** The four lessons of Detective Town. Each teaches what the chapter before it made you use. */
 import type { PlaceId } from '../logic/places';
-import { LAN_LETTER, REPLY } from './levels';
+import { LAN_LETTER } from './levels';
 import type { Line, Scene, Task, Text } from './types';
 
 /** A question, and in a few words why another answer does not fit. */
@@ -130,7 +130,7 @@ const first: Lesson = {
                 'Could you please investigate this matter?',
             ],
             0,
-            'Với bạn bè thì nói thân mật. Câu này trang trọng quá.',
+            'Với bạn bè thì nói thân mật. Hai câu kia trang trọng, để viết cho cửa hàng hay cơ quan.',
         ),
         match(
             'l1-4',
@@ -288,17 +288,15 @@ const second: Lesson = {
             ['Could you tell me', 'where', 'you', 'were', 'at eight?'],
             'Sau “Could you tell me where” thì không đảo ngữ nữa.',
         ),
-        {
-            id: 'l2-7',
-            type: 'write',
-            rule: 'who',
-            prompt: t(
-                'Your turn: "The person who … is …"',
-                'Tự viết một câu: "The person who ... is ..." (có tên một người).',
+        tiles(
+            'l2-7',
+            t(
+                'Who is Mr. Tu? Say what he does.',
+                'Chú Tư là ai? Tả chú bằng việc chú làm.',
             ),
-            sample: 'The person who looks after the gate is Mr. Tu.',
-            why: 'Cần “who” + động từ đã chia, rồi “is” hoặc “was” và tên một người trong truyện.',
-        },
+            ['The person', 'who', 'looks after', 'the gate', 'is Mr. Tu.'],
+            '“who” và việc người đó làm đứng ngay sau “The person”, rồi mới tới “is” và tên.',
+        ),
     ],
     words: [
         t('customer', 'khách hàng'),
@@ -401,13 +399,25 @@ const third: Lesson = {
             'Câu hỏi Yes/No: “if” rồi tới chủ ngữ, rồi động từ lùi thì.',
         ),
         {
-            id: 'l3-7',
-            ...REPLY,
+            ...tiles(
+                'l3-7',
+                t(
+                    'Promise Lan: you will check the noise and contact her tomorrow.',
+                    'Trả lời Lan: chú sẽ điều tra tiếng ồn và báo lại vào ngày mai.',
+                ),
+                [
+                    'I will',
+                    'investigate the noise',
+                    'and report back',
+                    'to you',
+                    'tomorrow.',
+                ],
+                'Hứa thì dùng “will” + động từ: điều tra trước, rồi mới báo lại (“report back to” + người nghe).',
+            ),
             read: {
-                ask: 'Lan gửi thư khiếu nại cho chú Tư. Viết thư trả lời giúp chú.',
+                ask: 'Lan gửi thư khiếu nại cho chú Tư. Giúp chú trả lời.',
                 from: LAN_LETTER,
             },
-            why: 'Thư trang trọng mở bằng lời cảm ơn, hứa sẽ điều tra và báo lại (có “will”), rồi kết bằng “Yours sincerely,”.',
         },
     ],
     words: [
@@ -502,17 +512,20 @@ const fourth: Lesson = {
             ['The box', "can't", 'have', 'walked away', 'on its own.'],
             'Thứ tự là: chủ ngữ + can’t + have + V3.',
         ),
-        {
-            id: 'l4-7',
-            type: 'write',
-            rule: 'might',
-            prompt: t(
-                'Why is the parcel gone? Write one idea with "might have".',
-                'Vì sao gói hàng biến mất? Tự viết một câu với "might have".',
+        choice(
+            'l4-7',
+            t(
+                'Why is the parcel gone? You have an idea, but you are not sure.',
+                'Vì sao gói hàng biến mất? Bạn có một ý, nhưng chưa chắc.',
             ),
-            sample: 'Somebody might have moved the parcel.',
-            why: 'Cần “might have” + V3, ví dụ “might have gone”, không phải “might have go”.',
-        },
+            [
+                'Somebody must have moved it.',
+                "Somebody can't have moved it.",
+                'Somebody might have moved it.',
+            ],
+            2,
+            'Chưa chắc thì dùng “might have” + V3. “must have” là gần như chắc, “can’t have” là không thể.',
+        ),
     ],
     words: [
         t('clue', 'manh mối'),

@@ -32,47 +32,31 @@ const RIGHT: Record<string, string[]> = {
     'l2-4': ['where he works every night.'],
     'l2-5': ['who', 'that'],
     'l2-6': ['Could you tell me where you were at eight?'],
-    'l2-7': [
-        'The person who looks after the gate is Mr. Tu.',
-        'The person who brought the parcel is Nam.',
-        'The person who hates the rain is Ms. Hoa.',
-    ],
+    'l2-7': ['The person who looks after the gate is Mr. Tu.'],
     'l3-1': ['told'],
     'l3-2': ['had left', 'left'],
     'l3-3': ['would', 'was going to'],
     'l3-4': ['where she had been.'],
     'l3-5': ['not to tell', 'to not tell'],
     'l3-6': ['I asked her if she had seen the parcel.'],
-    // What is written between the opening and the closing.
-    'l3-7': [
-        'I am sorry about the noise. I will investigate the theatre tonight and talk to the people who use it. If there is a problem, I will sort it out quickly. I will contact you tomorrow.',
-    ],
+    'l3-7': ['I will investigate the noise and report back to you tomorrow.'],
     'l4-1': ['must have'],
     'l4-2': ["can't have"],
     'l4-3': ['must have taken it.'],
     'l4-4': ['might', 'may', 'could'],
     'l4-5': ['turned', 'switched', 'put', 'left'],
     'l4-6': ["The box can't have walked away on its own."],
-    'l4-7': [
-        'Somebody might have moved the parcel.',
-        "It might've fallen down.",
-    ],
+    'l4-7': ['Somebody might have moved it.'],
 };
 /** What people write when they have not got the rule yet. */
 const WRONG: Record<string, string[]> = {
     'l1-5': ['calling'],
     'l2-5': ['whom', 'where'],
-    'l2-7': ['The person who look after the gate is Mr. Tu.'],
     'l3-2': ['has left', 'leave'],
     'l3-3': ['will', 'would to'],
     'l3-5': ['to not told', 'not tell'],
-    'l3-7': [
-        'I will investigate it and sort it out.',
-        'I am sorry about the noise. I investigate the theatre tonight and talk to the people who use it. If there is a problem, I sort it out quickly. I contact you tomorrow morning.',
-    ],
     'l4-4': ['might to'],
     'l4-5': ['turns'],
-    'l4-7': ['He might have go home.', 'He might move it.'],
 };
 
 const sound = createJourneySound();
@@ -93,8 +77,8 @@ async function answer(task: Exercise, given: string): Promise<boolean> {
     );
     const press = (button?: Element | null) =>
         act(async () => (button as HTMLElement).click());
-    if (task.type === 'gap' || task.type === 'write') {
-        await write(document.querySelector('input, textarea')!, given);
+    if (task.type === 'gap') {
+        await write(document.querySelector('input')!, given);
         await press(document.querySelector('[data-play=check]'));
     } else if (task.type === 'tiles') {
         let left = given;
@@ -107,20 +91,6 @@ async function answer(task: Exercise, given: string): Promise<boolean> {
             left = left.slice(tile.textContent!.length).trim();
             await press(tile);
         }
-    } else if (task.type === 'letter') {
-        const pick = (text: string) =>
-            press(
-                [...document.querySelectorAll('button')].find(
-                    (b) => b.textContent === text,
-                ),
-            );
-        await pick('Thank you for your letter.');
-        await pick('say you will investigate');
-        await pick('say you will report back');
-        await write(document.querySelector('textarea')!, given);
-        await pick('Yours sincerely,');
-        const send = document.querySelector('[data-play=send]');
-        if (send) await press(send);
     } else
         await press(
             [...document.querySelectorAll('[data-play=option]')].find(
@@ -173,6 +143,11 @@ describe('the exercises', () => {
         expect(new Set(exercises.map((e) => e.id)).size).toBe(
             Object.keys(RIGHT).length,
         );
+    });
+
+    it('never ask you to write a text', () => {
+        for (const { type } of exercises)
+            expect(['write', 'letter']).not.toContain(type);
     });
 
     it('have their pictures', () => {
@@ -262,6 +237,10 @@ describe('a whole lesson', () => {
         expect(said?.textContent).toBe(LESSONS[0].exercises[0].why);
         expect(document.querySelector('[data-task=l1-1]')).not.toBeNull();
         await pick('signal');
+        // The reason is there after a right answer too.
+        expect(
+            document.querySelector('[data-feedback=right]')?.textContent,
+        ).toContain(LESSONS[0].exercises[0].why);
         await press('next');
         await pick('hang up');
         await press('next');
