@@ -383,10 +383,7 @@ const buildSmall = () => ({
             b.box(0.3, 0.02, 0.025, '#8f7f95', 0, 0.01, z);
     }),
     lamp: make((b) => {
-        for (const side of [-1, 1])
-            b.add(ball(0.06, 10), '#ffe08a', {
-                pos: [side * 0.36, 0.64, 0.33],
-            });
+        b.add(ball(0.06, 10), '#ffe08a', {});
     }),
     eyes: {
         smirk: make((b) => eyes(b, 'smirk', 0.34, 0.2)),
@@ -426,7 +423,7 @@ export function Printer({
     const wheels = useRef<(Mesh | null)[]>([]);
     const faces = useRef<Partial<Record<Mood, Mesh | null>>>({});
     const paper = useRef<Mesh>(null);
-    const lamp = useRef<Mesh>(null);
+    const lamps = useRef<(Mesh | null)[]>([]);
     useFrame(({ clock }) => {
         if (!root.current || !rig.current) return;
         const now = at();
@@ -448,7 +445,8 @@ export function Printer({
         for (const [name, mesh] of Object.entries(faces.current))
             if (mesh) mesh.visible = name === feels;
         if (paper.current) paper.current.visible = order?.() ?? true;
-        lamp.current?.scale.setScalar(0.5 + (lit?.() ?? 0.5));
+        for (const lamp of lamps.current)
+            lamp?.scale.setScalar(0.7 + (lit?.() ?? 0.5) * 1.3);
     });
     const { cloth, bright } = street.materials;
     return (
@@ -456,7 +454,17 @@ export function Printer({
             <group ref={root} scale={1.15}>
                 <group ref={rig}>
                     <mesh geometry={parts.body} material={cloth} />
-                    <mesh ref={lamp} geometry={parts.lamp} material={bright} />
+                    {[-1, 1].map((side, i) => (
+                        <mesh
+                            key={side}
+                            ref={(lamp) => {
+                                lamps.current[i] = lamp;
+                            }}
+                            geometry={parts.lamp}
+                            material={bright}
+                            position={[side * 0.36, 0.64, 0.33]}
+                        />
+                    ))}
                     <group position={[0, 0.56, 0]}>
                         <mesh geometry={parts.rolls} material={cloth} />
                         {Object.entries(parts.eyes).map(([name, shape]) => (

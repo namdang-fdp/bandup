@@ -344,12 +344,12 @@ export function gear(
     });
 }
 
-/** A clock without numbers, like the one over the yard. `time` is hours and minutes. */
+/** A clock without numbers, like the one over the yard. `time` is hours and minutes; without it the scene draws the hands. */
 export const clock = (
     x: number,
     y: number,
     z: number,
-    [hours, minutes]: readonly [number, number],
+    time?: readonly [hours: number, minutes: number],
     r = 0.7,
 ) =>
     drawn(({ inked, glow }) => {
@@ -391,6 +391,8 @@ export const clock = (
                 { rot: [0, 0, -a] },
             );
         };
+        if (!time) return;
+        const [hours, minutes] = time;
         hand(((hours % 12) + minutes / 60) / 12, r * 0.45, 0.09);
         hand(minutes / 60, r * 0.66, 0.055);
     });

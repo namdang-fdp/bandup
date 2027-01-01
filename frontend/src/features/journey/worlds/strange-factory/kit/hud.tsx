@@ -22,6 +22,8 @@ export function useKey(on: boolean, hear: (code: string) => void) {
         // Enter has just sent a sentence: it does not also close what comes of it.
         if (!on || event.repeat || event.defaultPrevented) return;
         if (event.ctrlKey || event.altKey || event.metaKey) return;
+        // One press does one thing, also when that puts something new on the screen.
+        if (isEnter(event.code)) event.preventDefault();
         hear(event.code);
     });
     useEffect(() => {

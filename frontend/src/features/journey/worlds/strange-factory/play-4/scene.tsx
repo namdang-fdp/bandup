@@ -469,6 +469,6 @@ export function Scene({ street }: Props) {
 }
 /** What Bu holds up at the end: the order of the school. */
 export function Held({ street }: Props) {
-    const [sheet] = useState(() => buildSheet(0.34, 0.44));
+    const [sheet] = useState(() => buildSheet(0.2, 0.26));
     return <mesh geometry={sheet} material={street.materials.bright} />;
 }

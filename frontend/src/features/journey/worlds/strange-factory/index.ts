@@ -50,6 +50,10 @@ export const strangeFactory: World = {
             title: { en: 'After the little printer', vi: 'Đuổi theo xe in' },
             load: () => import('./play-4'),
         },
+        boss: {
+            title: { en: 'Reword', vi: 'Máy Đổi Lời' },
+            load: () => import('./play-boss'),
+        },
     },
     lessons: {
         1: () => import('./lesson-1'),
