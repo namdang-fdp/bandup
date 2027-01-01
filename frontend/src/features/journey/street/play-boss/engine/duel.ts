@@ -349,12 +349,11 @@ export function createDuel(
             );
             if (phase === 'lost' && before < 1 && curtain.at === 1) {
                 Object.assign(fox, { ...ENCORE, y: 0 });
-                pose = 'bow';
                 hand.emit({ type: 'puff', at: ENCORE });
             }
             if (phase === 'play' && pose === 'laugh' && !hand.talks)
                 pose = 'smirk';
-            if (phase !== 'claim' && phase !== 'ask')
+            if (phase !== 'claim' && phase !== 'ask' && phase !== 'lost')
                 turnTo(fox, angle(fox, you) * 0.5, 4, dt);
             if (phase === 'storm') {
                 storm -= dt;
@@ -391,13 +390,12 @@ export function createDuel(
         phase = 'claim';
         pose = 'smirk';
         sky = falls.clear();
-        const side = you.x < 32 ? 1 : -1;
-        const at: Spot = {
-            x: you.x + side * 1.7,
-            z: Math.max(-1, Math.min(2, you.z - 0.5)),
-        };
+        // In front of the three, so that nobody stands between you and him.
+        const x = Math.max(27.5, Math.min(36.5, you.x));
+        const spot: Spot = { x, z: Math.max(0.9, Math.min(2, you.z)) };
+        const at: Spot = { x: x + (x < 32 ? 1.7 : -1.7), z: spot.z - 0.4 };
+        walk.put(spot, angle(spot, at));
         Object.assign(fox, { ...at, y: UP, face: angle(at, you) });
-        walk.put(you, angle(you, at));
         hand.emit({ type: 'puff', at });
         hand.say([claims(hand.game.culprit)]);
         wait.for(PATIENCE, 1);

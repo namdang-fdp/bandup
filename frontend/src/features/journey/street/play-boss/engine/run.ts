@@ -80,6 +80,7 @@ export function createRun(
                 ? [[DOOR.x - 0.7, DOOR.x + 0.7, 4.6, 5, 2] as const]
                 : []),
             ...(game.stage === 'duel' ? duel.solids() : []),
+            ...(game.stage === 'party' ? finale.solids() : []),
             // No way back behind the stage
             ...(game.stage !== 'door' &&
             game.stage !== 'sneak' &&

@@ -1,4 +1,5 @@
 /** What happened, why, and what all of this was for. */
+import type { Box } from '@/features/town/engine/walk';
 import {
     person,
     stand,
@@ -11,6 +12,7 @@ import { VIEW } from '../../engine/view';
 import { angle, away } from '../../logic/spot';
 import {
     AISLE,
+    CAKE,
     CONFESSES,
     CURTAIN,
     GUESTS,
@@ -155,6 +157,28 @@ export function createFinale(hand: Stagehand) {
             hand.say([said.order, said.notMe, said.who]);
             wait.for(PATIENCE, 6);
         },
+        /** You walk around your guests, the cake and the box. */
+        solids: (): Box[] =>
+            now === 'answers' || now === 'why'
+                ? []
+                : [
+                      [
+                          CAKE.x - 1.8,
+                          CAKE.x + 1.8,
+                          CAKE.z - 0.5,
+                          CAKE.z + 0.5,
+                          1,
+                      ],
+                      ...[...Object.values(GUESTS), PRESENT].map(
+                          ({ x, z }): Box => [
+                              x - 0.24,
+                              x + 0.24,
+                              z - 0.22,
+                              z + 0.22,
+                              1,
+                          ],
+                      ),
+                  ],
         /** Past the party, to the last card. */
         skip: finish,
         step(keys: Keys, dt: number) {
