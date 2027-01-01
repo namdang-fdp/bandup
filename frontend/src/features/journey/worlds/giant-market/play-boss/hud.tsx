@@ -1,5 +1,5 @@
 import { useLocale } from 'next-intl';
-import { useEffect, useEffectEvent, type ReactNode } from 'react';
+import { type ReactNode } from 'react';
 import { plate } from '@/features/town/components/plate';
 import type { Line } from '../../../data/types';
 import type { HudProps } from '../../../street/chapter';

@@ -54,7 +54,7 @@ export const chapter = defineChapter({
             },
             pages: () => {
                 for (const at of [0, 0.12, 0.24, 0.36])
-                    hiss('highpass', 1800, 900, 0.1, 0.3 - at * 0.3);
+                    hiss('highpass', 1800, 900, 0.1, 0.3 - at * 0.3, at);
             },
             whoosh: () => hiss('bandpass', 300, 1500, 2.2, 0.45),
         },

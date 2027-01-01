@@ -27,17 +27,17 @@ export const chapter = defineChapter({
         noises: {
             rustle: () => {
                 for (const at of [0, 0.1, 0.22])
-                    hiss('highpass', 1600, 900, 0.14, 0.28 - at * 0.5);
+                    hiss('highpass', 1600, 900, 0.14, 0.28 - at * 0.5, at);
             },
             fold: () => {
                 for (const at of [0, 0.14, 0.28, 0.42])
-                    hiss('bandpass', 2400, 1200, 0.07, 0.35);
+                    hiss('bandpass', 2400, 1200, 0.07, 0.35, at);
                 hiss('bandpass', 300, 1100, 0.9, 0.3);
             },
             paper: () => hiss('bandpass', 1400, 500, 0.16, 0.5),
             rub: () => {
                 for (const at of [0, 0.09])
-                    hiss('bandpass', 700 + at * 2000, 400, 0.08, 0.4);
+                    hiss('bandpass', 700 + at * 2000, 400, 0.08, 0.4, at);
             },
             splat: () => {
                 tone(260, 70, 0, 0.14, 0.4, 'sine');
