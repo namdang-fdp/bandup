@@ -82,12 +82,16 @@ function Result({
                 <p>
                     {t('done.time')}: {minutes}:{seconds}
                 </p>
-                <p>
-                    {say({ en: 'Said again', vi: 'Câu phải nói lại' })}:{' '}
-                    {again.length
-                        ? again.map(({ answer }) => spoken(answer)).join(' ')
-                        : t('done.none')}
-                </p>
+                {asks.length > 0 && (
+                    <p>
+                        {say({ en: 'Said again', vi: 'Câu phải nói lại' })}:{' '}
+                        {again.length
+                            ? again
+                                  .map(({ answer }) => spoken(answer))
+                                  .join(' ')
+                            : t('done.none')}
+                    </p>
+                )}
             </div>
             <div className="flex flex-wrap gap-3">
                 <Link

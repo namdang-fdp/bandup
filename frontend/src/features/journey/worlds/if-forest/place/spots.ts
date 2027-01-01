@@ -73,3 +73,37 @@ export const HOOK: Spot = { x: 59.6, z: -29.4 };
 export const WATERSIDE: Spot = { x: 58.2, z: -28.5 };
 /** Out of the wind, between the tent and the fire. */
 export const LEE: Area = [54.5, 57.2, -39.8, -36.6];
+
+/* The hill: chapter 4. You run north, so left and right are what you see. */
+
+export const LOOKOUT: Area = [50, 80, -72, -58];
+/** Four ways out of it. Three of them nobody has used. */
+export const EXITS = {
+    mud: { x: 51.6, z: -64 },
+    bell: { x: 59.5, z: -71 },
+    wall: { x: 69, z: -71 },
+    burrow: { x: 78.4, z: -65 },
+};
+export type ExitId = keyof typeof EXITS;
+
+export const TRACK = {
+    start: [58, 62, -92, -82],
+    fork: [52, 68, -95, -92],
+    left: [52, 55, -106, -95],
+    right: [65, 68, -102, -95],
+    hall: [48, 60, -109, -106],
+    under: [49, 52, -116, -109],
+    over: [56, 59, -115, -109],
+    yard: [48, 60, -119, -116],
+    leaves: [49, 52, -127, -119],
+    stones: [56, 59, -127, -119],
+    edge: [52, 66, -133, -127],
+} satisfies Record<string, Area>;
+/** Nothing below. Words make a bridge over it. */
+export const RIFT: Area = [30, 90, -145, -133];
+export const CROSSING = 59;
+
+/* The top: the end of chapter 4, and the boss */
+
+export const TOP: Area = [44, 74, -166, -145];
+export const TREE: Spot = { x: 59, z: -163 };

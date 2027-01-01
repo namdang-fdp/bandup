@@ -83,8 +83,11 @@ export function floorOf(all: Area, holes: readonly Area[]): Placed[] {
 /** How far to the north the nearest cell is where you walk: what stands here must not hide it. */
 function room(inside: ReadonlySet<string>, { x, z }: Spot, most = 9) {
     for (let far = 0; far < most; far += CELL)
-        for (const dx of [-0.8, 0, 0.8])
-            if (inside.has(cellAt({ x: x + dx, z: z - far }))) return far;
+        for (const dx of [-1.3, -0.5, 0.3, 1.1]) {
+            // The camera looks a little to the west.
+            const over = { x: x + dx - far * 0.22, z: z - far };
+            if (inside.has(cellAt(over))) return far;
+        }
     return most;
 }
 const near = (inside: ReadonlySet<string>, { x, z }: Spot, r: number) => {

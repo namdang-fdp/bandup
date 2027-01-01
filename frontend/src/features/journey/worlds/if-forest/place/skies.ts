@@ -97,6 +97,8 @@ export const SKIES = {
     glow: { mood: GLOW },
     afternoon: { mood: AFTERNOON },
     late: { mood: LATE },
+    /** Ten past five. */
+    later: { mood: { ...LATE, sky: '#6f8a6a', lamp: 0.5 } },
     night: { mood: LAST_NIGHT },
     sunset: { mood: SUNSET },
     bloom: { mood: BLOOM },
