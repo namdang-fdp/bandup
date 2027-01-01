@@ -1,4 +1,4 @@
-# release: run-470 sha-20150d29f8a3908e741bc2c1eebeb91d448360a4
+# release: run-492 sha-41b5b9e4e46bb981e8ebe8e3e2ddfa043277cfd1
 # The release bot rewrites the line above and every image digest. See README.md.
 
 services:
@@ -14,8 +14,8 @@ services:
     user: "0"
     environment:
       AUTH_IMAGE: ghcr.io/namdang-fdp/bandup-auth@sha256:ddf2a8538ca9d3465b42ec6f0348269ba56f530c4a6b428353250e5911030219
-      BACKEND_IMAGE: ghcr.io/namdang-fdp/bandup-backend@sha256:676ae0056a96e221d323f535a3aeafd9e56ea5c41cc8f7426490a13878d9bc0b
-      FRONTEND_IMAGE: ghcr.io/namdang-fdp/bandup-frontend@sha256:5ff3e2fe0f1cf59fef24f1913d1490ac3d58909cdd4f039c735f159c250a99ce
+      BACKEND_IMAGE: ghcr.io/namdang-fdp/bandup-backend@sha256:33f0b28122cd4fbd64789f6d0b606c0e4644b89e2f22ef3766d598c956bfd219
+      FRONTEND_IMAGE: ghcr.io/namdang-fdp/bandup-frontend@sha256:d951aef74a291411dd0d95debaf06412cf7d684a0d12cf8a266b80976f638393
       AI_IMAGE: ghcr.io/namdang-fdp/bandup-ai@sha256:201bd86274fe649810a9fe2645aee15cba239963862cde88984fac15499f17b0
       AVATAR_IMAGE: ghcr.io/namdang-fdp/bandup-avatar@sha256:6bb12e08ea890b5ef01e15f290de0ba3946a80aee8a68dc764a173c808832c40
       # Set it to "" to turn every AI feature off for learners.
