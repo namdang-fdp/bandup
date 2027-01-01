@@ -66,6 +66,8 @@ WORLDS = {
 }
 # Her white hair is close to the colour of the sheet.
 SOFT = {"ba-sau": (30, 75)}
+# The sky under the rope bridge is a small piece that the island closes in.
+HOLE = {"if-forest": 400}
 
 
 def save(image, path):
@@ -81,7 +83,7 @@ def wide(path):
     return Image.open(path).convert("RGB").resize((1600, 900), Image.LANCZOS)
 
 
-def without_sky(image, tolerance):
+def without_sky(image, tolerance, hole=20000):
     """The island floats in the sky of the map: its own is taken away, from the border inwards."""
     c = np.asarray(image).astype(float)
     yy, xx = np.mgrid[0:900, 0:1600]
@@ -99,7 +101,7 @@ def without_sky(image, tolerance):
         sky_at = np.isin(labels, border[border > 0])
     # Sky that the island closes in, too
     sizes = nd.sum(far < tolerance, labels, range(1, count + 1))
-    sky_at |= np.isin(labels, np.where(sizes > 20000)[0] + 1)
+    sky_at |= np.isin(labels, np.where(sizes > hole)[0] + 1)
     low = tolerance / 2
     alpha = np.where(nd.binary_dilation(sky_at, iterations=2), np.clip((far - low) / (110 - low), 0, 1), 1)
     alpha[sky_at] = 0
@@ -140,7 +142,7 @@ def main(source, names):
         number, tolerance, people = WORLDS[world]
         drawings, folder = Path(source) / f"map-{number}", OUT / world
         folder.mkdir(parents=True, exist_ok=True)
-        both(without_sky(wide(drawings / "dao.png"), tolerance), folder, "island")
+        both(without_sky(wide(drawings / "dao.png"), tolerance, HOLE.get(world, 20000)), folder, "island")
         both(wide(drawings / "boss.png"), folder, "boss")
         for n in range(1, 5):
             both(wide(drawings / f"mo-dau-{n}.png"), folder, f"film-{n}")
