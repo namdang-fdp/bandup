@@ -28,6 +28,13 @@ const RIGHT: Record<string, string[]> = {
     'h2-5': ['for'],
     'h2-6': ['Linh has them.'],
     'h2-7': ["Don't give it to the cat!"],
+    'h3-1': ['through'],
+    'h3-2': ['at'],
+    'h3-3': ['on'],
+    'h3-4': ['Around the two ladders'],
+    'h3-5': ['The lunch box is next to the list.'],
+    'h3-6': ['between'],
+    'h3-7': ['Linh drops a stone into the bin.'],
 };
 
 const sound = createJourneySound();

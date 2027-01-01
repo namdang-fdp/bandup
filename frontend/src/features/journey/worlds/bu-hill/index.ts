@@ -56,6 +56,7 @@ export const buHill: World = {
     lessons: {
         1: () => import('./lesson-1'),
         2: () => import('./lesson-2'),
+        3: () => import('./lesson-3'),
     },
     spoken: async () => {
         const all = await Promise.all([
