@@ -33,7 +33,9 @@ folder that brings its map, people, lines, rules and ending. To add one, you do 
 `own(at, { draw, boxes })` or `drawn(draw, at)`. The group `always` stays. Any other sinks when it
 stands before Bu. `place: toPlace(allPieces, START)` makes the walls. A `room` is seen from above
 while its group `front` is down, so build its back and west walls high and the others into `front`.
-The same street in another chapter: import the pieces of `play-2/data/map.ts`, do not copy them.
+The same street in another chapter: import `map` and `groups` from `play-2/data/map.ts`, do not copy:
+`{ ...map, groups: all, place: toPlace(all.flatMap(({ list }) => list), START) }` with
+`all = [...groups, yours]`.
 
 **Saved game.** `createStore(fresh, 'play-3')` has a key of its own. Only chapter 2 has no name.
 New fields get their value from `fresh()`. Another `v` forgets old games.
@@ -51,6 +53,7 @@ New fields get their value from `fresh()`. Another `v` forgets old games.
   `{ en, vi }` in your data. `busy` hides the keys over things and the hints.
 - `done` marks the place on the map, and a finished game opens with `Ending`. Make it true only at
   the real end of the chapter.
+- To end: `street.end()` stops the keys, `game.end()` shows `Ending`. `done` alone does neither.
 - `emit({ type: 'mission' })` after everything that a reload must not undo: this saves.
 - `emit({ type: 'say', lines, from })` speaks. A bubble hangs at `from`, or at the head that the
   speaker told with `street.setHead(who, head)` in every frame. **With neither, it does not show.**
