@@ -282,3 +282,13 @@ it('says when the list cannot load and tries again', async () => {
     expect(text()).toContain('A Clean Slate');
     expect(button(messages.content.retry)).toBeUndefined();
 });
+
+it('offers no level for a subject, as parts of tests have none', async () => {
+    await open('/listening?topic=NATURE&level=B1');
+    expect(listClips).toHaveBeenLastCalledWith({
+        topic: 'NATURE',
+        page: 0,
+        size: 24,
+    });
+    expect(document.querySelectorAll('[role=combobox]')).toHaveLength(1);
+});

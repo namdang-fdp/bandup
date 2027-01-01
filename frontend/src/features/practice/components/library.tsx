@@ -41,14 +41,16 @@ export function Library() {
     const topic = known(params.get('topic'), filledTopics);
     // One choice is a topic or an exam, not both.
     const source = topic ? undefined : known(params.get('source'), exams);
-    const level = source ? undefined : known(params.get('level'), [...levels]);
+    // Parts of tests have no level, whether found by exam or by subject.
+    const leveled = !source && !known(topic ?? null, subjects);
+    const level = leveled ? known(params.get('level'), [...levels]) : undefined;
     const shelved = !topic && !source && !level && !page;
     const choose = (value: string) => {
         const exam = known(value, exams);
         filter({
             topic: known(value, filledTopics),
             source: exam,
-            ...(exam && { level: undefined }),
+            ...((exam || known(value, subjects)) && { level: undefined }),
         });
     };
     return (
@@ -102,7 +104,7 @@ export function Library() {
                                 </SelectGroup>
                             </SelectContent>
                         </Select>
-                        {!source && (
+                        {leveled && (
                             <Select
                                 value={level ?? 'ALL'}
                                 onValueChange={(next) =>
