@@ -30,6 +30,59 @@
 .journey-night {
     animation: journey-night 1.6s ease-in both;
 }
+/* The nine places. They are drawn on the island and grow only where a finger needs it. */
+.journey-place {
+    translate: -50% -50%;
+    scale: clamp(1, calc(var(--unscale, 1) * 0.7), 1.9);
+}
+.journey-play {
+    box-shadow: 0 5px 0 #351d2d;
+}
+.journey-lesson {
+    box-shadow: 0 4px 0 #11504b;
+}
+.journey-boss {
+    box-shadow:
+        0 0 0 5px #ff5a3c66,
+        0 0 30px 10px #ff3c3c99;
+    animation: journey-glow 2.4s ease-in-out infinite;
+}
+.journey-place[data-state='locked'] > :first-child {
+    filter: saturate(0.35) brightness(0.72);
+}
+.journey-place[data-state='locked'] .journey-boss {
+    filter: saturate(0.75) brightness(0.85);
+    animation: none;
+}
+/* Where you are: a ring of light that stays when nothing may move. */
+.journey-place[data-state='current']::before {
+    content: '';
+    position: absolute;
+    inset: -14px;
+    border: 7px solid #fbd452;
+    border-radius: 40%;
+    box-shadow: 0 0 26px 8px #fbd452b3;
+    animation: journey-here 1.6s ease-in-out infinite;
+}
+.journey-place[data-state='current']:has(.journey-play)::before {
+    border-radius: 50%;
+}
+.journey-place[data-state='current']:has(.journey-boss)::before {
+    rotate: 45deg;
+    border-radius: 30%;
+}
+@keyframes journey-here {
+    50% {
+        scale: 1.12;
+    }
+}
+@keyframes journey-glow {
+    50% {
+        box-shadow:
+            0 0 0 8px #ff5a3c44,
+            0 0 46px 18px #ff3c3ccc;
+    }
+}
 @keyframes journey-draw {
     from {
         stroke-dashoffset: 1;
@@ -109,6 +162,8 @@
     .journey-pulse,
     .journey-confetti,
     .journey-night,
+    .journey-boss,
+    .journey-place[data-state='current']::before,
     [data-journey] :is(.animate-enter, .animate-shake, .animate-pulse) {
         animation: none;
     }

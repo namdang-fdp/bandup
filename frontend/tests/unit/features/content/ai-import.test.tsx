@@ -35,6 +35,9 @@ vi.mock('@/lib/api/storage');
 const { import: copy, read: t } = messages.content;
 const screen = setup();
 
+// A date of another year is written with the year.
+const nextYear = new Date().getFullYear() + 1;
+
 const running = (changes: Partial<api.AiImport> = {}): api.AiImport => ({
     id: 'i-1',
     examCode: 'VSTEP',
@@ -77,7 +80,7 @@ const plan = (status = 'AVAILABLE', quota = 4, used = 1) =>
                         quota,
                         used,
                         bonus: 0,
-                        resetsAt: '2027-01-24T03:00:00Z',
+                        resetsAt: `${nextYear}-01-24T03:00:00Z`,
                     },
                 ],
             },
@@ -111,7 +114,9 @@ const pdf = (name = 'De_so_3.pdf', size = 4) =>
 
 it('says what it costs and that the other ways are free', async () => {
     await open();
-    expect(text()).toContain('bạn còn 3 trên 4 lượt, làm mới ngày 24/01/2027');
+    expect(text()).toContain(
+        `bạn còn 3 trên 4 lượt, làm mới ngày 24/01/${nextYear}`,
+    );
     expect(text()).toContain(t.free);
 });
 

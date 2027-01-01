@@ -6787,8 +6787,6 @@
     },
     "journey": {
         "title": "Detective Town",
-        "progress": "{done}/14 places",
-        "island": "Island",
         "board": "Investigation board",
         "noClues": "No clues yet. Play the first place to find one.",
         "close": "Close",
@@ -6823,19 +6821,6 @@
         "speaking": "Speaking…",
         "noVoice": "This device has no voice, so read instead.",
         "present": "Show the proof",
-        "node": "Place {n}: {title}{state, select, done {, done} current {, next} other {}}",
-        "side": "Side path: {skill}",
-        "boss": "The boss",
-        "place": "Place {n}",
-        "optional": "may be skipped",
-        "playLevel": "Go",
-        "replayLevel": "Play again",
-        "skill": {
-            "vocabulary": "Vocabulary",
-            "grammar": "Grammar",
-            "listening": "Listening",
-            "reading": "Reading"
-        },
         "lost": {
             "title": "No shields left!",
             "round": "You tripped on round {n}. Practise that round, then fight again.",
@@ -6884,6 +6869,41 @@
             "again": "Play again and somebody else will have done it.",
             "replay": "Play another case",
             "map": "Back to the island"
+        },
+        "map": {
+            "progress": "{done}/{all} places",
+            "kind": {
+                "play": "Play {n}",
+                "lesson": "Lesson {n}",
+                "boss": "Boss"
+            },
+            "title": {
+                "play-1": "The missing parcel",
+                "lesson-1": "Calls and messages",
+                "play-2": "Three suspects",
+                "lesson-2": "Asking and describing",
+                "play-3": "What the street hides",
+                "lesson-3": "Reporting what people said",
+                "play-4": "Breaking the stories",
+                "lesson-4": "Working out the past",
+                "boss": "The Trickster Fox"
+            },
+            "node": "{name}: {title}, {state, select, done {already done} current {you are here} open {ready to open} other {still locked}}",
+            "wait": "{name} is locked. Finish {first} first.",
+            "locked": "{name} is locked.",
+            "allDone": "Every open place is done",
+            "go": "Continue",
+            "again": "Play again"
+        },
+        "lesson": {
+            "step": "Step {n} of {all}",
+            "missed": "You got this sentence wrong {n, plural, one {# time} other {# times}} before.",
+            "rule": "The rule",
+            "try": "Try it",
+            "words": "Words you have met",
+            "hear": "Hear {word}, meaning {vi}",
+            "finish": "Done, back to the map",
+            "map": "Back to the map"
         },
         "street": {
             "title": "Questions for Nam",
