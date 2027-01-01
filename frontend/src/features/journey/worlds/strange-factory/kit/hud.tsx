@@ -173,16 +173,18 @@ function VerdictCard({
     verdict: Verdict;
     onDone: () => void;
 }) {
-    const { waits, right, face } = verdict;
+    const { waits, right, face, aside } = verdict;
     if (!waits)
         return (
             <section
                 role="status"
                 data-written
-                className={`${plate} animate-enter absolute top-60 left-4 z-20 grid w-[21rem] gap-2 p-4 text-[#351d2d] ${right ? 'bg-[#e3f6ee]' : 'bg-[#ffe3e0]'}`}
+                className={`${plate} animate-enter absolute top-60 ${aside ? 'right-4' : 'left-4'} z-20 grid w-[21rem] gap-2 p-4 text-[#351d2d] ${right ? 'bg-[#e3f6ee]' : 'bg-[#ffe3e0]'}`}
             >
                 {face && (
-                    <div className="absolute -right-3 -bottom-4">
+                    <div
+                        className={`absolute -bottom-4 ${aside ? '-left-3' : '-right-3'}`}
+                    >
                         <Picture face={face} size="size-16" />
                     </div>
                 )}

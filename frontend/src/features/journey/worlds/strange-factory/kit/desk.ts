@@ -22,6 +22,8 @@ export type Verdict = {
     text?: Text;
     why: string;
     face?: Face;
+    /** On the other side of the screen, when you are on the left. */
+    aside?: boolean;
     /** Until Enter. Otherwise it stays at the side while you go on. */
     waits: boolean;
 };
@@ -123,6 +125,7 @@ export function createDesk(
                 head?: Text;
                 text?: Text;
                 face?: Face;
+                aside?: boolean;
                 waits?: boolean;
                 then?: () => void;
             } = {},
@@ -134,6 +137,7 @@ export function createDesk(
                 head: more.head,
                 text: more.text,
                 face: more.face,
+                aside: more.aside,
                 waits: !!more.waits,
             };
             onward = more.then;

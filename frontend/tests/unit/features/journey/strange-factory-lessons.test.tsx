@@ -42,6 +42,17 @@ const RIGHT: Record<string, string[]> = {
     'f3-6b': ["I'll have it cut."],
     'f3-6c': ["I'll have them printed."],
     'f3-7': ['washed'],
+    'f4-1': ['The door has been locked.'],
+    'f4-2': ['is being closed'],
+    'f4-3': ['be collected'],
+    'f4-4a': ['fix'],
+    'f4-4b': ['find out'],
+    'f4-4c': ['build'],
+    'f4-5a': ['the same idea'],
+    'f4-5b': ['a different idea'],
+    'f4-5c': ['the same idea'],
+    'f4-5d': ['a different idea'],
+    'f4-6': ["The lid mustn't be opened while the water is hot."],
 };
 
 const sound = createJourneySound();
