@@ -405,20 +405,48 @@ export const points = {
     ),
 } as const;
 
+/** The question of the chapter, and what each of its three parts tells you about it. */
+export const QUEST: Text = {
+    en: 'Who goes into the old theatre?',
+    vi: 'Ai hay vào nhà hát cũ?',
+};
+export const found: readonly Text[] = [
+    {
+        en: 'There is music in the old theatre every night.',
+        vi: 'Đêm nào cũng có tiếng nhạc trong nhà hát cũ.',
+    },
+    {
+        en: 'The ghost is only a rumour. It began with a paper on the wall.',
+        vi: 'Chuyện ma chỉ là tin đồn, bắt đầu từ một tờ giấy dán tường.',
+    },
+    {
+        en: 'The one who puts up the papers comes from the theatre.',
+        vi: 'Kẻ dán giấy là người từ trong nhà hát ra.',
+    },
+];
+
 export const said = {
+    quest: bu(
+        'Somebody goes into the old theatre at night. Who is it?',
+        'Có người ban đêm hay vào nhà hát cũ. Ai vậy nhỉ?',
+    ),
     start: tu(
         'Somebody left my gate open! Ask Ms. Hoa.',
         'Ai đó để cổng của chú mở! Hỏi cô Hoa đi.',
     ),
     first: bu(
-        'If I help them, they will talk to me.',
-        'Mình giúp họ thì họ mới chịu nói chuyện.',
+        'They are angry with each other. If I help them, they will tell me about the theatre.',
+        'Hai người đang giận nhau. Mình giúp họ thì họ sẽ kể chuyện nhà hát.',
     ),
     shy: hoa(
         "He's so angry! Tell him this, please.",
         'Chú ấy giận quá! Nói với chú ấy thế này giúp cô.',
     ),
     back: tu('Now ask her this.', 'Giờ hỏi cô ấy câu này.'),
+    peace: hoa(
+        "It comes from the old theatre. And I'm not angry with him any more.",
+        'Tiếng nhạc từ nhà hát cũ đấy. Mà cô hết giận chú ấy rồi.',
+    ),
     both: hoa(
         'Lan hears it too. Tell Lan this.',
         'Lan cũng nghe thấy. Nói với Lan thế này.',
@@ -601,27 +629,30 @@ export const grammar: readonly { title: Text; note: Text }[] = [
 export const goals = {
     gate: { en: 'Talk to Ms. Hoa', vi: 'Nói chuyện với cô Hoa' },
     left: {
-        en: 'Carry the words to Mr. Tu. Keep them dry!',
-        vi: 'Mang lời tới chú Tư. Đừng để ướt!',
+        en: 'Take her words to Mr. Tu. Stay under the roofs!',
+        vi: 'Nhắn lời cô Hoa tới chú Tư. Đi dưới mái hiên kẻo ướt chữ!',
     },
     music: {
-        en: 'Carry the words to Ms. Hoa. Keep them dry!',
-        vi: 'Mang lời tới cô Hoa. Đừng để ướt!',
+        en: 'Take his words to Ms. Hoa. Stay under the roofs!',
+        vi: 'Nhắn lời chú Tư tới cô Hoa. Đi dưới mái hiên kẻo ướt chữ!',
     },
     secret: {
-        en: 'Carry both to Lan, by the pink awning',
-        vi: 'Mang cả hai tới Lan, chỗ mái hiên hồng',
+        en: 'Take both to Lan, by the pink awning',
+        vi: 'Nhắn cả hai câu tới Lan, chỗ mái hiên hồng',
     },
     tell: { en: 'Tell it again in your own words', vi: 'Kể lại lời đó' },
     poster: {
         en: 'Read the paper on the lamp post',
         vi: 'Đọc tờ giấy trên cột đèn',
     },
-    trace: { en: 'Find who said it first', vi: 'Tìm người nói đầu tiên' },
+    trace: {
+        en: 'Who told the ghost story first? Ask around',
+        vi: 'Ai đồn chuyện ma đầu tiên? Đi hỏi từng người',
+    },
     word: { en: 'Which word was it?', vi: 'Chữ nào nhỉ?' },
     chase: {
-        en: 'After them! Tear down only the rumours',
-        vi: 'Đuổi theo! Chỉ xé tin đồn',
+        en: 'After the one with the papers! Tear down only the rumours',
+        vi: 'Đuổi theo kẻ dán giấy! Chỉ xé tờ tin đồn',
     },
     card: { en: 'Look at what fell down', vi: 'Xem cái vừa rơi xuống' },
     letter: ASKED,

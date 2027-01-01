@@ -19,7 +19,7 @@ export const chapter = defineChapter({
     title: { en: 'What Is the Street Hiding?', vi: 'Cả xóm giấu gì?' },
     map,
     film,
-    opening: [said.start, said.first],
+    opening: [said.quest, said.start, said.first],
     grammar,
     store,
     start: (emit) => createRun(load(), emit),

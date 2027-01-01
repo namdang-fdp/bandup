@@ -196,6 +196,29 @@ describe('a saved game', () => {
         );
     });
 
+    it('always shows who to go to, and which part of the question is known', () => {
+        const at = (id?: QuestionId) => {
+            const { run, wait } = play(until(id));
+            wait(0.5);
+            return run;
+        };
+        expect(play(rules.fresh()).run.mark).toMatchObject({
+            x: people.hoa.x,
+        });
+        expect(at('left').mark).toMatchObject({ x: people.tu.x });
+        expect(at('left').quest.vi).toContain('0/3');
+        expect(at('rumour').mark).toMatchObject({ x: people.auntie.x });
+        expect(at('rumour').quest.vi).toContain('1/3');
+        // Described in English: the arrow comes only when you do not find them.
+        const { run, wait } = play(until('claim'));
+        wait(1);
+        expect(run.mark).toBeUndefined();
+        wait(13);
+        expect(run.mark).toMatchObject({ x: people.vendor.x });
+        expect(rules.knownOf(until())).toBe(2);
+        expect(rules.knownOf({ ...until(), card: true })).toBe(3);
+    });
+
     it('opens the letter again when it was not read', () => {
         const { run, wait } = play({
             ...until(),

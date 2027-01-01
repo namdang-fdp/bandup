@@ -117,6 +117,14 @@ export function stageOf(mission: Mission): Stage {
     return mission.read ? 'done' : 'letter';
 }
 
+/** How many of the three parts of the question you know. */
+export function knownOf(mission: Mission) {
+    if (mission.card) return 3;
+    const next = nextOf(mission);
+    if (!next) return 2;
+    return isCarried(next) ? 0 : 1;
+}
+
 /* Words in the rain */
 
 /** What hangs over Bu's head, of which round. */

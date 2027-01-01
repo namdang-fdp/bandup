@@ -1,6 +1,7 @@
 import type { Director, Game } from '../chapter';
-import { questions, said } from './data/mission';
+import { found, questions, said } from './data/mission';
 import type { Event, StreetRun } from './engine/run';
+import { knownOf } from './logic/mission';
 
 /** Milliseconds you see only the theatre before the last card comes. */
 const CARD = 2600;
@@ -9,6 +10,7 @@ const CARD = 2600;
 export function direct(game: Game<StreetRun>): Director<Event> {
     const { street, run, sound, noise } = game;
     let { stage } = run;
+    let known = knownOf(run.mission);
     if (street.calm) run.calm();
     return {
         routine: (event) =>
@@ -45,6 +47,9 @@ export function direct(game: Game<StreetRun>): Director<Event> {
                     sound.effect('page');
                     break;
                 case 'mission': {
+                    const now = knownOf(run.mission);
+                    if (now > known) game.tell({ note: found[now - 1] });
+                    known = now;
                     if (run.stage === stage) break;
                     stage = run.stage;
                     if (stage === 'chase') noise.music('sneak');

@@ -42,6 +42,7 @@ import {
     isCarried,
     nudges,
     opens,
+    QUEST,
     originals,
     points,
     questions,
@@ -62,6 +63,8 @@ const SPREADS = 9;
 const REVEAL = { shown: 2.6, most: 9 };
 /** Seconds of the dark in which they get away. */
 const DARK = 0.45;
+/** Seconds you look for somebody who was only described, before the arrow helps. */
+const SEARCH = 12;
 /** Seconds somebody is angry, and the sign falls. */
 const ANGRY = 2.6;
 export const FALL = 0.55;
@@ -135,6 +138,8 @@ export function createRun(start: rules.Mission, emit: (event: Event) => void) {
     /** Gets angry as soon as this is said. */
     let upset: { who: Talker; at: Line } | undefined;
     let nextWhisper = SPREADS;
+    /** How long you have been looking for the next one in the rumour. */
+    let searches = 0;
     /** The last window that whispered, for as long as it is read. */
     let whisper: { n: number; left: number } | undefined;
     /** Until you see who puts up the posters; then until they run. */
@@ -406,6 +411,7 @@ export function createRun(start: rules.Mission, emit: (event: Event) => void) {
         }
         if (rules.stageOf(mission) !== 'trace' || asking) return;
         if (!rules.nextOf(mission) || rules.nextOf(mission) === 'doubt') return;
+        searches += dt;
         nextWhisper -= dt;
         if (nextWhisper > 0) return;
         nextWhisper = SPREADS;
@@ -709,6 +715,7 @@ export function createRun(start: rules.Mission, emit: (event: Event) => void) {
                 // `lookThere` comes with the line; this is for when it does not.
                 if (id === 'doubt') waits = REVEAL.most;
                 nextWhisper = SPREADS * 0.7;
+                searches = 0;
             }
             emit({ type: 'say', lines });
             walk.look();
@@ -729,6 +736,28 @@ export function createRun(start: rules.Mission, emit: (event: Event) => void) {
         },
 
         // What the street reads
+        get quest() {
+            const n = rules.knownOf(mission);
+            return {
+                en: `${QUEST.en} · ${n}/3`,
+                vi: `${QUEST.vi} · ${n}/3`,
+            };
+        },
+        get mark() {
+            const stage = rules.stageOf(mission);
+            const next = rules.nextOf(mission);
+            const over = ({ x, z }: Spot) => ({ x, y: 1.85, z });
+            if (stage === 'gate') return over(people.hoa);
+            if (stage === 'carry' && isCarried(next))
+                return over(people[originals[next].to]);
+            if (stage === 'poster') return over(POSTER);
+            if (stage === 'card') return { ...CARD, y: 0.9 };
+            if (stage !== 'trace' || !next || next === 'doubt') return;
+            // Who it is was said in English: that is for you to find out first.
+            return next === 'rumour' || searches > SEARCH
+                ? over(people[tellers[next as Told].who])
+                : undefined;
+        },
         get goal() {
             const stage = rules.stageOf(mission);
             const next = rules.nextOf(mission);
@@ -841,7 +870,13 @@ export function createRun(start: rules.Mission, emit: (event: Event) => void) {
 /** What is said when you have told it right: thanks, and the next thing to carry. */
 const after: Record<Exclude<QuestionId, TracedId>, readonly Line[]> = {
     left: [said.back, originals.music.line],
-    music: [said.both, originals.secret.line, said.also, originals.bed.line],
+    music: [
+        said.peace,
+        said.both,
+        originals.secret.line,
+        said.also,
+        originals.bed.line,
+    ],
     secret: [said.what],
     bed: [said.bedtime, said.calls],
 };
