@@ -58,6 +58,9 @@ class AttemptHistoryTest extends PracticeApiTestBase {
         assertThat(ids("?skill=READING")).containsExactly(left, done);
         assertThat(ids("?skill=READING&status=GRADED&testId=" + reading)).containsExactly(done);
         assertThat(ids("?skill=LISTENING&status=GRADED")).isEmpty();
+        jdbc.update("UPDATE practice.attempt SET mode = 'MOCK_EXAM' WHERE id = ?::uuid", left);
+        assertThat(ids("?mode=MOCK_EXAM")).containsExactly(left);
+        assertThat(ids("?mode=PRACTICE")).containsExactly(open, done);
 
         var second = list("?page=1&size=2");
         assertThat(second.path("meta").toString()).isEqualTo("{\"page\":1,\"size\":2,\"total\":3}");

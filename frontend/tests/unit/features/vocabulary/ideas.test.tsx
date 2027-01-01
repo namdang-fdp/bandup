@@ -146,18 +146,46 @@ it('lists questions with what became of my answers, and my missing words', async
             ],
         }),
     );
+    history.replaceState(null, '', '/?topic=ENVIRONMENT');
     await screen.render(<Ideas />);
     expect(text()).toContain('Hôm nay còn 4 lượt nhận xét');
     expect(text()).toContain('Xem lại · 2 từ còn thiếu');
     expect(button('Question q-1?')!.getAttribute('href')).toBe('/ideas/i-9');
-    expect(button('Question q-2?')!.getAttribute('href')).toBe(
-        '/ideas/questions/q-2',
-    );
+    expect(text()).not.toContain('Question q-2?');
     expect(text()).toContain('a cloth bag');
     await click('Viết');
-    expect(router.replace).toHaveBeenLastCalledWith('/?kind=WRITING', {
-        scroll: false,
-    });
+    expect(router.replace).toHaveBeenLastCalledWith(
+        '/?topic=ENVIRONMENT&kind=WRITING',
+        { scroll: false },
+    );
+});
+
+it('suggests an open question and shows a row for each topic', async () => {
+    history.replaceState(null, '', '/');
+    api.getIdeas.mockResolvedValue(
+        ideas({
+            questions: [
+                question('q-1', { latest: answered('FEEDBACK_READY') }),
+                question('q-2', { topic: 'TRAVEL' }),
+            ],
+        }),
+    );
+    await screen.render(<Ideas />);
+    expect(text()).toContain(t.suggested);
+    expect(button(t.start)!.getAttribute('href')).toBe('/ideas/questions/q-2');
+    expect(text()).toContain(t.topic.ENVIRONMENT);
+    expect(text()).toContain(t.topic.TRAVEL);
+    expect(
+        document.querySelector('a[href="/ideas?topic=TRAVEL"]'),
+    ).toBeTruthy();
+});
+
+it('suggests nothing while no answer can be submitted', async () => {
+    history.replaceState(null, '', '/');
+    api.getIdeas.mockResolvedValue(ideas({ available: false }));
+    await screen.render(<Ideas />);
+    expect(text()).toContain(t.off.unavailable);
+    expect(text()).not.toContain(t.suggested);
 });
 
 it('submits an answer that mixes in Vietnamese and forgets its draft', async () => {
@@ -373,6 +401,7 @@ it('asks staff before it deletes a question', async () => {
     api.deleteQuestion.mockRejectedValueOnce(
         new ApiError(409, 'IDEA_QUESTION_ANSWERED'),
     );
+    history.replaceState(null, '', '/?topic=ENVIRONMENT');
     await screen.render(<Ideas />, { permissions: ['idea:manage'] });
     expect(button('Xoá câu hỏi: Question q-2?')).toBeUndefined();
     await click('Xoá câu hỏi: Question q-1?');

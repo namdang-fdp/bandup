@@ -338,3 +338,26 @@ it('explains a room that is closed', async () => {
     await click(t.enter);
     expect(text()).toContain(messages.errors.SPEAKING_UNAVAILABLE);
 });
+
+it('starts with the part and the mode chosen on the page before', async () => {
+    start.mockResolvedValue(session());
+    await open(
+        '/speaking/new?test=v-1&part=v-1-2&mode=EXAM&step=examiner&from=speaking',
+    );
+    expect(
+        document.querySelector('a[href="/speaking"]:not([aria-label])')!
+            .textContent,
+    ).toBe(t.back);
+    await click(t.next);
+    history.replaceState(null, '', router.push.mock.lastCall![0]);
+    await screen.render(<NewSession key="voice" />);
+    await click(t.next);
+    history.replaceState(null, '', router.push.mock.lastCall![0]);
+    await screen.render(<NewSession key="voice" />);
+    await click(t.enter);
+    expect(start.mock.lastCall![0]).toMatchObject({
+        testId: 'v-1',
+        sectionIds: ['v-1-2'],
+        mode: 'EXAM',
+    });
+});

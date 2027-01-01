@@ -7,6 +7,8 @@ export type ClipFilter = {
     source?: Clip['source'];
     topic?: string;
     level?: string;
+    /** Only what I practised, the latest first. */
+    practised?: boolean;
     page: number;
     size: number;
 };

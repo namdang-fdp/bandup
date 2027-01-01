@@ -2434,7 +2434,22 @@
         },
         "library": {
             "title": "Listening",
-            "text": "Choose a clip, then write it down or repeat it, one sentence at a time.",
+            "tabLabel": "Kind of clip",
+            "tabs": {
+                "all": "All",
+                "short": "Short lessons",
+                "ielts": "IELTS",
+                "vstep": "VSTEP"
+            },
+            "continue": "Keep listening",
+            "begin": "Start here",
+            "start": "Start",
+            "another": "Another clip",
+            "resumeDictation": "Continue writing",
+            "resumeShadowing": "Continue speaking",
+            "dictationProgress": "Dictation: {done} of {total} sentences done",
+            "shadowingProgress": "Shadowing: {done} of {total} sentences done",
+            "count": "{count, plural, one {# clip} other {# clips}}",
             "kind": "Kind of clip",
             "all": "All clips",
             "topics": "Topics",
@@ -2558,7 +2573,25 @@
     },
     "mockExam": {
         "title": "Mock exam",
-        "text": "All four skills in one go, with the times and the order of the real exam.",
+        "showLabel": "Filter by progress",
+        "show": {
+            "all": "All",
+            "doing": "Started",
+            "new": "Not started"
+        },
+        "suggested": "Your next test",
+        "start": "Start",
+        "another": "Another test",
+        "progress": "You have taken {done} of the {total} tests in this book",
+        "count": "{count, plural, one {# test} other {# tests}}",
+        "state": {
+            "done": "Taken",
+            "doing": "Running"
+        },
+        "allBooks": "All books",
+        "bookLabel": "Book",
+        "otherTests": "Other tests",
+        "noneShown": "No book here yet.",
         "empty": "No test has all four skills yet.",
         "others": "See other tests",
         "offer": {
@@ -2714,7 +2747,32 @@
         "title": "Speaking room",
         "home": {
             "title": "Speak English with an AI examiner",
-            "start": "Start"
+            "start": "Start",
+            "examLabel": "Exam",
+            "modeLabel": "How to practise",
+            "mode": {
+                "PRACTICE": "Practice",
+                "EXAM": "Like the exam"
+            },
+            "partLabel": "Part of the exam",
+            "all": "All",
+            "part": "Part {part}",
+            "suggested": "Talk about this today",
+            "enter": "Enter the room",
+            "another": "Another topic",
+            "full": "All 3 parts",
+            "spoken": "You spoke this test",
+            "count": "{count, plural, one {# topic} other {# topics}}",
+            "IELTS": {
+                "1": "Part 1 · Questions",
+                "2": "Part 2 · Long turn",
+                "3": "Part 3 · Discussion"
+            },
+            "VSTEP": {
+                "1": "Part 1 · Social interaction",
+                "2": "Part 2 · Solution discussion",
+                "3": "Part 3 · Topic development"
+            }
         },
         "setup": {
             "emptyTitle": "No test has a speaking part yet",
@@ -4412,7 +4470,10 @@
     },
     "ideas": {
         "title": "Ideas into sentences",
-        "intro": "Pick a question and answer it in English. Where a word is missing, just write that word in Vietnamese.",
+        "suggested": "Next question",
+        "start": "Answer",
+        "another": "Another one",
+        "count": "{count, plural, one {# question} other {# questions}}",
         "left": "{count, plural, one {# answer} other {# answers}} left for feedback today",
         "questions": "Questions",
         "kindLabel": "Kind of question",

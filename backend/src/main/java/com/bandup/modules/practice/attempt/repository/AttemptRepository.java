@@ -29,7 +29,7 @@ public interface AttemptRepository extends JpaRepository<Attempt, UUID> {
     @Query("SELECT a.mode FROM Attempt a WHERE a.id = :id AND a.userId = :userId")
     Optional<AttemptMode> findMode(UUID id, UUID userId);
 
-    /** Newest first. A null testId or skill matches everything. */
+    /** Newest first. A null testId, skill or mode matches everything. */
     @Query(
             """
             SELECT a FROM Attempt a
@@ -39,6 +39,7 @@ public interface AttemptRepository extends JpaRepository<Attempt, UUID> {
               AND (:skill IS NULL
                    OR EXISTS (SELECT 1 FROM AttemptSection s
                               WHERE s.attempt = a AND s.skill = :skill))
+              AND (:mode IS NULL OR a.mode = :mode)
             ORDER BY a.id DESC
             """)
     Page<Attempt> findMine(
@@ -46,6 +47,7 @@ public interface AttemptRepository extends JpaRepository<Attempt, UUID> {
             Collection<AttemptStatus> statuses,
             UUID testId,
             Skill skill,
+            AttemptMode mode,
             Pageable page);
 
     /** Newest first. */

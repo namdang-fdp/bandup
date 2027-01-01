@@ -58,6 +58,10 @@ beforeEach(() => {
     router.push.mockImplementation(() => {});
     vi.mocked(attempts.serverNow).mockImplementation(() => Date.now());
     vi.mocked(api.getRunningExam).mockResolvedValue(null);
+    vi.mocked(attempts.listAttempts).mockResolvedValue({
+        data: [],
+        meta: { total: 0 },
+    });
     vi.mocked(api.getLobby).mockResolvedValue(lobby());
     vi.mocked(api.getExamResult).mockResolvedValue(examResult());
     vi.mocked(attempts.getResult).mockResolvedValue(result());
@@ -74,6 +78,73 @@ it('offers only tests with all four skills', async () => {
         expect.objectContaining({ kind: 'FULL' }),
     );
     expect(text()).toContain(t.empty);
+});
+
+it('suggests the next test of the book being worked on, and shows what was taken', async () => {
+    const test = (id: string, title: string) => ({
+        id,
+        title,
+        skills: ['LISTENING', 'READING'],
+        durationSeconds: 6000,
+        coverUrl: null,
+    });
+    vi.mocked(attempts.listTests).mockResolvedValue({
+        data: [
+            test('t-9', 'Cambridge IELTS 18 – Test 1'),
+            test('t-1', 'Cambridge IELTS 15 – Test 1'),
+            test('t-2', 'Cambridge IELTS 15 – Test 2'),
+        ] as attempts.TestSummary[],
+        meta: { total: 3 },
+    });
+    vi.mocked(attempts.listAttempts).mockResolvedValue({
+        data: [summary({ testId: 't-1', mode: 'MOCK_EXAM', status: 'GRADED' })],
+        meta: { total: 1 },
+    });
+    await screen.render(<MockExams />);
+    expect(attempts.listAttempts).toHaveBeenCalledWith(
+        expect.objectContaining({ mode: 'MOCK_EXAM' }),
+    );
+    expect(button(t.start)!.getAttribute('href')).toBe('/mock-exams/tests/t-2');
+    expect(text()).toContain('Bạn đã thi 1/2 đề của cuốn này');
+    expect(text()).toContain(t.state.done);
+    expect(
+        document.querySelector('a[href="/mock-exams?series=Cambridge+IELTS"]'),
+    ).toBeTruthy();
+    expect(text()).toContain('3 đề');
+});
+
+it('shows a series book by book, or the one book that was picked', async () => {
+    vi.mocked(attempts.listTests).mockResolvedValue({
+        data: ['18 – Test 1', '15 – Test 1'].map((rest, i) => ({
+            id: `t-${i}`,
+            title: `Cambridge IELTS ${rest}`,
+            skills: ['LISTENING'],
+            durationSeconds: 6000,
+            coverUrl: null,
+        })) as attempts.TestSummary[],
+        meta: { total: 2 },
+    });
+    const cards = () =>
+        [...document.querySelectorAll('li a')].map((a) =>
+            a.getAttribute('href'),
+        );
+    history.replaceState(null, '', '/mock-exams?series=Cambridge+IELTS');
+    await screen.render(<MockExams />);
+    // A grid under the series name, no rows.
+    expect(document.querySelector('h1')!.textContent).toBe('Cambridge IELTS');
+    expect(document.querySelector('h2')).toBeNull();
+    expect(
+        document.querySelector(`[aria-label="${t.bookLabel}"]`),
+    ).toBeTruthy();
+    expect(cards()).toEqual(['/mock-exams/tests/t-0', '/mock-exams/tests/t-1']);
+    history.replaceState(
+        null,
+        '',
+        '/mock-exams?series=Cambridge+IELTS&book=Cambridge+IELTS+15',
+    );
+    await screen.render(<MockExams />);
+    expect(cards()).toEqual(['/mock-exams/tests/t-1']);
+    history.replaceState(null, '', '/');
 });
 
 it('tells the parts, their times and the rules before the start', async () => {

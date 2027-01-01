@@ -27,6 +27,124 @@ beforeEach(() => {
         examiners: [examiner()],
         left: 1,
     });
+    vi.mocked(api.listSpeakingParts).mockResolvedValue([]);
+});
+
+const topic = (testId: string, number: number, title: string) => ({
+    sectionId: `${testId}-${number}`,
+    skill: 'SPEAKING',
+    partCode: `SPEAKING_PART_${number}`,
+    title,
+    topic: null,
+    durationSeconds: 300,
+    questionTypes: [],
+});
+const withTopics = () => {
+    vi.mocked(api.listSessions).mockResolvedValue({
+        data: [
+            // Opened, and left without a word.
+            {
+                id: 'quiet',
+                testId: 'b',
+                testTitle: null,
+                examCode: 'IELTS',
+                mode: 'PRACTICE',
+                parts: 1,
+                status: 'ENDED',
+                grading: null,
+                score: null,
+                maxScore: 9,
+                createdAt: '2026-12-27T08:00:00Z',
+            },
+            {
+                id: 's',
+                testId: 'a',
+                testTitle: null,
+                examCode: 'IELTS',
+                mode: 'PRACTICE',
+                parts: 1,
+                status: 'ENDED',
+                grading: 'SUCCEEDED',
+                score: null,
+                maxScore: 9,
+                createdAt: '2026-12-26T08:00:00Z',
+            },
+        ],
+        meta: { page: 0, size: 50, total: 1 },
+    } as never);
+    vi.mocked(api.listSpeakingParts).mockResolvedValue([
+        {
+            testId: 'a',
+            title: 'IELTS Speaking: old',
+            coverUrl: null,
+            parts: [topic('a', 1, 'Sleep')],
+        },
+        {
+            testId: 'b',
+            title: 'IELTS Speaking: new',
+            coverUrl: null,
+            parts: [
+                topic('b', 1, 'Science'),
+                topic('b', 2, 'A big city'),
+                topic('b', 3, 'Cities'),
+            ],
+        },
+    ] as never);
+};
+const link = (label: string) =>
+    [...document.querySelectorAll('a')].find((a) => a.textContent === label);
+
+it('suggests a topic not spoken yet and lists the topics of each part', async () => {
+    withTopics();
+    vi.spyOn(apiClient, 'get').mockResolvedValue({
+        data: {
+            data: {
+                features: [
+                    {
+                        feature: 'AI_SPEAKING_LIVE',
+                        status: 'AVAILABLE',
+                        quota: 4,
+                        used: 0,
+                        bonus: 0,
+                        resetsAt: null,
+                    },
+                ],
+            },
+        },
+    });
+    await screen.render(<Home />);
+    const t = messages.speaking.home;
+    expect(api.listSpeakingParts).toHaveBeenCalledWith('IELTS');
+    expect(link(t.enter)!.getAttribute('href')).toBe(
+        '/speaking/new?test=b&part=b-1&mode=PRACTICE&step=examiner&from=speaking',
+    );
+    for (const words of ['Sleep', 'A big city', t.full, t.spoken, t.IELTS[2]])
+        expect(document.body.textContent).toContain(words);
+});
+
+it('offers no session of all parts to a plan with trials only', async () => {
+    withTopics();
+    vi.spyOn(apiClient, 'get').mockResolvedValue({
+        data: {
+            data: {
+                features: [
+                    {
+                        feature: 'AI_SPEAKING_LIVE',
+                        status: 'LOCKED',
+                        quota: 0,
+                        used: 0,
+                        bonus: 0,
+                        resetsAt: null,
+                    },
+                ],
+            },
+        },
+    });
+    await screen.render(<Home />);
+    expect(document.body.textContent).toContain('A big city');
+    expect(document.body.textContent).not.toContain(
+        messages.speaking.home.full,
+    );
 });
 
 it('shows earlier sessions with their score or why there is none', async () => {
@@ -73,7 +191,8 @@ it('says that the room is closed instead of offering to begin', async () => {
     } as never);
     vi.mocked(useOpen).mockReturnValue(false);
     await screen.render(<Home />);
-    expect(document.querySelector('a[href="/speaking/new"]')).toBeNull();
+    expect(document.querySelector('a[href^="/speaking/new"]')).toBeNull();
+    expect(api.listSpeakingParts).not.toHaveBeenCalled();
     expect(document.body.textContent).toContain(
         messages.speaking.setup.closedTitle,
     );

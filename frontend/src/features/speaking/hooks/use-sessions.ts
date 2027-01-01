@@ -14,6 +14,7 @@ import {
     getTest,
     gradeAgain,
     listSessions,
+    listSpeakingParts,
     listSpeakingTests,
     startSession,
     type Session,
@@ -74,6 +75,12 @@ export const useSessions = (page: number, size: number) =>
         queryKey: [...KEY, 'list', page, size],
         queryFn: () => listSessions(page, size),
         placeholderData: keepPreviousData,
+    });
+
+export const useSpeakingParts = (examCode: 'IELTS' | 'VSTEP') =>
+    useQuery({
+        queryKey: ['speaking', 'parts', examCode],
+        queryFn: () => listSpeakingParts(examCode),
     });
 
 export const useSpeakingTests = () =>

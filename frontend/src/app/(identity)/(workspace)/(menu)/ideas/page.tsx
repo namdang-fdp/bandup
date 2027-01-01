@@ -26,6 +26,7 @@ export default function Page() {
                 'vocabulary.delete.confirm',
                 'vocabulary.delete.busy',
                 'vocabulary.toast',
+                'shelf',
                 'ideas',
             ]}
         >

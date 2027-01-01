@@ -65,6 +65,18 @@ class TestPartsTest extends CatalogApiTestBase {
     }
 
     @Test
+    void listsOnlySpeakingPartsWhenAskedFor() {
+        stored(listening("No speaking"), "PUBLISHED");
+        stored(ielts(TestKind.FULL, null, "Full"), "PUBLISHED");
+
+        var tests = api.send("GET", "/tests/parts?examCode=IELTS&speaking=true", "learner", null);
+        assertThat(tests.data().findValuesAsString("title"))
+                .contains("Full")
+                .doesNotContain("No speaking");
+        assertThat(tests.data().findValuesAsString("skill")).containsOnly("SPEAKING");
+    }
+
+    @Test
     void hidesATestWhoseQuestionsAreAllInAnother() {
         stored(listening("Same as in the full one"), "PUBLISHED");
         stored(ielts(TestKind.FULL, null, "Full"), "PUBLISHED");

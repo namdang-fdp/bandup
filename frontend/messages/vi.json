@@ -2434,7 +2434,22 @@
         },
         "library": {
             "title": "Luyện nghe",
-            "text": "Chọn một đoạn rồi chép lại hoặc nói theo từng câu.",
+            "tabLabel": "Kiểu bài",
+            "tabs": {
+                "all": "Tất cả",
+                "short": "Bài ngắn",
+                "ielts": "IELTS",
+                "vstep": "VSTEP"
+            },
+            "continue": "Nghe tiếp",
+            "begin": "Bắt đầu từ đây",
+            "start": "Bắt đầu",
+            "another": "Đổi bài khác",
+            "resumeDictation": "Chép tiếp",
+            "resumeShadowing": "Nói tiếp",
+            "dictationProgress": "Chép chính tả: đã xong {done}/{total} câu",
+            "shadowingProgress": "Nói theo: đã xong {done}/{total} câu",
+            "count": "{count} bài",
             "kind": "Loại bài",
             "all": "Mọi bài",
             "topics": "Chủ đề",
@@ -2558,7 +2573,25 @@
     },
     "mockExam": {
         "title": "Thi thử",
-        "text": "Làm trọn bốn kỹ năng, đúng thời gian và thứ tự của kỳ thi thật.",
+        "showLabel": "Lọc theo tiến độ",
+        "show": {
+            "all": "Tất cả",
+            "doing": "Đang làm",
+            "new": "Chưa làm"
+        },
+        "suggested": "Đề tiếp theo của bạn",
+        "start": "Bắt đầu",
+        "another": "Đổi đề khác",
+        "progress": "Bạn đã thi {done}/{total} đề của cuốn này",
+        "count": "{count} đề",
+        "state": {
+            "done": "Đã thi",
+            "doing": "Đang thi"
+        },
+        "allBooks": "Mọi cuốn",
+        "bookLabel": "Cuốn",
+        "otherTests": "Đề khác",
+        "noneShown": "Không có cuốn nào ở mục này.",
         "empty": "Chưa có đề nào đủ bốn kỹ năng.",
         "others": "Xem đề khác",
         "offer": {
@@ -2714,7 +2747,32 @@
         "title": "Phòng nói",
         "home": {
             "title": "Nói tiếng Anh với giám khảo AI",
-            "start": "Bắt đầu"
+            "start": "Bắt đầu",
+            "examLabel": "Kỳ thi",
+            "modeLabel": "Cách luyện",
+            "mode": {
+                "PRACTICE": "Luyện tập",
+                "EXAM": "Thi thật"
+            },
+            "partLabel": "Phần thi",
+            "all": "Tất cả",
+            "part": "Part {part}",
+            "suggested": "Hôm nay nói chủ đề này",
+            "enter": "Vào phòng nói",
+            "another": "Đổi chủ đề",
+            "full": "Thi đủ 3 phần",
+            "spoken": "Đã nói đề này",
+            "count": "{count} chủ đề",
+            "IELTS": {
+                "1": "Part 1 · Hỏi đáp",
+                "2": "Part 2 · Nói một mình",
+                "3": "Part 3 · Bàn luận"
+            },
+            "VSTEP": {
+                "1": "Part 1 · Giao tiếp xã hội",
+                "2": "Part 2 · Chọn giải pháp",
+                "3": "Part 3 · Phát triển ý"
+            }
         },
         "setup": {
             "emptyTitle": "Chưa có đề nào có phần Nói",
@@ -4412,7 +4470,10 @@
     },
     "ideas": {
         "title": "Biến ý thành câu",
-        "intro": "Chọn một câu hỏi và trả lời bằng tiếng Anh. Bí từ nào, cứ viết từ đó bằng tiếng Việt.",
+        "suggested": "Câu tiếp theo",
+        "start": "Trả lời",
+        "another": "Đổi câu khác",
+        "count": "{count} câu",
         "left": "Hôm nay còn {count} lượt nhận xét",
         "questions": "Câu hỏi",
         "kindLabel": "Kiểu câu hỏi",

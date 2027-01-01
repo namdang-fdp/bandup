@@ -1,5 +1,6 @@
 'use client';
 
+import { ArrowLeft } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -12,7 +13,6 @@ import { Card } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
 import { MorphButton } from '@/components/ui/morph-button';
 import { Textarea } from '@/components/ui/textarea';
-import { Workspace } from '@/components/workspace';
 import { useAccount } from '@/lib/auth/use-account';
 import { useErrorMessage } from '@/lib/hooks/use-error-message';
 import {
@@ -34,10 +34,20 @@ export function IdeaWrite({ id }: { id: string }) {
     const ideas = useIdeas();
     const question = ideas.data?.questions.find((item) => item.id === id);
     return (
-        <Workspace
-            title={t('writeTitle')}
-            back={{ href: '/ideas', text: t('title') }}
-        >
+        <main className="mx-auto grid w-full max-w-3xl content-start gap-6 px-4 py-6 md:py-10">
+            <header className="flex items-center gap-2">
+                <Button
+                    variant="ghost"
+                    size="icon"
+                    className="text-brand-text -ml-2"
+                    asChild
+                >
+                    <Link href="/ideas" aria-label={t('title')}>
+                        <ArrowLeft className="size-5" />
+                    </Link>
+                </Button>
+                <h1 className="text-2xl md:text-3xl">{t('writeTitle')}</h1>
+            </header>
             {/* Reading the list again may fail, which must not take the text away. */}
             {ideas.data && question ? (
                 <Form key={id} ideas={ideas.data} question={question} />
@@ -46,7 +56,7 @@ export function IdeaWrite({ id }: { id: string }) {
                     {() => <FormError>{errors('NOT_FOUND')}</FormError>}
                 </ListState>
             )}
-        </Workspace>
+        </main>
     );
 }
 

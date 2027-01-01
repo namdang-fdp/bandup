@@ -3,8 +3,8 @@ import Link from 'next/link';
 import { useState } from 'react';
 import { useExamText } from '@/components/exam/exam-labels';
 import { Shelf, ShelfItem, shelfSize } from '@/components/shelf';
+import { SuggestionCard } from '@/components/suggestion-card';
 import { Button } from '@/components/ui/button';
-import { Card } from '@/components/ui/card';
 import { useProgress } from '@/features/analytics/hooks/use-analytics';
 import { weakestFirst } from '@/features/analytics/utils/weakest';
 import type { ExamCode, Skill } from '@/lib/exam/exam-structure';
@@ -120,41 +120,23 @@ export function Today({ tests, taken, examCode, onOpen }: Props) {
             : t('list.reasonLongAgo', { skill: name, date: date(reason.at) });
     };
     return (
-        <section className="grid gap-3">
-            <h2 className="text-2xl">{t('list.today')}</h2>
-            <Card className="gap-0 overflow-hidden p-0 md:grid md:grid-cols-[1fr_1.15fr]">
-                <UnitCover unit={unit} className="md:aspect-auto md:min-h-56" />
-                <div className="grid content-center gap-3 p-6">
-                    <div>
-                        <h3 className="text-2xl font-extrabold break-words">
-                            {text.titles(unit).join(' · ')}
-                        </h3>
-                        <p className="text-muted-foreground text-sm font-semibold">
-                            {[
-                                content(`skill.${skill}`),
-                                text.minutes(examCode, unit.parts),
-                            ].join(' · ')}
-                        </p>
-                    </div>
-                    <p className="bg-accent rounded-2xl px-4 py-2 font-semibold">
-                        {why(reason)}
-                    </p>
-                    <div className="flex flex-wrap items-center gap-2">
-                        <Button size="lg" onClick={() => onOpen(unit)}>
-                            {t('start.start')}
-                        </Button>
-                        {list.length > 1 && (
-                            <Button
-                                variant="link"
-                                onClick={() => setStep(step + 1)}
-                            >
-                                {t('list.another')}
-                            </Button>
-                        )}
-                    </div>
-                </div>
-            </Card>
-        </section>
+        <SuggestionCard
+            heading={t('list.today')}
+            art={<UnitCover unit={unit} className="h-full md:aspect-auto" />}
+            title={text.titles(unit).join(' · ')}
+            meta={[
+                content(`skill.${skill}`),
+                text.minutes(examCode, unit.parts),
+            ].join(' · ')}
+            note={why(reason)}
+            action={
+                <Button size="lg" onClick={() => onOpen(unit)}>
+                    {t('start.start')}
+                </Button>
+            }
+            another={list.length > 1 ? () => setStep(step + 1) : undefined}
+            anotherText={t('list.another')}
+        />
     );
 }
 

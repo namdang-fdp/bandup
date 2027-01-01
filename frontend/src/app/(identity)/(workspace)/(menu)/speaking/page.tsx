@@ -11,6 +11,9 @@ export default function Page() {
         <Texts
             names={[
                 'speaking.home',
+                'shelf',
+                'content.view.minutes',
+                'content.list',
                 'speaking.setup.claimTitle',
                 'speaking.setup.claimText',
                 'speaking.setup.usedTitle',
