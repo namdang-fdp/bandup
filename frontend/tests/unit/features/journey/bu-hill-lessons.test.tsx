@@ -21,6 +21,13 @@ const RIGHT: Record<string, string[]> = {
     'h1-8': ["doesn't understand"],
     'h1-9': ['Are you wearing my helmet?'],
     'h1-10': ["She usually eats at home, but today she's eating with us."],
+    'h2-1': ['him'],
+    'h2-2': ['hers'],
+    'h2-3': ['to'],
+    'h2-4': ['Show us your fish.'],
+    'h2-5': ['for'],
+    'h2-6': ['Linh has them.'],
+    'h2-7': ["Don't give it to the cat!"],
 };
 
 const sound = createJourneySound();
