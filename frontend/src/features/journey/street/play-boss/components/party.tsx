@@ -32,7 +32,8 @@ const isLit = (run: BossRun) => isOn(run) && run.finale.now !== 'dark';
 /** In bunches, along the wall and at the corners of the stage. */
 const BALLOONS = Array.from({ length: 26 }, (_, i) => {
     const side = i % 2 ? 1 : -1;
-    const out = [7.1, 6.4, 5.6, 7.4, 4.9][i % 5];
+    // Nobody stands behind one.
+    const out = i < 14 ? [7.1, 6.4, 5.6, 7.4, 4.9][i % 5] : 7.5 - (i % 2) * 0.1;
     return {
         x: 32 + side * (out - (i % 3) * 0.22),
         y: UP + 2 + ((i * 7) % 10) * 0.2,
@@ -244,8 +245,8 @@ function Worn({
                 ref={hat}
                 geometry={shape}
                 material={street.materials.cloth}
-                position={[0.02, 0.17, 0.1]}
-                rotation={[0.16, 0, 0.12]}
+                position={[0.02, 0.23, 0.06]}
+                rotation={[-0.16, 0, 0.12]}
                 scale={0.74}
                 visible={false}
             />,

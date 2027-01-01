@@ -169,7 +169,7 @@ export function createChase(
             if (now === 'corner') {
                 stand(fox, dt);
                 turnTo(fox, angle(fox, you), 6, dt);
-                if (away(you, FACING) < 2.4 && you.y > TOP - 0.4) {
+                if (away(you, FACING) < 1.4 && you.y > TOP - 0.4) {
                     hand.change(rules.corner(hand.game));
                     cornered();
                 }
