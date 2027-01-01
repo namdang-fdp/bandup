@@ -35,6 +35,8 @@ type EveningProps = Props & {
     open?: (door: DoorId) => boolean;
     /** Somebody is somewhere else right now. */
     away?: (who: Neighbour) => boolean;
+    /** The lamps of the shop and of the stall are off. */
+    dark?: () => boolean;
 };
 
 /** A shoe with a grooved sole, from above. Its toes point to +z, like everything that walks. */
@@ -277,24 +279,30 @@ function People({ street, away }: EveningProps) {
 
 /** Put it into your `Scene`. `map.without` leaves people and prints out. */
 export function Evening(props: EveningProps) {
-    const { street } = props;
+    const { street, dark } = props;
+    const lamps = useRef<Group>(null);
+    useFrame(() => {
+        if (lamps.current) lamps.current.visible = !dark?.();
+    });
     return (
         <>
             {/* Warm in the shop, and at the stall */}
-            <pointLight
-                position={[22.6, 2.7, -7.2]}
-                color="#ffc27a"
-                intensity={8.5}
-                distance={7}
-                decay={1.2}
-            />
-            <pointLight
-                position={[28, 2, -1.4]}
-                color="#ffae66"
-                intensity={6}
-                distance={6}
-                decay={1.2}
-            />
+            <group ref={lamps}>
+                <pointLight
+                    position={[22.6, 2.7, -7.2]}
+                    color="#ffc27a"
+                    intensity={8.5}
+                    distance={7}
+                    decay={1.2}
+                />
+                <pointLight
+                    position={[28, 2, -1.4]}
+                    color="#ffae66"
+                    intensity={6}
+                    distance={6}
+                    decay={1.2}
+                />
+            </group>
             <People {...props} />
             {!street.map.without?.includes('prints') && (
                 <Prints street={street} />
