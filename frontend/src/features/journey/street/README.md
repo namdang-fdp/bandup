@@ -11,7 +11,7 @@ folder that brings its map, people, lines, rules and ending. To add one, you do 
 1. Make `play-<n>/index.ts`. **Its first line is `'use client'`**: the server reads the list of
    chapters. It exports `chapter = defineChapter({...})`, with `place: 'play-<n>'` or `'boss'`.
 2. Add one entry to `chapters.ts`. Its key is the end of the address
-   `/journey/detective-town/play/<key>`.
+   `/journey/detective-town/play/<key>`. The map opens its place by itself.
 3. Run `npx vitest run tests/unit/features/journey`. `street-chapter.test.tsx` looks at every
    chapter in the list: its place, its pictures, and that nobody falls out of its map.
 

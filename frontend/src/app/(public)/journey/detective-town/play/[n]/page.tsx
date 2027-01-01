@@ -6,10 +6,10 @@ import { chapters } from '@/features/journey/street/chapters';
 import { Street } from '@/features/journey/street/components/street';
 import { Texts } from '@/i18n/texts';
 
-type Props = { params: Promise<{ chapter: string }> };
+type Props = { params: Promise<{ n: string }> };
 
 async function find({ params }: Props) {
-    const { chapter: id } = await params;
+    const { n: id } = await params;
     if (!Object.hasOwn(chapters, id)) notFound();
     return { id, title: chapters[id]!.title };
 }

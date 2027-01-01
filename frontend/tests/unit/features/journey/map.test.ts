@@ -50,13 +50,17 @@ describe('the order of the nine places', () => {
         ]);
     });
 
+    it('opens every chapter that you can play', () => {
+        expect(ROUTES['play-2']).toBe('/journey/detective-town/play/2');
+    });
+
     it('leads only to pages that exist', () => {
         const pages = 'src/app/(public)';
         for (const route of Object.values(ROUTES))
             expect(
                 existsSync(`${pages}${route}/page.tsx`) ||
                     existsSync(
-                        `${pages}${route.replace(/\d$/, '[n]')}/page.tsx`,
+                        `${pages}${route.replace(/[^/]+$/, '[n]')}/page.tsx`,
                     ),
                 route,
             ).toBe(true);
