@@ -42,6 +42,15 @@ export const giantMarket: World = {
         },
         boss: { en: 'The Blank Page', vi: 'Trang Giấy Trắng' },
     },
-    chapters: {},
+    chapters: {
+        1: {
+            title: { en: 'The rising dough', vi: 'Khối bột phồng' },
+            load: () => import('./play-1'),
+        },
+    },
     lessons: {},
+    spoken: async () => ({
+        lines: (await import('./spoken')).lines,
+        built: [],
+    }),
 };
