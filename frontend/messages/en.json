@@ -6888,7 +6888,7 @@
                 "lesson-4": "Working out the past",
                 "boss": "The Trickster Fox"
             },
-            "node": "{name}: {title}, {state, select, done {done} current {you are here} open {open} other {locked}}",
+            "node": "{name}: {title}, {state, select, done {already done} current {you are here} open {ready to open} other {still locked}}",
             "wait": "{name} is locked. Finish {first} first.",
             "locked": "{name} is locked.",
             "allDone": "Every open place is done",
