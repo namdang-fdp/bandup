@@ -16638,7 +16638,7 @@
             "enum" : [ "VSTEP", "IELTS", "LESSON" ]
           }
         }, {
-          "description" : "Only lessons have one, for example DAILY_LIFE",
+          "description" : "The kind of a lesson, such as IDIOM, or the subject of a part of a test, such as NATURE",
           "in" : "query",
           "name" : "topic",
           "required" : false,

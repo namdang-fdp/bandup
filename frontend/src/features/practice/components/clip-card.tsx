@@ -15,12 +15,26 @@ import {
     DialogTrigger,
 } from '@/components/ui/dialog';
 import { Progress } from '@/components/ui/progress';
+import { topics } from '@/lib/exam/exam-structure';
 import { cn } from '@/lib/utils';
 import type { Clip } from '../api/library';
 import { clipNames } from '../utils/clip-names';
 import { ClipCover } from './clip-cover';
 
-const topics = ['IDIOM', 'DAILY_LIFE', 'FILM', 'SCIENCE', 'GRAMMAR'] as const;
+/** What a part of a test is about. "OTHER" tells a learner nothing. */
+export const subjects = topics.filter((code) => code !== 'OTHER');
+const lessonKinds = ['IDIOM', 'DAILY_LIFE', 'FILM', 'GRAMMAR'] as const;
+
+/** The name of a clip's topic: a kind of lesson, or the subject of a part. */
+export function useTopicName() {
+    const lesson = useTranslations('practice.library.topic');
+    const subject = useTranslations('content.topic');
+    return (value: string | null) => {
+        const about = known(value, subjects);
+        const kind = known(value, lessonKinds);
+        return about ? subject(about) : kind && lesson(kind);
+    };
+}
 
 const clock = (ms: number) => {
     const seconds = Math.round(ms / 1000);
@@ -57,7 +71,7 @@ export function ClipArt({ clip }: { clip: Clip }) {
 export function ClipCard({ clip }: { clip: Clip }) {
     const t = useTranslations('practice.library');
     const { part } = useExamText();
-    const topic = known(clip.topic, [...topics]);
+    const topicName = useTopicName();
     const names = clipNames(clip, part);
     const title = names.title ?? t('untitled');
     const begun = [
@@ -85,7 +99,7 @@ export function ClipCard({ clip }: { clip: Clip }) {
                         </span>
                         <span className="text-muted-foreground text-sm font-semibold">
                             {names.from ??
-                                [clip.level, topic && t(`topic.${topic}`)]
+                                [clip.level, topicName(clip.topic)]
                                     .filter(Boolean)
                                     .join(' · ')}
                         </span>

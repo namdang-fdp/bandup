@@ -207,3 +207,46 @@ it.each([
 ])('finds the topic in %s', (title, topic) => {
     expect(topicOf(title)).toBe(topic);
 });
+
+it('files the parts by what they are about, once they say it', async () => {
+    withTopics();
+    const about = (number: number, title: string, subject: string | null) => ({
+        ...topic('b', number, title),
+        topic: subject,
+    });
+    vi.mocked(api.listSpeakingParts).mockResolvedValue([
+        {
+            testId: 'b',
+            title: 'IELTS Speaking: new',
+            coverUrl: null,
+            parts: [
+                about(1, 'Science', 'SCIENCE'),
+                about(2, 'A big city', 'TRAVEL'),
+                about(3, 'Cities', null),
+            ],
+        },
+    ] as never);
+    const rows = () =>
+        [...document.querySelectorAll('section h2')].map((h) => h.textContent);
+    const names = messages.content.topic;
+    await screen.render(<Home />);
+    expect(rows().slice(1, 4)).toEqual([
+        names.TRAVEL,
+        names.SCIENCE,
+        names.OTHER,
+    ]);
+    expect(
+        document.querySelector('a[href="/speaking?exam=IELTS&topic=SCIENCE"]'),
+    ).toBeTruthy();
+
+    history.replaceState(null, '', '/speaking?exam=IELTS&topic=SCIENCE');
+    await screen.render(<Home />);
+    expect(document.querySelector('h1')!.textContent).toBe(names.SCIENCE);
+    expect(
+        document.querySelector('a[href="/speaking?exam=IELTS"]'),
+    ).toBeTruthy();
+    expect(rows()).not.toContain(names.TRAVEL);
+    expect(document.body.textContent).toContain('Science');
+    expect(document.body.textContent).not.toContain('A big city');
+    history.replaceState(null, '', '/');
+});

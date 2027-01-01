@@ -11,7 +11,9 @@ import io.swagger.v3.oas.annotations.Parameter;
 /** Query string of the library. */
 public record ListClipsRequest(
         ClipSource source,
-        @Parameter(description = "Only lessons have one, for example DAILY_LIFE")
+        @Parameter(
+                        description =
+                                "The kind of a lesson, such as IDIOM, or the subject of a part of a test, such as NATURE")
                 @Pattern(regexp = "[A-Z_]{1,30}")
                 String topic,
         @Parameter(description = "Only lessons have one: A2, B1, B2 or C1")

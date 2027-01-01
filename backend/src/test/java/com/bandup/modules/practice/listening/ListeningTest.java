@@ -1,6 +1,7 @@
 package com.bandup.modules.practice.listening;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.awaitility.Awaitility.await;
 
 import com.bandup.CommittedEvents;
 import com.bandup.infrastructure.storage.ObjectStorageTest;
@@ -15,6 +16,7 @@ import org.springframework.context.ConfigurableApplicationContext;
 import tools.jackson.databind.JsonNode;
 
 import java.io.IOException;
+import java.time.Duration;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -76,6 +78,36 @@ class ListeningTest extends ListeningTestBase {
         assertThat(list("learner", "?topic=DAILY_LIFE&level=B2").path("data").size()).isZero();
         assertThat(get("learner", "?level=X9").status()).isEqualTo(400);
         assertThat(get(null, "").status()).isEqualTo(401);
+    }
+
+    @Test
+    void filesAClipUnderTheTopicOfItsPart() throws IOException {
+        String test = published(listening(TRANSCRIPT));
+        String part =
+                jdbc.queryForObject(
+                        "SELECT id::text FROM content.section WHERE test_id = ?::uuid AND order_index = 0",
+                        String.class,
+                        test);
+        jdbc.update("UPDATE content.section SET topic = 'TRAVEL' WHERE id = ?::uuid", part);
+        clips.compareWithContent();
+        assertThat(list("learner", "?topic=TRAVEL").path("data").findValuesAsString("id"))
+                .containsExactly(clipOf(test));
+
+        var named =
+                api.send(
+                        "PATCH",
+                        ADMIN_TESTS + "/" + test + "/parts/" + part,
+                        "reviewer",
+                        "{\"topic\":\"NATURE\"}");
+        assertThat(named.status()).isEqualTo(204);
+
+        await().atMost(Duration.ofSeconds(30))
+                .untilAsserted(() ->
+                        assertThat(
+                                        list("learner", "?topic=NATURE")
+                                                .path("data")
+                                                .findValuesAsString("id"))
+                                .containsExactly(clipOf(test)));
     }
 
     @Test

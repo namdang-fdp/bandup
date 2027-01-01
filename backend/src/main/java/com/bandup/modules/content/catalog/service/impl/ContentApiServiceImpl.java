@@ -237,7 +237,7 @@ public class ContentApiServiceImpl implements ContentApi {
                 clip.section().getTitle(),
                 test.getTitle(),
                 clip.section().getPartCode(),
-                null,
+                clip.section().getTopic() == null ? null : clip.section().getTopic().name(),
                 null,
                 null,
                 null,

@@ -13,6 +13,7 @@ import com.bandup.modules.content.catalog.repository.ExamTestRepository;
 import com.bandup.modules.content.catalog.service.TestDraftService;
 import com.bandup.modules.content.catalog.service.TestPublishingService;
 import com.bandup.modules.content.catalog.service.TestSnapshotService;
+import com.bandup.modules.content.event.PartUpdatedEvent;
 import com.bandup.modules.content.review.enumType.ReviewAction;
 import com.bandup.modules.control.api.ControlApi;
 
@@ -20,6 +21,7 @@ import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.support.TransactionTemplate;
@@ -38,6 +40,7 @@ public class TestPublishingServiceImpl implements TestPublishingService {
     TestDraftService drafts;
     TestSnapshotService snapshots;
     ControlApi control;
+    ApplicationEventPublisher events;
     List<ExamPolicy> policies;
     TransactionTemplate transaction;
 
@@ -93,6 +96,7 @@ public class TestPublishingServiceImpl implements TestPublishingService {
         section.setTitle(request.title());
         section.setTopic(request.topic());
         control.record(actorId, "PART_UPDATED", testId, section.getPartCode());
+        events.publishEvent(new PartUpdatedEvent(testId));
     }
 
     @Override
