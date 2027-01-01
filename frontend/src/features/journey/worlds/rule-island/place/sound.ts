@@ -102,6 +102,20 @@ export const sound: MoreSound = ({ tone, hiss, pluck }) => {
             gulp: () => {
                 for (const d of [0, 0.2, 0.4]) tone(260, 420, d, 0.11, 0.2);
             },
+            // On an old tape, louder the further away the knob is
+            ...Object.fromEntries(
+                [1, 2, 3].flatMap((loud) => [
+                    [`tapeDrum${loud}`, () => thump(0, loud * 0.2)],
+                    [
+                        `tapeHorn${loud}`,
+                        () => tone(185, 170, 0, 0.4, loud * 0.05, 'sawtooth'),
+                    ],
+                    [
+                        `tapeWind${loud}`,
+                        () => hiss('bandpass', 700, 1300, 0.5, loud * 0.13),
+                    ],
+                ]),
+            ),
             cheer: () => {
                 hiss('bandpass', 900, 1500, 1.5, 0.4);
                 for (const [i, f] of [523, 659, 784, 1047].entries())

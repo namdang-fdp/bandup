@@ -1,4 +1,5 @@
 /** What is heard on the island when something happens. Each chapter adds its own. */
+import { hushDevice } from '../../../components/game';
 import type { Director, Game, Run } from '../../../street/chapter';
 import type { Desk, DeskEvent } from './desk';
 
@@ -41,6 +42,11 @@ export function direct<
                 case 'note':
                     game.tell({ note: event.text });
                     sound.effect('page');
+                    break;
+                case 'hush':
+                    game.say([]);
+                    sound.hush();
+                    hushDevice();
                     break;
                 case 'tune':
                     noise.music(run.tune);

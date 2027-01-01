@@ -27,6 +27,8 @@ export type DeskEvent =
     | { type: 'help'; page?: number }
     | { type: 'answer'; right: boolean }
     | { type: 'note'; text: Text }
+    /** Something louder cuts off who is speaking. */
+    | { type: 'hush' }
     | { type: 'tune' }
     /** It is dark for a moment, and you are somewhere else. */
     | { type: 'cut' }
@@ -198,7 +200,7 @@ export function createDesk({ emit, missed }: Rules) {
             }
             emit({ type: 'answer', right });
             why(right ? 'right' : verdict.free ? 'hint' : 'wrong', verdict.why);
-            say([line, reply]);
+            say(right && ask.quiet ? [line] : [line, reply]);
             done(verdict);
             change();
             return verdict;

@@ -1,9 +1,5 @@
 /** The track around the playground, and where everybody stands. Once round is about ninety metres. */
-import {
-    CircleGeometry,
-    ConeGeometry,
-    TorusGeometry,
-} from 'three';
+import { CircleGeometry, ConeGeometry, TorusGeometry } from 'three';
 import type { Box } from '@/features/town/engine/walk';
 import type { Placed } from '@/features/town/kit';
 import { C } from '@/features/town/kit/draw';

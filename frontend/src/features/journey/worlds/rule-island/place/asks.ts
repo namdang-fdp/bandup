@@ -16,6 +16,8 @@ export type Slip = {
 export type Ask<Id extends string = string> = Omit<Question<Id>, 'wrong'> & {
     /** Why the right answer is right. */
     right: Text;
+    /** The answer is only to be heard, so it is not said with the rest. */
+    quiet?: boolean;
     /** The first one that fits. The last one fits everything. */
     wrong: readonly Slip[];
 };

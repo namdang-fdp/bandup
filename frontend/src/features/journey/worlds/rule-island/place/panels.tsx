@@ -90,7 +90,7 @@ const words = {
     },
     right: { en: 'Right', vi: 'Đúng rồi' },
     wrong: { en: 'Not yet', vi: 'Chưa đúng' },
-    hint: { en: 'Nearly', vi: 'Gần được rồi' },
+    hint: { en: 'Mind this', vi: 'Để ý nhé' },
 } satisfies Record<string, Text>;
 
 /** On the left: what is heard, and the key to hear it again. */

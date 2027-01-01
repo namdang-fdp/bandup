@@ -64,17 +64,26 @@ export const ruleIsland: World = {
             },
             load: () => import('./play-3'),
         },
+        4: {
+            title: {
+                en: 'The tower with two of everything',
+                vi: 'Tháp có hai thứ của mọi thứ',
+            },
+            load: () => import('./play-4'),
+        },
     },
     lessons: {
         1: () => import('./lesson-1'),
         2: () => import('./lesson-2'),
         3: () => import('./lesson-3'),
+        4: () => import('./lesson-4'),
     },
     spoken: async () => {
         const all = await Promise.all([
             import('./play-1/spoken'),
             import('./play-2/spoken'),
             import('./play-3/spoken'),
+            import('./play-4/spoken'),
         ]);
         return {
             lines: all.map(({ lines }) => lines),
