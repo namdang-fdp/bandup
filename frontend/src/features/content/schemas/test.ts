@@ -88,6 +88,7 @@ const section = z.object({
     ),
     media: noMedia,
     groups: list(group, 20),
+    topic: optional(z.enum(topics)),
 });
 
 export const titleSchema = z

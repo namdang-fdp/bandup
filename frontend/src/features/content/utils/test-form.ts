@@ -35,6 +35,8 @@ export type SectionForm = {
     content: { passage: string; transcript: string };
     media: MediaForm[];
     groups: GroupForm[];
+    /** Only from pasted JSON: the server keeps the topic of a part that sends none. */
+    topic?: TestDraft['topic'];
 };
 export type GroupForm = {
     questionType: QuestionType;
@@ -112,6 +114,7 @@ export const toSection = (section: DraftSection): SectionForm => ({
     },
     media: (section.media ?? []).map(toMedia),
     groups: (section.groups ?? []).map(toGroup),
+    topic: 'topic' in section ? section.topic : undefined,
 });
 
 export const toForm = (test: Draft): TestForm => ({
@@ -152,6 +155,7 @@ export const toRequest = (form: TestForm): SaveTest => ({
         durationSeconds: section.durationSeconds ?? undefined,
         content: section.content,
         media: section.media.map(toMediaRequest),
+        topic: section.topic ?? undefined,
         groups: section.groups.map((group) => ({
             questionType: group.questionType,
             instructions: group.instructions || undefined,
