@@ -202,6 +202,8 @@ const landscape = (): Placed[] => {
         bank(-18.4, 32.3, 3.2, 11, -0.06, 35, 0),
         bank(-18, 32.3, 6, 11, 0, 37, 22),
         bank(-32.3, -18, 8.2, 11, 0.05, 36, 7),
+        // Under the slopes, where you would see the sky
+        bank(-18.4, 32.3, -7, 3.4, -0.05, 46, 0),
         // Between the houses
         bank(-18, -14.6, -5, 0.3, 0.9, 41, 4),
         bank(-5.6, -2, -7, -0.2, 1.9, 42, 1),

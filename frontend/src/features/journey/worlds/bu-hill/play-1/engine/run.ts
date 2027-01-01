@@ -718,12 +718,7 @@ export function createRun(game: Saved, emit: (event: Event) => void) {
                 };
             if (asker.now && partner)
                 return {
-                    still: between(
-                        walk.you,
-                        folks[partner],
-                        1,
-                        isOut(walk.you) ? 0.75 : -0.35,
-                    ),
+                    still: between(walk.you, folks[partner]),
                 };
             return undefined;
         },

@@ -45,12 +45,11 @@ export const bodyOf = ({ x, z }: Spot, r = 0.16): Box => [
 /** A chapter that has people of the hill in it. `Folks` draws them. */
 export type WithFolk = Run & { folks: Partial<Record<FolkId, Folk>> };
 
-/** Low and near, with two side by side in the picture, wherever on the hill they stand. `yaw` is the side it looks from. */
+/** Low and near, over the shoulder: you from behind, the other one from the front. From the south, where no wall is. */
 export function between(
     you: Point,
     other: Point,
     far = 1,
-    yaw = 0.75,
 ): NonNullable<Shot['still']> {
     const at = {
         x: (you.x + other.x) / 2,
@@ -59,6 +58,14 @@ export function between(
     };
     const zoom = (5.4 + away(you, other) * 0.5) * far;
     const pitch = 0.42;
+    const back = angle(other, you);
+    const [a, b] = [back + 0.95, back - 0.95];
+    const south = Math.cos(a) > Math.cos(b) ? a : b;
+    // With both of them side by side there is no wall behind the camera either
+    const yaw = Math.max(
+        -1.1,
+        Math.min(1.1, Math.atan2(Math.sin(south), Math.cos(south))),
+    );
     return {
         at,
         from: {

@@ -50,13 +50,23 @@ const HEADS = {
 } as const;
 
 /** Why an answer was right or wrong. It stays until you have read it, and never stops you. */
-export function Reason({ note, high }: { note?: Because; high: boolean }) {
+export function Reason({
+    note,
+    high,
+    higher,
+}: {
+    note?: Because;
+    /** Above the pieces. */
+    high: boolean;
+    /** Above a few sentences to choose from. */
+    higher?: boolean;
+}) {
     const say = useText();
     if (!note) return null;
     const head = HEADS[note.kind];
     return (
         <div
-            className={`pointer-events-none absolute inset-x-4 z-20 grid justify-items-center ${high ? 'bottom-52' : 'bottom-6'}`}
+            className={`pointer-events-none absolute inset-x-4 z-20 grid justify-items-center ${higher ? 'bottom-72' : high ? 'bottom-52' : 'bottom-6'}`}
         >
             <div
                 key={note.n}

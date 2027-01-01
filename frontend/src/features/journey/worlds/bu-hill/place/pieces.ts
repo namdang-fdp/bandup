@@ -851,3 +851,21 @@ export const tap = (x: number, z: number, h: number): Placed =>
             circles: [[0, 0.2, 0.24]],
         }),
     );
+
+/** Real steps on a slope. You go up the slope itself, which lies in their middle. */
+export const steps = ({ x0, x1, z0, z1, h }: Terrace, n = 8): Placed =>
+    own([x0, (z0 + z1) / 2], {
+        draw({ inked }) {
+            const w = (x1 - x0) / n;
+            for (let i = 0; i < n; i++)
+                inked.box(
+                    w + 0.01,
+                    0.3,
+                    z1 - z0 - 0.05,
+                    i % 2 ? STONE : '#e4d3da',
+                    (i + 0.5) * w,
+                    h + ((i + 0.72) / n) * RISE - 0.3,
+                    0,
+                );
+        },
+    });
