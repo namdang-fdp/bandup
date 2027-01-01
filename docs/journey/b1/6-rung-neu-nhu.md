@@ -10,7 +10,7 @@ Kịch bản, chưa có code. Khuôn lấy từ [thiết kế chung](../../super
 2. Khu rừng đổi khác mỗi khi có người lựa chọn, nên đường nào cũng có thể quay về chỗ cũ.
 3. Trong rừng có Duy, vừa học xong lớp 12, không biết nên đi học chụp ảnh ở Đà Nẵng hay ở nhà phụ quán bún của mẹ.
 4. Bu sửa lại một chuyện đêm qua bằng *I wish*, rồi đuổi theo con sóc lấy mất năm mảnh vé.
-5. Bu nói liền một phút cho cái cây nghe về một lựa chọn, và cái cây dám nở hoa.
+5. Bu kể cho cái cây nghe về một lựa chọn, từng câu một, và cái cây dám nở hoa.
 
 **Sự thật phía sau.** Cây Chần Chừ năm mươi năm mới nở hoa một lần, và hôm nay là ngày đó. Chiều qua Duy hỏi nó: "What if I choose the wrong life?" Tối qua Duy quên dập lửa trại, tàn lửa làm đứt dây cầu. Cái cây giật mình, rồi nghĩ mãi về mọi chữ *nếu*. Nó nghĩ tới đâu thì rừng đổi tới đó. Sóc Pip thấy hết mà không dám kể. Pip còn sợ một điều nữa: tìm được cái cây rồi thì ai cũng về nhà, không còn ai chơi với nó.
 
@@ -37,7 +37,7 @@ Kịch bản, chưa có code. Khuôn lấy từ [thiết kế chung](../../super
 | Học 3 | `lesson-3` | Tiếc chuyện đã qua | | |
 | Chơi 4 | `play-4` | Đuổi theo Pip, cầu bằng lời nói | Cả bốn loại | Rượt |
 | Học 4 | `lesson-4` | Chọn đúng loại, kể về một lựa chọn | | |
-| Boss | `boss` | Cây Chần Chừ | Tất cả | Né, nói liền một phút |
+| Boss | `boss` | Cây Chần Chừ | Tất cả | Né, kể chuyện bằng năm câu |
 
 ---
 
@@ -387,7 +387,7 @@ Cặp đối nhau: *If I see him, I'll tell him.* (có thể gặp) · *If I had
 | 3 | Chọn | If I ___ you, I'd go under the log. (am / were / will be) | were | Lời khuyên: *If I were you, I'd...* |
 | 4 | Chọn | Quick! If you turn right, you ___ him. (lost / 'll lose / would have lost) | 'll lose | Chuyện sắp xảy ra thật: *will*. |
 | 5 | Xếp câu | a. In the end, I chose the one near my house. · b. Last year I had to choose between two schools. · c. If I had chosen the other one, I would have spent two hours on the bus every day. · d. One was near my house, and the other was across the river. | b, d, a, c | Bắt đầu bằng chuyện phải chọn, kết bằng chuyện đã không xảy ra. |
-| 6 | Nói | Nói hai câu về mình, theo khung: "I had to choose between ___ and ___. In the end, I chose ___." | Câu nào cũng được, không chấm | Không có mic thì gõ, kiểm có *chose*. |
+| 6 | Nói | "I had to choose between two jobs." Câu nào kể tiếp? (In the end, I chose the one near my house. / In the end, I will think about it. / In the end, the office is big.) | In the end, I chose the one near my house. | *In the end* kể kết quả của một chuyện đã qua: *chose*. |
 
 **Từ:** choose between (chọn giữa) · decide (quyết định) · in the end (cuối cùng) · footprint (dấu chân) · log (khúc gỗ) · climb (trèo) · mud (bùn) · make sense (hợp lý)
 
@@ -432,28 +432,47 @@ Sai: trượt xuống một tầng, mất một lá che. **Maybe Tree:** "Is tha
 
 Sai: cây rụng một trận lá, mất một lá che nếu không kịp nấp sau rễ.
 
-### Hiệp 4. Nói liền một phút
+### Hiệp 4. Kể một lựa chọn
 
-**Maybe Tree:** "Tell me about a choice you made. Don't stop. If you stop, I'll start thinking again." (Kể ta nghe một lựa chọn của cháu. Đừng ngừng. Ngừng là ta lại nghĩ tiếp đó.)
+**Maybe Tree:** "Tell me about a choice you made. One sentence at a time. I'll listen." (Kể ta nghe một lựa chọn của cháu. Từng câu một thôi. Ta nghe đây.)
 
 - Người chơi chọn một đề: **a school** (một ngôi trường) · **a friend** (một người bạn) · **a trip** (một chuyến đi).
-- Năm tấm thẻ gợi ý hiện lần lượt, khoảng 12 giây một thẻ:
-  1. "I had to choose between ___ and ___." (Mình phải chọn giữa ___ và ___.)
-  2. "It was hard because ___." (Khó vì ___.)
-  3. "In the end, I ___." (Cuối cùng mình ___.)
-  4. "If I hadn't done that, I would have ___." (Nếu không làm vậy thì mình đã ___.)
-  5. "Next time, if I have to choose, I'll ___." (Lần sau, nếu phải chọn, mình sẽ ___.)
-- Máy chỉ đo **có tiếng nói hay không**, ngay trong trình duyệt. Không chấm phát âm, không chấm ngữ pháp, không gửi âm thanh đi, không cần AI.
-- Nói thì nụ hoa mở dần. Im quá 4 giây thì nụ hoa dừng và lá bắt đầu rơi; nói tiếp là ngưng rơi. Im quá 10 giây mất một lá che và thẻ hiện thêm một câu mẫu để đọc theo.
-- Đủ 60 giây có tiếng nói thì thắng. Khoảng im không tính, nên ngập ngừng chỉ làm dài thêm.
-- **Không có mic, hoặc không muốn nói:** ghép năm câu theo năm thẻ, mỗi câu chọn từ các phần có sẵn, mỗi câu 12 giây. Phần có sẵn của đề *a trip*:
-  1. I had to choose between · the sea · and · the mountains. ✔ I had to choose between the sea and the mountains. / I had to choose between the mountains and the sea.
-  2. It was hard because · my friends · wanted · different things. ✔ It was hard because my friends wanted different things.
-  3. In the end, · we · went to · the mountains. ✔ In the end, we went to the mountains.
-  4. If we hadn't gone there, · we · would have missed · the sunrise. ✔ If we hadn't gone there, we would have missed the sunrise.
-  5. Next time, · if I have to choose, · I'll · ask everybody first. ✔ Next time, if I have to choose, I'll ask everybody first. / Next time, I'll ask everybody first if I have to choose.
+- Câu chuyện có năm phần, hiện lần lượt: phải chọn gì, vì sao khó, kết quả, nếu đã không làm vậy, lần sau. Mỗi phần hiện **hai câu, chỉ một câu kể tiếp được**. Đọc to câu mình chọn, hoặc bấm vào nó. Mic chỉ chọn câu gần nhất, không chấm phát âm.
+- Câu đúng: nụ hoa mở thêm một phần năm, câu đó nằm lại trên thân cây, cả câu chuyện dài dần ra.
+- Câu sai: nụ hoa khép lại một chút, lá rụng một trận, không kịp nấp sau rễ thì mất một lá che. Rồi chọn lại phần đó.
+- Câu đầu không tính giờ. Từ câu hai, chờ quá 12 giây thì lá bắt đầu rơi lác đác để nhắc, không mất lá che.
 
-**Bài mẫu để nghe trước nếu muốn:** "Last summer I had to choose between the sea and the mountains. It was hard because my friends wanted different things. In the end, we went to the mountains. It was cold, and it rained for two days. But if we hadn't gone there, we would have missed the sunrise on the last morning. Next time, if I have to choose, I'll ask everybody first." (Hè trước mình phải chọn giữa biển và núi. Khó vì bạn bè mỗi người một ý. Cuối cùng tụi mình đi núi. Trời lạnh, mưa hai ngày. Nhưng nếu không đi thì đã lỡ mất cảnh mặt trời mọc sáng cuối cùng. Lần sau, nếu phải chọn, mình sẽ hỏi mọi người trước.)
+**Đề a trip**
+
+| Phần | ✔ | Câu không kể tiếp được | Vì sao |
+|---|---|---|---|
+| 1 | I had to choose between the sea and the mountains. (Mình phải chọn giữa biển và núi.) | I'll buy a hat tomorrow morning. | Cây hỏi một lựa chọn đã qua. |
+| 2 | It was hard because my friends wanted different things. (Khó vì bạn bè mỗi người một ý.) | The mountains are taller than my house. | Phần này nói vì sao khó chọn. |
+| 3 | In the end, we went to the mountains. (Cuối cùng tụi mình đi núi.) | We're still talking about it. | *In the end* là kết quả. |
+| 4 | If we hadn't gone there, we would have missed the sunrise. (Không đi thì đã lỡ mất cảnh mặt trời mọc.) | If we go there, we'll take a bus. | Chuyến đi đã qua: *had* + V3, *would have* + V3. |
+| 5 | Next time, if I have to choose, I'll ask everybody first. (Lần sau nếu phải chọn, mình sẽ hỏi mọi người trước.) | Last time, nobody asked me. | Phần cuối nói về lần sau: *will*. |
+
+**Đề a school**
+
+| Phần | ✔ | Câu không kể tiếp được | Vì sao |
+|---|---|---|---|
+| 1 | I had to choose between a big school and a small one. (Mình phải chọn giữa một trường to và một trường nhỏ.) | My classroom has four windows. | Cây hỏi một lựa chọn. |
+| 2 | It was hard because both schools were good. (Khó vì trường nào cũng tốt.) | My school bag is very heavy. | Phần này nói vì sao khó chọn. |
+| 3 | In the end, I chose the small one near my house. (Cuối cùng mình chọn trường nhỏ gần nhà.) | I'll think about it next week. | *In the end* là kết quả. |
+| 4 | If I hadn't done that, I would have spent two hours on the bus every day. (Không làm vậy thì ngày nào mình cũng đã mất hai tiếng trên xe buýt.) | If I miss the bus, I'll walk home. | Chuyện đã qua: *had* + V3, *would have* + V3. |
+| 5 | Next time, if I have to choose, I'll visit both places first. (Lần sau nếu phải chọn, mình sẽ tới xem cả hai nơi trước.) | I visited my grandmother yesterday. | Phần cuối nói về lần sau: *will*. |
+
+**Đề a friend**
+
+| Phần | ✔ | Câu không kể tiếp được | Vì sao |
+|---|---|---|---|
+| 1 | I had to choose between a party and a friend who needed help. (Mình phải chọn giữa một bữa tiệc và một người bạn đang cần giúp.) | My friend has a new bicycle. | Cây hỏi một lựa chọn. |
+| 2 | It was hard because all my classmates were at the party. (Khó vì cả lớp đều ở bữa tiệc.) | Parties usually start at seven. | Phần này nói vì sao khó chọn. |
+| 3 | In the end, I stayed and helped my friend. (Cuối cùng mình ở lại giúp bạn.) | I can't decide what to wear. | *In the end* là kết quả. |
+| 4 | If I hadn't helped, my friend would have failed the exam. (Mình không giúp thì bạn mình đã thi trượt.) | If my friend calls, I'll answer the phone. | Chuyện đã qua: *had* + V3, *would have* + V3. |
+| 5 | Next time, if I have to choose, I'll do the same. (Lần sau nếu phải chọn, mình cũng sẽ làm vậy.) | I did my homework last night. | Phần cuối nói về lần sau: *will*. |
+
+Đủ năm câu, Bu kể lại cả câu chuyện một mạch trong lúc nụ hoa mở hết.
 
 ### Thua và luyện lại
 
@@ -462,7 +481,7 @@ Hết ba lá che: cây khép nụ. **Maybe Tree:** "Maybe later?" (Để sau nh�
 - Hiệp 1: bài 1, 3, 5 của Học 1.
 - Hiệp 2: bài 1, 2, 5 của Học 2.
 - Hiệp 3: bài 1, 4, 6 của Học 3.
-- Hiệp 4: nghe bài mẫu, nói theo từng thẻ không tính giờ.
+- Hiệp 4: bài 2, 5, 6 của Học 4.
 
 ### Kết
 
@@ -510,7 +529,7 @@ Phần dùng chung, ghép vào đầu mỗi lời nhắc: `Hand-drawn ink outlin
 ## 13. Cần điều phối xem
 
 1. **Người khách đưa vé.** Thế giới 6, 7 và 8 đều nhắc một người khách đã để lại mảnh vé, không nói là ai. Thế giới 1 đến 4 do BAND-152 viết; cần thống nhất, và Nhà ga sẽ trả lời.
-2. **Đo tiếng nói 60 giây.** Cần một bộ đo có tiếng hay im ở trong trình duyệt. Nó không biết người chơi nói gì, nên đọc bừa cũng qua. Mình chọn vậy vì mục đích là dám nói liền, và vì không dùng AI.
+2. **Hiệp 4 không đo tiếng nói.** Dùng lại cách chọn câu bằng mic của bản đầu: đọc to một trong hai câu, hoặc bấm chọn. Không cần bộ đo mới, không có phần nói tự do.
 3. **Điều kiện trộn** (*If you hadn't helped me, I would still be...*) chỉ nghe một lần ở Chơi 4 và một dòng ở Học 4, vì hơi quá B1. Muốn bỏ thì thay bằng "I won't forget you. You helped me at the stream."
 4. ***will* sau *If*.** *If you will let me pass* là câu lịch sự có thật, *If the rain won't stop* cũng có người nói. Vì vậy không gài hai câu này; lỗi *will* sau *If* chỉ luyện ở bài 6 của Học 1.
 5. ***was* hay *were*.** Trò chơi dạy *If I were*. Người bản xứ cũng nói *If I was*; mảnh ghép không có *was* nên không phải chấm.
