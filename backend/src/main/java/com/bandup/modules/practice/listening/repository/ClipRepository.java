@@ -58,7 +58,40 @@ public interface ClipRepository extends JpaRepository<Clip, UUID> {
               AND (:source IS NULL OR c.source = :source)
               AND (:topic IS NULL OR c.topic = :topic)
               AND (:level IS NULL OR c.level = :level)
-            ORDER BY c.publishedAt DESC, c.id DESC
+            ORDER BY c.publishedAt DESC, c.sourceId DESC, c.partCode, c.id DESC
             """)
     Page<Clip> findOpen(ClipSource source, String topic, String level, Pageable page);
+
+    /** As findOpen, but only what the learner practised, the latest first. */
+    @Query(
+            value =
+                    """
+                    SELECT c FROM Clip c
+                    WHERE c.open
+                      AND (:source IS NULL OR c.source = :source)
+                      AND (:topic IS NULL OR c.topic = :topic)
+                      AND (:level IS NULL OR c.level = :level)
+                      AND EXISTS (
+                        SELECT 1 FROM SentencePractice p
+                        WHERE p.userId = :userId AND p.clipId = c.id
+                      )
+                    ORDER BY (
+                      SELECT MAX(p.updatedAt) FROM SentencePractice p
+                      WHERE p.userId = :userId AND p.clipId = c.id
+                    ) DESC, c.id DESC
+                    """,
+            countQuery =
+                    """
+                    SELECT COUNT(c) FROM Clip c
+                    WHERE c.open
+                      AND (:source IS NULL OR c.source = :source)
+                      AND (:topic IS NULL OR c.topic = :topic)
+                      AND (:level IS NULL OR c.level = :level)
+                      AND EXISTS (
+                        SELECT 1 FROM SentencePractice p
+                        WHERE p.userId = :userId AND p.clipId = c.id
+                      )
+                    """)
+    Page<Clip> findPractised(
+            UUID userId, ClipSource source, String topic, String level, Pageable page);
 }

@@ -67,7 +67,7 @@ public class TestController {
     @Operation(
             summary = "List the parts of every published test",
             description =
-                    "Newest first, never the questions. Speaking is left out, and so is a test whose questions are all in another one.")
+                    "Newest first, never the questions. Speaking is left out unless it is asked for, then only speaking is listed. So is a test whose questions are all in another one.")
     @ApiResponses({
         @io.swagger.v3.oas.annotations.responses.ApiResponse(
                 responseCode = "200",
@@ -81,7 +81,8 @@ public class TestController {
     })
     public ApiResponse<List<TestPartsResponse>> parts(
             @Valid @ModelAttribute @ParameterObject ListPartsRequest request) {
-        return ApiResponse.ok(catalog.parts(request.examCode()));
+        return ApiResponse.ok(
+                catalog.parts(request.examCode(), Boolean.TRUE.equals(request.speaking())));
     }
 
     @GetMapping("/{testId}")

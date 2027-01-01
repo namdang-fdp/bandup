@@ -101,12 +101,13 @@ public class ListeningServiceImpl implements ListeningService {
     @Override
     @Transactional(readOnly = true)
     public Page<ClipResponse> list(UUID actorId, ListClipsRequest request) {
+        var wanted = PageRequest.of(request.page(), request.size());
         var page =
-                clips.findOpen(
-                        request.source(),
-                        request.topic(),
-                        request.level(),
-                        PageRequest.of(request.page(), request.size()));
+                Boolean.TRUE.equals(request.practised())
+                        ? clips.findPractised(
+                                actorId, request.source(), request.topic(), request.level(), wanted)
+                        : clips.findOpen(
+                                request.source(), request.topic(), request.level(), wanted);
         var ids = page.map(Clip::getId).getContent();
         if (ids.isEmpty()) return page.map(clip -> null);
         var posters = content.clipPosters(ids);

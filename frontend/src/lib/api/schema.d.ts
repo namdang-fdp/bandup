@@ -6758,7 +6758,7 @@ export interface paths {
         };
         /**
          * List the parts of every published test
-         * @description Newest first, never the questions. Speaking is left out, and so is a test whose questions are all in another one.
+         * @description Newest first, never the questions. Speaking is left out unless it is asked for, then only speaking is listed. So is a test whose questions are all in another one.
          */
         get: operations["parts"];
         put?: never;
@@ -22034,6 +22034,7 @@ export interface operations {
                 testId?: string;
                 /** @description Attempts with at least one part of this skill */
                 skill?: "LISTENING" | "READING" | "WRITING" | "SPEAKING";
+                mode?: "PRACTICE" | "MOCK_EXAM" | "PLACEMENT";
                 /** @description First page is 0; default 0 */
                 page?: number;
                 /** @description Default 20 */
@@ -27159,6 +27160,8 @@ export interface operations {
                 topic?: string;
                 /** @description Only lessons have one: A2, B1, B2 or C1 */
                 level?: string;
+                /** @description True: only clips I practised, the latest first */
+                practised?: boolean;
                 /** @description First page is 0; default 0 */
                 page?: number;
                 /** @description Default 20 */
@@ -38056,6 +38059,8 @@ export interface operations {
         parameters: {
             query: {
                 examCode: "IELTS" | "VSTEP";
+                /** @description True: the speaking parts instead of all the others */
+                speaking?: boolean;
             };
             header?: never;
             path?: never;

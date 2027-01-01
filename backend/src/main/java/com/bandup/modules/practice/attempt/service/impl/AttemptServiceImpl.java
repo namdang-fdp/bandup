@@ -433,6 +433,7 @@ public class AttemptServiceImpl implements AttemptService {
                         request.status(),
                         request.testId(),
                         request.skill(),
+                        request.mode(),
                         PageRequest.of(request.page(), request.size()));
         var titles = content.titles(found.map(Attempt::getTestId).toSet());
         var scores = scoring.skillScores(found.map(Attempt::getId).toList());

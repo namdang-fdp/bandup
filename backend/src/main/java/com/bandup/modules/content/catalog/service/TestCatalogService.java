@@ -21,7 +21,7 @@ public interface TestCatalogService {
     TestOverviewResponse overview(UUID testId);
 
     /** Every open test of the exam, newest first, without repeated ones. */
-    List<TestPartsResponse> parts(ExamCode examCode);
+    List<TestPartsResponse> parts(ExamCode examCode, boolean speaking);
 
     /** Open tests that have this part, newest first, at most 20. */
     List<TestSampleResponse> samples(ExamCode examCode, String partCode, String title);

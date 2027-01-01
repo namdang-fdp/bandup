@@ -79,6 +79,28 @@ class ListeningTest extends ListeningTestBase {
     }
 
     @Test
+    void listsOnlyWhatIPractisedTheLatestFirst() throws IOException {
+        String older = clip(TRANSCRIPT);
+        String test = published(withMedia(ielts(TestKind.PART, Skill.LISTENING)));
+        clips.compareWithContent();
+        String newer = clipOf(test);
+        assertThat(list("learner", "?practised=true").path("data").size()).isZero();
+
+        write("learner", newer, 0, "HARD", List.of("", "", "", ""), List.of());
+        write("learner", older, 0, "HARD", RIGHT, List.of());
+
+        var mine = list("learner", "?practised=true");
+        assertThat(mine.path("data").findValuesAsString("id")).containsExactly(older, newer);
+        assertThat(mine.at("/meta/total").asInt()).isEqualTo(2);
+        assertThat(
+                        list("learner", "?practised=true&source=IELTS&size=1")
+                                .at("/data/0/id")
+                                .asString())
+                .isEqualTo(newer);
+        assertThat(list("stranger", "?practised=true").path("data").size()).isZero();
+    }
+
+    @Test
     void showsTextOnlyOfSentencesIPractised() throws IOException {
         String clip = clip(TRANSCRIPT);
         var fresh = detail("learner", clip);

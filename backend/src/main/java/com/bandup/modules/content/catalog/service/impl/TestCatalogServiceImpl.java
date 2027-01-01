@@ -91,7 +91,7 @@ public class TestCatalogServiceImpl implements TestCatalogService {
 
     @Override
     @Transactional(readOnly = true)
-    public List<TestPartsResponse> parts(ExamCode examCode) {
+    public List<TestPartsResponse> parts(ExamCode examCode, boolean speaking) {
         var found = tests.findPartTests(examCode, Limit.of(MAX_PART_TESTS + 1));
         if (found.size() > MAX_PART_TESTS)
             log.warn("More than {} {} tests, the oldest are not listed", MAX_PART_TESTS, examCode);
@@ -101,8 +101,8 @@ public class TestCatalogServiceImpl implements TestCatalogService {
                 tests.findPartTypes(ids).stream()
                         .collect(Collectors.groupingBy(PartType::sectionId));
         var parts =
-                tests.findPartSections(ids).stream()
-                        .collect(Collectors.groupingBy(PartSection::testId));
+                (speaking ? tests.findSpeakingSections(ids) : tests.findPartSections(ids))
+                        .stream().collect(Collectors.groupingBy(PartSection::testId));
         var covers = media.coversOf(ids);
         return shown.stream()
                 .filter(test -> parts.containsKey(test.id()))

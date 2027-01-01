@@ -10442,6 +10442,14 @@
             "enum" : [ "LISTENING", "READING", "WRITING", "SPEAKING" ]
           }
         }, {
+          "in" : "query",
+          "name" : "mode",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "enum" : [ "PRACTICE", "MOCK_EXAM", "PLACEMENT" ]
+          }
+        }, {
           "description" : "First page is 0; default 0",
           "in" : "query",
           "name" : "page",
@@ -16646,6 +16654,14 @@
           "schema" : {
             "type" : "string",
             "pattern" : "[A-C][12]"
+          }
+        }, {
+          "description" : "True: only clips I practised, the latest first",
+          "in" : "query",
+          "name" : "practised",
+          "required" : false,
+          "schema" : {
+            "type" : "boolean"
           }
         }, {
           "description" : "First page is 0; default 0",
@@ -29844,7 +29860,7 @@
     },
     "/api/v1/tests/parts" : {
       "get" : {
-        "description" : "Newest first, never the questions. Speaking is left out, and so is a test whose questions are all in another one.",
+        "description" : "Newest first, never the questions. Speaking is left out unless it is asked for, then only speaking is listed. So is a test whose questions are all in another one.",
         "operationId" : "parts",
         "parameters" : [ {
           "in" : "query",
@@ -29853,6 +29869,14 @@
           "schema" : {
             "type" : "string",
             "enum" : [ "IELTS", "VSTEP" ]
+          }
+        }, {
+          "description" : "True: the speaking parts instead of all the others",
+          "in" : "query",
+          "name" : "speaking",
+          "required" : false,
+          "schema" : {
+            "type" : "boolean"
           }
         } ],
         "responses" : {

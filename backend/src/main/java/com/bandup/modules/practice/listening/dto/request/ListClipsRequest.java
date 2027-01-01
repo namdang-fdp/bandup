@@ -17,6 +17,8 @@ public record ListClipsRequest(
         @Parameter(description = "Only lessons have one: A2, B1, B2 or C1")
                 @Pattern(regexp = "[A-C][12]")
                 String level,
+        @Parameter(description = "True: only clips I practised, the latest first")
+                Boolean practised,
         @Parameter(description = "First page is 0; default 0") @Min(0) @Max(100_000) Integer page,
         @Parameter(description = "Default 20") @Min(1) @Max(100) Integer size) {
     public ListClipsRequest {

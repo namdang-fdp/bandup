@@ -111,6 +111,15 @@ public interface ExamTestRepository extends JpaRepository<ExamTest, UUID> {
 
     @Query(
             """
+            SELECT s.test.id, s.id, s.skill, s.partCode, s.title, s.topic, s.durationSeconds
+            FROM TestSection s
+            WHERE s.test.id IN :testIds AND s.skill = SPEAKING
+            ORDER BY s.orderIndex
+            """)
+    List<PartSection> findSpeakingSections(Collection<UUID> testIds);
+
+    @Query(
+            """
             SELECT DISTINCT g.section.id, g.questionType FROM QuestionGroup g
             WHERE g.section.test.id IN :testIds
             """)
