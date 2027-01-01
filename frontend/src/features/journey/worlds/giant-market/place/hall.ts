@@ -74,15 +74,15 @@ export const DAY: MoodLight = {
 };
 /** The same sea when the sun goes down. */
 export const SUNSET: MoodLight = {
-    sky: '#f7a07a',
-    ambient: '#b694dc',
-    ambientPower: 0.66,
-    sun: '#ffb469',
-    sunPower: 0.78,
-    sunAt: [14, 9, 10],
+    sky: '#f9b48c',
+    ambient: '#cdb8ea',
+    ambientPower: 0.72,
+    sun: '#ffd3a0',
+    sunPower: 0.66,
+    sunAt: [14, 11, 12],
     lamp: 0.6,
     stars: 0,
-    paint: '#ffdcc0',
+    paint: '#fff3e6',
 };
 
 const FLOOR = '#d8c9e6';

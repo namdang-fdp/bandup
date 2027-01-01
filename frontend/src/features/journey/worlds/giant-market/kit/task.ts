@@ -34,11 +34,18 @@ export type Say = Base &
         'meaning' | 'start' | 'rest' | 'end' | 'pieces' | 'answer' | 'also'
     > & {
         kind: 'say';
+        /** The pieces are whole sentences: nothing is added to them. */
+        whole?: boolean;
         slips: readonly Slip[];
         /** Any other wrong sentence. */
         other: Reaction;
     };
-export type Option = { text: string; right?: boolean } & Partial<Reaction>;
+export type Option = {
+    text: string;
+    right?: boolean;
+    /** What this one means, when more than one is right. */
+    meaning?: string;
+} & Partial<Reaction>;
 export type Pick3 = Base & {
     kind: 'pick';
     /** What the right one means. Shown after the answer. */
@@ -51,7 +58,11 @@ export type Pick3 = Base & {
 };
 export type Task = Say | Pick3;
 
-export type Verdict = Reaction & { right: boolean; said: string };
+export type Verdict = Reaction & {
+    right: boolean;
+    said: string;
+    meaning?: string;
+};
 
 /** Two bottles of milk, please. Please, two bottles of milk. But: Please hold the ladder. */
 const withComma = (text: string) =>
@@ -62,7 +73,9 @@ const withComma = (text: string) =>
 /** The sentence, or the choice in its frame. */
 export const saidOf = (task: Task, pieces: readonly string[]) =>
     task.kind === 'say'
-        ? withComma(sentence(task, pieces))
+        ? task.whole
+            ? pieces.join(' ')
+            : withComma(sentence(task, pieces))
         : (task.frame?.replace('___', pieces[0]) ?? pieces[0]);
 export const rightOf = (task: Task) =>
     task.kind === 'say'
@@ -71,10 +84,17 @@ export const rightOf = (task: Task) =>
 
 export function check(task: Task, pieces: readonly string[]): Verdict {
     const said = saidOf(task, pieces);
-    const good = { right: true, said, lines: [], reason: task.reason };
+    const good = {
+        right: true,
+        said,
+        lines: [],
+        reason: task.reason,
+        meaning: task.meaning,
+    };
     if (task.kind === 'pick') {
         const option = task.options.find(({ text }) => text === pieces[0]);
-        if (option?.right) return good;
+        if (option?.right)
+            return { ...good, meaning: option.meaning ?? task.meaning };
         return {
             right: false,
             said,

@@ -59,6 +59,10 @@ export const giantMarket: World = {
             title: { en: 'The falling roof', vi: 'Mái chợ thấp dần' },
             load: () => import('./play-4'),
         },
+        boss: {
+            title: { en: 'The Blank Page', vi: 'Trang Giấy Trắng' },
+            load: () => import('./play-boss'),
+        },
     },
     lessons: {
         1: () => import('./lesson-1'),
@@ -66,6 +70,7 @@ export const giantMarket: World = {
         3: () => import('./lesson-3'),
         4: () => import('./lesson-4'),
     },
+    ticket: 'item-ticket',
     spoken: async () => ({
         lines: (await import('./spoken')).lines,
         built: [],

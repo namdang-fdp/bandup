@@ -1,6 +1,6 @@
 /** The Blank Page: one sheet of the complaint book, as high as a house. Its face is its folds. */
 import { useFrame } from '@react-three/fiber';
-import { useRef, useState } from 'react';
+import { useRef, useState, type ReactNode } from 'react';
 import { PlaneGeometry, TorusGeometry, type Group } from 'three';
 import type { Point } from '../../../street/chapter';
 import { ball, INK, make } from '../../../street/engine/models';
@@ -43,7 +43,20 @@ export const buildSheet = () =>
         for (let y = 0.05; y < PAGE_H; y += 0.1)
             b.add(ball(0.014, 8), FOLD, { pos: [-0.46, y, 0.06] });
     });
-/** The folds over and under the eyes, and the eyes. */
+/** One fold over each eye and one under it. They go when somebody writes on it. */
+const buildFold = (look: Look, i: number) =>
+    make((b) => {
+        const side = i % 2 ? 1 : -1;
+        const tilt = look === 'cross' ? -0.5 : look === 'sad' ? 0.45 : 0.1;
+        if (i < 2)
+            b.box(0.2, 0.022, 0.03, FOLD, side * 0.18, 0.955, 0.03, {
+                rot: [0, 0, -side * tilt],
+            });
+        else
+            b.box(0.15, 0.012, 0.03, FOLD, side * 0.19, 0.77, 0.03, {
+                rot: [0, 0, -side * tilt * 0.6],
+            });
+    });
 const buildFace = (look: Look) =>
     make((b) => {
         for (const side of [-1, 1]) {
@@ -55,13 +68,6 @@ const buildFace = (look: Look) =>
                 b.add(ball(0.016, 8), '#ffffff', {
                     pos: [side * 0.17 + 0.012, 0.885, 0.048],
                 });
-            const tilt = look === 'cross' ? -0.5 : look === 'sad' ? 0.45 : 0.1;
-            b.box(0.2, 0.022, 0.03, FOLD, side * 0.18, 0.955, 0.03, {
-                rot: [0, 0, -side * tilt],
-            });
-            b.box(0.15, 0.012, 0.03, FOLD, side * 0.19, 0.77, 0.03, {
-                rot: [0, 0, -side * tilt * 0.6],
-            });
         }
         b.add(new TorusGeometry(0.11, 0.013, 6, 18, Math.PI * 0.8), '#8d7c9c', {
             pos: [0, look === 'glad' ? 0.66 : 0.54, 0.03],
@@ -77,8 +83,10 @@ export function Page({
     look = () => 'sad',
     lean = () => 0,
     turn = () => 0,
+    folds = () => 4,
+    children,
 }: {
-    street: Pick<StreetState, 'materials' | 'calm'>;
+    street: Pick<StreetState, 'materials' | 'calm' | 'setHead'>;
     /** The middle of its foot. Nothing: it is not there. */
     at: () => Point | undefined;
     /** How wide it is, in metres. */
@@ -86,9 +94,19 @@ export function Page({
     look?: () => Look;
     lean?: () => number;
     turn?: () => number;
+    /** How many of its four folds are left. */
+    folds?: () => number;
+    /** What is written on it. */
+    children?: ReactNode;
 }) {
     const [sheet] = useState(buildSheet);
-    const [faces] = useState(() => LOOKS.map(buildFace));
+    const [faces] = useState(() =>
+        LOOKS.map((each) => ({
+            face: buildFace(each),
+            folds: [0, 1, 2, 3].map((i) => buildFold(each, i)),
+        })),
+    );
+    const looks = useRef<(Group | null)[]>([]);
     const group = useRef<Group>(null);
     useFrame(({ clock }) => {
         const own = group.current;
@@ -96,6 +114,14 @@ export function Page({
         const spot = at();
         own.visible = !!spot;
         if (!spot) return;
+        // Its words come from beside its mouth.
+        const wide = size();
+        street.setHead('page', {
+            x: spot.x + wide * 0.2,
+            y: spot.y + wide * 0.6,
+            z: spot.z + 0.3,
+            seen: true,
+        });
         const time = street.calm ? 0 : clock.elapsedTime;
         own.position.set(
             spot.x,
@@ -109,17 +135,33 @@ export function Page({
         );
         own.scale.setScalar(size());
         const now = look();
-        own.children.forEach((child, i) => {
-            if (i) child.visible = LOOKS[i - 1] === now;
+        const left = folds();
+        looks.current.forEach((each, i) => {
+            if (!each) return;
+            each.visible = LOOKS[i] === now;
+            each.children.forEach((child, n) => {
+                if (n) child.visible = 4 - n < left;
+            });
         });
     });
     const { cloth } = street.materials;
     return (
         <group ref={group} visible={false}>
             <mesh geometry={sheet} material={cloth} />
-            {faces.map((face, i) => (
-                <mesh key={i} geometry={face} material={cloth} />
+            {faces.map(({ face, folds: lines }, i) => (
+                <group
+                    key={i}
+                    ref={(each) => {
+                        looks.current[i] = each;
+                    }}
+                >
+                    <mesh geometry={face} material={cloth} />
+                    {lines.map((line, n) => (
+                        <mesh key={n} geometry={line} material={cloth} />
+                    ))}
+                </group>
             ))}
+            {children}
         </group>
     );
 }

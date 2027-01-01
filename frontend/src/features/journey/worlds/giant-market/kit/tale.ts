@@ -74,7 +74,6 @@ export type Stage = {
 /** The last answer, as it is shown. */
 export type Told = Verdict & {
     task: string;
-    meaning?: string;
     n: number;
     /** It was something you did, not something you said: no panel is open. */
     done?: boolean;
@@ -251,7 +250,6 @@ export function createTale<S extends Saved>(
             verdict = {
                 ...said,
                 task: now.id,
-                meaning: said.right ? now.meaning : undefined,
                 n: ++n,
             };
             limit = undefined;
