@@ -1,5 +1,6 @@
 /** World 2. Script: `docs/journey/b1/2-dao-nguoc-thoi-gian.md`. */
 import type { World } from '../world';
+import type { Ask } from './place/logic/ask';
 
 const titles: World['titles'] = {
     'play-1': {
@@ -43,19 +44,32 @@ export const timeTrain: World = {
     titles,
     chapters: {
         1: { title: titles['play-1'], load: () => import('./play-1') },
+        2: { title: titles['play-2'], load: () => import('./play-2') },
     },
     lessons: {
         1: () => import('./lesson-1'),
+        2: () => import('./lesson-2'),
     },
     spoken: async () => {
-        const [{ questionOf }, film, one] = await Promise.all([
+        const [{ questionOf }, film, one, two] = await Promise.all([
             import('./place/logic/ask'),
             import('./play-1/data/film'),
             import('./play-1/data/talk'),
+            import('./play-2/data/talk'),
         ]);
         return {
-            lines: [film.lines, one.said, one.told],
-            built: Object.values(one.asks).map(questionOf),
+            lines: [
+                film.lines,
+                one.said,
+                one.told,
+                two.said,
+                two.rounds,
+                two.meeting.options.map(({ replies }) => replies),
+                { who: 'bu', ...two.meeting.options[0] },
+            ],
+            built: [one.asks, two.asks]
+                .flatMap((asks): Ask[] => Object.values(asks))
+                .map(questionOf),
         };
     },
 };

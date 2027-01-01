@@ -305,6 +305,7 @@ function Things({ street }: Props) {
             lid,
             box,
             sea,
+            hidden,
             hole,
             handle,
             door,
@@ -329,6 +330,7 @@ function Things({ street }: Props) {
         screw!.visible = !!train.screw;
         sea!.visible = train.sea !== false;
         hole!.visible = train.sea === false;
+        hidden!.visible = train.sea === false;
         const tipped = train.box === 'tipped';
         box.visible = train.box !== 'gone';
         box.rotation.x = ease(box.rotation.x, tipped ? 1.1 : 0, dt);
@@ -430,6 +432,17 @@ function Things({ street }: Props) {
                     geometry={parts.hole}
                     material={cloth}
                 />
+            </group>
+            {/* Where it went: you see it once the door is open. */}
+            <group
+                ref={(own) => {
+                    refs.current.hidden = own;
+                }}
+                position={[LOCKER.x, 1.22, LOCKER.z + 0.12]}
+                rotation-z={-0.07}
+            >
+                <mesh geometry={parts.frame} material={cloth} />
+                <Picture street={street} of={pictures.sea} z={0.01} />
             </group>
             <group position={[LIST.x, LIST.y, LIST.z + 0.04]}>
                 <Picture street={street} of={pictures.list} />
