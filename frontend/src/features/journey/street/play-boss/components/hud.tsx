@@ -331,13 +331,14 @@ export function Hud({ game, covered, off }: HudProps<BossRun>) {
         again((n) => n + 1);
     }
     const hides = covered || off;
+    const shut = run.duel.phase === 'lost';
     const duel = stage === 'duel';
     const party = stage === 'party' && !['why', 'over'].includes(finale.now);
     return (
         <>
             {!hides && <DoorNotes game={game} />}
             {duel && !hides && <Score game={game} />}
-            {duel && round === 1 && !hides && (
+            {duel && round === 1 && !shut && !hides && (
                 <Signs key={saved.lost} game={game} />
             )}
             {duel && !!run.duel.hit && round === 2 && !hides && (

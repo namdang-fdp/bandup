@@ -59,7 +59,7 @@ export function fall(
     if (often !== undefined && next <= 0) {
         // Where you will be if you just run on, or near it: standing still never helps.
         const ahead = you.speed * (SHADOW + DROP) * 0.7;
-        const miss = (random() - 0.5) * 1.6;
+        const miss = (random() - 0.5) * 2.2;
         const keep = (at: number, low: number, high: number) =>
             Math.max(low + 0.4, Math.min(high - 0.4, at));
         list = [

@@ -82,7 +82,8 @@ export const SIGNS = [25.6, 28.8, 32, 35.2, 38.4].map((x) => ({
 }));
 export const ropeOf = (i: number): Place => ({
     x: SIGNS[i].x + 1.05,
-    z: -2.35,
+    // In front of the three, so nobody stands in your way
+    z: -1.2,
     y: UP + 1.15,
 });
 /** The lamp you push along, and where it shines. */
@@ -94,6 +95,8 @@ export const STANDS: Record<ProofId, Place> = {
     note: { x: 34, z: 2.75, y: UP + 1 },
     camera: { x: 38.1, z: 2.75, y: UP + 1 },
 };
+/** In front of the curtain, for a bow that nobody asked for. */
+export const ENCORE: Stand = { x: 32, z: 5.2, face: 0 };
 /** From the middle of the seats: the whole stage is in the picture. */
 export const VIEW = {
     from: { x: 32, y: 7.7, z: 11.9 },

@@ -6,6 +6,7 @@ import {
     BEAM,
     BOARDS,
     CURTAIN,
+    ENCORE,
     ENTER,
     LIT_Z,
     PEOPLE,
@@ -39,7 +40,7 @@ import {
 } from './part';
 
 /** Seconds between two things that fall, in each round, and while he is angry. */
-const OFTEN = { 1: 2.7, 2: 2.3, 3: 0.62 };
+const OFTEN = { 1: 2.7, 2: 2.8, 3: 0.62 };
 /** How long he throws everything he has before the last card. */
 const STORM = 7.5;
 /** Seconds the curtain takes, and how long it stays down. */
@@ -77,6 +78,8 @@ export function createDuel(
     let hit: { part: number; time: number } | undefined;
     let lamp = RAIL.start;
     let pushed = false;
+    /** You have both paws on the lamp right now. */
+    let pushes = false;
     let holding: ProofId | undefined;
     /** Somebody shows you a paper that fits. */
     let shows: { who: Suspect; left: number } | undefined;
@@ -100,19 +103,14 @@ export function createDuel(
         shows = undefined;
         Object.assign(fox, { x: BEAM.x, z: BEAM.z, y: BEAM.y, face: 0 });
         hand.emit({ type: 'tune' });
+        // He explains it while it has begun: nobody has to stand and listen.
+        if (round() === 1) hand.say([said.first]);
+        if (round() === 2) hand.say([said.second]);
         if (round() === 3) {
             phase = 'storm';
             storm = STORM;
             sky = falls.clear(0.4);
         }
-    }
-    /** After a lost round, or when you come back to one. */
-    function announce() {
-        phase = 'welcome';
-        wait.for(PATIENCE);
-        if (round() === 1) hand.say([said.first]);
-        else if (round() === 2) hand.say([said.second]);
-        else wait.for(0.5);
     }
     function wins() {
         phase = 'won';
@@ -183,7 +181,7 @@ export function createDuel(
     function pushLamp(keys: Keys, dt: number) {
         const side = Math.sign(keys.x);
         const before = (lamp - you.x) * side;
-        const pushes =
+        pushes =
             side !== 0 &&
             Math.abs(you.z - RAIL.z) < PUSH.deep &&
             before > 0 &&
@@ -196,7 +194,7 @@ export function createDuel(
     }
     function rain(dt: number) {
         const often =
-            phase === 'play' && !hit
+            phase === 'play' && !hit && !pushes
                 ? OFTEN[round()]
                 : phase === 'storm'
                   ? OFTEN[3]
@@ -206,8 +204,7 @@ export function createDuel(
         for (const each of next.landed)
             hand.effect(each.kind === 'cloud' ? 'puff' : 'thud', each);
         if (!next.hit) return;
-        // Only your head: nothing of this costs a shield.
-        holding = undefined;
+        // Only your head: nothing of this costs a shield, or what you hold.
         hand.emit({ type: 'dizzy' });
         hand.effect('dizzy');
     }
@@ -307,6 +304,7 @@ export function createDuel(
             const dizzy = sky.dizzy > 0;
             const free =
                 phase !== 'lost' && phase !== 'claim' && phase !== 'ask';
+            pushes = false;
             if (free && round() === 2 && !dizzy) pushLamp(keys, dt);
             walk.step(dizzy || !free ? STILL : keys, dt);
             rain(dt);
@@ -317,10 +315,16 @@ export function createDuel(
                     ? { ...shows, left: shows.left - dt }
                     : undefined;
             const way = Math.sign(curtain.to - curtain.at);
+            const before = curtain.at;
             curtain.at = Math.max(
                 0,
                 Math.min(1, curtain.at + (way * dt) / CURTAINS.moves),
             );
+            if (phase === 'lost' && before < 1 && curtain.at === 1) {
+                Object.assign(fox, { ...ENCORE, y: 0 });
+                pose = 'bow';
+                hand.emit({ type: 'puff', at: ENCORE });
+            }
             if (phase === 'play' && pose === 'laugh' && !hand.talks)
                 pose = 'smirk';
             if (phase !== 'claim' && phase !== 'ask')
@@ -336,12 +340,10 @@ export function createDuel(
                 curtain.to = 0;
                 walk.put(ENTER, ENTER.face);
                 hand.emit({ type: 'lost', page });
-                announce();
+                start();
             } else if (phase === 'claim') {
                 phase = 'ask';
                 ask();
-            } else if (phase === 'won' && round() === 2) {
-                announce();
             } else start();
         },
         get shot() {
@@ -437,11 +439,8 @@ export function createDuel(
         isDown,
         /** You have just come in, or the page was loaded again. */
         begin(fresh: boolean) {
-            if (fresh && round() === 1) {
-                phase = 'welcome';
-                wait.for(PATIENCE, 1);
-                hand.say([said.welcome, said.apart, said.first]);
-            } else announce();
+            wait.for(PATIENCE, 0.5);
+            if (fresh && round() === 1) hand.say([said.welcome]);
         },
         /** A wrong answer to the last card. Returns whether the round is lost. */
         missed() {

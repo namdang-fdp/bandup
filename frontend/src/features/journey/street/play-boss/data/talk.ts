@@ -18,9 +18,11 @@ const fox = (en: string, vi: string) => line('fox', en, vi);
 /* The way in */
 
 export type HideId = 'boxes' | 'costumes' | 'moon' | 'horse' | 'tree';
-/** What the Fox calls them. Only in English: it is how you know where the light goes. */
-export const looksBehind: Record<HideId, Line> = {
-    boxes: fox('Is somebody behind the boxes?', 'Có ai sau mấy cái thùng à?'),
+/**
+ * What the Fox calls them, where there are two next to each other. Only in English: it is how you
+ * know where the light goes.
+ */
+export const looksBehind: Record<Exclude<HideId, 'boxes'>, Line> = {
     costumes: fox(
         "Hmm. I'll look behind the costumes!",
         'Hừm. Ta soi sau dãy trang phục!',
@@ -68,10 +70,6 @@ export const said = {
         'Welcome, detective! I have three cards. Nobody has ever got past the third one.',
         'Chào mừng thám tử! Ta có ba lá bài. Chưa ai qua được lá thứ ba.',
     ),
-    apart: bu(
-        "Then I'll take your cards apart, one by one.",
-        'Vậy mình sẽ lật từng lá bài của ông.',
-    ),
     first: fox(
         'Card one! I will read what somebody said. Which part did I change?',
         'Lá thứ nhất! Ta đọc lại lời một người. Ta đã đổi chỗ nào?',
@@ -118,7 +116,6 @@ export const said = {
     ),
     tease: fox('Wrong way, detective! Hee hee!', 'Nhầm đường rồi! Hi hi!'),
     slow: fox('Too slow, little rabbit!', 'Chậm quá, thỏ con!'),
-    near: fox("You again? Don't you ever stop?", 'Lại ngươi à? Không mệt sao?'),
     tell: fox(
         'All right, detective. Tell them what happened.',
         'Được rồi, thám tử. Kể cho mọi người nghe đi.',

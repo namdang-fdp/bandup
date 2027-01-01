@@ -3,11 +3,13 @@ import { away } from '../../logic/spot';
 import { behind, HORNS, INSIDE, OPEN, ROWS, SECRET, WAY_IN } from '../data/map';
 import { looksBehind, said } from '../data/talk';
 import * as rules from '../logic/boss';
-import { hiddenIn, isLit, quiet, search, sweep } from '../logic/lights';
+import { guard, hiddenIn, isLit, quiet, search, sweep } from '../logic/lights';
 import { STILL, type Keys, type Part, type Stagehand } from './part';
 
 /** Seconds you stand in the light before it is dark again. */
 const CAUGHT = 1.9;
+/** Found so often: after that the way out is not guarded any more. */
+const MERCY = 5;
 /** Metres a second that a lamp can move over the floor. */
 const QUICK = 7;
 
@@ -70,8 +72,9 @@ export function createSneak(
             hand.random,
         );
         now = result.search;
-        if (result.event === 'warn')
-            hand.say([looksBehind[row[now.at].id]], horn());
+        const { id } = row[now.at];
+        if (result.event === 'warn' && id !== 'boxes')
+            hand.say([looksBehind[id]], horn());
         if (result.event === 'looks') hand.effect('lamp');
         if (result.event === 'over') hand.say([said.empty], horn());
     }
@@ -80,11 +83,21 @@ export function createSneak(
         // The one that comes to look is the one on this side of you.
         const busy =
             now.phase === 'looks' || (now.phase === 'warn' && now.left < 0.35);
+        // Out of a row of two you get only while one of them is busy somewhere else.
+        const { hide, seen } = hand.game;
+        const row = ROWS[hide - 1];
+        const guards =
+            !busy &&
+            seen < MERCY &&
+            row?.length === 2 &&
+            you.x < row[0].box[1] + 0.3;
         lamps.forEach((lamp, i) => {
             const to =
                 busy && i === 0
                     ? behind(ROWS[now.row][now.at])
-                    : sweep(OPEN[first + i], time + i * 2.3);
+                    : guards
+                      ? guard(OPEN[hide - 1], time, i)
+                      : sweep(OPEN[first + i], time + i * 2.3);
             const far = away(lamp, to);
             const k = far
                 ? Math.min(1, (QUICK * (busy ? 2 : 1) * dt) / far)

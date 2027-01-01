@@ -201,10 +201,11 @@ function player(culprit: Suspect) {
                 (hide) => away(behind(hide), run.you) < 1,
             );
             const looks = search.phase === 'warn' || search.phase === 'looks';
-            if (mine >= 0 && looks)
-                return search.at === mine
-                    ? me.towards(behind(row[1 - mine]))
-                    : {};
+            if (mine >= 0 && looks && search.at === mine)
+                return me.towards(behind(row[1 - mine]));
+            // He looks at the other one: that is the moment.
+            const goes = mine >= 0 && search.phase === 'looks';
+            if (mine >= 0 && !goes) return {};
             // In the middle of the way to the other side
             if (looks && !hidden && run.you.x < behind(row[0]).x + 0.4)
                 return me.towards(behind(row[1 - search.at]));
@@ -218,7 +219,7 @@ function player(culprit: Suspect) {
                     away(lamp, ahead) < LIGHT + 0.6 ||
                     away(lamp, run.you) < LIGHT + 0.5,
             );
-            return hidden && near ? {} : way;
+            return hidden && near && !goes ? {} : way;
         },
         pull(part: number) {
             me.until(() => run.duel.phase === 'play' && run.duel.isDown(part));

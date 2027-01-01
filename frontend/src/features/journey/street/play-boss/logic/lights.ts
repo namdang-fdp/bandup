@@ -11,7 +11,7 @@ export const TIMES = {
     /** From his words to the lamp: long enough to run to the other side. */
     warn: 2.6,
     /** How long the lamp stays there. */
-    looks: 1.5,
+    looks: 2.1,
     /** Until he says the next thing. */
     rest: 2.2,
 };
@@ -24,6 +24,12 @@ export type Row = readonly Hide[];
 export const sweep = ({ x, z }: Spot, time: number): Spot => ({
     x: x + Math.sin(time * 1.15) * 1.25,
     z: z + Math.sin(time * 0.72 + 0.6) * 2.5,
+});
+
+/** Both of them stand in the way out of a row: nobody gets past. */
+export const guard = ({ x, z }: Spot, time: number, i: number): Spot => ({
+    x: x + Math.sin(time * 1.6 + i) * 0.5,
+    z: z + (i ? 1 : -1) * (1.75 + Math.sin(time * 1.1) * 0.35),
 });
 
 /** What he is doing about the row you are hidden in. */
