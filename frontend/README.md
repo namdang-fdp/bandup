@@ -198,7 +198,8 @@ boss. `logic/places.ts` remembers what is done. A new chapter is one line in `RO
 in `data/lessons.ts`. The fourteen levels of `data/levels.ts` are no longer opened from the map.
 
 The story and questions are data in `src/features/journey/data`, one Three.js canvas draws the
-places and the text and buttons are HTML above it. Three scripts make what is not written by hand:
+places and the text and buttons are HTML above it. The chapters you walk through are at `/play/<n>`;
+[their README](src/features/journey/street/README.md) tells how to add one. Three scripts make what is not written by hand:
 
 - `scripts/journey-art.py <folder>` cuts and shrinks the drawings into `public/journey`.
 - `scripts/journey-voices.ts` then `journey-voices.py` make the Amazon Polly voices of changed
