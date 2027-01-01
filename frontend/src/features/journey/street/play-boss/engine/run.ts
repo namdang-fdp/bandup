@@ -229,8 +229,7 @@ export function createRun(
                 hand.say([line, reply]);
                 chase.begin();
             } else {
-                hand.say([line]);
-                finale.confess();
+                finale.confess(line);
             }
             return result;
         },

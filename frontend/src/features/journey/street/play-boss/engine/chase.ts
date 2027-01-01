@@ -121,7 +121,8 @@ export function createChase(
             now = 'shock';
             pose = 'lose';
             point = 0;
-            wait.for(7, 1.2);
+            // Your sentence and his answer take almost nine seconds.
+            wait.for(14, 1.2);
         },
         /** The page was loaded again in the middle. */
         resume() {
@@ -158,11 +159,13 @@ export function createChase(
                 // After a wrong turn he waits for you as long as it takes.
                 const late = !shows.tease && shows.left <= 0;
                 if (away(you, fox) < shows.near || late) {
-                    hand.say([shows.tease ? said.tease : said.slow], {
-                        x: fox.x,
-                        z: fox.z,
-                        y: 2.1,
-                    });
+                    // Never over somebody who calls where he went.
+                    if (shows.tease || !hand.talks)
+                        hand.say([shows.tease ? said.tease : said.slow], {
+                            x: fox.x,
+                            z: fox.z,
+                            y: 2.1,
+                        });
                     puff();
                 }
             }

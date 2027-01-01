@@ -7,7 +7,7 @@ import {
     walkTo,
     type Person,
 } from '../../engine/person';
-import { SUSPECTS, type Suspect } from '../../../data/types';
+import { SUSPECTS, type Line, type Suspect } from '../../../data/types';
 import { VIEW } from '../../engine/view';
 import { angle, away } from '../../logic/spot';
 import {
@@ -34,7 +34,7 @@ import {
 } from './part';
 
 /** Seconds in the dark, until the curtain is open, and until you may walk. */
-const DARK = 2.3;
+const DARK = 3;
 const OPENS = 1.5;
 const SHOWN = 4.2;
 /** Seconds E is held for the present. */
@@ -107,11 +107,11 @@ export function createFinale(hand: Stagehand) {
         get unpacked() {
             return hand.game.opened ? 1 : holds / UNPACKS;
         },
-        /** The right sentence is said. */
-        confess() {
+        /** The right sentence is said, and then the answer to it. */
+        confess(told: Line) {
             now = 'why';
             wait.for(PATIENCE, 1);
-            hand.say([...confession(hand.game.culprit), said.told]);
+            hand.say([told, ...confession(hand.game.culprit), said.told]);
         },
         /** The page was loaded again after the chase. */
         resume() {

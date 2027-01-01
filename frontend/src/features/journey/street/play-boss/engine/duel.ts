@@ -51,7 +51,7 @@ const PUSH = { near: 0.78, deep: 0.7, speed: 2.5 };
 /** In front of somebody it clicks, and you have to push this many seconds to get it on again. */
 const CLICK = 0.35;
 /** From so far away you can throw something into the light: also over the lamp. */
-const THROW = 3.4;
+const THROW = 4.3;
 /** Seconds until a sign that is pulled hits him. */
 const SWING = 0.75;
 /** The longest he may talk. */
@@ -376,7 +376,7 @@ export function createDuel(
             if (curtain.to === 1 || curtain.at > 0.5) return { still: CURTAIN };
             if (phase === 'claim' || phase === 'ask')
                 return between(you, fox, UP);
-            const dx = (you.x - 32) * 0.4;
+            const dx = (you.x - 32) * 0.3;
             return {
                 still: {
                     from: { ...VIEW.from, x: VIEW.from.x + dx },

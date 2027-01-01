@@ -522,3 +522,17 @@ it('plays without a saved culprit, and keeps the one it drew', () => {
     expect(load().culprit).toBe(game.culprit);
     expect(WAYS.piano).toBeDefined();
 });
+
+it('lets Bu say who it was before anybody answers', () => {
+    save(newGame('hoa'));
+    store.save({ ...load(), stage: 'tell' });
+    const heard: string[][] = [];
+    const run = createRun(load(), (event) => {
+        if (event.type === 'say') heard.push(event.lines.map(({ en }) => en));
+    });
+    run.answer(questionOf('hoa', 'tell').answer);
+    // Lines that come in two parts cut each other off.
+    expect(heard).toHaveLength(1);
+    expect(heard[0][0]).toBe('Ms. Hoa must have taken the parcel.');
+    expect(heard[0].length).toBeGreaterThan(2);
+});
