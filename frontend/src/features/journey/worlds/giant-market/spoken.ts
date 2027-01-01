@@ -4,14 +4,17 @@ import type { Task } from './kit/task';
 import { film as film1 } from './play-1/film';
 import { ALL as tasks1, said as said1 } from './play-1/talk';
 import { ALL as tasks2, rounds, said as said2 } from './play-2/talk';
+import { ALL as tasks3, said as said3, turnings } from './play-3/talk';
 
-const tasks: readonly Task[] = [...tasks1, ...tasks2];
+const tasks: readonly Task[] = [...tasks1, ...tasks2, ...tasks3];
 
 export const lines = [
     film1,
     said1,
     said2,
     rounds,
+    said3,
+    turnings,
     builtOf(tasks),
     reactionsOf(tasks),
 ];

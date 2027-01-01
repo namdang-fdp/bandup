@@ -50,6 +50,13 @@ export function createCrowd(start: Partial<Record<Folk, Stand>>) {
             one.face = to.face;
             one.here = true;
         },
+        /** They stay where somebody has just put their body. */
+        keep(who: Folk) {
+            const one = all.get(who);
+            if (!one) return;
+            one.to = { x: one.body.x, z: one.body.z };
+            one.face = one.body.face;
+        },
         leave(who: Folk) {
             all.delete(who);
         },

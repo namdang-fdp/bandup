@@ -60,13 +60,21 @@ export function Sparks({
     street,
     at,
     since,
+    bubbles = false,
 }: {
     street: StreetState;
     at: () => Point | undefined;
     since: () => number;
+    /** The wand did not understand. */
+    bubbles?: boolean;
 }) {
     const [star] = useState(() =>
         make((b) => {
+            if (bubbles) {
+                b.add(ball(0.075, 10), '#bfe6f5');
+                b.add(ball(0.02, 6), '#ffffff', { pos: [0.03, 0.04, 0.06] });
+                return;
+            }
             b.add(heart(0.05), '#fbd452');
             b.add(ball(0.035, 6), '#fff6c9', { pos: [0, 0, 0.02] });
         }),

@@ -1,8 +1,14 @@
-import { Check, CornerDownLeft, X } from 'lucide-react';
+import { Check, CornerDownLeft, Volume2, X } from 'lucide-react';
 import { useLocale } from 'next-intl';
-import { useEffect, useEffectEvent, useReducer, useState } from 'react';
+import {
+    useEffect,
+    useEffectEvent,
+    useReducer,
+    useState,
+    type ReactNode,
+} from 'react';
 import { button, plate } from '@/features/town/components/plate';
-import type { Text } from '../../../data/types';
+import type { Line, Text } from '../../../data/types';
 import type { Game } from '../../../street/chapter';
 import { WordBar } from '../../../street/components/word-bar';
 import type { StreetState } from '../../../street/engine/state';
@@ -195,6 +201,47 @@ function Choose({
                 <CornerDownLeft aria-hidden className="size-4" />
                 {text(words.choose)}
             </p>
+        </section>
+    );
+}
+
+/** What somebody calls, only in English. It stays until you have done it. */
+export function Called({
+    who,
+    line,
+    how,
+    say,
+    children,
+}: {
+    who: Text;
+    line: Line;
+    /** What to do with the keys. */
+    how: Text;
+    say: (lines: readonly Line[]) => void;
+    children?: ReactNode;
+}) {
+    const text = useText();
+    return (
+        <section
+            data-written
+            className={`${plate} journey-pop absolute top-24 left-1/2 z-10 w-[min(44rem,calc(100%-2rem))] -translate-x-1/2 bg-[#fff4e6] px-4 py-2.5 text-[#351d2d]`}
+        >
+            <div className="flex items-center gap-3">
+                <button
+                    type="button"
+                    onMouseDown={(event) => event.preventDefault()}
+                    onClick={() => say([line])}
+                    className="flex shrink-0 items-center gap-1.5 rounded-md border-2 border-[#351d2d] bg-[#fbd452] px-2 py-1 text-base font-bold"
+                >
+                    <Volume2 aria-hidden className="size-5" />
+                    {text(who)}
+                </button>
+                <p lang="en" className="flex-1 text-[22px] leading-tight">
+                    {line.en}
+                </p>
+                {children}
+            </div>
+            <p className="mt-1 text-base">{text(how)}</p>
         </section>
     );
 }

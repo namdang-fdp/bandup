@@ -1,7 +1,6 @@
-import { Volume2 } from 'lucide-react';
 import { plate } from '@/features/town/components/plate';
 import type { Game, HudProps } from '../../../street/chapter';
-import { Tasks, useText, useTurn } from '../kit/hud';
+import { Called, Tasks, useText, useTurn } from '../kit/hud';
 import { End, Said } from '../kit/pages';
 import { MOST, type TowerRun } from './run';
 import { ALL, NOTE, outcome } from './talk';
@@ -27,42 +26,23 @@ function Call({ game: { run, say } }: { game: Game<TowerRun> }) {
     const { round, tilt } = run;
     if (!round) return null;
     return (
-        <section
-            data-written
-            className={`${plate} journey-pop absolute top-24 left-1/2 z-10 w-[min(44rem,calc(100%-2rem))] -translate-x-1/2 bg-[#fff4e6] px-4 py-2.5 text-[#351d2d]`}
-        >
-            <div className="flex items-center gap-3">
-                <button
-                    type="button"
-                    aria-label={text(words.says)}
-                    onMouseDown={(event) => event.preventDefault()}
-                    onClick={() => say([round.call])}
-                    className="flex shrink-0 items-center gap-1.5 rounded-md border-2 border-[#351d2d] bg-[#fbd452] px-2 py-1 text-base font-bold"
+        <Called who={words.says} line={round.call} how={words.how} say={say}>
+            <p className="shrink-0 text-center text-base leading-tight">
+                {text(words.leans)}
+                <span
+                    role="img"
+                    aria-label={`${tilt}/${MOST}`}
+                    className="mt-1 flex justify-center gap-1.5"
                 >
-                    <Volume2 aria-hidden className="size-5" />
-                    {text(words.says)}
-                </button>
-                <p lang="en" className="flex-1 text-[22px] leading-tight">
-                    {round.call.en}
-                </p>
-                <p className="shrink-0 text-center text-base leading-tight">
-                    {text(words.leans)}
-                    <span
-                        role="img"
-                        aria-label={`${tilt}/${MOST}`}
-                        className="mt-1 flex justify-center gap-1.5"
-                    >
-                        {Array.from({ length: MOST }, (_, i) => (
-                            <span
-                                key={i}
-                                className={`h-5 w-4 rounded-[3px] border-2 border-[#351d2d] ${i < tilt ? 'rotate-12 bg-[#e0312f]' : 'bg-white'}`}
-                            />
-                        ))}
-                    </span>
-                </p>
-            </div>
-            <p className="mt-1 text-base">{text(words.how)}</p>
-        </section>
+                    {Array.from({ length: MOST }, (_, i) => (
+                        <span
+                            key={i}
+                            className={`h-5 w-4 rounded-[3px] border-2 border-[#351d2d] ${i < tilt ? 'rotate-12 bg-[#e0312f]' : 'bg-white'}`}
+                        />
+                    ))}
+                </span>
+            </p>
+        </Called>
     );
 }
 

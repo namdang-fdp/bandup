@@ -51,8 +51,15 @@ export const giantMarket: World = {
             title: { en: 'The tower of goods', vi: 'Tháp hàng' },
             load: () => import('./play-2'),
         },
+        3: {
+            title: { en: 'As small as a finger', vi: 'Nhỏ bằng ngón tay' },
+            load: () => import('./play-3'),
+        },
     },
-    lessons: { 1: () => import('./lesson-1'), 2: () => import('./lesson-2') },
+    lessons: {
+        1: () => import('./lesson-1'),
+        2: () => import('./lesson-2'),
+    },
     spoken: async () => ({
         lines: (await import('./spoken')).lines,
         built: [],
