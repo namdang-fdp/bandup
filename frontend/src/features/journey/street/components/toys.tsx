@@ -14,12 +14,12 @@ import {
 import { warp } from '@/features/town/engine/batch';
 import { buildCat } from '@/features/town/engine/cat';
 import { C } from '@/features/town/engine/palette';
-import type { ItemId } from '../data/mission';
-import { BOX, items, SHOP, SLIP, toys } from '../data/map';
-import * as rules from '../logic/mission';
+import type { ItemId } from '../play-2/data/mission';
+import { BOX, items, SHOP, SLIP, toys } from '../play-2/data/map';
+import * as rules from '../play-2/logic/mission';
 import { buildItems, heart, make } from '../engine/models';
 import type { StreetState } from '../engine/state';
-import { Picture } from './details';
+import { Picture } from '../play-2/components/details';
 
 type Props = { street: StreetState };
 type ToyProps = Props & { toy: (typeof toys)[number] };

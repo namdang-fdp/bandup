@@ -10,7 +10,7 @@ import {
 import { movePoints, warp } from '@/features/town/engine/batch';
 import { items, SHOP } from '../data/map';
 import type { Pictures } from '../engine/pictures';
-import type { StreetState } from '../engine/state';
+import type { StreetState } from '../../engine/state';
 
 type Props = { street: StreetState };
 

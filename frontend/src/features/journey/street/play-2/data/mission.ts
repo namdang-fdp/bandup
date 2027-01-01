@@ -1,6 +1,6 @@
 /** What is said, asked and found in the mission. The questions are those of lesson 3. */
-import { levels } from '../../data/levels';
-import type { Line, Task, Text } from '../../data/types';
+import { levels } from '../../../data/levels';
+import type { Line, Task, Text } from '../../../data/types';
 import type { Post } from '../logic/shop';
 
 const lesson = levels('nam')[2];

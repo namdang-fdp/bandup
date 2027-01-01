@@ -8,10 +8,10 @@ import {
     type Look,
 } from '@/features/town/engine/body';
 import { C } from '@/features/town/engine/palette';
-import type { Who } from '../../data/types';
+import type { Who } from '../../../data/types';
 import { gates, people } from '../data/map';
-import { make } from '../engine/models';
-import type { StreetState } from '../engine/state';
+import { make } from '../../engine/models';
+import type { StreetState } from '../../engine/state';
 
 const LOOKS = {
     vendor: {

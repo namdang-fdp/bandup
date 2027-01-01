@@ -5,7 +5,7 @@ import type { Box } from '@/features/town/engine/walk';
 import { ease } from '@/features/town/engine/player';
 import { signFamily } from '@/features/town/fonts';
 import { toPlace, toZones } from '@/features/town/kit/assemble';
-import { groups, inShop, SHOP, START, type Group } from '../data/map';
+import { groups, inShop, SHOP, START, type Group } from '../play-2/data/map';
 import { blocks } from '../engine/camera';
 import type { StreetState } from '../engine/state';
 

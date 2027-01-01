@@ -7,7 +7,7 @@ import { button, plate } from '@/features/town/components/plate';
 import { NAMES } from '../../data/cast';
 import type { BuMood, Line } from '../../data/types';
 import { BU_CANVAS, BU_TALL, paintBu } from '../../engine/bu';
-import { film, type Shot } from '../data/film';
+import { film, type Shot } from '../play-2/data/film';
 
 /** Seconds a picture takes to come out of the dark. */
 const FADE = 0.7;

@@ -22,11 +22,11 @@ import {
     prints,
     sheets,
     SLIP,
-} from '../data/map';
+} from '../play-2/data/map';
 import { make } from '../engine/models';
 import type { StreetState } from '../engine/state';
-import { Picture, Steam, WallPictures } from './details';
-import { Neighbours } from './neighbours';
+import { Picture, Steam, WallPictures } from '../play-2/components/details';
+import { Neighbours } from '../play-2/components/neighbours';
 import { Toys } from './toys';
 import { Weather } from './weather';
 

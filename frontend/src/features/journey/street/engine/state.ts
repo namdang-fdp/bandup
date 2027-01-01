@@ -4,11 +4,11 @@ import { createMaterials } from '@/features/town/engine/materials';
 import { MeshBasicMaterial, MeshToonMaterial } from 'three';
 import type { Who } from '../../data/types';
 import { createQuality } from '@/features/town/engine/quality';
-import type { Spot } from '../data/map';
-import { load } from '../logic/mission';
+import type { Spot } from '../play-2/data/map';
+import { load } from '../play-2/logic/mission';
 import { createCamera, VIEW } from './camera';
-import { buildPictures } from './pictures';
-import { createRun, type Event } from './run';
+import { buildPictures } from '../play-2/engine/pictures';
+import { createRun, type Event } from '../play-2/engine/run';
 
 /** The camera flies in, you play, or the last picture. */
 export type Scene = 'intro' | 'play' | 'end';

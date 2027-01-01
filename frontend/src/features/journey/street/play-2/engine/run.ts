@@ -6,7 +6,7 @@ import {
     type Input,
 } from '@/features/town/engine/player';
 import type { Box, Place } from '@/features/town/engine/walk';
-import type { Line } from '../../data/types';
+import type { Line } from '../../../data/types';
 import {
     forks,
     questionOf,
@@ -46,7 +46,7 @@ import {
     type Spot,
     type Toy,
 } from '../data/map';
-import { VIEW } from './camera';
+import { VIEW } from '../../engine/camera';
 import * as rules from '../logic/mission';
 import * as shop from '../logic/shop';
 

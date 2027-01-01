@@ -12,8 +12,8 @@ import {
     forks,
     questions,
     said as street,
-} from '../src/features/journey/street/data/mission';
-import { sentence } from '../src/features/journey/street/logic/mission';
+} from '../src/features/journey/street/play-2/data/mission';
+import { sentence } from '../src/features/journey/street/play-2/logic/mission';
 
 const said = new Map<string, { key: string; voice: string; text: string }>();
 

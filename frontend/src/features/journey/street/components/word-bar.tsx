@@ -2,7 +2,7 @@ import { CornerDownLeft, Delete } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
 import { button, plate } from '@/features/town/components/plate';
-import type { Question } from '../data/mission';
+import type { Question } from '../play-2/data/mission';
 
 const keyCap =
     'inline-grid h-6 min-w-6 place-items-center rounded-md border-2 border-b-4 border-[#351d2d] bg-white px-1 text-[13px] leading-none font-extrabold text-[#351d2d]';

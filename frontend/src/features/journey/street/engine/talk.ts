@@ -1,5 +1,5 @@
 import type { Line } from '../../data/types';
-import type { Spot } from '../data/map';
+import type { Spot } from '../play-2/data/map';
 
 export type Said = {
     line: Line;

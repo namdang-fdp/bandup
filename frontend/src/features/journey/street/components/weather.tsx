@@ -11,7 +11,7 @@ import {
 } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { createRandom } from '@/features/town/engine/random';
-import { lamps, puddles, roofs, SHOP, shines } from '../data/map';
+import { lamps, puddles, roofs, SHOP, shines } from '../play-2/data/map';
 import type { StreetState } from '../engine/state';
 
 type Props = { street: StreetState };

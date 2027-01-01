@@ -2,9 +2,9 @@
 import { Eye, EyeClosed } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useEffect, useEffectEvent, useRef, useState } from 'react';
-import type { ItemId } from '../data/mission';
+import type { ItemId } from '../play-2/data/mission';
 import type { StreetState } from '../engine/state';
-import { MOST_DOUBT, type Phase } from '../logic/shop';
+import { MOST_DOUBT, type Phase } from '../play-2/logic/shop';
 import { Key } from './word-bar';
 
 /** Runs before every picture. */

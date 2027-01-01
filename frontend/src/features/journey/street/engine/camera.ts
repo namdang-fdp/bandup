@@ -1,8 +1,8 @@
 import { Vector3, type PerspectiveCamera } from 'three';
 import { ease } from '@/features/town/engine/player';
 import type { Box } from '@/features/town/engine/walk';
-import { inShop } from '../data/map';
-import type { Run } from './run';
+import { inShop } from '../play-2/data/map';
+import type { Run } from '../play-2/engine/run';
 import type { Scene } from './state';
 
 export const VIEW = {

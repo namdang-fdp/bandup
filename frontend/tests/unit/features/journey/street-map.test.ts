@@ -21,7 +21,7 @@ import {
     within,
     YARD,
     type Spot,
-} from '@/features/journey/street/data/map';
+} from '@/features/journey/street/play-2/data/map';
 import { collide, type Place } from '@/features/town/engine/walk';
 import { away, explore, squeezes } from '../town/map-checks';
 

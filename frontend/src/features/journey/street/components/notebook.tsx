@@ -1,8 +1,8 @@
 import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useRef } from 'react';
 import { button, plate } from '@/features/town/components/plate';
-import { grammar, slip, timeline } from '../data/mission';
-import type { Mission } from '../logic/mission';
+import { grammar, slip, timeline } from '../play-2/data/mission';
+import type { Mission } from '../play-2/logic/mission';
 
 type NotebookProps = {
     mission: Mission;

@@ -2,7 +2,7 @@ import { useFrame } from '@react-three/fiber';
 import { useLayoutEffect, useRef, useState } from 'react';
 import { Object3D, type DirectionalLight, type SpotLight } from 'three';
 import type { MoodLight } from '@/features/town/engine/sky';
-import { TORCH } from '../engine/run';
+import { TORCH } from '../play-2/engine/run';
 import type { StreetState } from '../engine/state';
 
 /** Half past eight, and it rains. */

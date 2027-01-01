@@ -1,6 +1,6 @@
 /** The noises only this street has. All of them are made here; there are no files. */
 import { createNoises } from '@/features/town/engine/noises';
-import type { Toy } from '../data/map';
+import type { Toy } from '../play-2/data/map';
 
 /** Heard while Nam runs: a bass line in E minor and a plucked tune over it. */
 const BASS = [82.4, 82.4, 98, 82.4, 110, 110, 98, 92.5];

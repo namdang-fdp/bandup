@@ -19,9 +19,9 @@ import {
     said as words,
     timeline,
     type ItemId,
-} from '../data/mission';
-import { inShop, items } from '../data/map';
-import type { Event, Near } from '../engine/run';
+} from '../play-2/data/mission';
+import { inShop, items } from '../play-2/data/map';
+import type { Event, Near } from '../play-2/engine/run';
 import { createStreetSound } from '../engine/noise';
 import { createStreet, type StreetState } from '../engine/state';
 import { createTalk, type Said } from '../engine/talk';
@@ -38,8 +38,8 @@ import {
     saveTimed,
     sawFilm,
     type Mission,
-} from '../logic/mission';
-import { MOST_DOUBT, POSTS } from '../logic/shop';
+} from '../play-2/logic/mission';
+import { MOST_DOUBT, POSTS } from '../play-2/logic/shop';
 import { placeBubble, tail, type Round } from '../logic/bubble';
 import { Actors } from './actors';
 import { Blocks } from './blocks';
@@ -47,7 +47,7 @@ import { Film } from './film';
 import { Light } from './light';
 import { Notebook, Slip } from './notebook';
 import { Props } from './props';
-import { Result } from './result';
+import { Result } from '../play-2/components/result';
 import { Eyes, HoldKey, Limit } from './watch';
 import { Key, WordBar } from './word-bar';
 import '../../components/journey.css';

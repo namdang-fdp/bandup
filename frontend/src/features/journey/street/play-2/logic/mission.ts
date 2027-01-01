@@ -1,5 +1,5 @@
 /** The rules of the mission, without anything to see. */
-import type { Line } from '../../data/types';
+import type { Line } from '../../../data/types';
 import {
     forks,
     questionOf,

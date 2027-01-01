@@ -36,7 +36,7 @@ import {
     tyres,
     wallX,
     wallZ,
-} from './parts';
+} from '../../data/parts';
 
 export type Spot = { x: number; z: number };
 type Area = readonly [x0: number, x1: number, z0: number, z1: number];

@@ -1,6 +1,6 @@
 /** The short film before a chapter: pictures that move, and what is said. Another chapter brings another list. */
-import { FRAMES } from '../../data/story';
-import type { BuMood, Line } from '../../data/types';
+import { FRAMES } from '../../../data/story';
+import type { BuMood, Line } from '../../../data/types';
 
 type Point = readonly [x: number, y: number];
 export type Shot = {

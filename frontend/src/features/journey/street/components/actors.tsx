@@ -3,12 +3,12 @@ import { useEffect, useRef, useState } from 'react';
 import { Vector3, type Group, type Mesh, type PerspectiveCamera } from 'three';
 import { Disc } from '@/features/town/components/disc';
 import { ease } from '@/features/town/engine/player';
-import type { ItemId } from '../data/mission';
-import { BAG, GUARDED, rests } from '../data/map';
-import { guards } from '../logic/mission';
+import type { ItemId } from '../play-2/data/mission';
+import { BAG, GUARDED, rests } from '../play-2/data/map';
+import { guards } from '../play-2/logic/mission';
 import { BU, buildBu, buildItems, buildNam, make, NAM } from '../engine/models';
 import { VIEW } from '../engine/camera';
-import { Picture } from './details';
+import { Picture } from '../play-2/components/details';
 import type { StreetState } from '../engine/state';
 import { drawScooter } from '../data/parts';
 
