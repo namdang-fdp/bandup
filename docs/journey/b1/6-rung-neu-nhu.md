@@ -8,11 +8,11 @@ Kịch bản, chưa có code. Khuôn lấy từ [thiết kế chung](../../super
 
 1. Mặt sau mảnh vé thứ năm vẽ một cái cây, và Bu đi chuyến xe buýt cuối tuyến để tìm nó.
 2. Khu rừng đổi khác mỗi khi có người lựa chọn, nên đường nào cũng có thể quay về chỗ cũ.
-3. Trong rừng có Khoa, vừa học xong lớp 12, không biết nên đi học chụp ảnh ở Đà Nẵng hay ở nhà phụ quán bún của mẹ.
+3. Trong rừng có Duy, vừa học xong lớp 12, không biết nên đi học chụp ảnh ở Đà Nẵng hay ở nhà phụ quán bún của mẹ.
 4. Bu sửa lại một chuyện đêm qua bằng *I wish*, rồi đuổi theo con sóc lấy mất năm mảnh vé.
 5. Bu nói liền một phút cho cái cây nghe về một lựa chọn, và cái cây dám nở hoa.
 
-**Sự thật phía sau.** Cây Chần Chừ năm mươi năm mới nở hoa một lần, và hôm nay là ngày đó. Chiều qua Khoa hỏi nó: "What if I choose the wrong life?" Tối qua Khoa quên dập lửa trại, tàn lửa làm đứt dây cầu. Cái cây giật mình, rồi nghĩ mãi về mọi chữ *nếu*. Nó nghĩ tới đâu thì rừng đổi tới đó. Sóc Pip thấy hết mà không dám kể. Pip còn sợ một điều nữa: tìm được cái cây rồi thì ai cũng về nhà, không còn ai chơi với nó.
+**Sự thật phía sau.** Cây Chần Chừ năm mươi năm mới nở hoa một lần, và hôm nay là ngày đó. Chiều qua Duy hỏi nó: "What if I choose the wrong life?" Tối qua Duy quên dập lửa trại, tàn lửa làm đứt dây cầu. Cái cây giật mình, rồi nghĩ mãi về mọi chữ *nếu*. Nó nghĩ tới đâu thì rừng đổi tới đó. Sóc Pip thấy hết mà không dám kể. Pip còn sợ một điều nữa: tìm được cái cây rồi thì ai cũng về nhà, không còn ai chơi với nó.
 
 **Mảnh vé thứ sáu** nằm trong nụ hoa. Năm mươi năm trước một người khách đưa nó cho cái cây, dặn: nếu có ai nhỏ xíu mang năm mảnh tới thì đưa. Mặt sau vẽ một bánh răng, dẫn sang Nhà Máy Lạ.
 
@@ -31,7 +31,7 @@ Kịch bản, chưa có code. Khuôn lấy từ [thiết kế chung](../../super
 |---|---|---|---|---|
 | Chơi 1 | `play-1` | Luật của rừng, rồi qua suối | Điều kiện 0, 1 | Nước dâng |
 | Học 1 | `lesson-1` | Nếu thì, chuyện luôn đúng và chuyện sắp tới | | |
-| Chơi 2 | `play-2` | Vườn bà Sáu và ngỗng Đại Tá | Điều kiện 2, *wish* + quá khứ | Nấp |
+| Chơi 2 | `play-2` | Vườn bà Bảy và ngỗng Đại Tá | Điều kiện 2, *wish* + quá khứ | Nấp |
 | Học 2 | `lesson-2` | Tưởng tượng và ước ở hiện tại | | |
 | Chơi 3 | `play-3` | Sửa lại đêm qua | Điều kiện 3, *wish* + quá khứ hoàn thành | Hạt ước có hạn, 60 giây trong quá khứ |
 | Học 3 | `lesson-3` | Tiếc chuyện đã qua | | |
@@ -43,7 +43,7 @@ Kịch bản, chưa có code. Khuôn lấy từ [thiết kế chung](../../super
 
 ## 3. Chơi 1: Luật của rừng
 
-**Nơi chốn.** Cửa rừng, 60 × 30 m, từ tây sang đông: bến xe buýt, chòi kiểm lâm của cô Lam, hang cây tối, ba cổng đá, con suối, trại của Khoa. Trời mưa nhỏ.
+**Nơi chốn.** Cửa rừng, 60 × 30 m, từ tây sang đông: bến xe buýt, chòi kiểm lâm của cô Lam, hang cây tối, ba cổng đá, con suối, trại của Duy. Trời mưa nhỏ.
 
 **Kiểu chơi.** Lấy lại từ màn Nam: đèn pin, đọc rồi tìm đúng chỗ, thanh ghép câu. Mới: **Nói nếu, rừng đổi**. Bu đứng trước một gốc cây biết nghe, ghép câu *If*, và rừng dựng ngay đúng điều vừa hứa hay vừa báo.
 
@@ -117,11 +117,11 @@ Sai thì Bu trôi nhẹ về bờ, rung mình cho khô, hàng đã qua vẫn gi�
 
 ### Kết màn
 
-Bên kia suối là trại của Khoa, lều cam và một đống tro. **Khoa:** "You're real! I've been here for three days. I think." (Bạn là thật! Mình ở đây ba ngày rồi. Chắc vậy.) **Bu:** "Three days? Your phone says you came yesterday." (Ba ngày? Điện thoại bạn ghi bạn mới tới hôm qua mà.)
+Bên kia suối là trại của Duy, lều cam và một đống tro. **Duy:** "You're real! I've been here for three days. I think." (Bạn là thật! Mình ở đây ba ngày rồi. Chắc vậy.) **Bu:** "Three days? Your phone says you came yesterday." (Ba ngày? Điện thoại bạn ghi bạn mới tới hôm qua mà.)
 
 Móc. Bu nhìn cây cầu lên đồi: dây đứt, cháy đen. **Bu:** "The bridge is gone. And this rope is burnt." (Cầu mất rồi. Mà sợi dây này bị cháy.)
 
-Màn kết: **Đã biết** rừng có luật, cái cây ở trên đồi. **Chưa biết** ai làm cháy dây cầu, vì sao Khoa tưởng đã ba ngày. **Cần** dây để nối cầu, đèn vì trời sắp tối, mật ong để Pip chịu nói: bà Sáu có.
+Màn kết: **Đã biết** rừng có luật, cái cây ở trên đồi. **Chưa biết** ai làm cháy dây cầu, vì sao Duy tưởng đã ba ngày. **Cần** dây để nối cầu, đèn vì trời sắp tối, mật ong để Pip chịu nói: bà Bảy có.
 
 ## 4. Học 1: Nếu thì
 
@@ -144,7 +144,7 @@ Cặp đối nhau: *If you whistle, the fireflies wake up.* (luôn đúng) · *I
 
 ---
 
-## 5. Chơi 2: Vườn bà Sáu
+## 5. Chơi 2: Vườn bà Bảy
 
 **Nơi chốn.** Vườn 50 × 30 m: cổng tre, nhà lá, ao giữa vườn, dãy thùng ong, chuồng ngỗng, giàn bầu để nấp. Nắng chiều, 4:15.
 
@@ -154,8 +154,8 @@ Cặp đối nhau: *If you whistle, the fireflies wake up.* (luôn đúng) · *I
 
 ### Đoạn 1. Nghe điều ước (khoảng 2 phút) · Mục tiêu: "Hỏi xem ai cần gì"
 
-- **Mrs. Sau:** "You need a rope, a lantern and some honey? Take them, dear. I'm too old to climb." (Cần dây, đèn với mật ong hả? Cứ lấy đi cháu. Bà già rồi, không trèo nổi.)
-- **Mrs. Sau:** "But be careful. Colonel doesn't like guests." (Mà coi chừng. Đại Tá không thích khách đâu.)
+- **Mrs. Bay:** "You need a rope, a lantern and some honey? Take them, dear. I'm too old to climb." (Cần dây, đèn với mật ong hả? Cứ lấy đi cháu. Bà già rồi, không trèo nổi.)
+- **Mrs. Bay:** "But be careful. Colonel doesn't like guests." (Mà coi chừng. Đại Tá không thích khách đâu.)
 - **Colonel:** "HONK!"
 
 Muốn được vào vườn, Bu đưa mỗi người một món đúng với điều họ ước. Trên bàn có bốn món: đèn pin nhỏ, kính lão, cái quạt tay, bản đồ. Lời ước 🔒:
@@ -163,8 +163,8 @@ Muốn được vào vườn, Bu đưa mỗi người một món đúng với đ
 | Ai | Lời ước | ✔ Đưa | Đưa nhầm |
 |---|---|---|---|
 | Pip | "I wish I had a light. My hole is so dark." (Ước gì mình có cái đèn. Hang mình tối lắm.) | Đèn pin nhỏ | "Nice, but I still can't see!" (Đẹp đó, mà mình vẫn không thấy gì!) |
-| Mrs. Sau | "I wish I could read this letter. The words are so small!" (Ước gì bà đọc được lá thư này. Chữ nhỏ quá!) | Kính lão | "Thank you, dear. But the words are still small." (Cảm ơn cháu. Mà chữ vẫn nhỏ.) |
-| Khoa | "I wish I knew the way home." (Ước gì mình biết đường về.) | Bản đồ | "Thanks. I'm still lost, though." (Cảm ơn nha. Mà mình vẫn lạc.) |
+| Mrs. Bay | "I wish I could read this letter. The words are so small!" (Ước gì bà đọc được lá thư này. Chữ nhỏ quá!) | Kính lão | "Thank you, dear. But the words are still small." (Cảm ơn cháu. Mà chữ vẫn nhỏ.) |
+| Duy | "I wish I knew the way home." (Ước gì mình biết đường về.) | Bản đồ | "Thanks. I'm still lost, though." (Cảm ơn nha. Mà mình vẫn lạc.) |
 
 Cái quạt tay là món thừa. Đưa xong ba món thì cổng tre mở.
 
@@ -193,7 +193,7 @@ Ghép sai thì vẫn biến, nhưng biến hụt, rồi ghép lại ngay:
 
 ### Đoạn 3. Chìa khoá trên cổ Đại Tá (khoảng 2 phút) · Mục tiêu: "Lấy chìa khoá cổng sau"
 
-- **Mrs. Sau:** "The back gate? Colonel has the key. Good luck!" (Cổng sau hả? Đại Tá giữ chìa khoá. Chúc may mắn!)
+- **Mrs. Bay:** "The back gate? Colonel has the key. Good luck!" (Cổng sau hả? Đại Tá giữ chìa khoá. Chúc may mắn!)
 - **Bu:** "He'll never let me come close." (Nó không đời nào cho mình tới gần.)
 
 Mảnh: If · I were a goose · he would trust me · *I am a goose* · *he trusts me*
@@ -206,11 +206,11 @@ Bu thành một con ngỗng trắng nhỏ, một tai hồng. Lúc này phím đi
 
 ### Kết màn
 
-**Mrs. Sau:** "He gave you the key? He has never given me anything!" (Nó đưa chìa khoá cho cháu á? Nó chưa từng đưa bà cái gì!) **Pip:** "I wish I were brave like you, Bu." (Ước gì mình gan như bạn, Bu.)
+**Mrs. Bay:** "He gave you the key? He has never given me anything!" (Nó đưa chìa khoá cho cháu á? Nó chưa từng đưa bà cái gì!) **Pip:** "I wish I were brave like you, Bu." (Ước gì mình gan như bạn, Bu.)
 
 Móc. Pip nhìn sợi dây rồi quay đi. **Bu:** "Pip, what do you know about the bridge?" (Pip, bạn biết gì về cây cầu?) **Pip:** "Nothing! I wish I knew nothing." (Không biết gì hết! Ước gì mình không biết gì.)
 
-Màn kết: **Đã biết** ai cần gì, đã có dây, đèn, mật. **Chưa biết** Pip thấy gì đêm qua. **Người cần hỏi tiếp:** Khoa và Pip.
+Màn kết: **Đã biết** ai cần gì, đã có dây, đèn, mật. **Chưa biết** Pip thấy gì đêm qua. **Người cần hỏi tiếp:** Duy và Pip.
 
 ## 6. Học 2: Nếu tôi là
 
@@ -235,13 +235,13 @@ Cặp đối nhau: *If I have time, I'll help you.* (có thể có) · *If I had
 
 ## 7. Chơi 3: Sửa lại đêm qua
 
-**Nơi chốn.** Trại của Khoa và cây cầu đứt, 45 × 30 m: lều, đống tro, bảng cấm lửa nằm úp, gốc cây của Pip, suối, đầu cầu. 4:45 chiều. Cùng chỗ này có bản **đêm qua**, 9:00 tối, màu xanh tối, người trong suốt.
+**Nơi chốn.** Trại của Duy và cây cầu đứt, 45 × 30 m: lều, đống tro, bảng cấm lửa nằm úp, gốc cây của Pip, suối, đầu cầu. 4:45 chiều. Cùng chỗ này có bản **đêm qua**, 9:00 tối, màu xanh tối, người trong suốt.
 
 **Kiểu chơi.** Lấy lại từ màn Nam: soi món đồ mở ra câu nói, ghép câu, dòng thời gian trong sổ tay. Mới: **Ước lại**. Chọn một mắt xích của đêm qua, nói câu điều kiện loại 3, rồi được vào đêm qua 60 giây để làm cho nó thành thật.
 
 **Hồi hộp:** chỉ có ba hạt ước, và mỗi lần vào quá khứ chỉ có 60 giây.
 
-**Vào màn.** Bu thả sợi dây của bà Sáu xuống vực, dây ngắn hơn cầu một nửa. **Bu:** "It's too short! We can't fix the bridge like this." (Ngắn quá! Kiểu này không sửa cầu được.) **Khoa:** "So how did it fall?" (Vậy sao nó sập được?)
+**Vào màn.** Bu thả sợi dây của bà Bảy xuống vực, dây ngắn hơn cầu một nửa. **Bu:** "It's too short! We can't fix the bridge like this." (Ngắn quá! Kiểu này không sửa cầu được.) **Duy:** "So how did it fall?" (Vậy sao nó sập được?)
 
 ### Đoạn 1. Tìm bốn mắt xích (khoảng 3 phút) · Mục tiêu: "Tìm xem đêm qua có chuyện gì · 0/4"
 
@@ -249,12 +249,12 @@ Soi món nào trước cũng được. Mỗi món điền một mốc vào dòng
 
 | Món | Thấy gì 🔒 | Người nói |
 |---|---|---|
-| Bảng nằm úp | "NO FIRES NEAR THE BRIDGE" (Không đốt lửa gần cầu) | **Khoa:** "I didn't see that. It was cold, so I lit a fire at eight." (Mình không thấy bảng đó. Lạnh quá nên tám giờ mình đốt lửa.) |
-| Máy ảnh của Khoa | Đoạn phim 9:00 tối, sao đầy trời, sau lưng có ánh lửa | **Khoa:** "I went to film the stars. The fire was still burning." (Mình đi quay sao. Lúc đó lửa vẫn cháy.) |
+| Bảng nằm úp | "NO FIRES NEAR THE BRIDGE" (Không đốt lửa gần cầu) | **Duy:** "I didn't see that. It was cold, so I lit a fire at eight." (Mình không thấy bảng đó. Lạnh quá nên tám giờ mình đốt lửa.) |
+| Máy ảnh của Duy | Đoạn phim 9:00 tối, sao đầy trời, sau lưng có ánh lửa | **Duy:** "I went to film the stars. The fire was still burning." (Mình đi quay sao. Lúc đó lửa vẫn cháy.) |
 | Cờ gió trên lều | Rách một bên | **Ms. Lam** (bộ đàm): "The wind got stronger at ten past nine." (Chín giờ mười gió mạnh lên.) |
 | Hang của Pip | Cửa nhìn thẳng ra cầu | **Pip:** "I saw the sparks on the rope. I hid under my tail." (Mình thấy tàn lửa bén vào dây. Mình trốn dưới đuôi.) |
 
-Dòng thời gian: 8:00 Khoa đốt lửa gần cầu → 9:00 Khoa đi quay sao, lửa còn cháy → 9:10 gió mạnh, tàn lửa bay vào dây → **9:15 cầu sập**.
+Dòng thời gian: 8:00 Duy đốt lửa gần cầu → 9:00 Duy đi quay sao, lửa còn cháy → 9:10 gió mạnh, tàn lửa bay vào dây → **9:15 cầu sập**.
 
 ### Đoạn 2. Ba lời tiếc, ba hạt ước (khoảng 2 phút) · Mục tiêu: "Nói giúp mỗi người điều họ tiếc · 0/3"
 
@@ -262,7 +262,7 @@ Bu đưa Pip hũ mật ong. **Pip:** "A wish needs a wish-nut. I have three. But
 
 | Ai, vì sao tiếc | Mảnh | ✔ | Ghép sai |
 |---|---|---|---|
-| Khoa: đi mà không dập lửa | I wish · I had · put out the fire · *I have* | **I wish I had put out the fire.** | *I have*: **Khoa:** "I have? No, I haven't. That's the problem!" (Rồi á? Chưa. Chưa nên mới có chuyện!) |
+| Duy: đi mà không dập lửa | I wish · I had · put out the fire · *I have* | **I wish I had put out the fire.** | *I have*: **Duy:** "I have? No, I haven't. That's the problem!" (Rồi á? Chưa. Chưa nên mới có chuyện!) |
 | Pip: thấy mà không kể | I wish · I had · told somebody · *tell somebody* | **I wish I had told somebody.** | *tell*: **Pip:** "Tell them now? It's too late. It was last night." (Kể bây giờ á? Muộn rồi. Chuyện đêm qua mà.) |
 | Ms. Lam: tối qua về sớm | I wish · I hadn't · gone home early · *I had* | **I wish I hadn't gone home early.** | *I had*: **Ms. Lam:** "But I did go home early! That's why I'm sorry." (Thì cô về sớm thật mà! Cho nên cô mới tiếc.) |
 
@@ -274,8 +274,8 @@ Bốn mắt xích treo trong không trung. Chọn một cái, ghép câu, đặt
 
 | Chọn | Mảnh | Câu ghép | Kết quả |
 |---|---|---|---|
-| ✔ Lửa còn cháy | If · Khoa had put out the fire · the bridge wouldn't have burned · *Khoa put out the fire* | **If Khoa had put out the fire, the bridge wouldn't have burned.** / The bridge wouldn't have burned if Khoa had put out the fire. | Vào đêm qua, 60 giây |
-| Khoa đốt lửa | If · Khoa hadn't lit a fire · he would have gone home · *he will go home* | If Khoa hadn't lit a fire, he would have gone home. / He would have gone home if Khoa hadn't lit a fire. | Khoa biến mất khỏi trại. **Pip:** "No Khoa, no help with the rope. Bring him back!" (Không có Khoa thì ai phụ kéo dây. Trả bạn ấy lại đây!) |
+| ✔ Lửa còn cháy | If · Duy had put out the fire · the bridge wouldn't have burned · *Duy put out the fire* | **If Duy had put out the fire, the bridge wouldn't have burned.** / The bridge wouldn't have burned if Duy had put out the fire. | Vào đêm qua, 60 giây |
+| Duy đốt lửa | If · Duy hadn't lit a fire · he would have gone home · *he will go home* | If Duy hadn't lit a fire, he would have gone home. / He would have gone home if Duy hadn't lit a fire. | Duy biến mất khỏi trại. **Pip:** "No Duy, no help with the rope. Bring him back!" (Không có Duy thì ai phụ kéo dây. Trả bạn ấy lại đây!) |
 | Gió mạnh lên | If · the wind hadn't got stronger · the sparks wouldn't have reached the rope · *the sparks don't reach the rope* | If the wind hadn't got stronger, the sparks wouldn't have reached the rope. / The sparks wouldn't have reached the rope if the wind hadn't got stronger. | **Pip:** "True! But nobody can change the wind. Choose a person." (Đúng! Mà không ai đổi được gió. Chọn một người đi.) |
 | Pip không kể | If · Pip had called Ms. Lam · she would have arrived at half past nine · *Pip called Ms. Lam* | If Pip had called Ms. Lam, she would have arrived at half past nine. / She would have arrived at half past nine if Pip had called Ms. Lam. | Cô Lam trong suốt chạy tới lúc 9:30, nhìn cầu đã sập. **Ms. Lam:** "Fifteen minutes too late!" (Trễ mười lăm phút!) |
 
@@ -283,13 +283,13 @@ Bốn mắt xích treo trong không trung. Chọn một cái, ghép câu, đặt
 - Ghép sai ngữ pháp: không mất hạt. Đống tro phụt khói, **Pip:** "The past didn't hear you. Say it again." (Quá khứ chưa nghe thấy. Nói lại đi.)
 - Hết hạt: nói lại đúng một lời tiếc ở đoạn 2 thì được thêm một hạt. Không kẹt.
 
-**60 giây trong đêm qua.** 9:00 tối. Bu treo đèn lồng bên suối để thấy đường, múc nước, chạy về đống lửa, tưới ba lần. Mỗi luồng gió làm sánh nước, gió tới thì đứng sau lều. Khoa trong suốt đi quay phim, lẩm bẩm 🔒 một câu báo trước chỗ gió: "If I had stayed behind the tent, I wouldn't have lost my hat!" (Nếu lúc nãy ở sau lều thì mình đã không bay mất mũ!) Nghe hiểu thì biết phải nấp sau lều. Hết giờ mà lửa còn: bị kéo về, **không mất hạt**, lửa đã tưới vẫn nhỏ hơn.
+**60 giây trong đêm qua.** 9:00 tối. Bu treo đèn lồng bên suối để thấy đường, múc nước, chạy về đống lửa, tưới ba lần. Mỗi luồng gió làm sánh nước, gió tới thì đứng sau lều. Duy trong suốt đi quay phim, lẩm bẩm 🔒 một câu báo trước chỗ gió: "If I had stayed behind the tent, I wouldn't have lost my hat!" (Nếu lúc nãy ở sau lều thì mình đã không bay mất mũ!) Nghe hiểu thì biết phải nấp sau lều. Hết giờ mà lửa còn: bị kéo về, **không mất hạt**, lửa đã tưới vẫn nhỏ hơn.
 
 ### Kết màn
 
-Lửa tắt, màu ban ngày trở lại, cây cầu còn nguyên. **Khoa:** "I remember it now. I put out the fire. Did I?" (Mình nhớ rồi. Mình đã dập lửa. Phải không ta?) **Ms. Lam:** "The bridge is fine. It was never broken." (Cầu vẫn tốt. Nó có gãy bao giờ đâu.)
+Lửa tắt, màu ban ngày trở lại, cây cầu còn nguyên. **Duy:** "I remember it now. I put out the fire. Did I?" (Mình nhớ rồi. Mình đã dập lửa. Phải không ta?) **Ms. Lam:** "The bridge is fine. It was never broken." (Cầu vẫn tốt. Nó có gãy bao giờ đâu.)
 
-Khoa nhìn lên đồi. **Khoa:** "I asked that tree a question yesterday. What if I choose the wrong life?" (Hôm qua mình hỏi cái cây một câu. Lỡ mình chọn sai đường đời thì sao?)
+Duy nhìn lên đồi. **Duy:** "I asked that tree a question yesterday. What if I choose the wrong life?" (Hôm qua mình hỏi cái cây một câu. Lỡ mình chọn sai đường đời thì sao?)
 
 Móc. Bu sờ mũ, mặt tái đi. **Bu:** "My ticket! Five pieces, and they're all gone!" (Vé của mình! Năm mảnh, mất sạch rồi!) Trên cành, một cái đuôi vụt qua.
 
@@ -297,14 +297,14 @@ Màn kết: **Đã biết** vì sao cầu sập và đã sửa được. **Chưa
 
 ## 8. Học 3: Tiếc chuyện đã qua
 
-**Câu từ màn chơi:** Khoa và "I wish I had put out the fire."
+**Câu từ màn chơi:** Duy và "I wish I had put out the fire."
 
 **Quy tắc.** Tưởng tượng quá khứ khác đi: *If* + *had* + V3, *would have* + V3. *I wish* + *had* + V3 là tiếc một chuyện đã rồi.
 Cặp đối nhau: *I wish I had a camera.* (bây giờ không có) · *I wish I had brought my camera.* (lúc đó không mang)
 
 | # | Kiểu | Bài | ✔ | Sai thì nói |
 |---|---|---|---|---|
-| 1 | Chọn | If Khoa had put out the fire, the bridge ___ last night. (didn't burn / wouldn't burn / wouldn't have burned) | wouldn't have burned | Chuyện đêm qua không xảy ra: *wouldn't have* + V3. |
+| 1 | Chọn | If Duy had put out the fire, the bridge ___ last night. (didn't burn / wouldn't burn / wouldn't have burned) | wouldn't have burned | Chuyện đêm qua không xảy ra: *wouldn't have* + V3. |
 | 2 | Chọn | If Pip ___ Ms. Lam, she would have come. (had called / has called / calls) | had called | Vế *If* về quá khứ: *had* + V3. |
 | 3 | Chọn | "If I had seen the sign, I wouldn't have lit a fire there." Chuyện thật là gì? (He saw the sign, so he didn't light a fire. / He didn't see the sign, and he lit a fire. / He saw the sign, but he lit a fire.) | He didn't see the sign, and he lit a fire. | Câu này nói ngược với sự thật, cả hai vế. |
 | 4 | Ghép | I wish · I had · told · somebody | I wish I had told somebody. | Tiếc chuyện đã qua: *had* + V3. |
@@ -328,9 +328,9 @@ Cặp đối nhau: *I wish I had a camera.* (bây giờ không có) · *I wish I
 
 Bốn lối ra. Mỗi người biết một điều 🔒. Bu phải đi xem tận nơi rồi so với lời họ:
 
-- **Khoa:** "If he had crossed the mud, he would have left footprints." (Nếu nó băng qua bùn thì đã để lại dấu chân.) Bùn phẳng lì.
+- **Duy:** "If he had crossed the mud, he would have left footprints." (Nếu nó băng qua bùn thì đã để lại dấu chân.) Bùn phẳng lì.
 - **Ms. Lam:** "If he had used the bridge, the bell would have rung." (Nếu nó qua cầu thì chuông đã kêu.) Cạnh chuông có máy đếm: 0 lần.
-- **Mrs. Sau:** "If he had climbed the wall, the birds would have flown away." (Nếu nó trèo tường thì chim đã bay đi.) Chim còn ngủ đủ bốn con.
+- **Mrs. Bay:** "If he had climbed the wall, the birds would have flown away." (Nếu nó trèo tường thì chim đã bay đi.) Chim còn ngủ đủ bốn con.
 
 ✔ Hang đất, tối om, soi bằng đèn lồng. Chọn lối khác: bùn ngập tới gối, chuông kêu inh ỏi, hoặc chim bay toán loạn; người đã nói câu đó lặp lại câu của mình, rồi Bu quay ra. Chọn đúng, **Bu:** "He didn't leave any footprints, and the bell didn't ring. So he went this way!" (Không có dấu chân, chuông không kêu. Vậy nó chạy lối này!)
 
@@ -340,8 +340,8 @@ Bốn lối ra. Mỗi người biết một điều 🔒. Bu phải đi xem tậ
 
 Có gốc cây phải nhảy, vũng lá trơn làm chậm, cành thấp phải tránh. Ba ngã rẽ, tiếng gọi 🔒:
 
-1. **Khoa:** "If you turn right, you'll lose him!" (Rẽ phải là mất dấu nó đó!) Trái hoặc phải. ✔ trái.
-2. **Mrs. Sau:** "If I were you, I'd go under the log!" (Bà mà là cháu thì bà chui dưới khúc gỗ!) Chui dưới hoặc nhảy qua. ✔ chui dưới.
+1. **Duy:** "If you turn right, you'll lose him!" (Rẽ phải là mất dấu nó đó!) Trái hoặc phải. ✔ trái.
+2. **Mrs. Bay:** "If I were you, I'd go under the log!" (Bà mà là cháu thì bà chui dưới khúc gỗ!) Chui dưới hoặc nhảy qua. ✔ chui dưới.
 3. **Ms. Lam:** "The leaves are wet! If I hadn't walked on them, I wouldn't have fallen! Take the stones!" (Lá ướt lắm! Cô mà không giẫm lên thì đâu có té! Đi lối đá ấy!) Lối lá hoặc lối đá. ✔ lối đá.
 
 Rẽ nhầm là ngõ cụt ngắn, mất vài giây. Bị bỏ xa thì Pip dừng lại thở, cuộc rượt nối lại. Người gọi nhắc lại nếu Bu đứng chờ.
@@ -375,7 +375,7 @@ Màn kết: **Đã biết** Pip lấy vé vì sợ bị bỏ lại. **Chưa bi�
 
 ## 10. Học 4: Kể về một lựa chọn
 
-**Câu từ màn chơi:** Khoa và "If he had crossed the mud, he would have left footprints."
+**Câu từ màn chơi:** Duy và "If he had crossed the mud, he would have left footprints."
 
 **Quy tắc.** Hỏi hai điều trước khi chọn: chuyện có thật sự xảy ra được không, và là bây giờ hay đã qua. Đã qua mà không thật thì *had* + V3 và *would have* + V3; nếu kết quả là của bây giờ thì vế sau chỉ dùng *would*.
 Cặp đối nhau: *If I see him, I'll tell him.* (có thể gặp) · *If I had seen him, I would have told him.* (đã không gặp)
@@ -468,7 +468,7 @@ Hết ba lá che: cây khép nụ. **Maybe Tree:** "Maybe later?" (Để sau nh�
 
 Nụ hoa mở, cả đồi sáng lên, chim bay về. **Maybe Tree:** "I did it. If I had waited, I would have missed this." (Ta làm được rồi. Nếu còn đợi thì ta đã lỡ mất cảnh này.)
 
-**Khoa:** "I've decided. I'm going to study photography. And I'll come home every Tết." (Mình quyết rồi. Mình sẽ học chụp ảnh. Và Tết nào cũng về.) **Ms. Lam:** "The paths have stopped moving!" (Đường hết đổi rồi!)
+**Duy:** "I've decided. I'm going to study photography. And I'll come home every Tết." (Mình quyết rồi. Mình sẽ học chụp ảnh. Và Tết nào cũng về.) **Ms. Lam:** "The paths have stopped moving!" (Đường hết đổi rồi!)
 
 Trong hoa có mảnh vé. **Maybe Tree:** "A traveller gave me this fifty years ago. 'If somebody small comes with five pieces,' they said, 'give them this one.'" (Năm mươi năm trước một người khách đưa ta cái này. Họ dặn: "Nếu có ai nhỏ xíu mang năm mảnh tới thì đưa họ mảnh này.") **Bu:** "Fifty years ago? But I'm not that old!" (Năm mươi năm trước? Mình đâu có già vậy!)
 
@@ -479,8 +479,8 @@ Bu lật lại: một bánh răng. Xe buýt bấm còi. **Pip:** "If you write t
 | Ai | Dáng | Giọng |
 |---|---|---|
 | Ms. Lam (cô Lam), kiểm lâm, khoảng 35 tuổi | Áo mưa xanh rêu, mũ tai bèo, bộ đàm cam | Nữ, rõ, bình tĩnh |
-| Khoa, 18 tuổi | Áo khoác cam, máy ảnh đeo cổ, tóc rối | Nam trẻ |
-| Mrs. Sau (bà Sáu), nuôi ong, khoảng 70 tuổi | Áo bà ba tím, khăn rằn, dép nhựa | Nữ lớn tuổi, ấm |
+| Duy, 18 tuổi | Áo khoác cam, máy ảnh đeo cổ, tóc rối | Nam trẻ |
+| Mrs. Bay (bà Bảy), nuôi ong, khoảng 70 tuổi | Áo bà ba tím, khăn rằn, dép nhựa | Nữ lớn tuổi, ấm |
 | Pip, con sóc | Lông nâu đỏ, đuôi to hơn người, ba lô bằng vỏ hạt | Cao, nói nhanh |
 | Maybe Tree (Cây Chần Chừ) | Thân to như căn nhà, mặt bằng vỏ cây, một nụ hoa vàng | Nam trầm, chậm |
 | Colonel (ngỗng Đại Tá), không nói | Trắng, chìa khoá đeo cổ, đi kiểu duyệt binh | Chỉ kêu |
@@ -497,8 +497,8 @@ Phần dùng chung, ghép vào đầu mỗi lời nhắc: `Hand-drawn ink outlin
 
 - **Đảo:** `A floating island seen from a high three-quarter angle, 16:9. A misty highland pine forest with winding paths that split and join like a maze, a small bus stop at the front edge, a wooden ranger hut, a stream with stepping stones, a garden with beehives and a pond, a rope bridge, and one enormous tree with a single closed golden flower bud on the hill at the back. Late afternoon light, plain pale sky around the island, nine small empty clearings along the path.`
 - **Ms. Lam:** `Character sheet, three full-body poses in a row on a plain green background: a Vietnamese forest ranger woman about 35, moss-green raincoat, soft bucket hat, orange walkie-talkie. Expressions: calm and friendly, worried and calling into the radio, relieved smile.`
-- **Khoa:** `Character sheet, three full-body poses in a row on a plain green background: a Vietnamese young man of 18, messy hair, orange jacket, camera around his neck. Expressions: lost and tired, guilty and looking down, happy and decided.`
-- **Mrs. Sau:** `Character sheet, three full-body poses in a row on a plain green background: a Vietnamese grandmother about 70, purple blouse, checkered scarf, plastic sandals, holding a honey jar. Expressions: kind smile, squinting at a letter, surprised laugh.`
+- **Duy:** `Character sheet, three full-body poses in a row on a plain green background: a Vietnamese young man of 18, messy hair, orange jacket, camera around his neck. Expressions: lost and tired, guilty and looking down, happy and decided.`
+- **Mrs. Bay:** `Character sheet, three full-body poses in a row on a plain green background: a Vietnamese grandmother about 70, purple blouse, checkered scarf, plastic sandals, holding a honey jar. Expressions: kind smile, squinting at a letter, surprised laugh.`
 - **Pip:** `Character sheet, three full-body poses in a row on a plain green background: a small red-brown squirrel with a tail bigger than its body and a tiny backpack made from a nutshell. Expressions: cheeky grin, frightened and hiding under its tail, sorry with both paws held out.`
 - **Colonel:** `Character sheet, three full-body poses in a row on a plain green background: a white goose marching like an officer, a brass key on a ribbon around its neck. Expressions: proud, suspicious with a raised neck, touched and bowing its head.`
 - **Khung 1:** `A cozy bedroom at night after a birthday party, balloons, a desk with five torn paper ticket pieces under a lamp, one piece turned over showing a simple drawing of a tree, empty space on the left for a character. 16:9.`

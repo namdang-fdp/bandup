@@ -8,8 +8,8 @@ Kịch bản, chưa có code. Khuôn lấy từ [thiết kế chung](../../super
 
 1. Theo cột phát sóng sau mảnh vé thứ bảy, Bu tới một thị trấn dưới chân đồi, nơi cái đài phát tin của **ngày mai**.
 2. Tin nào cũng có thật, nhưng bị cắt ra rồi trộn vào nhau, nên cả thị trấn chuẩn bị sai hết.
-3. Hạnh vừa học xong lớp 12, sáng mai phỏng vấn việc làm đầu tiên ở tiệm bánh, mà đài nói Hạnh "will be late".
-4. Bu nối lại tin, xem trước ngày mai để giúp Hạnh, rồi đuổi theo con quái lấy mất bản tin chín giờ tối.
+3. Thu vừa học xong lớp 12, sáng mai phỏng vấn việc làm đầu tiên ở tiệm bánh, mà đài nói Thu "will be late".
+4. Bu nối lại tin, xem trước ngày mai để giúp Thu, rồi đuổi theo con quái lấy mất bản tin chín giờ tối.
 5. Muốn thắng nó, Bu phải viết một bài ngắn **trả lời đúng câu hỏi**, rồi phát lên đài.
 
 **Sự thật phía sau.** Quái Lạc Đề tên là Scribble, làm từ những đoạn văn bị gạch bỏ vì lạc đề. Nó sống trong kho giấy của đài. Nó không định làm ai trễ giờ. Nó chỉ nhét mình vào bản tin vì muốn có lúc được đọc lên. Còn vì sao đài biết chuyện ngày mai: đồng hồ của đài được một người khách chỉnh nhanh đúng một ngày, từ hồi mới xây.
@@ -33,7 +33,7 @@ Kịch bản, chưa có code. Khuôn lấy từ [thiết kế chung](../../super
 | Học 1 | `lesson-1` | Bốn cách nói tương lai | | |
 | Chơi 2 | `play-2` | Nối lại bản tin trong đài tối đèn | Từ nối | Nấp |
 | Học 2 | `lesson-2` | Từ nối | | |
-| Chơi 3 | `play-3` | Xem trước buổi sáng của Hạnh | Tương lai tiếp diễn, *be about to* | Đồng hồ chạy, gặp đúng người đúng lúc |
+| Chơi 3 | `play-3` | Xem trước buổi sáng của Thu | Tương lai tiếp diễn, *be about to* | Đồng hồ chạy, gặp đúng người đúng lúc |
 | Học 3 | `lesson-3` | Lúc đó sẽ đang làm gì | | |
 | Chơi 4 | `play-4` | Đuổi theo Scribble, cổng hỏi | Tương lai và từ nối trong một bài | Rượt |
 | Học 4 | `lesson-4` | Viết đúng câu hỏi | | |
@@ -55,18 +55,18 @@ Kịch bản, chưa có code. Khuôn lấy từ [thiết kế chung](../../super
 |---|---|---|---|---|
 | 1 | Xe táo của chú Ba nghiêng dần | Those apples · are · going to fall · *falling to* | **Those apples are going to fall!** | **Mr. Ba:** "The apples are what?" (Táo làm sao?) Hai quả rơi xuống |
 | 2 | Chú Ba ôm thùng bột nặng | I'll · carry · that box · for you · *I* | **I'll carry that box for you.** | *I carry*: **Mr. Ba:** "Every day? That's kind, but I only need help now." (Ngày nào cũng bê á? Quý quá, mà chú chỉ cần lúc này.) |
-| 3 | Hạnh cầm cuốn sổ, trông lo lắng. Hỏi xem mai Hạnh làm gì | What · are you · doing · tomorrow · *do you* | **What are you doing tomorrow?** | *do you*: **Hanh:** "What do I do? I'm a student!" (Mình làm nghề gì á? Mình là học sinh!) |
-| 4 | Khách ở trạm xe chìa vé có hình đồng hồ 7:00, hỏi mai xe chạy lúc nào. Bu trả lời giúp | The bus · leaves · at seven tomorrow · *left* | **The bus leaves at seven tomorrow.** | *left*: **Minh:** "It left? But it's tomorrow's bus!" (Chạy rồi á? Xe ngày mai mà!) |
+| 3 | Thu cầm cuốn sổ, trông lo lắng. Hỏi xem mai Thu làm gì | What · are you · doing · tomorrow · *do you* | **What are you doing tomorrow?** | *do you*: **Thu:** "What do I do? I'm a student!" (Mình làm nghề gì á? Mình là học sinh!) |
+| 4 | Khách ở trạm xe chìa vé có hình đồng hồ 7:00, hỏi mai xe chạy lúc nào. Bu trả lời giúp | The bus · leaves · at seven tomorrow · *left* | **The bus leaves at seven tomorrow.** | *left*: **Khang:** "It left? But it's tomorrow's bus!" (Chạy rồi á? Xe ngày mai mà!) |
 
-Câu đúng làm đổi cảnh: chú Ba chụp lấy xe táo; thùng bột về kệ; Hạnh kể chuyện; khách xếp hàng đúng chỗ.
+Câu đúng làm đổi cảnh: chú Ba chụp lấy xe táo; thùng bột về kệ; Thu kể chuyện; khách xếp hàng đúng chỗ.
 
-- **Hanh:** "I'm meeting Mr. Ba at nine tomorrow. It's my first job interview!" (Chín giờ mai mình gặp chú Ba. Buổi phỏng vấn đầu tiên của mình!)
-- **Minh:** "Hi, I'm Minh. I work at the radio station. Hanh is my sister." (Chào, mình là Minh. Mình làm ở đài. Hạnh là em mình.)
-- **Minh:** "Our news is always right. But since last week, nobody can understand it." (Tin của đài luôn đúng. Mà từ tuần trước không ai hiểu nổi.)
+- **Thu:** "I'm meeting Mr. Ba at nine tomorrow. It's my first job interview!" (Chín giờ mai mình gặp chú Ba. Buổi phỏng vấn đầu tiên của mình!)
+- **Khang:** "Hi, I'm Khang. I work at the radio station. Thu is my sister." (Chào, mình là Khang. Mình làm ở đài. Thu là em mình.)
+- **Khang:** "Our news is always right. But since last week, nobody can understand it." (Tin của đài luôn đúng. Mà từ tuần trước không ai hiểu nổi.)
 
 ### Đoạn 2. Sắp đồ trước chuông trưa (khoảng 4 phút) · Mục tiêu: "Chuẩn bị theo ba tin · 0/3"
 
-Minh tìm được ba tin còn nguyên. Loa đọc từng tin 🔒 (giọng Ms. Ngan), nghe lại bằng cách bấm E ở cột loa. Còn 3 phút tới chuông trưa.
+Khang tìm được ba tin còn nguyên. Loa đọc từng tin 🔒 (giọng Ms. Ngan), nghe lại bằng cách bấm E ở cột loa. Còn 3 phút tới chuông trưa.
 
 | Tin | Việc đúng ✔ | Làm sai thì ngày mai thấy gì |
 |---|---|---|
@@ -76,15 +76,15 @@ Minh tìm được ba tin còn nguyên. Loa đọc từng tin 🔒 (giọng Ms. 
 
 Kéo kim đồng hồ: cả quảng trường chuyển sang màu sáng sớm, người trong suốt, 15 giây. Xem bao nhiêu lần cũng được; lúc xem thì đồng hồ đếm ngược dừng.
 
-Chuông trưa reo mà chưa xong: loa đổi sang chương trình khác, Minh chạy tới: "Wait, I'll play it again." (Đợi chút, mình phát lại cho.) Thêm 2 phút, việc đã đúng vẫn giữ. **Không tính giờ** có trong menu dừng.
+Chuông trưa reo mà chưa xong: loa đổi sang chương trình khác, Khang chạy tới: "Wait, I'll play it again." (Đợi chút, mình phát lại cho.) Thêm 2 phút, việc đã đúng vẫn giữ. **Không tính giờ** có trong menu dừng.
 
 ### Kết màn
 
 Cả ba đúng: ngày mai trong suốt diễn ra êm đẹp. **Mr. Ba:** "My sign is safe! Come and have some bread." (Bảng hiệu của chú an toàn rồi! Vào ăn bánh đi.)
 
-Móc. Loa rè rè rồi đọc 🔒: "Tomorrow Hanh will be late because the cows have won the swimming race." (Mai Hạnh sẽ trễ vì mấy con bò đã thắng cuộc đua bơi.) **Hanh:** "I'll be late? And... cows?" (Mình sẽ trễ? Mà... bò?) **Bu:** "That isn't one story. That's three!" (Đó không phải một tin. Là ba tin!)
+Móc. Loa rè rè rồi đọc 🔒: "Tomorrow Thu will be late because the cows have won the swimming race." (Mai Thu sẽ trễ vì mấy con bò đã thắng cuộc đua bơi.) **Thu:** "I'll be late? And... cows?" (Mình sẽ trễ? Mà... bò?) **Bu:** "That isn't one story. That's three!" (Đó không phải một tin. Là ba tin!)
 
-Màn kết: **Đã biết** đài nói đúng về ngày mai. **Chưa biết** ai trộn tin, và Hạnh có trễ thật không. **Việc tiếp:** lên đài.
+Màn kết: **Đã biết** đài nói đúng về ngày mai. **Chưa biết** ai trộn tin, và Thu có trễ thật không. **Việc tiếp:** lên đài.
 
 ## 4. Học 1: Bốn cách nói tương lai
 
@@ -98,7 +98,7 @@ Cặp đối nhau: *I'll help you.* (vừa quyết định) · *I'm helping Mr. 
 | 1 | Chọn | Look at those apples! They ___! (fell / are going to fall / fall) | are going to fall | Thấy dấu hiệu, chưa rơi: *be going to*. |
 | 2 | Chọn | That box looks heavy. I ___ it for you. (carry / carried / 'll carry) | 'll carry | Đề nghị giúp ngay lúc nói: *will*. |
 | 3 | Chọn | Don't be late tomorrow. The school bus ___ at seven. (leaves / left / leaving) | leaves | Giờ xe chạy theo lịch: hiện tại đơn. |
-| 4 | Chọn | Hanh: "I'm meeting Mr. Ba at nine tomorrow." Câu này cho biết gì? (She is talking to him now. / They have already arranged it. / She met him yesterday.) | They have already arranged it. | V-ing với *tomorrow* là cuộc hẹn đã định. |
+| 4 | Chọn | Thu: "I'm meeting Mr. Ba at nine tomorrow." Câu này cho biết gì? (She is talking to him now. / They have already arranged it. / She met him yesterday.) | They have already arranged it. | V-ing với *tomorrow* là cuộc hẹn đã định. |
 | 5 | Ghép | What · are you · doing · tomorrow? | What are you doing tomorrow? | Câu hỏi: *are* đứng trước *you*. |
 | 6 | Nối | a. Đã hẹn rồi · b. Thấy dấu hiệu · c. Quyết định ngay lúc nói — 1. Look at the sky. It's going to rain. · 2. The phone's ringing. I'll get it. · 3. We're having lunch with Ms. Ngan on Friday. | a3, b1, c2 | Hỏi: người nói biết từ lúc nào? |
 | 7 | Sửa lỗi | She **will to call** you tonight. (will calling / will call / wills call) | will call | Sau *will* là động từ nguyên mẫu, không có *to*. |
@@ -144,7 +144,7 @@ Mỗi bóng dùng đúng một lần. Dây nào trước cũng được.
 | 2 | The library will be closed tomorrow | **because** | the roof is going to be repaired. | Mai thư viện đóng cửa vì mái sắp được sửa. | Mái nhà giấy tự nhấc lên rồi đóng cửa lại |
 | 3 | ___ it will be very cold tomorrow, | **Although** | the swimming race will take place. | Tuy mai rất lạnh, cuộc đua bơi vẫn diễn ra. | Người bơi giấy mặc áo len |
 | 4 | Fifty people will apply for the job. | **However,** | only two of them will get it. | Năm mươi người sẽ nộp đơn. Tuy nhiên, chỉ hai người được nhận. | Năm mươi người giấy chen một cái ghế |
-| 5 | Hanh is practising tonight | **in order to** | do well in her interview. | Tối nay Hạnh tập để phỏng vấn tốt. | Hạnh giấy vừa ngủ vừa nói |
+| 5 | Thu is practising tonight | **in order to** | do well in her interview. | Tối nay Thu tập để phỏng vấn tốt. | Thu giấy vừa ngủ vừa nói |
 | 6 | ___ the heavy traffic, | **Despite** | the bus to the bakery will arrive on time. | Dù đường đông, xe tới tiệm bánh vẫn đúng giờ. | Xe buýt giấy chạy lùi |
 
 Lắp sai: cảnh ngớ ngẩn 3 giây, bóng đèn bật ra, cái bóng cười khúc khích và thêm một mức nghi. Sổ tay có một dòng cho mỗi từ nối, mở được bất cứ lúc nào.
@@ -155,11 +155,11 @@ Cả sáu sáng: điện về. Cái bóng hiện rõ: một con quái bằng gi�
 
 **Scribble:** "Don't look at me! I'm not about anything!" (Đừng nhìn tôi! Tôi không nói về cái gì hết!) Nó chui vào ống thông gió.
 
-**Ms. Ngan** đọc tin đã nối: "Hanh will be late because she is going to look for three things all morning." (Hạnh sẽ trễ vì cả buổi sáng bạn ấy sẽ đi tìm ba món đồ.)
+**Ms. Ngan** đọc tin đã nối: "Thu will be late because she is going to look for three things all morning." (Thu sẽ trễ vì cả buổi sáng bạn ấy sẽ đi tìm ba món đồ.)
 
-Móc. **Bu:** "So it's true. She will be late." (Vậy là thật. Bạn ấy sẽ trễ.) **Minh:** "It's only true if nobody helps her. Look at our clock!" (Chỉ thật nếu không ai giúp thôi. Nhìn đồng hồ của đài này!)
+Móc. **Bu:** "So it's true. She will be late." (Vậy là thật. Bạn ấy sẽ trễ.) **Khang:** "It's only true if nobody helps her. Look at our clock!" (Chỉ thật nếu không ai giúp thôi. Nhìn đồng hồ của đài này!)
 
-Màn kết: **Đã biết** có con quái giấy trộn tin, và vì sao Hạnh trễ. **Chưa biết** nó muốn gì. **Việc tiếp:** xem trước sáng mai để tìm ba món.
+Màn kết: **Đã biết** có con quái giấy trộn tin, và vì sao Thu trễ. **Chưa biết** nó muốn gì. **Việc tiếp:** xem trước sáng mai để tìm ba món.
 
 ## 6. Học 2: Từ nối
 
@@ -173,7 +173,7 @@ Cặp đối nhau: *Although it was cold, we swam.* · *Despite the cold, we swa
 | 1 | Chọn | The exam starts at eight, ___ students should arrive at half past seven. (although / despite / so) | so | Vế sau là kết quả. |
 | 2 | Chọn | ___ the traffic, the bus will arrive on time. (Although / Despite / However) | Despite | Sau chỗ trống chỉ có danh từ. |
 | 3 | Chọn | ___ it will be cold, the race will take place. (Although / Despite / But) | Although | Sau chỗ trống là một câu đủ. |
-| 4 | Chọn | Hanh is practising tonight ___ do well tomorrow. (because / in order to / so) | in order to | Sau chỗ trống là động từ nguyên mẫu, chỉ mục đích. |
+| 4 | Chọn | Thu is practising tonight ___ do well tomorrow. (because / in order to / so) | in order to | Sau chỗ trống là động từ nguyên mẫu, chỉ mục đích. |
 | 5 | Nối | a. The shop will be closed because · b. The shop will open early in order to · c. The shop will be very busy. However, — 1. help students before the exam. · 2. the owner is getting married. · 3. nobody will have to wait long. | a2, b1, c3 | Lý do, mục đích, hay điều bất ngờ? |
 | 6 | Ghép | Although · it was late · they kept working | Although it was late, they kept working. / They kept working although it was late. | *Although* đi liền với điều cản trở. |
 | 7 | Sửa lỗi | Although it was raining, **but we went** out. (we went / so we went / however we went) | we went | Có *although* rồi thì không dùng *but*. |
@@ -182,9 +182,9 @@ Cặp đối nhau: *Although it was cold, we swam.* · *Despite the cold, we swa
 
 ---
 
-## 7. Chơi 3: Buổi sáng của Hạnh
+## 7. Chơi 3: Buổi sáng của Thu
 
-**Nơi chốn.** Cùng thị trấn, 60 × 30 m: nhà Hạnh, cổng trường, chợ, trạm xe, cửa sau tiệm bánh, chân đồi của đài. Hai lớp thời gian: 4:00 chiều nay, và sáng mai từ 8:00 tới 9:00 (màu nắng sớm, người trong suốt).
+**Nơi chốn.** Cùng thị trấn, 60 × 30 m: nhà Thu, cổng trường, chợ, trạm xe, cửa sau tiệm bánh, chân đồi của đài. Hai lớp thời gian: 4:00 chiều nay, và sáng mai từ 8:00 tới 9:00 (màu nắng sớm, người trong suốt).
 
 **Kiểu chơi.** Lấy lại từ màn Nam: hỏi người bằng thanh ghép câu, lời khai vào dòng thời gian. Mới: **Hẹn giờ**. Trong ngày mai mọi người đi theo lịch của họ; phải nhớ lúc nào họ **sẽ đang** ở đâu mà chạy tới.
 
@@ -192,11 +192,11 @@ Cặp đối nhau: *Although it was cold, we swam.* · *Despite the cold, we swa
 
 ### Đoạn 1. Hỏi lịch (khoảng 3 phút) · Mục tiêu: "Hỏi xem sáng mai ai ở đâu · 0/3"
 
-**Hanh:** "I need my certificate, my white shirt and my glasses. I don't have any of them!" (Mình cần giấy chứng nhận, áo trắng và cặp kính. Mà không có món nào trong tay!) Ms. Ngan đang đem giấy chứng nhận đi sao, áo Minh mượn còn đang phơi, kính thì để quên trong tiệm bánh đã đóng cửa. Cả ba chỉ lấy được vào sáng mai.
+**Thu:** "I need my certificate, my white shirt and my glasses. I don't have any of them!" (Mình cần giấy chứng nhận, áo trắng và cặp kính. Mà không có món nào trong tay!) Ms. Ngan đang đem giấy chứng nhận đi sao, áo Khang mượn còn đang phơi, kính thì để quên trong tiệm bánh đã đóng cửa. Cả ba chỉ lấy được vào sáng mai.
 
 | Hỏi ai | Mảnh | ✔ | Trả lời 🔒 | Ghép sai |
 |---|---|---|---|---|
-| Minh | Where · will you be · at eight tomorrow · *you will be* | **Where will you be at eight tomorrow?** | "I'll be fixing the speaker at the school gate until quarter past eight." (Mình sẽ đang sửa loa ở cổng trường tới tám giờ mười lăm.) | *you will be*: "I will be... where? Are you telling me or asking me?" (Mình sẽ ở... đâu? Bạn đang nói hay đang hỏi?) |
+| Khang | Where · will you be · at eight tomorrow · *you will be* | **Where will you be at eight tomorrow?** | "I'll be fixing the speaker at the school gate until quarter past eight." (Mình sẽ đang sửa loa ở cổng trường tới tám giờ mười lăm.) | *you will be*: "I will be... where? Are you telling me or asking me?" (Mình sẽ ở... đâu? Bạn đang nói hay đang hỏi?) |
 | Ms. Ngan | What · will you be · doing · at half past eight · *do* | **What will you be doing at half past eight?** | "I'll be having coffee at the market. I won't be at the station before nine." (Cô sẽ đang uống cà phê ở chợ. Trước chín giờ cô không ở đài.) | *do*: "What will I be... do? Sorry, one more time?" (Cô sẽ đang... làm? Nói lại giúp cô?) |
 | Mr. Ba | Will you · be working · at quarter to nine · *working* | **Will you be working at quarter to nine?** | "Yes. I'll be carrying bread out of the back door. Don't come to the front!" (Có. Chú sẽ đang bê bánh ra cửa sau. Đừng tới cửa trước!) | *working*: "Will I working? I'm always working!" (Chú sẽ làm? Lúc nào chú chẳng làm!) |
 
@@ -204,29 +204,29 @@ Mỗi câu trả lời điền một ô vào dòng thời gian trong sổ tay, c
 
 ### Đoạn 2. Sáng mai (khoảng 6 phút) · Mục tiêu: "Lấy đủ ba món trước chuyến xe 8:55"
 
-Minh kéo kim đồng hồ để Bu chạy thử, tìm đường cho Hạnh mai chạy theo. Quảng trường chuyển sang sáng mai, 8:00. Mười phút trong truyện là một phút chơi.
+Khang kéo kim đồng hồ để Bu chạy thử, tìm đường cho Thu mai chạy theo. Quảng trường chuyển sang sáng mai, 8:00. Mười phút trong truyện là một phút chơi.
 
 | Giờ | Ai ở đâu | Món |
 |---|---|---|
-| 8:00 đến 8:15 | Minh ở cổng trường, trên thang | Áo trắng |
+| 8:00 đến 8:15 | Khang ở cổng trường, trên thang | Áo trắng |
 | 8:20 đến 8:40 | Ms. Ngan ở chợ, một trong ba quầy: quầy có ly cà phê | Giấy chứng nhận |
 | 8:40 đến 8:50 | Chú Ba ở **cửa sau** tiệm bánh | Kính |
 | 8:55 | Xe buýt rời trạm, tới tiệm bánh lúc 8:58 | |
 
 Giữa các chỗ có người và xe đi theo lịch, chắn đường. Lời gọi 🔒 giúp chọn đường:
 
-- **Minh:** "The market street will be full of bikes at twenty past eight. Go round the school!" (Tám giờ hai mươi đường chợ sẽ đầy xe đạp. Đi vòng qua trường đi!) ✔ vòng qua trường.
+- **Khang:** "The market street will be full of bikes at twenty past eight. Go round the school!" (Tám giờ hai mươi đường chợ sẽ đầy xe đạp. Đi vòng qua trường đi!) ✔ vòng qua trường.
 - **Ms. Ngan:** "A truck is about to stop in front of the bakery. Use the small street!" (Xe tải sắp dừng trước tiệm bánh. Đi đường nhỏ!) ✔ đường nhỏ.
-- **Hanh:** "The bus is about to leave! Run!" (Xe sắp chạy rồi! Chạy đi!)
+- **Thu:** "The bus is about to leave! Run!" (Xe sắp chạy rồi! Chạy đi!)
 
 Tới sai giờ thì chỗ đó trống, chỉ có một tờ giấy bay. Tới cửa trước tiệm bánh: cửa khoá, chú Ba gọi vọng ra: "I'm at the back!" (Chú ở cửa sau!)
 Lỡ một người: kéo đồng hồ nhỏ trên tay Bu, lùi 10 phút, không giới hạn số lần; món đã lấy vẫn giữ. Lỡ chuyến xe: cảnh lùi về 8:40. Không kẹt. **Không tính giờ:** đồng hồ chỉ chạy khi Bu đi.
 
 Trong lúc chạy có hai câu Scribble thì thầm từ ống nước: "Did you know that ducks sleep with one eye open?" (Bạn có biết vịt ngủ mở một mắt không?) "That has nothing to do with anything. I love it." (Chẳng liên quan gì hết. Mình thích lắm.)
 
-### Đoạn 3. Phỏng vấn thử (khoảng 2 phút) · Mục tiêu: "Giúp Hạnh trả lời đúng câu hỏi · 0/3"
+### Đoạn 3. Phỏng vấn thử (khoảng 2 phút) · Mục tiêu: "Giúp Thu trả lời đúng câu hỏi · 0/3"
 
-9:00 sáng mai, trong tiệm bánh. Chú Ba hỏi; trên đầu Hạnh hiện hai bong bóng, một cái do Scribble thả vào. Chọn câu trả lời đúng câu hỏi:
+9:00 sáng mai, trong tiệm bánh. Chú Ba hỏi; trên đầu Thu hiện hai bong bóng, một cái do Scribble thả vào. Chọn câu trả lời đúng câu hỏi:
 
 | Mr. Ba hỏi | ✔ | Của Scribble |
 |---|---|---|
@@ -238,11 +238,11 @@ Chọn nhầm: **Mr. Ba:** "That's interesting, but it isn't what I asked." (Hay
 
 ### Kết màn
 
-Ngày mai khép lại, trở về chiều nay. **Hanh:** "I won't be late! Tomorrow morning I'll know where everybody will be." (Mình sẽ không trễ! Sáng mai mình biết mọi người sẽ ở đâu rồi.)
+Ngày mai khép lại, trở về chiều nay. **Thu:** "I won't be late! Tomorrow morning I'll know where everybody will be." (Mình sẽ không trễ! Sáng mai mình biết mọi người sẽ ở đâu rồi.)
 
 Móc. Ms. Ngan chạy tới. **Ms. Ngan:** "The nine o'clock news has gone! If I have nothing to read tonight, they'll close the station!" (Bản tin chín giờ mất rồi! Tối nay không có gì để đọc thì họ sẽ đóng cửa đài!) Trên đồi, một cái bóng giấy ôm xấp bản tin.
 
-Màn kết: **Đã biết** Hạnh sẽ tới kịp. **Chưa biết** vì sao Scribble lấy bản tin. **Việc tiếp:** đuổi theo nó trước 9:00 tối.
+Màn kết: **Đã biết** Thu sẽ tới kịp. **Chưa biết** vì sao Scribble lấy bản tin. **Việc tiếp:** đuổi theo nó trước 9:00 tối.
 
 ## 8. Học 3: Lúc đó sẽ đang làm gì
 
@@ -253,12 +253,12 @@ Cặp đối nhau: *At nine, I'll call you.* (chín giờ mới bắt đầu g�
 
 | # | Kiểu | Bài | ✔ | Sai thì nói |
 |---|---|---|---|---|
-| 1 | Chọn | Don't call Hanh at nine tomorrow. She ___ to Mr. Ba. (talked / has talked / will be talking) | will be talking | Chín giờ mai đang nói dở: *will be* + V-ing. |
-| 2 | Chọn | Hanh: "I'll be studying from eight to nine tonight." Lúc 8:30 thì sao? (She will be in the middle of it. / She won't have started yet. / She will already be in bed.) | She will be in the middle of it. | 8:30 nằm giữa 8:00 và 9:00. |
+| 1 | Chọn | Don't call Thu at nine tomorrow. She ___ to Mr. Ba. (talked / has talked / will be talking) | will be talking | Chín giờ mai đang nói dở: *will be* + V-ing. |
+| 2 | Chọn | Thu: "I'll be studying from eight to nine tonight." Lúc 8:30 thì sao? (She will be in the middle of it. / She won't have started yet. / She will already be in bed.) | She will be in the middle of it. | 8:30 nằm giữa 8:00 và 9:00. |
 | 3 | Ghép | Where · will you · be · at nine? | Where will you be at nine? | Câu hỏi: *will* đứng trước *you*. |
 | 4 | Chọn | "The bus is about to leave." Nghĩa là gì? (It left a moment ago. / It will leave in a moment. / It leaves every hour.) | It will leave in a moment. | *about to* là sắp, chưa xảy ra. |
 | 5 | Điền | This time tomorrow, I'll be ___ on a beach. (sit) | sitting | *will be* + V-ing, và *sit* gấp đôi chữ t. |
-| 6 | Chọn | Lịch của Minh: 8:00 đến 8:15 fix the speaker, 8:15 đến 9:00 clean the studio. What will Minh be doing at 8:45? (He'll be fixing the speaker. / He'll be cleaning the studio. / He'll be sleeping.) | He'll be cleaning the studio. | Tìm 8:45 trong lịch. |
+| 6 | Chọn | Lịch của Khang: 8:00 đến 8:15 fix the speaker, 8:15 đến 9:00 clean the studio. What will Khang be doing at 8:45? (He'll be fixing the speaker. / He'll be cleaning the studio. / He'll be sleeping.) | He'll be cleaning the studio. | Tìm 8:45 trong lịch. |
 | 7 | Sửa lỗi | At ten tomorrow, we will **working**. (be work / been working / be working) | be working | Thiếu *be*. |
 
 **Từ:** certificate (giấy chứng nhận) · customer (khách hàng) · university (đại học) · course (khoá học) · save money (để dành tiền) · fix (sửa) · market (chợ) · be about to (sắp)
@@ -277,8 +277,8 @@ Cặp đối nhau: *At nine, I'll call you.* (chín giờ mới bắt đầu g�
 
 Gió thổi giấy thành vật cản: tờ to phải chui dưới, xấp giấy phải nhảy qua. Ba lời gọi 🔒:
 
-1. **Minh:** "The steps look shorter. However, the gate at the top is locked!" (Lối bậc đá trông ngắn hơn. Nhưng cổng trên cùng khoá rồi!) Bậc đá hoặc đường vòng. ✔ đường vòng.
-2. **Hanh:** "It's going to hide behind the water tank because it's tired!" (Nó sắp trốn sau bồn nước vì mệt rồi!) Bồn nước hoặc nhà kho. ✔ bồn nước.
+1. **Khang:** "The steps look shorter. However, the gate at the top is locked!" (Lối bậc đá trông ngắn hơn. Nhưng cổng trên cùng khoá rồi!) Bậc đá hoặc đường vòng. ✔ đường vòng.
+2. **Thu:** "It's going to hide behind the water tank because it's tired!" (Nó sắp trốn sau bồn nước vì mệt rồi!) Bồn nước hoặc nhà kho. ✔ bồn nước.
 3. **Ms. Ngan:** "Although the left path is dark, it's the only safe one!" (Lối trái tuy tối nhưng là lối duy nhất an toàn!) Trái hoặc phải. ✔ trái.
 
 Rẽ nhầm là ngõ cụt ngắn. Bị bỏ xa thì Scribble dừng lại kể chuyện con vịt, cuộc rượt nối lại.
@@ -364,7 +364,7 @@ Loa đọc câu hỏi 🔒, hai tờ giấy lớn rơi xuống hai bên. Đứng
 | Câu hỏi | ✔ | Lạc đề |
 |---|---|---|
 | "When will the results come out?" (Khi nào có kết quả?) | "They will be on the website on Friday." (Thứ Sáu sẽ có trên trang web.) | "The results were better last year." (Năm ngoái kết quả tốt hơn.) |
-| "Why is Hanh saving money?" (Vì sao Hạnh để dành tiền?) | "Because she's going to go to university." (Vì bạn ấy sắp vào đại học.) | "She keeps it in a small blue box." (Bạn ấy cất trong cái hộp xanh nhỏ.) |
+| "Why is Thu saving money?" (Vì sao Thu để dành tiền?) | "Because she's going to go to university." (Vì bạn ấy sắp vào đại học.) | "She keeps it in a small blue box." (Bạn ấy cất trong cái hộp xanh nhỏ.) |
 | "What will you be doing at nine tonight?" (Chín giờ tối nay bạn sẽ đang làm gì?) | "I'll be listening to the news." (Mình sẽ đang nghe tin.) | "Nine is my favourite number." (Chín là số mình thích nhất.) |
 
 ### Hiệp 2. Cầu từ nối
@@ -430,7 +430,7 @@ Hết khiên: Bu bị gói thành một cái nón giấy. **Scribble:** "And now
 
 Scribble nhỏ lại bằng quyển vở. **Scribble:** "It was a good report. There weren't any ducks, but it was good." (Bài hay. Không có con vịt nào, mà vẫn hay.) **Ms. Ngan:** "We need somebody for the late show. At eleven, nobody asks any questions." (Đài đang cần người cho chương trình khuya. Mười một giờ thì không ai hỏi gì cả.) **Scribble:** "I can talk about anything?" (Tôi nói gì cũng được?) **Ms. Ngan:** "Anything you like." (Gì cũng được.)
 
-Hạnh nhắn tới: "I'm going to sleep early. I'm ready!" (Mình đi ngủ sớm đây. Mình sẵn sàng rồi!)
+Thu nhắn tới: "I'm going to sleep early. I'm ready!" (Mình đi ngủ sớm đây. Mình sẵn sàng rồi!)
 
 Đồng hồ của đài điểm chín tiếng, vỏ bật mở, mảnh vé thứ tám rơi ra kèm một bản tin cũ. Ms. Ngan đọc 🔒: "Tomorrow at seven, a train leaves from the old station. One passenger will have a ticket made of eight pieces." (Bảy giờ sáng mai, một chuyến tàu rời ga cũ. Một hành khách sẽ có tấm vé ghép từ tám mảnh.) **Bu:** "Eight pieces. That's me!" (Tám mảnh. Là mình đó!)
 
@@ -441,8 +441,8 @@ Bu ghép tám mảnh lại. Các nét vẽ ở mặt sau nối thành một nhà
 | Ai | Dáng | Giọng |
 |---|---|---|
 | Ms. Ngan (cô Ngân), phát thanh viên, khoảng 40 tuổi | Áo vest đỏ rượu, tai nghe quàng cổ, xấp giấy | Nữ, chuẩn, ấm. Cũng là giọng của radio và các cổng |
-| Minh, kỹ thuật viên tập sự, 20 tuổi | Áo thun sọc, dây điện quấn vai, thang xếp | Nam trẻ, vui |
-| Hanh (Hạnh), 18 tuổi | Áo len vàng nhạt, tóc buộc đuôi ngựa, sổ tay | Nữ trẻ, hơi run |
+| Khang, kỹ thuật viên tập sự, 20 tuổi | Áo thun sọc, dây điện quấn vai, thang xếp | Nam trẻ, vui |
+| Thu, 18 tuổi | Áo len vàng nhạt, tóc buộc đuôi ngựa, sổ tay | Nữ trẻ, hơi run |
 | Mr. Ba (chú Ba), chủ tiệm bánh, khoảng 50 tuổi | Tạp dề trắng dính bột, ria mép | Nam, hiền, chậm |
 | Scribble (Quái Lạc Đề) | Giấy vụn cuộn lại, mắt to lệch nhau, nét mực nguệch ngoạc | Cao, bay bổng |
 
@@ -456,8 +456,8 @@ Phần dùng chung, ghép vào đầu mỗi lời nhắc: `Hand-drawn ink outlin
 
 - **Đảo:** `A floating island seen from a high three-quarter angle, 16:9. A small friendly Vietnamese hill town with a square, a bakery, a café, a bookshop, a bus stop and a school gate at the front, a winding road up a green hill, and a tall radio tower with four rings of lights and a small round station building at the top. Sheets of blank paper drift in the wind. Half the sky is sunset and half is next morning's sunrise, nine small empty clearings along the road.`
 - **Ms. Ngan:** `Character sheet, three full-body poses in a row on a plain green background: a Vietnamese radio presenter about 40, wine-red blazer, headphones around her neck, holding blank papers. Expressions: professional smile, panicking with flying papers, warm and grateful.`
-- **Minh:** `Character sheet, three full-body poses in a row on a plain green background: a Vietnamese trainee technician of 20, striped T-shirt, coils of cable on his shoulder. Expressions: cheerful wave, puzzled and scratching his head, shouting and pointing.`
-- **Hanh:** `Character sheet, three full-body poses in a row on a plain green background: a Vietnamese young woman of 18, pale yellow sweater, ponytail, a notebook held to her chest. Expressions: nervous, shocked, confident smile.`
+- **Khang:** `Character sheet, three full-body poses in a row on a plain green background: a Vietnamese trainee technician of 20, striped T-shirt, coils of cable on his shoulder. Expressions: cheerful wave, puzzled and scratching his head, shouting and pointing.`
+- **Thu:** `Character sheet, three full-body poses in a row on a plain green background: a Vietnamese young woman of 18, pale yellow sweater, ponytail, a notebook held to her chest. Expressions: nervous, shocked, confident smile.`
 - **Mr. Ba:** `Character sheet, three full-body poses in a row on a plain green background: a Vietnamese baker about 50, moustache, white apron with flour on it. Expressions: kind smile with a tray of bread, alarmed and catching something, thoughtful with crossed arms.`
 - **Khung 1:** `An old wooden radio on a small table in early morning light, seven torn paper ticket pieces beside it, one showing a simple drawing of a radio tower, empty chair on the left for a character. 16:9.`
 - **Khung 2:** `A small hill town seen from the road below, a tall radio tower on top of the hill, bright late morning, empty space in front for a character. 16:9.`
