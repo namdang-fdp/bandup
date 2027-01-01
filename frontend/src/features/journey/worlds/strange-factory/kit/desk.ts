@@ -39,6 +39,8 @@ export type DeskEvent =
     | { type: 'over' };
 
 export const SECONDS = 25;
+/** Nobody speaks for longer: then a voice was lost on its way, and the story goes on. */
+const LOST = 45;
 
 export type Desk = ReturnType<typeof createDesk>;
 
@@ -221,7 +223,7 @@ export function createDesk(
         step(dt: number) {
             if (cue && !desk.reads) {
                 cue.wait -= dt;
-                if (cue.wait <= 0 && !talks) {
+                if (cue.wait <= 0 && (!talks || cue.wait < -LOST)) {
                     const { then } = cue;
                     cue = undefined;
                     then();

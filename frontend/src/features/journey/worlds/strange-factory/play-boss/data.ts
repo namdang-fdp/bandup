@@ -465,7 +465,7 @@ export const film: readonly Shot[] = [
             [5, 60, 10],
             [97, 66, 10],
         ],
-        bu: { x: 0.5, y: 0.97, height: 0.28 },
+        bu: { x: 0.5, y: 0.84, height: 0.28 },
         lines: [{ at: 1.1, line: said.game, bu: 'surprise' }],
         rain: 0,
         noises: [

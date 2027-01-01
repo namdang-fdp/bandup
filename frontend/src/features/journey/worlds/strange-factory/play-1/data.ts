@@ -409,14 +409,14 @@ export const film: readonly Shot[] = [
         seconds: 8,
         move: [
             [40, 46, 1.06],
-            [64, 62, 1.34],
+            [60, 60, 1.24],
         ],
         front: [],
         lamps: [
             [63, 42, 15],
             [30, 7, 9],
         ],
-        bu: { x: 0.3, y: 0.95, height: 0.34 },
+        bu: { x: 0.33, y: 0.85, height: 0.34 },
         lines: [
             {
                 at: 0.9,
@@ -443,7 +443,7 @@ export const film: readonly Shot[] = [
             [70, 34, 12],
             [48, 20, 12],
         ],
-        bu: { x: 0.5, y: 0.92, height: 0.3 },
+        bu: { x: 0.5, y: 0.84, height: 0.3 },
         lines: [
             {
                 at: 0.8,
@@ -466,7 +466,7 @@ export const film: readonly Shot[] = [
         ],
         front: [],
         lamps: [[78, 48, 14]],
-        bu: { x: 0.9, y: 0.95, height: 0.32 },
+        bu: { x: 0.5, y: 0.84, height: 0.32 },
         lines: [
             {
                 at: 0.9,
@@ -492,7 +492,7 @@ export const film: readonly Shot[] = [
             [88, 32, 12],
             [64, 46, 10],
         ],
-        bu: { x: 0.44, y: 0.95, height: 0.34 },
+        bu: { x: 0.46, y: 0.84, height: 0.34 },
         lines: [
             {
                 at: 0.9,
