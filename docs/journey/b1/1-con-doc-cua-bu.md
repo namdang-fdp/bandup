@@ -151,7 +151,7 @@ Sai hai lần ở một câu: sổ tay nhấp nháy, mở trang "Lúc này hay l
 | 1.23 ◆ | Linh | The lamp goes between the books and the window. | Đèn thì để giữa chồng sách và cửa sổ. |
 | 1.24 ◆ | Bu | I always sit in front of the window. | Mình luôn ngồi trước cửa sổ. |
 | 1.25 | Bà Sáu | You're a good neighbour. I'm holding the cover for you! | Cháu đúng là hàng xóm tốt. Bà đang giữ tấm bạt giúp cháu đây! |
-| 1.26 | Bu | Five things are home. And my chair, too! | Năm món về nhà rồi. Cả ghế của mình nữa! |
+| 1.26 | Bu | Five things are back home. And my chair, too! | Năm món về nhà rồi. Cả ghế của mình nữa! |
 | 1.27 | Linh | Bu! My fish! They're at your house, and the cat is looking at them! | Bu ơi! Cá của mình! Chúng ở nhà cậu, mà con mèo đang nhìn kìa! |
 
 ### Ba chỗ đặt trong mỗi phòng

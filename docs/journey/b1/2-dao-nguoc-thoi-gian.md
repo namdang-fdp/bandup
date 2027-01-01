@@ -139,7 +139,7 @@ Thứ tự đồng hồ, chị Vy, An suy ra được từ 1.1 và 1.2.
 | 1.6 | An | Do you want to meet my turtle? His name is Bolt. | Bạn muốn gặp rùa của mình không? Nó tên là Bolt. |
 | 1.7 | Chị Vy | Hot soup! Be careful, please. | Súp nóng đây! Cẩn thận nhé. |
 | 1.8 | Bu | A tunnel! It's so dark. Who's there? | Đường hầm! Tối quá. Ai đó? |
-| 1.9 | Bu | The hands of the clock! They disappeared again! | Hai cái kim đồng hồ! Chúng lại biến mất! |
+| 1.9 | Bu | The hands of the clock! They've disappeared again! | Hai cái kim đồng hồ! Chúng lại biến mất! |
 | 1.10 | An | Bolt? Bolt! Where are you? | Bolt ơi? Bolt! Mày đâu rồi? |
 | 1.11 | Bu | It's five o'clock again. And nobody remembers me. | Lại năm giờ. Mà không ai nhớ mình cả. |
 | 1.12 | Khoa | My camera? Sure. But the flash only works three times. | Máy ảnh của mình á? Được. Nhưng đèn chỉ chớp được ba lần. |
@@ -218,7 +218,7 @@ Chú Quang đi dọc tàu. Trước khi chuyển toa, chú luôn nói một câu
 |---|---|---|---|
 | 2.5 | Bu | Every day is the same. So every difference means something. | Ngày nào cũng y hệt. Vậy chỗ nào khác là có ý nghĩa. |
 | 2.6 | Chú Quang | Have you shown me your ticket? | Cháu đã cho chú xem vé chưa? |
-| 2.7 | An | I always fall over that suitcase. But not today! | Mình toàn vấp cái va li đó. Nhưng hôm nay thì không! |
+| 2.7 | An | Somebody has put that big suitcase away. Now I can get past! | Có người cất cái va li to đó đi rồi. Giờ mình đi qua được! |
 | 2.8 | An | My hat! Oh, good. The window is closed. | Mũ của mình! Ồ, may quá. Cửa sổ đóng rồi. |
 | 2.9 | Chị Vy | Who cut my bread? That's so kind! | Ai cắt bánh mì cho chị thế? Tử tế quá! |
 | 2.10 | Bu | Somebody remembers, and that person is helping everybody. | Có người còn nhớ, và người đó đang giúp mọi người. |
