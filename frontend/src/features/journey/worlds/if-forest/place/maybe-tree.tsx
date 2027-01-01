@@ -303,7 +303,7 @@ export function MaybeTree({
         petals.current.forEach((petal, i) =>
             petal?.rotation.set(
                 // Closed like hands, then wide
-                (i % 2 ? 0.1 : 0.02) + open.current * (i % 2 ? 1.25 : 0.95),
+                (i % 2 ? 0.1 : 0.02) + open.current * (i % 2 ? 1.05 : 0.6),
                 0,
                 0,
             ),
@@ -360,7 +360,7 @@ export function MaybeTree({
                     </group>
                 </group>
             ))}
-            <group position={[0, 6, 0.4]} scale={1.25}>
+            <group position={[0, 6.05, 0.3]} scale={1.85}>
                 <mesh geometry={parts.cup} material={toon} />
                 <mesh geometry={parts.heart} material={bright} />
                 {Array.from({ length: 10 }, (_, i) => (

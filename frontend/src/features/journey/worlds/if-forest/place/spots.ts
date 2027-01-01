@@ -107,3 +107,8 @@ export const CROSSING = 59;
 
 export const TOP: Area = [44, 74, -166, -145];
 export const TREE: Spot = { x: 59, z: -163 };
+/** Two knots of its roots, flat on top: you can stand on them, and hide there. */
+export const KNOTS: readonly Spot[] = [
+    { x: 53.6, z: -157.6 },
+    { x: 64.4, z: -157.6 },
+];

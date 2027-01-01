@@ -1,5 +1,6 @@
 /** The side of the hill and its top: four ways out, a track with three forks, a rift, and the tree. */
 import { ConeGeometry, TorusGeometry } from 'three';
+import { newId } from '@/features/town/engine/batch';
 import type { Placed } from '@/features/town/kit';
 import type { Group } from '../../../street/chapter';
 import { drawn, ground, own } from '../../../street/data/parts';
@@ -17,7 +18,7 @@ import {
     WOOD_DARK,
 } from './parts';
 import { BARK } from './plants';
-import { EXITS, LOOKOUT, RIFT, TOP, TRACK, TREE } from './spots';
+import { EXITS, KNOTS, LOOKOUT, RIFT, TOP, TRACK, TREE } from './spots';
 
 const GRASS = '#93b56c';
 const lanes = Object.values(TRACK) as Area[];
@@ -316,6 +317,36 @@ const top: Placed[] = [
     ...lawn(TOP, GRASS),
     patch(TREE.x, TREE.z + 8.4, 11.5, 6.6, '#e3bd88'),
     own([TREE.x, TREE.z], { draw: () => {}, circles: [[0, 0, 2.9]] }),
+    ...KNOTS.map(({ x, z }) =>
+        own([x, z], {
+            draw({ inked, ticks }) {
+                const id = newId();
+                inked.cyl(1.3, 1.55, 0.42, BARK, 0, 0, 0, { sides: 14, id });
+                for (const a of [0.6, 2.2, 3.9, 5.3])
+                    inked.blob(
+                        0.5,
+                        BARK,
+                        Math.sin(a) * 1.35,
+                        0.05,
+                        Math.cos(a) * 1.3,
+                        {
+                            facets: 1,
+                            id,
+                            scale: [1.2, 0.6, 1],
+                        },
+                    );
+                inked.cyl(1.16, 1.16, 0.03, '#c98d62', 0, 0.42, 0, {
+                    sides: 14,
+                });
+                for (const r of [0.8, 0.45])
+                    ticks.add(new TorusGeometry(r, 0.014, 4, 22), '#8a5240', {
+                        pos: [0, 0.46, 0],
+                        rot: [Math.PI / 2, 0, 0],
+                    });
+            },
+            floors: [[-1.05, 1.05, -1.05, 1.05, 0.44]],
+        }),
+    ),
     boulder(46, -149, 0.8, 3),
     boulder(72.4, -151, 0.7, 4),
     boulder(70.8, -147, 0.5, 6),
