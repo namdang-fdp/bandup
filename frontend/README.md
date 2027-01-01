@@ -193,12 +193,14 @@ backend: progress stays in the browser. A developer build opens it for anybody; 
 only an admin gets in.
 
 The island has nine places: four chapters, the four lessons at `lesson/1` to `lesson/4`, and the
-boss. `logic/places.ts` remembers what is done. A new chapter is one line in `ROUTES`
-(`data/map.ts`); a place without a page is drawn locked and holds nobody up. The lessons are data
+boss. `logic/places.ts` remembers what is done. A new chapter is one line in
+`street/chapters.ts`; a place without a page is drawn locked and holds nobody up. The lessons are data
 in `data/lessons.ts`. The fourteen levels of `data/levels.ts` are no longer opened from the map.
 
 The story and questions are data in `src/features/journey/data`, one Three.js canvas draws the
-places and the text and buttons are HTML above it. Three scripts make what is not written by hand:
+places and the text and buttons are HTML above it. The chapters are at `/play/<n>`, and
+[their README](src/features/journey/street/README.md) tells how to add one. Three scripts make what is
+not written by hand:
 
 - `scripts/journey-art.py <folder>` cuts and shrinks the drawings into `public/journey`.
 - `scripts/journey-voices.ts` then `journey-voices.py` make the Amazon Polly voices of changed

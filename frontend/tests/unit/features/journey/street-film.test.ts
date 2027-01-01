@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { existsSync } from 'node:fs';
 import { afterEach, expect, it, vi } from 'vitest';
-import { film } from '@/features/journey/street/data/film';
+import { film } from '@/features/journey/street/play-2/data/film';
 import { createTalk } from '@/features/journey/street/engine/talk';
 
 it('is about 35 seconds, and every line has time to be read', () => {

@@ -1,28 +1,21 @@
 import { useFrame } from '@react-three/fiber';
 import { useEffect, useRef, useState } from 'react';
 import {
-    BackSide,
     InstancedMesh,
     MathUtils,
-    MeshBasicMaterial,
     Object3D,
     SphereGeometry,
-    Vector3,
     type Group,
     type Mesh,
 } from 'three';
-import { warp } from '@/features/town/engine/batch';
 import { buildCat } from '@/features/town/engine/cat';
 import { C } from '@/features/town/engine/palette';
-import type { ItemId } from '../data/mission';
-import { BOX, items, SHOP, SLIP, toys } from '../data/map';
-import * as rules from '../logic/mission';
-import { buildItems, heart, make } from '../engine/models';
+import type { StreetEvent, Toy } from '../chapter';
+import { heart, make } from '../engine/models';
 import type { StreetState } from '../engine/state';
-import { Picture } from './details';
 
 type Props = { street: StreetState };
-type ToyProps = Props & { toy: (typeof toys)[number] };
+type ToyProps = Props & { toy: Toy };
 
 /** From 1 to 0 in `seconds` after you touched it. */
 const fades = (street: StreetState, id: string, seconds: number) =>
@@ -148,147 +141,6 @@ function Can({ street, toy }: ToyProps) {
     );
 }
 
-const YELLOW = '#ffd23e';
-/** The things that ask a question: they shine a little, and get a thick edge when you are near. */
-function Items({ street }: Props) {
-    const [models] = useState(buildItems);
-    const [edge] = useState(
-        () => new MeshBasicMaterial({ color: YELLOW, side: BackSide }),
-    );
-    const edges = useRef<Partial<Record<ItemId, Mesh | null>>>({});
-    const slip = useRef<Mesh>(null);
-    const box = useRef<Mesh>(null);
-    const shine = useRef<Mesh>(null);
-    const [frames] = useState(() => ({
-        // Where the bend of the wall has put them
-        clockAt: warp(new Vector3(items.clock.x, 1.825, SHOP[2] + 0.11)),
-        mapAt: warp(new Vector3(items.map.x, 1.54, SHOP[2] + 0.12)),
-        clock: make((b) => {
-            b.cyl(0.36, 0.36, 0.04, YELLOW, 0, -0.02, 0, {
-                rot: [Math.PI / 2, 0, 0],
-                sides: 24,
-            });
-        }),
-        map: make((b) => {
-            b.box(1.36, 1.04, 0.04, YELLOW, 0, -0.52, 0);
-        }),
-        box: make((b) => {
-            const w = BOX.half * 2;
-            b.box(w, BOX.h, w, '#d9a066', 0, 0, 0);
-            b.box(0.1, BOX.h + 0.01, w + 0.01, '#f6d98f', 0, 0, 0);
-            b.box(0.16, 0.1, 0.01, '#fffaf7', -0.14, 0.2, BOX.half + 0.004);
-        }),
-        shine: new SphereGeometry(0.36, 24, 16),
-        slip: make((b) => {
-            b.box(0.46, 0.01, 0.58, YELLOW, 0, 0, 0);
-        }),
-    }));
-    useFrame(({ clock }) => {
-        const { run, calm } = street;
-        const beat = calm ? 0.5 : 0.5 + Math.sin(clock.elapsedTime * 4) * 0.5;
-        const { near, mission } = run;
-        for (const id of Object.keys(items) as (keyof typeof items)[]) {
-            const mesh = edges.current[id];
-            if (!mesh) continue;
-            const here =
-                (near?.kind === 'item' || near?.kind === 'lure') &&
-                near.id === id;
-            // The bell again, when the bag cannot be reached without it
-            const lure =
-                id === 'bell' &&
-                mission.segment === 'shop' &&
-                rules.guards(mission) &&
-                run.watch.phase === 'guard';
-            mesh.visible =
-                (rules.canAsk(mission, id) || lure) && (here || beat > 0.35);
-            const thick = here ? 1.3 : 1.1 + beat * 0.06;
-            mesh.scale.setScalar(
-                id === 'clock' || id === 'map'
-                    ? 0.93 + (thick - 1) * 0.4
-                    : thick * 1.35,
-            );
-        }
-        box.current?.position.set(run.box, 0.02, BOX.z);
-        if (shine.current) shine.current.visible = run.searching === 'phone';
-        if (slip.current) {
-            slip.current.visible = !mission.slip;
-            slip.current.scale.setScalar(0.95 + beat * 0.12);
-        }
-    });
-    const { toon, bright } = street.materials;
-    return (
-        <>
-            {(['bell', 'phone', 'tape'] as const).map((id) => (
-                <group
-                    key={id}
-                    position={[
-                        items[id].x,
-                        items[id].y + (id === 'tape' ? -0.03 : 0.08),
-                        items[id].z + (id === 'tape' ? 0 : 0.12),
-                    ]}
-                    rotation-x={{ bell: 0, phone: -1.1, tape: -1.35 }[id]}
-                >
-                    <mesh geometry={models[id]} material={toon} scale={1.35} />
-                    {id === 'phone' && (
-                        <group scale={1.35}>
-                            <Picture street={street} of="phone" />
-                        </group>
-                    )}
-                    <mesh
-                        ref={(mesh) => {
-                            edges.current[id] = mesh;
-                        }}
-                        geometry={models[id]}
-                        material={edge}
-                        layers={1}
-                    />
-                </group>
-            ))}
-            <mesh
-                ref={(mesh) => {
-                    edges.current.clock = mesh;
-                }}
-                geometry={frames.clock}
-                material={bright}
-                layers={1}
-                position={frames.clockAt}
-            />
-            <mesh
-                ref={(mesh) => {
-                    edges.current.map = mesh;
-                }}
-                geometry={frames.map}
-                material={bright}
-                layers={1}
-                position={frames.mapAt}
-            />
-            <mesh ref={box} geometry={frames.box} material={toon} />
-            <mesh
-                ref={shine}
-                geometry={frames.shine}
-                layers={1}
-                position={[items.phone.x, items.phone.y + 0.15, items.phone.z]}
-                visible={false}
-            >
-                <meshBasicMaterial
-                    color="#a9d8ff"
-                    transparent
-                    opacity={0.4}
-                    depthWrite={false}
-                />
-            </mesh>
-            <mesh
-                ref={slip}
-                geometry={frames.slip}
-                material={bright}
-                layers={1}
-                position={[SLIP.x, 0.024, SLIP.z]}
-                rotation-y={0.4}
-            />
-        </>
-    );
-}
-
 type Kind = 'heart' | 'note' | 'drop' | 'spark';
 type Bit = {
     x: number;
@@ -351,12 +203,15 @@ function Bits({ street }: Props) {
                     vx: Math.sin(a) * out,
                     vy: up * (0.7 + Math.random() * 0.5),
                     vz: Math.cos(a) * out,
-                    born: street.run.clock + (kind === 'note' ? i * 0.25 : 0),
+                    born:
+                        street.run.walk.clock +
+                        (kind === 'note' ? i * 0.25 : 0),
                 });
             }
             bits.current[kind] = bits.current[kind].slice(-MOST);
         };
-        return street.listen((event) => {
+        return street.listen((each) => {
+            const event = each as StreetEvent;
             if (event.type === 'splash')
                 fly('drop', 11, event.at.x, 0.05, event.at.z, 2.6, 1.3);
             else if (event.type === 'effect') {
@@ -366,14 +221,16 @@ function Bits({ street }: Props) {
                 if (name === 'rustle') fly('drop', 8, at.x, 1, at.z, 1.4, 1.1);
             } else if (event.type === 'toy') {
                 const { toy, at } = event;
-                const { y } = toys.find(({ id }) => id === event.id)!;
+                const { y } = street.map.toys.find(
+                    ({ id }) => id === event.id,
+                )!;
                 if (toy === 'cat')
                     fly('heart', 4, at.x, y + 0.5, at.z, 0.9, 0.3);
                 else if (toy === 'machine')
                     fly('spark', 7, at.x, 0.6, at.z + 0.5, 1.4, 1);
                 else if (toy === 'lantern')
                     fly('spark', 9, at.x, 1.8, at.z + 0.2, 1.2, 1.3);
-                else if (toy !== 'vendor')
+                else if (toy !== 'person')
                     fly('note', 4, at.x, y + 0.2, at.z + 0.3, 0.9, 0.35);
             }
         });
@@ -383,7 +240,7 @@ function Bits({ street }: Props) {
         for (const kind of Object.keys(shapes) as Kind[]) {
             const mesh = meshes.current[kind];
             if (!mesh) continue;
-            const now = street.run.clock;
+            const now = street.run.walk.clock;
             const alive = (bits.current[kind] = bits.current[kind].filter(
                 ({ born }) => now - born < LIFE[kind],
             ));
@@ -428,7 +285,7 @@ function Bits({ street }: Props) {
 export function Toys({ street }: Props) {
     return (
         <>
-            {toys.map((toy) => {
+            {street.map.toys.map((toy) => {
                 const props = { street, toy };
                 if (toy.kind === 'cat') return <Cat key={toy.id} {...props} />;
                 if (toy.kind === 'chime' || toy.kind === 'lantern')
@@ -437,7 +294,6 @@ export function Toys({ street }: Props) {
                     return <Can key={toy.id} {...props} />;
                 return null;
             })}
-            <Items street={street} />
             <Bits street={street} />
         </>
     );

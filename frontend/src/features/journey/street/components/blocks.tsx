@@ -5,60 +5,61 @@ import type { Box } from '@/features/town/engine/walk';
 import { ease } from '@/features/town/engine/player';
 import { signFamily } from '@/features/town/fonts';
 import { toPlace, toZones } from '@/features/town/kit/assemble';
-import { groups, inShop, SHOP, START, type Group } from '../data/map';
+import type { Group, Room } from '../chapter';
 import { blocks } from '../engine/camera';
 import type { StreetState } from '../engine/state';
 
-/** Between the shop and the camera. */
-const SOUTH_OF_SHOP = ['shop', 'roof', 'yard', 'stall'];
 /** How much stays of something that would hide you. */
 const LOW = 0.12;
 
-function build({ key, list }: Group) {
+function build(group: Group) {
+    const { list } = group;
     const boxes = toPlace(
         [
             ...list,
             // `toPlace` wants ground to measure.
             { piece: 'floor', at: [0, 0], options: { w: 1, d: 1 } },
         ],
-        START,
+        // Only the walls matter here.
+        { x: 0, z: 0, face: 0, yaw: 0 },
     ).boxes;
-    return { key, boxes, zones: toZones(list, signFamily) };
+    return { ...group, boxes, zones: toZones(list, signFamily) };
 }
 
 /** Everything that stands still. What comes between you and the camera sinks into the ground. */
 export function Blocks({ street }: { street: StreetState }) {
-    const [built] = useState(() => groups.map(build));
+    const { materials, run, map } = street;
+    const [built] = useState(() => map.groups.map(build));
     const refs = useRef<(Object3 | null)[]>([]);
-    const { materials, run } = street;
     useFrame(({ camera }, dt) => {
-        const { you } = run;
+        const { you } = run.walk;
+        const talk = run.shot?.talk;
+        let room: Room | undefined;
         const heads = [0.35, 0.95].map(
             (y) => new Vector3(you.x, you.y + y, you.z),
         );
-        if (run.close) heads.push(new Vector3(run.nam.x, 1.2, run.nam.z));
-        built.forEach(({ key, boxes }, i) => {
+        if (talk) heads.push(new Vector3(talk.x, 1.2, talk.z));
+        built.forEach(({ key, boxes, sinks, flat }, i) => {
             const group = refs.current[i];
             if (!group || key === 'always') return;
             const hides =
                 street.scene === 'play' &&
-                ((SOUTH_OF_SHOP.includes(key) && inShop(you)) ||
-                    // So you see who calls from behind it.
-                    (key === 'stall' && you.z < -5 && you.x > SHOP[1]) ||
+                (sinks?.(you) ||
                     boxes.some((box: Box) =>
                         heads.some((head) =>
                             blocks(box, head, camera.position),
                         ),
                     ));
-            if (key === 'shop') street.openShop(hides);
+            if (hides) room ??= map.rooms.find(({ front }) => front === key);
             group.scale.y = MathUtils.lerp(
                 group.scale.y,
                 hides ? LOW : 1,
                 street.calm ? 1 : ease(hides ? 14 : 6, dt),
             );
             // Low walls are fine, but this would lie on the floor and hide your feet.
-            if (key === 'roof') group.visible = group.scale.y > 0.5;
+            if (flat) group.visible = group.scale.y > 0.5;
         });
+        street.openRoom(room);
     });
     return built.map(({ key, zones }, i) => (
         <group

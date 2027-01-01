@@ -1,5 +1,8 @@
 /** The rules of the mission, without anything to see. */
-import type { Line } from '../../data/types';
+import type { GateId } from '../../data/street';
+import type { Line } from '../../../data/types';
+import { createStore } from '../../logic/save';
+import { HELP_AFTER, judge } from '../../logic/sentence';
 import {
     forks,
     questionOf,
@@ -7,15 +10,10 @@ import {
     RIGHT_GATE,
     said,
     type Branch,
-    type GateId,
     type ItemId,
-    type Question,
 } from '../data/mission';
 
-const KEY = 'bandup.journey.street';
 const VERSION = 1;
-/** So many wrong tries at one question make the notebook blink. */
-export const HELP_AFTER = 2;
 
 export type Segment = 'trail' | 'shop' | 'chase' | 'done';
 
@@ -67,27 +65,6 @@ export function canAsk({ segment, solved }: Mission, id: ItemId): boolean {
     return id !== 'ribbon' || solved.length === questions.length - 1;
 }
 
-/** What you say with these pieces, as a sentence. */
-export function sentence({ start }: Question, pieces: readonly string[]) {
-    const words = [start, ...pieces].filter(Boolean).join(' ');
-    const text = words.charAt(0).toUpperCase() + words.slice(1);
-    return text.endsWith('?') ? text : `${text.replace(/\?/g, '')}?`;
-}
-
-export function judge(
-    question: Question,
-    pieces: readonly string[],
-): { right: boolean; reply: Line } {
-    const right =
-        pieces.length === question.answer.length &&
-        pieces.every((piece, i) => piece === question.answer[i]);
-    if (right) return { right, reply: question.reply };
-    const found = question.wrong.find(
-        ({ piece }) => !piece || pieces.includes(piece),
-    );
-    return { right, reply: (found ?? question.wrong[0]).line };
-}
-
 export function ask(
     mission: Mission,
     id: ItemId,
@@ -137,50 +114,8 @@ export const caught = (mission: Mission): Mission =>
         ? { ...mission, segment: 'done' }
         : mission;
 
-export function load(): Mission {
-    try {
-        const saved = JSON.parse(localStorage.getItem(KEY) ?? 'null');
-        if (saved?.v === VERSION) return { ...fresh(), ...saved };
-    } catch {
-        // No storage, or somebody else's text: a new game.
-    }
-    return fresh();
-}
-
-export function save(mission: Mission) {
-    try {
-        localStorage.setItem(KEY, JSON.stringify(mission));
-    } catch {
-        // Private windows: the game lasts as long as the tab.
-    }
-}
-
-const FILM = 'bandup.journey.street.film';
-const MEANINGS = 'bandup.journey.street.meanings';
-const TIMED = 'bandup.journey.street.timed';
-const read = (key: string) => {
-    try {
-        return localStorage.getItem(key);
-    } catch {
-        return null;
-    }
-};
-const write = (key: string, value: string) => {
-    try {
-        localStorage.setItem(key, value);
-    } catch {
-        // Asked again next time, then.
-    }
-};
-/** The film runs by itself only once. */
-export const sawFilm = () => read(FILM) === '1';
-export const keepFilm = () => write(FILM, '1');
-/** Vietnamese under what is said, until you turn it off. */
-export const loadMeanings = () => read(MEANINGS) !== '0';
-export const saveMeanings = (on: boolean) => write(MEANINGS, on ? '1' : '0');
-/** A limit for every question but the first, until you turn it off. */
-export const loadTimed = () => read(TIMED) !== '0';
-export const saveTimed = (on: boolean) => write(TIMED, on ? '1' : '0');
+export const store = createStore(fresh);
+export const { load, save } = store;
 
 /** Five things are done, and now Nam looks after his bag. */
 export const guards = ({ solved }: Mission) =>

@@ -11,22 +11,36 @@ import {
 } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { createRandom } from '@/features/town/engine/random';
-import { lamps, puddles, roofs, SHOP, shines } from '../data/map';
 import type { StreetState } from '../engine/state';
 
 type Props = { street: StreetState };
+
+/** The clock of the rain: it stops when the chapter says so. */
+function useRainClock(street: StreetState) {
+    const at = useRef({ time: 0, clock: 0 });
+    return () => {
+        const { walk, sky } = street.run;
+        const { time, clock } = at.current;
+        at.current = {
+            time: sky?.still ? time : time + walk.clock - clock,
+            clock: walk.clock,
+        };
+        return at.current.time;
+    };
+}
 
 const DROPS = { many: 1700, few: 260 };
 /** The box of rain that goes along with you: metres across, high and deep. */
 const BOX = [26, 11, 24] as const;
 
 /**
- * Never under a roof: neither in the shop nor at the stall. While you look into the shop from above,
+ * Never under a roof. While you look into a room from above,
  * no drop is drawn in front of what is inside either.
  */
 function Rain({ street }: Props) {
     const lines = useRef<LineSegments>(null);
-    const { calm } = street;
+    const { calm, map } = street;
+    const time = useRainClock(street);
     const [geometry] = useState(() => {
         const random = createRandom(9);
         const count = calm ? DROPS.few : DROPS.many;
@@ -52,6 +66,8 @@ function Rain({ street }: Props) {
                     you: { value: [0, 0] },
                     speed: { value: calm ? 5 : 13 },
                     open: { value: 0 },
+                    low: { value: [0, 0, 0] },
+                    high: { value: [0, 0, 0] },
                 },
                 vertexShader: `
                     attribute float end;
@@ -67,12 +83,14 @@ function Rain({ street }: Props) {
                         vec3 p = position;
                         p.y = mod(p.y - time * speed, box.y);
                         p.xz = mod(p.xz - you, box.xz) + you - box.xz * vec2(.5, .62);
-                        bool dry = ${roofs
-                            .map(
-                                (r) =>
-                                    `under(vec4(${r.map((n) => n.toFixed(2)).join()}), p)`,
-                            )
-                            .join(' || ')};
+                        bool dry = ${
+                            map.roofs
+                                .map(
+                                    (r) =>
+                                        `under(vec4(${r.map((n) => n.toFixed(2)).join()}), p)`,
+                                )
+                                .join(' || ') || 'false'
+                        };
                         p.y += end * .6;
                         p.x -= end * .05;
                         vEnd = end;
@@ -84,9 +102,8 @@ function Rain({ street }: Props) {
                     varying float vEnd;
                     varying vec3 vAt;
                     uniform float open;
-                    const vec3 low = vec3(${[SHOP[0], 0, SHOP[2]].map((n) => n.toFixed(2)).join()});
-                    const vec3 high = vec3(${[SHOP[1], 2.9, SHOP[3]].map((n) => n.toFixed(2)).join()});
-                    /** Behind this drop you see the floor, the back wall or the west wall of the shop. */
+                    uniform vec3 low, high;
+                    /** Behind this drop you see the floor, the back wall or the west wall of the room. */
                     bool inside() {
                         vec3 way = vAt - cameraPosition;
                         vec3 a = (low - cameraPosition) / way, b = (high - cameraPosition) / way;
@@ -106,9 +123,16 @@ function Rain({ street }: Props) {
     useFrame(() => {
         const rain = lines.current?.material as ShaderMaterial | undefined;
         if (!rain) return;
-        rain.uniforms.time.value = street.run.clock;
-        rain.uniforms.open.value = Number(street.shopOpen);
-        rain.uniforms.you.value = [street.run.you.x, street.run.you.z];
+        const { walk } = street.run;
+        const { room } = street;
+        rain.uniforms.time.value = time();
+        rain.uniforms.open.value = Number(!!room);
+        if (room) {
+            const [x0, x1, z0, z1] = room.area;
+            rain.uniforms.low.value = [x0, 0, z0];
+            rain.uniforms.high.value = [x1, room.h, z1];
+        }
+        rain.uniforms.you.value = [walk.you.x, walk.you.z];
     });
     return (
         <lineSegments
@@ -160,6 +184,8 @@ const RINGS = `
 
 /** Lamps in the water: long lights towards you, water in the hollows, and rings where drops fall. */
 function Wet({ street }: Props) {
+    const { lamps, shines, puddles } = street.map;
+    const time = useRainClock(street);
     const [light] = useState(() =>
         mergeGeometries([
             // Those by the rail shine on the canal.
@@ -204,6 +230,7 @@ function Wet({ street }: Props) {
         const uniforms = {
             time: { value: 0 },
             calm: { value: street.calm ? 1 : 0 },
+            power: { value: 1 },
         };
         return {
             uniforms,
@@ -214,13 +241,14 @@ function Wet({ street }: Props) {
                 uniforms,
                 vertexShader: VERTEX,
                 fragmentShader: `${RINGS}
+                    uniform float power;
                     void main() {
                         float t = time * (1. - calm);
                         float wave = sin(vAt.y * 13. + t * 2.6) * .14 + sin(vAt.y * 29. - t * 3.4) * .1;
                         float side = abs(vUv.x - .5 + wave * .5) * 2.;
                         float shape = step(side, .3 + .42 * vUv.y);
                         float gaps = step(.2, fract(vAt.y * 2.3 + sin(vAt.x * 5.) * .2));
-                        gl_FragColor = vec4(vLamp.rgb * vLamp.a * shape * gaps * vUv.y, 1.);
+                        gl_FragColor = vec4(vLamp.rgb * vLamp.a * shape * gaps * vUv.y * power, 1.);
                     }`,
             }),
             water: new ShaderMaterial({
@@ -229,6 +257,7 @@ function Wet({ street }: Props) {
                 uniforms,
                 vertexShader: VERTEX,
                 fragmentShader: `${RINGS}
+                    uniform float power;
                     void main() {
                         vec2 p = (vUv - .5) * 2.3;
                         float a = atan(p.y, p.x);
@@ -239,7 +268,7 @@ function Wet({ street }: Props) {
                         float wave = sin(vAt.y * 15. + t * 2.2) * .13;
                         vec3 color = mix(vec3(.075, .08, .24), vec3(.16, .17, .42), step(.05, p.y + wave * .6));
                         float streak = step(abs(p.x + wave), .22) * step(.25, fract(vAt.y * 3.));
-                        color = mix(color, vLamp.rgb, streak * vLamp.a * .8);
+                        color = mix(color, vLamp.rgb, streak * vLamp.a * power * .8);
                         color = mix(color, vec3(.5, .55, .85), step(edge - .07, r) * .6);
                         color += ring(vAt, .55, .9) * .3;
                         gl_FragColor = vec4(color, .92);
@@ -249,8 +278,13 @@ function Wet({ street }: Props) {
     });
     // Plane geometry lies in x and y; the lights fade away from the lamp.
     useFrame(() => {
-        // eslint-disable-next-line react-hooks/immutability -- a uniform, written every frame
-        materials.uniforms.time.value = street.run.clock;
+        const { sky } = street.run;
+        /* eslint-disable react-hooks/immutability -- uniforms, written every frame */
+        materials.uniforms.time.value = time();
+        // No lamp, no light in the water
+        materials.uniforms.power.value =
+            (sky?.mood ?? street.map.mood)?.lamp ?? 1;
+        /* eslint-enable react-hooks/immutability */
     });
     return (
         <>
@@ -264,7 +298,7 @@ export function Weather({ street }: Props) {
     return useMemo(
         () => (
             <>
-                <Rain street={street} />
+                {!street.map.dry && <Rain street={street} />}
                 <Wet street={street} />
             </>
         ),

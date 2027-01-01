@@ -18,14 +18,19 @@ const PLUM = '#7d5a86';
 const TILE = '#c9645a';
 const CARD = '#d9a066';
 
-const own = (at: Placed['at'], part: Part, seed = 1): Placed => ({
+/** A piece of your own, with what stands in the way. */
+export const own = (at: Placed['at'], part: Part, seed = 1): Placed => ({
     piece: 'own',
     at,
     seed,
     options: part,
 });
-const drawn = (draw: Part['draw'], at: Placed['at'] = [0, 0], seed = 1) =>
-    own(at, { draw }, seed);
+/** One that stands in nobody's way. */
+export const drawn = (
+    draw: Part['draw'],
+    at: Placed['at'] = [0, 0],
+    seed = 1,
+) => own(at, { draw }, seed);
 
 type Spots = readonly [x0: number, x1: number, z0: number, z1: number];
 const middle = ([x0, x1, z0, z1]: Spots) =>
@@ -847,4 +852,97 @@ export const canal = (x0: number, x1: number, z: number): Placed =>
                     -0.58,
                     z + 0.6 + i * 0.32,
                 );
+    });
+
+/** In front of a door: a mat, a letter box and a blind over the window. */
+export const doorstep = (x: number, z: number): Placed =>
+    drawn(
+        ({ inked, ticks }) => {
+            inked.box(0.9, 0.03, 0.42, '#8fb0a0', 0, 0, 0.5);
+            for (const side of [-1, 1])
+                ticks.box(
+                    0.84,
+                    0.004,
+                    0.03,
+                    C.cream,
+                    0,
+                    0.032,
+                    0.5 + side * 0.14,
+                );
+            inked.box(0.34, 0.26, 0.14, C.teal, 1.15, 1.05, 0.1);
+            inked.box(0.38, 0.05, 0.19, C.cream, 1.15, 1.31, 0.11);
+            ticks.box(0.2, 0.025, 0.01, C.ink, 1.15, 1.21, 0.175);
+        },
+        [x, z],
+    );
+
+/** Where somebody watches a gate: you see them over the sill, from the south. */
+export const booth = (...area: Spots): Placed => {
+    const [w, d] = [area[1] - area[0], area[3] - area[2]];
+    return own(
+        middle(area),
+        {
+            draw(world) {
+                const { inked, glow, ticks } = world;
+                const front = d / 2 - 0.06;
+                // Blue below, cream above, and open to the south
+                inked.box(w, 1, 0.1, '#5f7fb8', 0, 0, front);
+                for (const side of [-1, 1]) {
+                    const x = side * (w / 2 - 0.05);
+                    inked.box(0.1, 1, d - 0.1, '#5f7fb8', x, 0, -0.05);
+                    inked.box(0.1, 1.27, 0.1, C.cream, x, 1, front);
+                    inked.box(0.1, 1.27, 0.1, C.cream, x, 1, 0.1 - d / 2);
+                }
+                inked.box(w, 2.3, 0.08, C.cream, 0, 0, 0.04 - d / 2);
+                inked.box(w + 0.12, 0.06, 0.36, C.wood, 0, 0.96, front);
+                for (let i = 0; i < 4; i++)
+                    ticks.box(
+                        0.02,
+                        0.8,
+                        0.01,
+                        C.ink,
+                        (i - 1.5) * 0.36,
+                        0.1,
+                        d / 2,
+                    );
+                // A flat roof that leans to the front, with a red edge
+                inked.box(w + 0.3, 0.1, d + 0.45, '#4b5f8f', 0, 2.32, 0.08, {
+                    rot: [0.1, 0, 0],
+                });
+                inked.box(w + 0.32, 0.12, 0.06, C.red, 0, 2.22, d / 2 + 0.31);
+                glow.add(new SphereGeometry(0.1, 10, 8), LAMP, {
+                    pos: [0, 2.14, 0],
+                });
+                createDraw(world, LOOK).shine(0, 0.03, d / 2 + 0.5, 1.1, 0.9);
+            },
+            boxes: [around(area, 2.3)],
+        },
+        5,
+    );
+};
+
+/** A gate of bars across the street at `x`, low enough to look over. */
+export const bars = (x: number, z0: number, z1: number): Placed =>
+    own([x, (z0 + z1) / 2], {
+        draw({ inked }) {
+            const d = z1 - z0;
+            const id = newId();
+            for (const y of [0.12, 0.78])
+                inked.box(0.06, 0.06, d, C.ink, 0, y, 0);
+            for (let z = 0.14 - d / 2; z < d / 2; z += 0.2)
+                inked.box(0.035, 0.82, 0.035, C.ink, 0, 0.1, z, { id });
+            for (const side of [-1, 1]) {
+                inked.box(0.22, 1.05, 0.22, PLUM, 0, 0, side * (d / 2 - 0.1));
+                inked.box(
+                    0.28,
+                    0.08,
+                    0.28,
+                    C.cream,
+                    0,
+                    1.05,
+                    side * (d / 2 - 0.1),
+                );
+            }
+        },
+        boxes: [[-0.1, 0.1, (z0 - z1) / 2, (z1 - z0) / 2, 1]],
     });

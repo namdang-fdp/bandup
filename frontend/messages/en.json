@@ -6906,7 +6906,6 @@
             "map": "Back to the map"
         },
         "street": {
-            "title": "Questions for Nam",
             "loading": "Building the street…",
             "needsComputer": "This game needs a computer with a mouse, a keyboard and 3D graphics.",
             "back": "Back to the map",
@@ -6920,9 +6919,11 @@
             "resume": "Play on",
             "restart": "Start again",
             "ask": "Ask",
+            "say": "Say",
             "clear": "Remove the last piece",
             "piece": "Piece {n}: {text}",
             "yourQuestion": "Your question",
+            "yourSentence": "Your sentence",
             "picks": "Press a number or click to build it",
             "move": "move",
             "key": {
@@ -6955,13 +6956,7 @@
             "soundOff": "Turn sound off",
             "small": "Make the window bigger to play on",
             "goal": {
-                "case": "Find Bu's birthday present",
-                "prints": "Follow the muddy footprints",
-                "shop": "Find the shop of Nam, who brought the present",
-                "ask": "Search while Nam's back is turned · {n}/5",
-                "cover": "Ask a question now, or he will know!",
-                "bag": "Find a way into Nam's bag",
-                "chase": "Nam is running. After him!"
+                "case": "Find Bu's birthday present"
             },
             "film": {
                 "label": "The opening",
@@ -6969,7 +6964,6 @@
                 "skip": "Skip (Esc)",
                 "again": "Watch the opening again",
                 "place": "Detective Town",
-                "chapter": "Three Suspects",
                 "delivered": "Delivery app"
             },
             "meanings": "Vietnamese (T)",
@@ -6977,7 +6971,6 @@
             "untimed": "No time limit",
             "timeline": "What happened tonight",
             "timelineNote": "Lines marked \"Nam says\" are only his words. They may be wrong.",
-            "namSays": "Nam says",
             "buSaw": "Bu saw",
             "unknown": "Not asked yet",
             "added": "New in the notebook",

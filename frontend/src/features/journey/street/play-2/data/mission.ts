@@ -1,6 +1,10 @@
 /** What is said, asked and found in the mission. The questions are those of lesson 3. */
-import { levels } from '../../data/levels';
-import type { Line, Task, Text } from '../../data/types';
+import type { GateId } from '../../data/street';
+import { levels } from '../../../data/levels';
+import type { Line, Task, Text } from '../../../data/types';
+import type { Question as Asked } from '../../logic/sentence';
+import type { Fork } from '../../engine/forks';
+import type { Goal } from '../logic/mission';
 import type { Post } from '../logic/shop';
 
 const lesson = levels('nam')[2];
@@ -18,25 +22,7 @@ const nam = (en: string, vi: string) => line('nam', en, vi);
 
 export type ItemId = 'clock' | 'bell' | 'map' | 'phone' | 'tape' | 'ribbon';
 
-export type Question = {
-    id: ItemId;
-    /** What Bu holds. */
-    item: Text;
-    /** Why Bu asks this. Never says how. */
-    why: Text;
-    /** The whole question in Vietnamese, once it is said. */
-    meaning: string;
-    /** The part that is already said. */
-    start?: string;
-    /** The pieces on offer, in the order they lie there. */
-    pieces: readonly string[];
-    answer: readonly string[];
-    reply: Line;
-    /** What Nam makes of a wrong question: the first one whose piece was used. */
-    wrong: readonly { piece?: string; line: Line }[];
-    /** The page of the notebook that helps. */
-    page: number;
-};
+type Question = Asked<ItemId>;
 
 function build(
     id: ItemId,
@@ -325,17 +311,12 @@ export const slip = [
     },
 ] as const satisfies readonly Text[];
 
-export type GateId = 'flowers' | 'shop' | 'green';
 export const RIGHT_GATE: GateId = 'shop';
 
 export type Branch =
     'lights' | 'stall' | 'blue' | 'red' | 'straight' | 'stairs' | 'gate';
 /** Where Nam is out of sight, and what somebody who saw him calls. */
-export const forks: readonly {
-    call: Line;
-    right: Branch;
-    wrong: readonly Branch[];
-}[] = [
+export const forks: readonly Fork<Branch>[] = [
     {
         call: line(
             'vendor',
@@ -378,6 +359,8 @@ export const grammar: readonly { title: Text; note: Text }[] = [
     { title: { en: 'Polite questions', vi: 'Hỏi lịch sự' }, note: polite },
     { title: { en: 'Question tags', vi: 'Câu hỏi đuôi' }, note: tags },
 ];
+
+export const NAM_SAYS = { en: 'Nam says', vi: 'Nam kể' } as const;
 
 /**
  * The evening as far as you know it. What `from` a question comes is only what Nam says; the rest
@@ -437,3 +420,28 @@ export const timeline: readonly {
         },
     },
 ];
+
+/** What you are doing right now, after so many answers. */
+export const goals = (n: number): Record<Goal, Text> => ({
+    prints: { en: 'Follow the muddy footprints', vi: 'Đi theo dấu giày bùn' },
+    shop: {
+        en: 'Find the shop of Nam, who brought the present',
+        vi: 'Tìm tiệm của Nam, người giao gói quà',
+    },
+    ask: {
+        en: `Search while Nam's back is turned · ${n}/5`,
+        vi: `Lục đồ lúc Nam quay lưng · ${n}/5`,
+    },
+    cover: {
+        en: 'Ask a question now, or he will know!',
+        vi: 'Hỏi ngay một câu để khỏi lộ!',
+    },
+    bag: {
+        en: "Find a way into Nam's bag",
+        vi: 'Tìm cách lục ba lô của Nam',
+    },
+    chase: {
+        en: 'Nam is running. After him!',
+        vi: 'Nam bỏ chạy. Đuổi theo!',
+    },
+});
