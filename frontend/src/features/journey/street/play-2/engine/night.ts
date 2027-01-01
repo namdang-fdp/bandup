@@ -165,6 +165,8 @@ export function createNight({
     const shut = new Set<Seeks>();
     let glance: { who: Seeks; left: number } | undefined;
     let radio: Radio | undefined;
+    /** Seconds until you may turn it on: first he tells you about his shoes. */
+    let radioIn = 0;
     /** Seconds since the third sentence. */
     let end: number | undefined;
     let theatre = false;
@@ -237,7 +239,7 @@ export function createNight({
                     over: 0.55,
                 };
         }
-        if (night.step === 'radio')
+        if (night.step === 'radio' && radioIn <= 0)
             yield {
                 kind: 'radio',
                 ...RADIO,
@@ -518,11 +520,12 @@ export function createNight({
                 hoa.mood = 'chatty';
                 glance = { who: 'hoa', left: GLANCE };
             }
-            if (line === said.shoes.tu) tu.mood = 'shy';
-            if (line === said.radio) {
-                tu.mood = 'proud';
+            if (line === said.shoes.tu) {
+                tu.mood = 'shy';
                 glance = { who: 'tu', left: GLANCE };
             }
+            if (line === said.noHelp) radioIn = 0;
+            if (line === said.radio) tu.mood = 'proud';
             if (line === said.cannot) theatre = true;
         },
         /** Bu says whom it looks for. Returns whether that was right. */
@@ -548,6 +551,8 @@ export function createNight({
                     lines.push(said.clue.tu);
                 } else {
                     tu.mood = 'proud';
+                    // Whatever happens to his words
+                    radioIn = 13;
                     lines.push(said.noHelp, said.radio);
                 }
             } else if (id === 'hoa') hoa.mood = 'surprised';
@@ -587,6 +592,7 @@ export function createNight({
                 if (keys.use) radio.press();
                 radio.step(keys.x, dt);
             }
+            radioIn -= dt;
             finish(dt);
         },
 

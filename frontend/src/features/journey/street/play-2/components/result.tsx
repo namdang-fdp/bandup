@@ -8,6 +8,8 @@ import { sentence } from '../../logic/sentence';
 import type { NamRun } from '../engine/run';
 import { Statements } from './radio';
 
+const focus = (own: HTMLElement | null) => own?.focus({ preventScroll: true });
+
 export function Result({ run, onAgain }: { run: NamRun; onAgain: () => void }) {
     const t = useTranslations('journey.street');
     const [mission] = useState(run.mission);
@@ -64,7 +66,8 @@ export function Result({ run, onAgain }: { run: NamRun; onAgain: () => void }) {
             <div className="flex flex-wrap gap-3">
                 <button
                     type="button"
-                    autoFocus
+                    // In a low window the card still opens at its top.
+                    ref={focus}
                     onClick={onAgain}
                     className={`${button} bg-[#ba4374] text-white`}
                 >
