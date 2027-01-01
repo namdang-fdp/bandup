@@ -44,7 +44,9 @@ export const timeTrain: World = {
     chapters: {
         1: { title: titles['play-1'], load: () => import('./play-1') },
     },
-    lessons: {},
+    lessons: {
+        1: () => import('./lesson-1'),
+    },
     spoken: async () => {
         const [{ questionOf }, film, one] = await Promise.all([
             import('./place/logic/ask'),
