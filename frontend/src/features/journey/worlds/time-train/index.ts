@@ -45,17 +45,20 @@ export const timeTrain: World = {
     chapters: {
         1: { title: titles['play-1'], load: () => import('./play-1') },
         2: { title: titles['play-2'], load: () => import('./play-2') },
+        3: { title: titles['play-3'], load: () => import('./play-3') },
     },
     lessons: {
         1: () => import('./lesson-1'),
         2: () => import('./lesson-2'),
+        3: () => import('./lesson-3'),
     },
     spoken: async () => {
-        const [{ questionOf }, film, one, two] = await Promise.all([
+        const [{ questionOf }, film, one, two, three] = await Promise.all([
             import('./place/logic/ask'),
             import('./play-1/data/film'),
             import('./play-1/data/talk'),
             import('./play-2/data/talk'),
+            import('./play-3/data/talk'),
         ]);
         return {
             lines: [
@@ -66,10 +69,20 @@ export const timeTrain: World = {
                 two.rounds,
                 two.meeting.options.map(({ replies }) => replies),
                 { who: 'bu', ...two.meeting.options[0] },
+                three.said,
+                Object.values(three.blocks).map(({ line }) => line),
+                Object.values(three.blocks).flatMap(({ pick }) =>
+                    pick.options
+                        .filter(({ right }) => right)
+                        .map(({ en, vi }) => ({ who: 'bu' as const, en, vi })),
+                ),
             ],
-            built: [one.asks, two.asks]
-                .flatMap((asks): Ask[] => Object.values(asks))
-                .map(questionOf),
+            built: [
+                ...[one.asks, two.asks].flatMap((asks): Ask[] =>
+                    Object.values(asks),
+                ),
+                ...three.LINKS.map(({ ask }) => ask),
+            ].map(questionOf),
         };
     },
 };
