@@ -3,10 +3,10 @@ import { useRef, useState } from 'react';
 import type { Group, Mesh } from 'three';
 import { Disc } from '@/features/town/components/disc';
 import { drawScooter } from '../../data/parts';
+import { buildNam, NAM } from '../../engine/cast';
 import { make } from '../../engine/models';
 import type { StreetState } from '../../engine/state';
 import { BAG, GUARDED, rests } from '../data/map';
-import { buildNam, NAM } from '../engine/models';
 import type { NamRun } from '../engine/run';
 import { guards } from '../logic/mission';
 

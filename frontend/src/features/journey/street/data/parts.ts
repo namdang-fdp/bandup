@@ -890,10 +890,10 @@ export const booth = (...area: Spots): Placed => {
                 for (const side of [-1, 1]) {
                     const x = side * (w / 2 - 0.05);
                     inked.box(0.1, 1, d - 0.1, '#5f7fb8', x, 0, -0.05);
-                    inked.box(0.1, 1.15, 0.1, C.cream, x, 1, front);
-                    inked.box(0.1, 1.15, 0.1, C.cream, x, 1, 0.1 - d / 2);
+                    inked.box(0.1, 1.27, 0.1, C.cream, x, 1, front);
+                    inked.box(0.1, 1.27, 0.1, C.cream, x, 1, 0.1 - d / 2);
                 }
-                inked.box(w, 2.15, 0.08, C.cream, 0, 0, 0.04 - d / 2);
+                inked.box(w, 2.3, 0.08, C.cream, 0, 0, 0.04 - d / 2);
                 inked.box(w + 0.12, 0.06, 0.36, C.wood, 0, 0.96, front);
                 for (let i = 0; i < 4; i++)
                     ticks.box(
@@ -906,12 +906,12 @@ export const booth = (...area: Spots): Placed => {
                         d / 2,
                     );
                 // A flat roof that leans to the front, with a red edge
-                inked.box(w + 0.3, 0.1, d + 0.45, '#4b5f8f', 0, 2.2, 0.08, {
+                inked.box(w + 0.3, 0.1, d + 0.45, '#4b5f8f', 0, 2.32, 0.08, {
                     rot: [0.1, 0, 0],
                 });
-                inked.box(w + 0.32, 0.12, 0.06, C.red, 0, 2.1, d / 2 + 0.31);
+                inked.box(w + 0.32, 0.12, 0.06, C.red, 0, 2.22, d / 2 + 0.31);
                 glow.add(new SphereGeometry(0.1, 10, 8), LAMP, {
-                    pos: [0, 2, 0],
+                    pos: [0, 2.14, 0],
                 });
                 createDraw(world, LOOK).shine(0, 0.03, d / 2 + 0.5, 1.1, 0.9);
             },

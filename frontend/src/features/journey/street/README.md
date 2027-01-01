@@ -1,10 +1,8 @@
 # The street: how to add a chapter
 
-One 3D street, many chapters. A chapter is one folder that brings its things, people, lines, rules and
-ending. To add one, you do not edit the street.
-
-`play-2` (Nam) is the big example. The smallest one is
-`tests/unit/features/journey/sample-chapter.tsx`: read it first, it is one page.
+A chapter is one folder with its things, people, lines, rules and ending. You do not edit the street.
+The smallest example is `tests/unit/features/journey/sample-chapter.tsx`: read it first. The big one
+is `play-2` (Nam).
 
 ## Three steps
 
@@ -12,8 +10,7 @@ ending. To add one, you do not edit the street.
    chapters. It exports `chapter = defineChapter({...})`, with `place: 'play-<n>'` or `'boss'`.
 2. Add one entry to `chapters.ts`. Its key is the end of the address
    `/journey/detective-town/play/<key>`. The map opens its place by itself.
-3. Run `npx vitest run tests/unit/features/journey`. `street-chapter.test.tsx` looks at every
-   chapter in the list: its place, its pictures, and that nobody falls out of its map.
+3. Run `npx vitest run tests/unit/features/journey`: it checks every chapter in the list.
 
 ## What a chapter gives (`Chapter` in `chapter.ts`)
 
@@ -26,8 +23,7 @@ ending. To add one, you do not edit the street.
 | `direct`                    | What is heard and written when something happens                        |
 | `Scene`, `Held`             | People and things in 3D, and what Bu holds up                           |
 | `Hud`, `Ending`             | Panels over the picture, and the last card                              |
-| `sound`                     | Your own noises and tunes                                               |
-| `unvoiced: true`            | The device reads lines that have no file yet                            |
+| `sound`, `unvoiced: true`   | Your own noises; the device reads lines that have no file yet           |
 
 ## The street is the same for everybody
 
@@ -57,10 +53,9 @@ Where you stand (`spots.<name>`), as `x, z`. The street runs from x -5 to 62 and
 | `stairs` 48.2, -22.3          | `wayBack` 54.4, -12.5         |                                 |
 
 Scooters stand at 37, -9.2 (blue) and 45.95, -9.2 (red), the bike at 36, 1.95. It is dry in `roofs`:
-the shop, the stall and the booth. The awnings are at x 3.7 to 11.1, z -2.5 to -1.
+the shop, the stall and the booth. Ms. Hoa's umbrella and cat are not there: chapter 2 adds them.
 
-**Saved game.** `createStore(fresh, 'play-3')` has a key of its own. Only chapter 2 has no name.
-New fields get their value from `fresh()`. Another `v` forgets old games.
+**Saved game.** `createStore(fresh, 'play-3')`. New fields come from `fresh()`, another `v` forgets all.
 
 ## The run: rules without drawing
 
@@ -71,45 +66,38 @@ New fields get their value from `fresh()`. Another `v` forgets old games.
   still while you use the keys yourself: `keys.x` and `keys.z` for a radio, `keys.hold` for E held.
   Keys that the street does not know, like Q, you listen to in `Hud`, while it is not `covered`.
 - `targets` yields what E works on now. `act` gets the one that is near.
-- `goal`, `busy` and `done` are read again after every event and every 0.4 seconds. Goals are
-  `{ en, vi }` in your data. `busy` hides the keys over things and the hints.
-- `done` marks the place on the map, and a finished game opens with `Ending`. Make it true only at
-  the real end of the chapter.
-- To end: `street.end()` stops the keys, `game.end()` shows `Ending`. `done` alone does neither.
+- `goal` (`{ en, vi }`), `busy` and `done` are read after every event and every 0.4 seconds. `busy`
+  hides the keys over things and the hints. `done` marks the place on the map: true only at the real
+  end. To end, `street.end()` stops the keys and `game.end()` shows `Ending`; `done` does neither.
 - `emit({ type: 'mission' })` after everything that a reload must not undo: this saves.
 - `emit({ type: 'say', lines, from })` speaks. A bubble hangs at `from`, or at the head that the
   speaker told with `street.setHead(who, head)` in every frame. **With neither, it does not show.**
 - `shot` moves the camera: `talk` comes near, `still` looks from one point to another, `zoom`.
-- `sky` changes the light: a power cut, a flash, another time. Keep each `mood` as one constant.
-  `still: true` stops the rain in the air.
-- `hidesMeaning(line)` keeps the Vietnamese away while the English is the puzzle.
-- `nudge()` is what Bu thinks aloud after 22 seconds without anything new.
-
-Your own events go through the same `emit`; the street ignores them and `direct(game).hear` gets them.
+  `sky` changes the light (a power cut, a flash): keep each `mood` as one constant. `still: true`
+  stops the rain in the air.
+- `hidesMeaning(line)` keeps the Vietnamese away while the English is the puzzle. `nudge()` is what
+  Bu thinks aloud after 22 seconds without anything new.
+- Your own events go through the same `emit`, and `direct(game).hear` gets them.
 
 ## The game: what you ask of the street
 
 `direct` and `Hud` get `game`: `say`, `tell` (a note at the bottom), `blink` (dark for a moment),
 `paper`, `help(page)` (the notebook calls), `noise.play`, `noise.music`, `end()` (shows `Ending`).
+After every sentence that was put together call `game.built(sentence(question, pieces), misses)`: the
+lessons read it. The street calls `finishPlace` by itself.
 
-- After every sentence that was put together: `game.built(sentence(question, pieces), misses)`. The
-  lessons read it.
-- The street calls `finishPlace` by itself. Do not call it.
+## Ready to use
 
-## Kinds of play that are ready
-
-| Want                       | Use                                                                                                                       |
-| -------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
-| A sentence from pieces     | `WordBar`, `judge`, `sentence`. `start` and `rest` make a gap, `also` holds more right answers, `end: '.'` is no question |
-| A time limit               | `limitOf`, `count`, and `run.timed` for "no time limit" in the menu                                                       |
-| Help after two wrong tries | `HELP_AFTER`, then `game.help(page)`                                                                                      |
-| Somebody who may see you   | `inSight`                                                                                                                 |
-| Torch                      | `walk.lit(spot)`                                                                                                          |
-| A chase and its turnings   | `runAway`, `createForks`                                                                                                  |
-| Walk, turn, look at you    | `walkTo`, `turnTo`, `lookAt`                                                                                              |
-| A body                     | `Person`, with a `look` of your own, or `buildBody` from the town                                                         |
-| Something over a spot      | `Pin`                                                                                                                     |
-| A door                     | `Door`                                                                                                                    |
+- Nam, Ms. Hoa, Mr. Tu: `<Suspect street who="hoa" at={() => run.hoa} mood={() => 'wary'} />`. `at`
+  gives a `person(...)` that your run moves with `walkTo`, `stand`, `turnTo`, `lookAt`. Moods are the
+  names of the portraits. The bubble finds them by itself. `material` makes a shadow of them. Mr. Tu
+  sits in his booth at 61.2, -1.65. `play-2` has a Nam of its own, with bag and scooter.
+  Anybody else: `Person` with a `look` of your own, or `buildBody` from the town.
+- A sentence from pieces: `WordBar`, `judge`, `sentence`. `start` and `rest` make a gap, `also` holds
+  more right answers, `end: '.'` is no question. Time: `limitOf`, `count`, and `run.timed` for the
+  button in the menu. After `HELP_AFTER` wrong tries: `game.help(page)`.
+- Somebody who may see you: `inSight`. Torch: `walk.lit(spot)`. A chase: `runAway`, `createForks`.
+  Over a spot: `Pin`. A door: `Door`.
 
 ## Rules
 
@@ -119,21 +107,13 @@ Your own events go through the same `emit`; the street ignores them and `direct(
   line aloud, the device neither. These two files and `chapters.ts` are the only ones you share.
 - Words on the screen: a group of your own in `messages/{en,vi}.json`, under `journey.street`.
 - `logic/places.ts` changes only with the coordinator.
-- Respect `street.calm` (reduced motion): no shaking, no flashes.
-- Free geometry and textures you made with `street.onDispose(...)`.
+- `street.calm`: no shaking, no flashes. Free your geometry and textures in `street.onDispose(...)`.
 
 ## Play it with a script
 
-In development, the page has `<output data-street hidden>`. It holds JSON, new every 50 ms: where
-Bu is (`x`, `z`, `air`), what is `near`, `torch`, `clock`, `scene` (`intro`, `play`, `end`), `heads`
-in pixels, and everything that your `run.probe()` returns. It cannot change the game.
-
-```js
-const now = () => JSON.parse(document.querySelector('[data-street]').value);
-```
-
-Press real keys (CDP `Input.dispatchKeyEvent`, or Playwright `keyboard.down`): hold D until
-`now().x` is where you want to be, then press E when `now().near?.id` is right. Put what a script
-must wait for into `probe`. Headless Chrome needs a GPU and a mouse, or the page asks for a
-computer: `--use-angle=gl --blink-settings=primaryPointerType=4,availablePointerTypes=4,primaryHoverType=2,availableHoverTypes=2`.
-To start in the middle, write a saved game into `localStorage` before the page loads.
+In development `JSON.parse(document.querySelector('[data-street]').value)` tells, new every 50 ms,
+where Bu is (`x`, `z`, `air`), what is `near`, `torch`, `clock`, `scene` (`intro`, `play`, `end`),
+`heads` in pixels, and all that your `run.probe()` returns. It cannot change the game. Press real keys
+(CDP `Input.dispatchKeyEvent`): hold D until `x` is right, then E when `near?.id` is right. To start
+in the middle, write a saved game into `localStorage` first. Headless Chrome needs a GPU and a mouse:
+`--use-angle=gl --blink-settings=primaryPointerType=4,availablePointerTypes=4,primaryHoverType=2,availableHoverTypes=2`.
