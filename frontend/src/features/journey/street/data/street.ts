@@ -139,7 +139,7 @@ export const people = {
 /** From the plaza to the way back. */
 export const PLAZA_GATE: Box = [52.9, 53.1, -21.9, -19.7, 2];
 
-/** Mr. Tu's: he sits at [61.2, -1.65], and things lie on the sill, 1 metre high. */
+/** Mr. Tu's: he sits at [61.2, -1.72], and things lie on the sill, 1 metre high. */
 export const BOOTH: Area = [60.4, EAST, NORTH, -1.2];
 
 /** Lanterns; the wet road shows them again. */

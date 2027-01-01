@@ -91,7 +91,7 @@ lessons read it. The street calls `finishPlace` by itself.
 - Nam, Ms. Hoa, Mr. Tu: `<Suspect street who="hoa" at={() => run.hoa} mood={() => 'wary'} />`. `at`
   gives a `person(...)` that your run moves with `walkTo`, `stand`, `turnTo`, `lookAt`. Moods are the
   names of the portraits. The bubble finds them by itself. `material` makes a shadow of them. Mr. Tu
-  sits in his booth at 61.2, -1.65. `play-2` has a Nam of its own, with bag and scooter.
+  sits in his booth at 61.2, -1.72. `play-2` has a Nam of its own, with bag and scooter.
   Anybody else: `Person` with a `look` of your own, or `buildBody` from the town.
 - A sentence from pieces: `WordBar`, `judge`, `sentence`. `start` and `rest` make a gap, `also` holds
   more right answers, `end: '.'` is no question. Time: `limitOf`, `count`, and `run.timed` for the
