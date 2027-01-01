@@ -6940,17 +6940,22 @@
             "done": {
                 "title": "Vụ án tới đâu rồi?",
                 "known": "Đã biết",
-                "knownText": "Nam kể: tới lúc 8:05, bấm chuông, để gói hàng dán kín ở cửa rồi đi giao cho khách khác.",
                 "open": "Chưa biết",
-                "open1": "Ai đã lấy gói hàng, trong khoảng 8:05 đến 8:20?",
-                "open2": "Vì sao Nam nhìn nhà hát, và giấu dải ruy băng?",
                 "next": "Người cần hỏi tiếp",
-                "nextText": "Hai người này cũng ở gần nhà Bu tối nay.",
-                "hoa": "Cô Hoa",
-                "tu": "Chú Tư",
                 "time": "Thời gian",
                 "again": "Câu phải hỏi lại",
                 "none": "Không có câu nào"
+            },
+            "night": {
+                "radio": "Đài cũ",
+                "dial": "Kim đài và giọng nói",
+                "catch": "Khi họ nói lúc 8:10 ở đâu",
+                "back": "tua lại",
+                "said": "Lúc 8:10 họ ở đâu?",
+                "known": "Cả ba đều đã nói mình ở đâu lúc 8:10.",
+                "open1": "Câu nào trong ba câu này không đúng?",
+                "open2": "Vì sao cả ba đều nhìn về phía nhà hát?",
+                "next": "Hỏi cả phố xem tối nay ai thấy gì."
             },
             "soundOn": "Bật tiếng",
             "soundOff": "Tắt tiếng",

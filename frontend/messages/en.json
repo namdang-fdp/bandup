@@ -6940,17 +6940,22 @@
             "done": {
                 "title": "Where is the case now?",
                 "known": "What we know",
-                "knownText": "Nam says he came at 8:05, rang the bell, left the closed parcel at the door and went to another customer.",
                 "open": "What we don't know",
-                "open1": "Who took the parcel between 8:05 and 8:20?",
-                "open2": "Why did Nam look at the theatre, and hide a ribbon?",
                 "next": "Who to ask next",
-                "nextText": "These two were near Bu's house tonight too.",
-                "hoa": "Ms. Hoa",
-                "tu": "Mr. Tu",
                 "time": "Time",
                 "again": "Questions asked again",
                 "none": "None"
+            },
+            "night": {
+                "radio": "Old radio",
+                "dial": "The needle and the voice",
+                "catch": "When they say where they were at 8:10",
+                "back": "running back",
+                "said": "Where were they at 8:10?",
+                "known": "All three told you where they were at 8:10.",
+                "open1": "Which of these three sentences isn't true?",
+                "open2": "Why do all three look at the theatre?",
+                "next": "Ask the whole street who saw something tonight."
             },
             "soundOn": "Turn sound on",
             "soundOff": "Turn sound off",

@@ -1,11 +1,14 @@
 import type { Line } from '../../data/types';
 import type { Director, Game, StreetEvent } from '../chapter';
+import { voiceUrl } from '../../components/game';
+import { loadMuted } from '../../logic/progress';
 import { forks, NAM_SAYS, said, timeline } from './data/mission';
+import { night as later } from './data/night';
 import type { Event, NamRun } from './engine/run';
 import { POSTS } from './logic/shop';
 
-/** Milliseconds you see only the theatre before the card with the case comes. */
-const CARD = 1800;
+/** Milliseconds you see only the theatre before your keys work again, and before the last card. */
+const LOOK = { nam: 1800, end: 4200 };
 
 /** What is heard and written when something happens with Nam. */
 export function direct(game: Game<NamRun>): Director<Event | StreetEvent> {
@@ -13,6 +16,7 @@ export function direct(game: Game<NamRun>): Director<Event | StreetEvent> {
     /** Where Nam said he goes, and whether you got the meaning of it already. */
     const plans: Record<string, 'said' | 'told'> = {};
     let { fork } = run.mission;
+    run.night.setCalm(street.calm);
     const isPlan = (line: Line) =>
         Object.values<Line>(said.goes).includes(line);
     return {
@@ -66,7 +70,49 @@ export function direct(game: Game<NamRun>): Director<Event | StreetEvent> {
                     noise.music(undefined);
                     sound.effect('clue');
                     street.end();
-                    game.say([said.caught, said.why, said.lights]);
+                    game.say([
+                        said.caught,
+                        said.why,
+                        said.lights,
+                        later.bridge,
+                    ]);
+                    break;
+                case 'power':
+                    noise.play(event.on ? 'powerUp' : 'powerDown');
+                    if (event.on) break;
+                    street.feel('surprised', 1.8);
+                    break;
+                case 'bolt':
+                    noise.play('thunder');
+                    break;
+                case 'water':
+                    noise.play('flood');
+                    if (event.hit) street.feel('surprised', 2);
+                    break;
+                case 'radio':
+                    game.say([]);
+                    sound.hush();
+                    noise.play('dial');
+                    break;
+                case 'tape': {
+                    const { line, n, slow } = event;
+                    const url = voiceUrl(line.who, line.en);
+                    const over = () => run.night.radio?.spoke(n);
+                    if (url && !loadMuted())
+                        void sound
+                            .say(url, { rate: slow ? 0.85 : 1 })
+                            .then(over);
+                    else over();
+                    break;
+                }
+                case 'notThat':
+                case 'rewind':
+                    noise.play('rewind');
+                    break;
+                case 'pinned':
+                    sound.hush();
+                    sound.effect('clue');
+                    noise.play('write');
                     break;
             }
         },
@@ -100,8 +146,17 @@ export function direct(game: Game<NamRun>): Director<Event | StreetEvent> {
             }
             if (line === said.lights) {
                 run.showTheatre();
-                // The card comes while Bu still wonders: nobody waits.
-                setTimeout(game.end, CARD);
+                // You play on while Bu still wonders: nobody waits.
+                setTimeout(() => {
+                    street.feel('thinks', 0);
+                    street.goOn();
+                    run.goOn();
+                }, LOOK.nam);
+            }
+            run.night.line(line);
+            if (line === later.cannot) {
+                street.feel('thinks', 60);
+                setTimeout(game.end, LOOK.end);
             }
         },
     };
