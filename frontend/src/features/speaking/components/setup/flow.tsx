@@ -69,13 +69,13 @@ function Flow({ tests }: { tests: TestSummary[] }) {
     const query = useSearchParams();
     const goal = useAccount().profile.targetExam;
     const [choices, setChoices] = useState<Choices>(() => ({
-        mode: 'PRACTICE',
+        mode: query.get('mode') === 'EXAM' ? 'EXAM' : 'PRACTICE',
         testId: (
             tests.find(({ id }) => id === query.get('test')) ??
             tests.find(({ examCode }) => examCode === goal) ??
             tests[0]
         ).id,
-        sectionId: '',
+        sectionId: query.get('part') ?? '',
     }));
     const { examinerId, voice, room } = usePreferences();
     const examiners = useExaminers();
@@ -111,7 +111,12 @@ function Flow({ tests }: { tests: TestSummary[] }) {
         const speaking = test?.sections.filter(
             ({ skill }) => skill === 'SPEAKING',
         );
-        const part = choices.sectionId || (trying ? speaking?.[0].id : '');
+        // The address may name a part of a test that is gone.
+        const part = speaking?.some(({ id }) => id === choices.sectionId)
+            ? choices.sectionId
+            : trying
+              ? speaking?.[0].id
+              : '';
         start.mutate({
             testId: choices.testId,
             sectionIds: part ? [part] : null,
@@ -216,7 +221,11 @@ function Flow({ tests }: { tests: TestSummary[] }) {
                         <UsesNote />
                     )}
                     <div className="flex items-center justify-between gap-3">
-                        {at > 0 ? (
+                        {at === 1 && query.get('from') === 'speaking' ? (
+                            <Button variant="ghost" size="lg" asChild>
+                                <Link href="/speaking">{t('back')}</Link>
+                            </Button>
+                        ) : at > 0 ? (
                             <Button
                                 variant="ghost"
                                 size="lg"

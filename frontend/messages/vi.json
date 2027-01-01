@@ -2745,7 +2745,32 @@
         "title": "Phòng nói",
         "home": {
             "title": "Nói tiếng Anh với giám khảo AI",
-            "start": "Bắt đầu"
+            "start": "Bắt đầu",
+            "examLabel": "Kỳ thi",
+            "modeLabel": "Cách luyện",
+            "mode": {
+                "PRACTICE": "Luyện tập",
+                "EXAM": "Thi thật"
+            },
+            "partLabel": "Phần thi",
+            "all": "Tất cả",
+            "part": "Part {part}",
+            "suggested": "Hôm nay nói chủ đề này",
+            "enter": "Vào phòng nói",
+            "another": "Đổi chủ đề",
+            "full": "Thi đủ 3 phần",
+            "spoken": "Đã nói đề này",
+            "count": "{count} chủ đề",
+            "IELTS": {
+                "1": "Part 1 · Hỏi đáp",
+                "2": "Part 2 · Nói một mình",
+                "3": "Part 3 · Bàn luận"
+            },
+            "VSTEP": {
+                "1": "Part 1 · Giao tiếp xã hội",
+                "2": "Part 2 · Chọn giải pháp",
+                "3": "Part 3 · Phát triển ý"
+            }
         },
         "setup": {
             "emptyTitle": "Chưa có đề nào có phần Nói",

@@ -14,6 +14,7 @@ export type ExaminerList = Schemas['ExaminerListResponse'];
 export type ExaminerInfo = Schemas['ExaminerResponse'];
 export type Voice = Schemas['SpeakingVoice'];
 export type TestSummary = Schemas['TestSummaryResponse'];
+export type SpeakingParts = Schemas['TestPartsResponse'];
 export type Turn = Schemas['SpeakingQueueResponse'];
 type Page<T> = {
     data: T[];
@@ -27,6 +28,14 @@ const EXAMINERS = '/speaking/examiners';
 export const startSession = (request: StartSession) =>
     apiClient
         .post<{ data: Session }>('/speaking/sessions', request)
+        .then(unwrap);
+
+/** The speaking parts of every published test of the exam, newest first. */
+export const listSpeakingParts = (examCode: 'IELTS' | 'VSTEP') =>
+    apiClient
+        .get<{ data: SpeakingParts[] }>('/tests/parts', {
+            params: { examCode, speaking: true },
+        })
         .then(unwrap);
 
 export const getSession = (id: string) =>
