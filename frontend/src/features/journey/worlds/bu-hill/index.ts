@@ -39,6 +39,18 @@ export const buHill: World = {
         },
         boss: { en: 'The Parrot by Heart', vi: 'Vẹt Học Thuộc' },
     },
-    chapters: {},
+    chapters: {
+        1: {
+            title: { en: 'Whose is this?', vi: 'Đồ của ai?' },
+            load: () => import('./play-1'),
+        },
+    },
     lessons: {},
+    spoken: async () => {
+        const all = await Promise.all([import('./play-1/spoken')]);
+        return {
+            lines: all.flatMap(({ lines }) => lines),
+            built: all.flatMap(({ built }) => [...built]),
+        };
+    },
 };
