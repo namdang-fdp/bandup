@@ -49,11 +49,21 @@ const RIGHT: Record<string, string[]> = {
         'at the market she bought an umbrella',
     ],
     'gm2-7': ['the'],
+    'gm3-1': ['cheaper'],
+    'gm3-2': ['most expensive'],
+    'gm3-3': ['as'],
+    'gm3-4': ['better'],
+    'gm3-5': ['the hen is bigger than the cat'],
+    'gm3-6': ["this bag isn't as big as that one"],
+    'gm3-7': ['my chair is older than my desk'],
 };
 /** Pieces in an order that is not right. */
 const WRONG: Record<string, string[]> = {
     'gm1-6': ['there is too many salt in the soup'],
     'gm2-6': ['she bought a umbrella at the market'],
+    'gm3-5': ['the cat is bigger than the hen'],
+    'gm3-6': ["this bag isn't as big than that one"],
+    'gm3-7': ['my desk is older than my chair'],
 };
 
 const sound = createJourneySound();
