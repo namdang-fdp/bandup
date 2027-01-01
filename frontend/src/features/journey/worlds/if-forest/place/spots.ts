@@ -62,3 +62,14 @@ export const FLOWERS = {
     rope: { x: 24, z: -30.2 },
     honey: { x: 39.4, z: -39 },
 };
+
+/* What lies around in the camp: chapter 3 */
+
+export const PIP_HOME: Spot = { x: 69.6, z: -39.4 };
+export const CAMERA: Spot = { x: 56.2, z: -33.4 };
+export const FALLEN_SIGN: Spot = { x: 67, z: -42.4 };
+/** A post for the lantern, next to the water. */
+export const HOOK: Spot = { x: 59.6, z: -29.4 };
+export const WATERSIDE: Spot = { x: 58.2, z: -28.5 };
+/** Out of the wind, between the tent and the fire. */
+export const LEE: Area = [54.5, 57.2, -39.8, -36.6];

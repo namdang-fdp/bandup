@@ -17,6 +17,7 @@ export function Folk<W extends FolkId>({
     at,
     mood,
     material,
+    tells = !material,
     holds = true,
     looks = true,
 }: {
@@ -27,6 +28,8 @@ export function Folk<W extends FolkId>({
     mood: () => Moods[W];
     /** A ghost of them, from last night. It tells no bubble where it is. */
     material?: Material;
+    /** A ghost that speaks: its bubble has to know where it is. */
+    tells?: boolean;
     /** What they have in their hand. */
     holds?: boolean | (() => boolean);
     /** Turns the head to Bu. */
@@ -50,7 +53,7 @@ export function Folk<W extends FolkId>({
         if (shadow.current) shadow.current.visible = !!person && !material;
         if (!person) {
             const last = street.heads.get(who);
-            if (last?.seen && !material)
+            if (last?.seen && tells)
                 street.setHead(who, { ...last, seen: false });
             return;
         }
@@ -60,7 +63,7 @@ export function Folk<W extends FolkId>({
         root.current.position.set(x, y + 0.01 + air, z);
         root.current.rotation.y = face;
         shadow.current?.position.set(x, y + 0.03, z);
-        if (!material)
+        if (tells)
             street.setHead(who, {
                 x: x + Math.sin(face) * (body.lean ?? 0) * size,
                 y: y + air + (body.neck + body.eyes) * size,
@@ -79,7 +82,7 @@ export function Folk<W extends FolkId>({
         legs.current.forEach((leg, i) =>
             leg?.rotation.set(air ? 0.6 - i * 1.2 : i ? -swing : swing, 0, 0),
         );
-        const talks = !material && street.speaks(who);
+        const talks = tells && street.speaks(who);
         arms.current.forEach((arm, i) => {
             const side = i ? 1 : -1;
             const wave = talks && i === 0 && who !== 'colonel';

@@ -6,9 +6,29 @@ import type { Group } from '../../../street/chapter';
 import { drawn, ground, own } from '../../../street/data/parts';
 import type { Area } from '../../../street/logic/spot';
 import { edgeOf, floorOf, grow } from './land';
-import { boulder, lawn, patch, post, trail, WOOD, WOOD_DARK } from './parts';
+import {
+    boulder,
+    drawStump,
+    lawn,
+    patch,
+    post,
+    river,
+    trail,
+    WOOD,
+    WOOD_DARK,
+} from './parts';
 import { leafy } from './plants';
-import { ASHES, BRIDGE, CAMP, GORGE, STREAM, TENT } from './spots';
+import {
+    ASHES,
+    BRIDGE,
+    CAMERA,
+    CAMP,
+    GORGE,
+    HOOK,
+    PIP_HOME,
+    STREAM,
+    TENT,
+} from './spots';
 
 function drawTent({ inked, glow }: World) {
     const roof = (r: number, long: number, z: number, color: string) =>
@@ -101,95 +121,149 @@ const posts: Placed = own([64.5, BRIDGE[3]], {
         [1.05, 0.1, 0.17],
     ],
 });
+type Ink = Pick<World, 'inked'>;
 /** What is left of it: a few planks that hang from the other side, and ropes with black ends. */
-export const brokenBridge: Placed = drawn(
-    ({ inked }) => {
-        for (const side of [-1, 1]) {
-            inked.tube(
-                [
-                    [side * 0.95, 1, 0],
-                    [side * 0.9, 0.3, -0.5],
-                    [side * 0.95, -0.6, -0.7],
-                ],
-                0.045,
+export function drawBroken({ inked }: Ink) {
+    for (const side of [-1, 1]) {
+        inked.tube(
+            [
+                [side * 0.95, 1, 0],
+                [side * 0.9, 0.3, -0.5],
+                [side * 0.95, -0.6, -0.7],
+            ],
+            0.045,
+            '#e0b878',
+        );
+        inked.blob(0.08, '#2b2029', side * 0.95, -0.62, -0.7, { facets: 1 });
+        inked.tube(
+            [
+                [side * 0.95, 1, -10.1],
+                [side * 0.95, -0.4, -9.7],
+                [side * 0.9, -2, -9.6],
+            ],
+            0.045,
+            '#e0b878',
+        );
+    }
+    for (let i = 0; i < 2; i++)
+        inked.box(1.7, 0.09, 0.36, WOOD, 0, -0.1 - i * 0.2, -0.3 - i * 0.42, {
+            rot: [0.5 + i * 0.3, 0, 0.08 - i * 0.2],
+        });
+    for (let i = 0; i < 6; i++)
+        inked.box(1.7, 0.36, 0.09, WOOD, 0, -0.6 - i * 0.44, -9.75, {
+            rot: [0.1, 0, (i % 2 ? 1 : -1) * 0.06],
+        });
+}
+/** All of it, from here to the other side. */
+export function drawBridge({ inked }: Ink, long = BRIDGE[3] - BRIDGE[2]) {
+    const sag = (k: number) => -0.24 * Math.sin(k * Math.PI);
+    const n = Math.round(long / 0.42);
+    for (let i = 0; i < n; i++) {
+        const k = (i + 0.5) / n;
+        inked.box(
+            1.8,
+            0.08,
+            0.34,
+            i % 3 ? WOOD : '#d99a66',
+            0,
+            sag(k) - 0.08,
+            -k * long,
+        );
+    }
+    for (const side of [-1, 1]) {
+        inked.tube(
+            [0, 0.25, 0.5, 0.75, 1].map((k) => [
+                side * 1.02,
+                1.05 + sag(k) * 1.6,
+                -k * long,
+            ]),
+            0.045,
+            '#e0b878',
+        );
+        for (let i = 1; i < 8; i++)
+            inked.cyl(
+                0.02,
+                0.02,
+                1,
                 '#e0b878',
+                side * 1,
+                sag(i / 8),
+                (-i / 8) * long,
+                { sides: 5 },
             );
-            inked.blob(0.08, '#2b2029', side * 0.95, -0.62, -0.7, {
-                facets: 1,
-            });
-            inked.tube(
-                [
-                    [side * 0.95, 1, -10.1],
-                    [side * 0.95, -0.4, -9.7],
-                    [side * 0.9, -2, -9.6],
-                ],
-                0.045,
-                '#e0b878',
-            );
-        }
-        for (let i = 0; i < 2; i++)
-            inked.box(
-                1.7,
-                0.09,
-                0.36,
-                WOOD,
-                0,
-                -0.1 - i * 0.2,
-                -0.3 - i * 0.42,
-                {
-                    rot: [0.5 + i * 0.3, 0, 0.08 - i * 0.2],
-                },
-            );
-        for (let i = 0; i < 6; i++)
-            inked.box(1.7, 0.36, 0.09, WOOD, 0, -0.6 - i * 0.44, -9.75, {
-                rot: [0.1, 0, (i % 2 ? 1 : -1) * 0.06],
-            });
+    }
+}
+const bridgeAt = (draw: (world: World) => void): Placed =>
+    drawn(draw, [64.5, BRIDGE[3]]);
+
+/** The stump where Pip lives, with a round door that looks at the bridge. */
+const home: Placed = own([PIP_HOME.x, PIP_HOME.z], {
+    draw(world) {
+        drawStump(world, 0.85, 1.3);
+        const { inked, glow } = world;
+        inked.cyl(0.36, 0.36, 0.1, '#7d5a3c', -0.35, 0.16, 0.82, {
+            rot: [Math.PI / 2, 0, -0.35],
+            sides: 18,
+        });
+        glow.cyl(0.14, 0.14, 0.04, '#ffd98a', -0.3, 0.9, 0.84, {
+            rot: [Math.PI / 2, 0, -0.35],
+            sides: 14,
+        });
+        inked.blob(0.4, '#79a96a', 0.3, 1.34, -0.1, {
+            facets: 1,
+            scale: [1.3, 0.35, 1],
+        });
+        for (const [x, z] of [
+            [0.9, 0.7],
+            [1.1, 0.4],
+            [0.75, 0.95],
+        ])
+            inked.blob(0.1, '#a8743f', x, 0.08, z, { facets: 1 });
     },
-    [64.5, BRIDGE[3]],
-);
-export const wholeBridge = (z0 = BRIDGE[2], z1 = BRIDGE[3]): Placed =>
+    circles: [[0, 0, 0.98]],
+});
+/** A camera on three legs, and a flag on the tent that the wind has torn. */
+const left: Placed[] = [
+    own([CAMERA.x, CAMERA.z], {
+        draw({ inked }) {
+            for (const a of [0.3, 2.4, 4.5])
+                inked.cyl(
+                    0.02,
+                    0.025,
+                    1,
+                    '#4a4358',
+                    Math.sin(a) * 0.2,
+                    0,
+                    Math.cos(a) * 0.2,
+                    {
+                        sides: 6,
+                        rot: [Math.cos(a) * -0.28, 0, Math.sin(a) * 0.28],
+                    },
+                );
+            inked.box(0.34, 0.22, 0.2, '#4a4358', 0, 0.96, 0);
+            inked.cyl(0.08, 0.09, 0.18, '#6f677f', 0, 1, -0.17, {
+                rot: [Math.PI / 2, 0, 0],
+            });
+            inked.box(0.26, 0.15, 0.02, '#9fdcf5', 0, 1, 0.11);
+        },
+        circles: [[0, 0, 0.22]],
+    }),
     drawn(
         ({ inked }) => {
-            const long = z1 - z0;
-            const sag = (k: number) => -0.24 * Math.sin(k * Math.PI);
-            const n = Math.round(long / 0.42);
-            for (let i = 0; i < n; i++) {
-                const k = (i + 0.5) / n;
-                inked.box(
-                    1.8,
-                    0.08,
-                    0.34,
-                    i % 3 ? WOOD : '#d99a66',
-                    0,
-                    sag(k) - 0.08,
-                    -k * long,
-                );
-            }
-            for (const side of [-1, 1]) {
-                inked.tube(
-                    [0, 0.25, 0.5, 0.75, 1].map((k) => [
-                        side * 1.02,
-                        1.05 + sag(k) * 1.6,
-                        -k * long,
-                    ]),
-                    0.045,
-                    '#e0b878',
-                );
-                for (let i = 1; i < 8; i++)
-                    inked.cyl(
-                        0.02,
-                        0.02,
-                        1,
-                        '#e0b878',
-                        side * 1,
-                        sag(i / 8),
-                        (-i / 8) * long,
-                        { sides: 5 },
-                    );
-            }
+            inked.cyl(0.03, 0.03, 1.4, WOOD_DARK, 0, 2, 0, { sides: 6 });
+            inked.box(0.62, 0.34, 0.03, '#d9534f', 0.32, 2.95, 0);
+            for (const [dx, h] of [
+                [0.68, 0.16],
+                [0.72, 0.08],
+            ])
+                inked.box(0.2, h, 0.03, '#d9534f', dx, 2.95 + h * 1.2, 0, {
+                    rot: [0, 0, 0.3],
+                });
         },
-        [64.5, z1],
-    );
+        [TENT.x, TENT.z - 0.6],
+    ),
+    post(HOOK.x, HOOK.z),
+];
 
 /** Nothing below but mist. */
 export const gorge = ([x0, x1, z0, z1]: Area): Placed[] => [
@@ -233,14 +307,15 @@ const beyond = (areas: readonly Area[]): Placed[] =>
     });
 
 export const campGroups = ({
-    broken = true,
-    ground: base = false,
+    bridge = 'broken',
+    alone: base = false,
 }: {
-    broken?: boolean;
-    /** Draws the forest floor too, when the gate is not there. */
-    ground?: boolean;
+    /** `none`: the scene draws it, because it changes. */
+    bridge?: 'broken' | 'whole' | 'none';
+    /** Without the gate: with the floor of the forest, and with what lies around in the camp. */
+    alone?: boolean;
 } = {}): readonly Group[] => {
-    const areas = broken ? [CAMP] : [CAMP, BRIDGE];
+    const areas = bridge === 'whole' ? [CAMP, BRIDGE] : [CAMP];
     const list: Placed[] = [
         ...(base ? floorOf([20, 100, -76, 0], [STREAM, GORGE]) : []),
         ...lawn(CAMP),
@@ -263,7 +338,9 @@ export const campGroups = ({
         boulder(48.6, -34, 0.7, 3),
         boulder(70.4, -31, 0.6, 4),
         ...gorge(GORGE),
-        ...(broken ? [brokenBridge] : [wholeBridge()]),
+        ...(bridge === 'broken' ? [bridgeAt(drawBroken)] : []),
+        ...(bridge === 'whole' ? [bridgeAt(drawBridge)] : []),
+        ...(base ? [home, ...left, ...river(STREAM)] : []),
         ...edgeOf(areas),
         ...grow(areas, [34, 84, -43.9, -28], {
             bare: [STREAM],
