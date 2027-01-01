@@ -21,12 +21,11 @@ import {
 } from 'three';
 import { BU_CANVAS, BU_TALL, paintBu } from './bu';
 import { WORLD, type View } from './camera';
-import {
-    HOUSES,
-    type StageActor,
-    type StageBu,
-    type StageScene,
-} from './stage';
+import { type StageActor, type StageBu, type StageScene } from './stage';
+import type { World } from '../worlds/world';
+
+const islandUrl = (picture: string, small: boolean) =>
+    `/journey/${picture}${small ? '-s' : ''}.webp`;
 
 const DIM = new Color('#3d2c63');
 const WHITE = new Color('#ffffff');
@@ -249,7 +248,10 @@ export function createScene3d(canvas: HTMLCanvasElement, calm: boolean) {
         };
     }
 
-    function island(small: boolean) {
+    function island(
+        { picture, houses = [], lamps = [], eyes = [] }: World['island'],
+        small: boolean,
+    ) {
         const meshes: (Quad | Points)[] = [];
         const keep = <T extends Quad | Points>(m: T) => {
             meshes.push(m);
@@ -305,32 +307,21 @@ export function createScene3d(canvas: HTMLCanvasElement, calm: boolean) {
             speed,
         }));
 
-        const ground = keep(
-            quad(texture(`/journey/island${small ? '-s' : ''}.webp`), 5),
-        );
+        const ground = keep(quad(texture(islandUrl(picture, small)), 5));
         place(ground, WORLD.w / 2, WORLD.h / 2, WORLD.w, WORLD.h);
 
-        // Lanterns of the noodle stall and the lamps at the fox's door.
-        const lamps = [
-            [751, 437],
-            [854, 437],
-            [1247, 307],
-            [1357, 306],
-        ].map(([x, y]) => {
+        const flames = lamps.map(([x, y]) => {
             const mesh = keep(quad(light, 7, { additive: true, opacity: 0.6 }));
             return { mesh, x, y };
         });
-        const houses = HOUSES.map(([x, y]) => {
+        const windows = houses.map(([x, y]) => {
             const mesh = keep(quad(light, 8, { additive: true, opacity: 0 }));
             place(mesh, x, y, 74, 74);
             return mesh;
         });
-        // Lids over the eyes of the theatre: it blinks now and then.
+        // Lids over eyes that blink now and then.
         const lid = blob('rgba(150, 70, 52, 1)');
-        const eyes = [
-            [1244, 197],
-            [1370, 191],
-        ].map(([x, y]) => {
+        const lids = eyes.map(([x, y]) => {
             const mesh = keep(quad(lid, 9));
             place(mesh, x, y, 46, 30);
             mesh.visible = false;
@@ -349,7 +340,7 @@ export function createScene3d(canvas: HTMLCanvasElement, calm: boolean) {
                     place(c.mesh, x + centre * c.depth, c.y, c.w, c.h);
                 }
                 sky.position.x = centre * 0.8;
-                lamps.forEach(({ mesh, x, y }, i) => {
+                flames.forEach(({ mesh, x, y }, i) => {
                     const flicker = calm
                         ? 0
                         : Math.sin(now * 7 + i * 2) * 0.08 +
@@ -357,7 +348,7 @@ export function createScene3d(canvas: HTMLCanvasElement, calm: boolean) {
                     mesh.material.opacity = 0.55 + flicker;
                     place(mesh, x, y, 96, 96);
                 });
-                houses.forEach((mesh, i) => {
+                windows.forEach((mesh, i) => {
                     const on = i < shown.lit ? 0.85 : 0;
                     mesh.material.opacity +=
                         (on - mesh.material.opacity) * 0.04;
@@ -365,7 +356,7 @@ export function createScene3d(canvas: HTMLCanvasElement, calm: boolean) {
                 const blink =
                     !calm &&
                     (now % 6.5 < 0.14 || (now % 17 > 16.6 && now % 17 < 16.72));
-                for (const eye of eyes) eye.visible = blink;
+                for (const eye of lids) eye.visible = blink;
             },
         };
     }
@@ -381,21 +372,23 @@ export function createScene3d(canvas: HTMLCanvasElement, calm: boolean) {
         draw(shown: StageScene, view: View, who: StageBu | null, now: number) {
             const key =
                 shown.kind === 'island'
-                    ? 'island'
+                    ? `island:${shown.island.picture}`
                     : `level:${shown.background}`;
             if (parts?.key !== key) {
                 clear();
                 const small = size.w < 700;
                 forget(
                     shown.kind === 'island'
-                        ? [`/journey/island${small ? '-s' : ''}.webp`]
+                        ? [islandUrl(shown.island.picture, small)]
                         : [
                               shown.background,
                               ...shown.actors.map((a) => a.image),
                           ],
                 );
                 const built =
-                    shown.kind === 'island' ? island(small) : level(shown);
+                    shown.kind === 'island'
+                        ? island(shown.island, small)
+                        : level(shown);
                 parts = { kind: shown.kind, key, ...built };
             }
             parts.update(now, view, shown);

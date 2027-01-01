@@ -1,7 +1,6 @@
 // @vitest-environment jsdom
 import { existsSync } from 'node:fs';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { ROUTES } from '@/features/journey/data/map';
 import {
     before,
     currentPlace,
@@ -10,6 +9,8 @@ import {
     standAt,
 } from '@/features/journey/logic/map';
 import { PLACES, type PlaceId } from '@/features/journey/logic/places';
+import { detectiveTown } from '@/features/journey/worlds/detective-town';
+import { routesOf } from '@/features/journey/worlds/world';
 
 const states = (done: PlaceId[], routes: Partial<Record<PlaceId, string>>) =>
     PLACES.map((id) => placeState(id, done, routes));
@@ -51,18 +52,14 @@ describe('the order of the nine places', () => {
     });
 
     it('opens every chapter that you can play', () => {
-        expect(ROUTES['play-2']).toBe('/journey/detective-town/play/2');
-    });
-
-    it('leads only to pages that exist', () => {
-        const pages = 'src/app/(public)';
-        for (const route of Object.values(ROUTES))
+        const routes = routesOf(detectiveTown);
+        expect(Object.keys(routes).toSorted()).toEqual(PLACES.toSorted());
+        expect(routes['play-2']).toBe('/journey/detective-town/play/2');
+        expect(routes.boss).toBe('/journey/detective-town/play/boss');
+        expect(routes['lesson-4']).toBe('/journey/detective-town/lesson/4');
+        for (const page of ['', '/play/[n]', '/lesson/[n]'])
             expect(
-                existsSync(`${pages}${route}/page.tsx`) ||
-                    existsSync(
-                        `${pages}${route.replace(/[^/]+$/, '[n]')}/page.tsx`,
-                    ),
-                route,
+                existsSync(`src/app/(public)/journey/[world]${page}/page.tsx`),
             ).toBe(true);
     });
 });
@@ -70,10 +67,11 @@ describe('the order of the nine places', () => {
 describe('where Bu stood', () => {
     beforeEach(() => sessionStorage.clear());
     it('is remembered, and nothing else is taken for a place', () => {
-        expect(lastPlace()).toBeUndefined();
-        standAt('lesson-2');
-        expect(lastPlace()).toBe('lesson-2');
+        expect(lastPlace('detective-town')).toBeUndefined();
+        standAt('detective-town', 'lesson-2');
+        expect(lastPlace('bu-hill')).toBeUndefined();
+        expect(lastPlace('detective-town')).toBe('lesson-2');
         sessionStorage.setItem('bandup.journey.detective-town.at', 'moon');
-        expect(lastPlace()).toBeUndefined();
+        expect(lastPlace('detective-town')).toBeUndefined();
     });
 });

@@ -15,6 +15,8 @@ const DROPS = 130;
 
 type FilmProps = {
     film: readonly Shot[];
+    /** The name of the world, over the title. */
+    place: string;
     title: string;
     calm: boolean;
     /** Waits: a window that is too small, for example. */
@@ -33,6 +35,7 @@ const percent = (points: readonly (readonly [number, number])[]) =>
 
 export function Film({
     film,
+    place,
     title,
     calm,
     held,
@@ -324,7 +327,7 @@ export function Film({
             )}
             {titled && (
                 <h2 className="animate-enter absolute inset-0 grid content-center justify-items-center bg-[#1c1236]/65 text-center font-bold text-[#fff4e6]">
-                    <span className="text-2xl">{t('film.place')}</span>
+                    <span className="text-2xl">{place}</span>
                     <span className="text-7xl leading-tight">{title}</span>
                 </h2>
             )}

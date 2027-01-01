@@ -1,24 +1,27 @@
 import type { Metadata, Viewport } from 'next';
-import { getTranslations } from 'next-intl/server';
+import { getLocale } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 import { PermissionGate } from '@/features/identity/components/permission-gate';
 import { LessonPage } from '@/features/journey/components/lesson';
+import type { PlaceId } from '@/features/journey/logic/places';
+import { worldOf } from '@/features/journey/worlds';
 import { Texts } from '@/i18n/texts';
 
-type Props = { params: Promise<{ n: string }> };
+type Props = { params: Promise<{ world: string; n: string }> };
 
 /** Which lesson the address names, if there is one. */
-async function numberOf({ params }: Props) {
-    const { n } = await params;
-    return /^[1-4]$/.test(n) ? (Number(n) as 1 | 2 | 3 | 4) : undefined;
+async function find({ params }: Props) {
+    const { world: id, n } = await params;
+    const world = worldOf(id);
+    return world && Object.hasOwn(world.lessons, n) ? { world, n } : undefined;
 }
 
 export async function generateMetadata(props: Props): Promise<Metadata> {
-    const n = await numberOf(props);
-    const t = await getTranslations('journey');
+    const lesson = await find(props);
+    const locale = (await getLocale()) === 'en' ? 'en' : 'vi';
     // Nothing links here: the owner plays it first.
     return {
-        title: n ? t(`map.title.lesson-${n}`) : t('title'),
+        title: lesson?.world.titles[`lesson-${lesson.n}` as PlaceId][locale],
         robots: { index: false, follow: false },
     };
 }
@@ -27,11 +30,11 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
 export const viewport: Viewport = { interactiveWidget: 'resizes-content' };
 
 async function Lesson(props: Props) {
-    const n = await numberOf(props);
-    if (!n) notFound();
+    const lesson = await find(props);
+    if (!lesson) notFound();
     return (
         <Texts names={['journey']}>
-            <LessonPage n={n} />
+            <LessonPage id={lesson.world.id} n={lesson.n} />
         </Texts>
     );
 }

@@ -1,13 +1,5 @@
-/** Every chapter you can play, by the end of its address: `/journey/detective-town/play/2`. */
-import type { Text } from '../data/types';
-import type { Chapter } from './chapter';
-
-type Entry = {
-    /** In the browser tab. */
-    title: Text;
-    /** Three.js and the chapter come only when somebody plays. */
-    load: () => Promise<{ chapter: Chapter }>;
-};
+/** Every chapter of Detective Town, by the end of its address: `/journey/detective-town/play/2`. */
+import type { Entry } from '../worlds/world';
 
 export const chapters: Partial<Record<string, Entry>> = {
     1: {

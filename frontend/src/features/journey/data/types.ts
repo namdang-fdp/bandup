@@ -1,4 +1,6 @@
 /** The map is data: what is said, asked and shown. The components only draw it. */
+import type { WorldWho } from '../worlds/cast';
+
 export const SUSPECTS = ['nam', 'hoa', 'tu'] as const;
 export type Suspect = (typeof SUSPECTS)[number];
 export type Who =
@@ -14,7 +16,8 @@ export type Who =
     | 'vendor'
     | 'auntie'
     | 'uncle'
-    | 'lan';
+    | 'lan'
+    | WorldWho;
 
 /** A sentence in English with its meaning in Vietnamese. */
 export type Text = { en: string; vi: string };
@@ -31,7 +34,15 @@ export type Pose =
     | 'shy'
     | 'smirk'
     | 'laugh'
-    | 'lose';
+    | 'lose'
+    | 'tired'
+    | 'confused'
+    | 'worried'
+    | 'whisper'
+    | 'happy'
+    | 'panic'
+    | 'sad'
+    | 'busy';
 
 export type BuMood =
     | 'idle'
@@ -168,7 +179,7 @@ export type Desk =
     | { type: 'trial' };
 
 export type Actor = {
-    who: Suspect | 'fox';
+    who: Suspect | 'fox' | WorldWho;
     pose: Pose;
     /** Where the feet stand, in parts of the picture. */
     x: number;

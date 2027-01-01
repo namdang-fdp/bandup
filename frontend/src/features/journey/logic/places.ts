@@ -1,4 +1,4 @@
-/** The nine places of Detective Town, what is done, and the sentences you built in play. Kept in this browser. */
+/** The nine places of a world, what is done, and the sentences you built in play. Kept in this browser. */
 export const PLACES = [
     'play-1',
     'lesson-1',
@@ -17,12 +17,13 @@ export type Built = { place: PlaceId; text: string; misses: number };
 
 type Saved = { done: PlaceId[]; built: Built[] };
 
-const KEY = 'bandup.journey.detective-town.v1';
+/** `world` is the id of a world, here and below. */
+const keyOf = (world: string) => `bandup.journey.${world}.v1`;
 
-export function loadPlaces(): Saved {
+export function loadPlaces(world: string): Saved {
     try {
         const saved = JSON.parse(
-            localStorage.getItem(KEY) ?? '{}',
+            localStorage.getItem(keyOf(world)) ?? '{}',
         ) as Partial<Saved> | null;
         return {
             done: PLACES.filter((id) => saved?.done?.includes(id)),
@@ -33,24 +34,25 @@ export function loadPlaces(): Saved {
     }
 }
 
-function save(saved: Saved) {
+function save(world: string, saved: Saved) {
     try {
-        localStorage.setItem(KEY, JSON.stringify(saved));
+        localStorage.setItem(keyOf(world), JSON.stringify(saved));
     } catch {
         // Storage is off or full: you can still play, it is only not remembered.
     }
 }
 
-export function finishPlace(id: PlaceId) {
-    const saved = loadPlaces();
-    if (!saved.done.includes(id)) save({ ...saved, done: [...saved.done, id] });
+export function finishPlace(world: string, id: PlaceId) {
+    const saved = loadPlaces(world);
+    if (!saved.done.includes(id))
+        save(world, { ...saved, done: [...saved.done, id] });
 }
 
 /** Playing again replaces what was kept of the same sentence. */
-export function keepBuilt(next: Built) {
-    const saved = loadPlaces();
+export function keepBuilt(world: string, next: Built) {
+    const saved = loadPlaces(world);
     const others = saved.built.filter(
         ({ place, text }) => place !== next.place || text !== next.text,
     );
-    save({ ...saved, built: [...others, next] });
+    save(world, { ...saved, built: [...others, next] });
 }

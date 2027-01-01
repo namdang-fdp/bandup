@@ -7,6 +7,7 @@ import { LESSONS } from '../src/features/journey/data/lessons';
 import { levels } from '../src/features/journey/data/levels';
 import { sideLevel } from '../src/features/journey/data/side';
 import { ending, FRAMES } from '../src/features/journey/data/story';
+import { WORLDS } from '../src/features/journey/worlds';
 import { SUSPECTS, type Who } from '../src/features/journey/data/types';
 import {
     forks,
@@ -57,7 +58,12 @@ for (const culprit of SUSPECTS) {
 for (const skill of ['vocabulary', 'grammar', 'listening', 'reading'] as const)
     walk(sideLevel(skill, [], []));
 
-for (const { lines, words } of LESSONS) {
+const lessons = [...LESSONS];
+for (const { id, lessons: others } of WORLDS)
+    if (id !== 'detective-town')
+        for (const load of Object.values(others))
+            lessons.push((await load!()).lesson);
+for (const { lines, words } of lessons) {
     walk(lines);
     for (const word of words) add('bu', word.en);
 }
@@ -113,6 +119,12 @@ walk([boss.gasp, boss.forks]);
 for (const culprit of SUSPECTS) {
     walk(boss.claims(culprit));
     for (const id of boss.QUESTIONS) built(boss.questionOf(culprit, id));
+}
+
+for (const { spoken } of WORLDS) {
+    const all = await spoken?.();
+    walk(all?.lines);
+    all?.built.forEach(built);
 }
 
 console.log(JSON.stringify([...said.values()]));

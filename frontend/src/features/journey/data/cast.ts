@@ -1,4 +1,7 @@
-import type { Suspect, Who } from './types';
+import { worldCast, type Somebody } from '../worlds/cast';
+import type { Pose, Suspect, Who } from './types';
+
+const others: [string, Somebody][] = Object.entries(worldCast);
 
 /** The Amazon Polly neural voice of everybody who speaks aloud. */
 export const VOICES: Partial<Record<Who, string>> = {
@@ -14,6 +17,7 @@ export const VOICES: Partial<Record<Who, string>> = {
     auntie: 'Kimberly',
     uncle: 'Joey',
     lan: 'Kendra',
+    ...Object.fromEntries(others.map(([id, { voice }]) => [id, voice])),
 };
 
 export const NAMES: Record<Who, string> = {
@@ -31,7 +35,16 @@ export const NAMES: Record<Who, string> = {
     auntie: 'Auntie',
     uncle: 'Uncle',
     lan: 'Lan',
+    ...(Object.fromEntries(
+        others.map(([id, { name }]) => [id, name]),
+    ) as Record<keyof typeof worldCast, string>),
 };
+
+/** The picture of somebody, in the folder of their world. */
+export function portrait(who: Who, pose: Pose) {
+    const world = who in worldCast && worldCast[who as 'kiki'].world;
+    return `/journey/${world ? `${world}/` : ''}${who}-${pose}.webp`;
+}
 
 /** Who the Fox blames, by culprit. The one blamed is always innocent. */
 export const BLAMED: Record<Suspect, Suspect> = {

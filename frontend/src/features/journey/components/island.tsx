@@ -1,25 +1,27 @@
 'use client';
 
-/** The floating town: nine places on a winding path, and Bu walking between them. */
+/** A floating world: nine places on a winding path, and Bu walking between them. */
 import { BookOpen, Check, Gamepad, Lock, Play, Skull } from 'lucide-react';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useRef, useState, type PointerEvent } from 'react';
-import { kindOf, SPOTS, type Kind } from '../data/map';
 import {
     islandScale,
     islandView,
     type Look,
     type Size,
 } from '../engine/camera';
-import { HOUSES, type StageBu } from '../engine/stage';
+import type { StageBu } from '../engine/stage';
 import {
     before,
     currentPlace,
+    kindOf,
     lastPlace,
     placeState,
     standAt,
+    type Kind,
 } from '../logic/map';
 import { PLACES, type PlaceId } from '../logic/places';
+import { routesOf, type World } from '../worlds/world';
 import { InkButton, paper, useGame } from './game';
 import { Stage } from './stage';
 import { cn } from '@/lib/utils';
@@ -69,19 +71,24 @@ function along(points: [number, number][], share: number) {
 }
 
 export function Island({
+    world,
     done,
     onOpen,
 }: {
+    world: World;
     done: PlaceId[];
     onOpen: (id: PlaceId) => void;
 }) {
-    const tTown = useTranslations('journey');
+    const locale = useLocale() === 'en' ? 'en' : 'vi';
+    const { island, title, titles } = world;
+    const { spots: SPOTS, houses = [] } = island;
+    const routes = routesOf(world);
     const t = useTranslations('journey.map');
     const { sound, calm } = useGame();
-    const current = currentPlace(done);
+    const current = currentPlace(done, routes);
     /** Where the one big button goes: on, or to the last place again when all are done. */
     const target = current ?? done[done.length - 1] ?? PLACES[0];
-    const [from] = useState(lastPlace);
+    const [from] = useState(() => lastPlace(world.id));
     /** The locked place that was pressed. */
     const [refused, setRefused] = useState<PlaceId>();
     const heading = useRef<PlaceId>(undefined);
@@ -120,7 +127,7 @@ export function Island({
     function walkTo(id: PlaceId, then?: () => void) {
         const s = state.current!;
         const [x, y] = SPOTS[id];
-        standAt(id);
+        standAt(world.id, id);
         // From where Bu is, through the places in between.
         const spots = PLACES.map((each) => SPOTS[each]);
         const away = spots.map(([px, py]) =>
@@ -160,7 +167,7 @@ export function Island({
     // Arriving: Bu goes on to the next place.
     useEffect(() => {
         sound.weather(0.35);
-        if (!from || from === target) return standAt(target);
+        if (!from || from === target) return standAt(world.id, target);
         const timer = setTimeout(() => walkTo(target), 600);
         return () => clearTimeout(timer);
         // Once, on arrival.
@@ -230,7 +237,7 @@ export function Island({
             x: s.at[0],
             y: s.at[1] - s.behind * grown,
             height: BU_TALL * grown,
-            pose: { ...pose, hat: done.includes('boss') },
+            pose: { ...pose, hat: world.hat && done.includes('boss') },
         };
     };
 
@@ -284,7 +291,7 @@ export function Island({
 
     function open(id: PlaceId) {
         sound.start();
-        if (placeState(id, done) === 'locked') {
+        if (placeState(id, done, routes) === 'locked') {
             sound.effect('wrong');
             setRefused(id);
             return lookAt(id);
@@ -330,7 +337,7 @@ export function Island({
             : t(`kind.${kindOf(id) as 'play' | 'lesson'}`, {
                   n: id.split('-')[1],
               });
-    const wait = refused && before(refused);
+    const wait = refused && before(refused, routes);
 
     return (
         <div
@@ -358,8 +365,9 @@ export function Island({
             <Stage
                 scene={{
                     kind: 'island',
+                    island,
                     lit: Math.round(
-                        (done.length / PLACES.length) * HOUSES.length,
+                        (done.length / PLACES.length) * houses.length,
                     ),
                 }}
                 view={view}
@@ -368,7 +376,7 @@ export function Island({
             >
                 {PLACES.map((id, i) => {
                     const kind = kindOf(id);
-                    const state = placeState(id, done);
+                    const state = placeState(id, done, routes);
                     const Icon = ICONS[kind];
                     const Badge = { done: Check, locked: Lock }[
                         state as string
@@ -386,7 +394,7 @@ export function Island({
                             title={name(id)}
                             aria-label={t('node', {
                                 name: name(id),
-                                title: t(`title.${id}`),
+                                title: titles[id][locale],
                                 state,
                             })}
                             aria-current={
@@ -445,7 +453,7 @@ export function Island({
                 })}
             </Stage>
             <div className="font-heading absolute top-[max(0.5rem,env(safe-area-inset-top))] left-2 rounded-xl border-[2.5px] border-[#3b1d4f] bg-[#fff6e6] px-3 py-1.5 leading-tight font-extrabold text-[#3b1d4f]">
-                {tTown('title')}
+                {title[locale]}
                 <p className="flex items-center gap-2 text-xs text-[#c2306f]">
                     {t('progress', { done: done.length, all: PLACES.length })}
                     <span aria-hidden className="flex gap-0.5">
@@ -465,11 +473,11 @@ export function Island({
                     </span>
                 </p>
             </div>
-            {done.includes('boss') && (
+            {world.ticket && done.includes('boss') && (
                 // What you brought home from here
                 // eslint-disable-next-line @next/next/no-img-element
                 <img
-                    src="/journey/item-ticket.webp"
+                    src={`/journey/${world.ticket}.webp`}
                     alt={t('ticket')}
                     title={t('ticket')}
                     className="absolute top-[calc(max(0.5rem,env(safe-area-inset-top))+4.25rem)] left-3 w-20 -rotate-6 drop-shadow-[0_3px_0_#3b1d4f]"
@@ -488,7 +496,7 @@ export function Island({
                             {current ? name(current) : t('allDone')}
                         </p>
                         <p className="font-heading text-lg leading-tight font-extrabold">
-                            {t(`title.${target}`)}
+                            {titles[target][locale]}
                         </p>
                         <p
                             role="status"

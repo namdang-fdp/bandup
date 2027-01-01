@@ -1,5 +1,7 @@
 # The street: how to add a chapter
 
+This is about Detective Town. For a chapter of another world read [its README](../worlds/README.md) first.
+
 A chapter is one folder with its things, people, lines, rules and ending. You do not edit the street.
 The smallest example is `tests/unit/features/journey/sample-chapter.tsx`: read it first. The big one
 is `play-2` (Nam).

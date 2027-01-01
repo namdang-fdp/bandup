@@ -28,7 +28,7 @@ function Flat({ scene }: { scene: StageScene }) {
         return (
             // eslint-disable-next-line @next/next/no-img-element
             <img
-                src="/journey/island.webp"
+                src={`/journey/${scene.island.picture}.webp`}
                 alt=""
                 className={all}
                 style={{ width: WORLD.w, height: WORLD.h }}

@@ -1,4 +1,5 @@
 /** What the stage shows, whoever draws it: the WebGL scene, or plain pictures without it. */
+import type { World } from '../worlds/world';
 import type { BuPose } from './bu';
 
 export type StageActor = {
@@ -24,6 +25,7 @@ export type StageScene =
       }
     | {
           kind: 'island';
+          island: World['island'];
           /** So many houses have their lights on. */
           lit: number;
       };
@@ -35,21 +37,3 @@ export type StageBu = {
     height: number;
     pose: BuPose;
 };
-
-/** A window of a house on the island for each of the fourteen places. */
-export const HOUSES: [number, number][] = [
-    [252, 516],
-    [361, 357],
-    [421, 357],
-    [470, 290],
-    [619, 262],
-    [640, 436],
-    [770, 320],
-    [788, 444],
-    [849, 298],
-    [897, 317],
-    [932, 236],
-    [980, 179],
-    [1003, 420],
-    [1054, 416],
-];

@@ -119,6 +119,8 @@ function Switch({
 }
 
 type MenuProps = Pick<Chapter, 'tip'> & {
+    /** The address of the map. */
+    map: string;
     sound: boolean;
     onSound: () => void;
     meanings: boolean;
@@ -134,6 +136,7 @@ type MenuProps = Pick<Chapter, 'tip'> & {
 
 /** Esc: the game waits. What you can change is on the left, how to play on the right. */
 export function Menu({
+    map,
     tip,
     sound,
     onSound,
@@ -193,7 +196,7 @@ export function Menu({
                         </span>
                     </button>
                     <Link
-                        href="/journey/detective-town"
+                        href={map}
                         className={`${button} bg-white text-center`}
                     >
                         {t('back')}
