@@ -21,6 +21,8 @@ export type TestForm = {
     durationSeconds: number | null;
     sourceType: TestDraft['sourceType'];
     sourceRef: string;
+    book: string;
+    bookTest: number | null;
     topic: TestDraft['topic'];
     difficulty: TestDraft['difficulty'];
     sections: SectionForm[];
@@ -120,6 +122,8 @@ export const toForm = (test: Draft): TestForm => ({
     durationSeconds: test.durationSeconds ?? null,
     sourceType: test.sourceType,
     sourceRef: test.sourceRef ?? '',
+    book: test.book ?? '',
+    bookTest: test.bookTest ?? null,
     topic: test.topic ?? null,
     difficulty: test.difficulty ?? null,
     sections: (test.sections ?? []).map(toSection),
@@ -136,6 +140,9 @@ export const toRequest = (form: TestForm): SaveTest => ({
     durationSeconds: form.durationSeconds ?? undefined,
     sourceType: form.sourceType,
     sourceRef: form.sourceRef || undefined,
+    // Sent when empty too: leaving it out would keep what the server has.
+    book: form.book,
+    bookTest: form.bookTest ?? undefined,
     topic: form.topic ?? undefined,
     difficulty: form.difficulty ?? undefined,
     sections: form.sections.map((section) => ({

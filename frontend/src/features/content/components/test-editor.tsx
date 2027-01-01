@@ -798,6 +798,8 @@ function TestInfo({ onAddPart }: { onAddPart: (code: string) => void }) {
     const [seconds, setSeconds] = useValue('durationSeconds');
     const [source, setSource] = useValue('sourceType');
     const [sourceRef, setSourceRef] = useValue('sourceRef');
+    const [book, setBook] = useValue('book');
+    const [bookTest, setBookTest] = useValue('bookTest');
     const [topic, setTopic] = useValue('topic');
     const [difficulty, setDifficulty] = useValue('difficulty');
     const wrong = !titleSchema.safeParse(title).success;
@@ -910,6 +912,29 @@ function TestInfo({ onAddPart }: { onAddPart: (code: string) => void }) {
                         placeholder={t('field.sourceRefExample')}
                         onChange={({ target }) => setSourceRef(target.value)}
                     />
+                </div>
+                <div className="grid gap-5 sm:grid-cols-2">
+                    <div className="grid gap-2">
+                        <Label htmlFor={`${id}-book`}>{t('field.book')}</Label>
+                        <Input
+                            id={`${id}-book`}
+                            value={book}
+                            maxLength={200}
+                            placeholder="Cambridge IELTS 18"
+                            onChange={({ target }) => setBook(target.value)}
+                        />
+                    </div>
+                    <div className="grid gap-2">
+                        <Label htmlFor={`${id}-book-test`}>
+                            {t('field.bookTest')}
+                        </Label>
+                        <NumberInput
+                            id={`${id}-book-test`}
+                            value={bookTest}
+                            max={999}
+                            onChange={setBookTest}
+                        />
+                    </div>
                 </div>
                 <div className="grid gap-5 sm:grid-cols-2">
                     <div className="grid gap-2">
