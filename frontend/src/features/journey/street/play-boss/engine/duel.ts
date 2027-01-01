@@ -1,5 +1,6 @@
 /** Three cards on the stage: what he reads, what you show him, and what falls from above. */
 import { SUSPECTS, type Suspect } from '../../../data/types';
+import { ease } from '@/features/town/engine/player';
 import { person, turnTo } from '../../engine/person';
 import { angle, away, type Spot } from '../../logic/spot';
 import {
@@ -8,7 +9,6 @@ import {
     CURTAIN,
     ENCORE,
     ENTER,
-    LIT_Z,
     PEOPLE,
     RAIL,
     ropeOf,
@@ -47,7 +47,11 @@ const STORM = 7.5;
 const CURTAINS = { moves: 1.1, down: 4.2 };
 /** How near the lamp has to be to somebody, and how you push it. */
 const SHINES = 0.8;
-const PUSH = { near: 0.78, deep: 0.68, speed: 2.5 };
+const PUSH = { near: 0.78, deep: 0.7, speed: 2.5 };
+/** In front of somebody it clicks, and you have to push this many seconds to get it on again. */
+const CLICK = 0.35;
+/** From so far away you can throw something into the light: also over the lamp. */
+const THROW = 3.4;
 /** Seconds until a sign that is pulled hits him. */
 const SWING = 0.75;
 /** The longest he may talk. */
@@ -78,6 +82,8 @@ export function createDuel(
     let hit: { part: number; time: number } | undefined;
     let lamp = RAIL.start;
     let pushed = false;
+    /** Seconds until it leaves the place where it has clicked. */
+    let stays = 0;
     /** You have both paws on the lamp right now. */
     let pushes = false;
     let holding: ProofId | undefined;
@@ -183,12 +189,32 @@ export function createDuel(
         const before = (lamp - you.x) * side;
         pushes =
             side !== 0 &&
+            // Past it in any other way, and it stays where it is.
+            keys.z === 0 &&
             Math.abs(you.z - RAIL.z) < PUSH.deep &&
             before > 0 &&
             before < PUSH.near;
-        if (!pushes) return;
-        const to = lamp + side * PUSH.speed * dt;
+        if (!pushes) {
+            stays = Object.values(PEOPLE).some(({ x }) => x === lamp)
+                ? CLICK
+                : 0;
+            return;
+        }
+        // Both paws on it, right behind it: or you would slip off at its corner.
+        you.z += (RAIL.z - you.z) * ease(14, dt);
+        stays -= dt;
+        if (stays > 0) return;
+        const from = lamp;
+        const to = from + side * PUSH.speed * dt;
         lamp = Math.max(RAIL.from, Math.min(RAIL.to, to));
+        const passed = Object.values(PEOPLE).find(
+            ({ x }) => (x - from) * side > 0 && (x - lamp) * side <= 0,
+        );
+        if (passed) {
+            lamp = passed.x;
+            stays = CLICK;
+            hand.effect('lamp');
+        }
         if (!pushed) hand.effect('scrape');
         pushed = true;
     }
@@ -253,11 +279,12 @@ export function createDuel(
             }
             if (round() !== 2) return;
             const who = lit();
-            if (who && holding)
+            if (who && holding && away(you, PEOPLE[who]) < THROW)
                 yield {
                     kind: 'throw',
-                    x: PEOPLE[who].x,
-                    z: LIT_Z + 1,
+                    // A step ahead of you, on the way there
+                    x: you.x + (PEOPLE[who].x - you.x) * 0.25,
+                    z: you.z + (PEOPLE[who].z - you.z) * 0.25,
                     y: UP + 0.9,
                     word: { en: 'Throw it in', vi: 'Ném vào ánh sáng' },
                     tells: true,

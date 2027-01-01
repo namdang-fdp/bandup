@@ -412,6 +412,36 @@ describe('losing', () => {
     });
 });
 
+it('lets the lamp click in front of each of them, and throws over it', () => {
+    const me = player('nam');
+    store.save({ ...load(), stage: 'duel', round: 2 });
+    me.reload();
+    me.until(() => me.run.duel.phase === 'play');
+    me.go({ x: RAIL.start - 0.7, z: 1.8 });
+    me.go({ x: RAIL.start - 0.7, z: RAIL.z });
+    me.until(
+        () => me.run.duel.lamp === PEOPLE.nam.x,
+        () => ({ x: 1, run: true }),
+    );
+    // Brushing past it does not move it.
+    for (let t = 0; t < 0.3; t += DT) me.step({ x: 1 });
+    expect(me.run.duel.lit).toBe('nam');
+    me.until(
+        () => me.run.duel.holding === 'paper',
+        () =>
+            me.run.walk.near?.id === 'paper'
+                ? { use: true }
+                : me.towards(STANDS.paper),
+    );
+    me.until(
+        () => me.run.walk.near?.kind === 'throw',
+        () => me.towards({ x: 28.3, z: 1.2 }),
+    );
+    expect(me.run.you.z).toBeGreaterThan(RAIL.z);
+    me.use();
+    expect(me.run.game.shown).toEqual(['paper']);
+});
+
 it('only makes you dizzy when something falls on you', () => {
     const me = player('tu');
     store.save({ ...load(), stage: 'duel', round: 3 });
