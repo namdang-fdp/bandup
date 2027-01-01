@@ -364,7 +364,8 @@ export function createStreetSound(more?: MoreSound) {
             }, 100);
         },
         hold(value: boolean) {
-            void (value ? context?.suspend() : context?.resume());
+            // You can leave while it is starting.
+            (value ? context?.suspend() : context?.resume())?.catch(() => {});
         },
         setMuted(value: boolean) {
             muted = value;
