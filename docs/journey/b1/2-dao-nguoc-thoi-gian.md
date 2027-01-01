@@ -471,7 +471,7 @@ Câu mở: chú Quang, "Never. I've looked at that picture for thirty years." (4
 
 Cặp đối: *I **have been** to Sand Bay.* (tới rồi, giờ biết nơi đó) · *I **went** to Sand Bay in May.* (chuyến hồi tháng Năm)
 
-**Bài đọc.** "I have travelled on this train many times, but last Friday was different. I was reading in carriage two when the train suddenly stopped. Nobody had told us why. A boy was looking for his turtle under the seats, so I helped him. We found it in the kitchen. It had eaten half a carrot! The boy and I have been friends since that day. Khoa"
+**Bài đọc.** "I have travelled on this train many times, but last Friday was different. I was reading in carriage two when the train suddenly stopped. Nobody told us why. A boy was looking for his turtle under the seats, so I helped him. We found it in the kitchen. It had eaten half a carrot! The boy and I have been friends since that day. Khoa"
 (Mình đã đi chuyến tàu này nhiều lần, nhưng thứ Sáu vừa rồi khác hẳn. Mình đang đọc sách ở toa hai thì tàu đột ngột dừng. Không ai nói vì sao. Một cậu bé đang tìm con rùa dưới gầm ghế nên mình giúp. Bọn mình tìm thấy nó trong bếp. Nó đã ăn hết nửa củ cà rốt! Mình và cậu bé là bạn từ hôm đó.) Nghĩa chỉ hiện sau khi làm xong ba câu đầu.
 
 | # | Kiểu | Đề | Lựa chọn hoặc mảnh | Đáp án | Cũng đúng | Sai thì nói |
