@@ -136,11 +136,11 @@ Thứ tự đồng hồ, chị Vy, An suy ra được từ 1.1 và 1.2.
 | Mã | Ai | Câu | Nghĩa |
 |---|---|---|---|
 | 1.5 | Chú Quang | Good afternoon. Welcome to the five o'clock train. | Chào buổi chiều. Chào mừng lên chuyến tàu năm giờ. |
-| 1.6 | An | Do you want to meet my turtle? His name is Bolt. | Bạn muốn gặp rùa của mình không? Nó tên là Bolt. |
+| 1.6 | An | Do you want to meet my turtle? His name is Pebble. | Bạn muốn gặp rùa của mình không? Nó tên là Pebble. |
 | 1.7 | Chị Vy | Hot soup! Be careful, please. | Súp nóng đây! Cẩn thận nhé. |
 | 1.8 | Bu | A tunnel! It's so dark. Who's there? | Đường hầm! Tối quá. Ai đó? |
 | 1.9 | Bu | The hands of the clock! They've disappeared again! | Hai cái kim đồng hồ! Chúng lại biến mất! |
-| 1.10 | An | Bolt? Bolt! Where are you? | Bolt ơi? Bolt! Mày đâu rồi? |
+| 1.10 | An | Pebble? Pebble! Where are you? | Pebble ơi? Pebble! Mày đâu rồi? |
 | 1.11 | Bu | It's five o'clock again. And nobody remembers me. | Lại năm giờ. Mà không ai nhớ mình cả. |
 | 1.12 | Khoa | My camera? Sure. But the flash only works three times. | Máy ảnh của mình á? Được. Nhưng đèn chỉ chớp được ba lần. |
 | 1.13 | Bu | First the click, then the soup, then the turtle. | Đầu tiên là tiếng cạch, rồi tới súp, rồi tới con rùa. |
@@ -257,8 +257,8 @@ Khoảng 10 phút.
 
 | Mắt xích | Thứ để đọc ◆ | Nghĩa |
 |---|---|---|
-| 1, tay phanh, toa 1 | Giấy An viết: "I'm sorry. I pulled the red handle. I had to stop the train and find Bolt." | Mình xin lỗi. Mình đã kéo cái tay cầm đỏ. Mình phải dừng tàu để tìm Bolt. |
-| 2, ghế An, toa 2 | Nhật ký của An: "5:25. Bolt's box was on its side, and it was empty. There was soup everywhere." | 5:25. Hộp của Bolt đổ nghiêng, và trống không. Súp ở khắp nơi. |
+| 1, tay phanh, toa 1 | Giấy An viết: "I'm sorry. I pulled the red handle. I had to stop the train and find Pebble." | Mình xin lỗi. Mình đã kéo cái tay cầm đỏ. Mình phải dừng tàu để tìm Pebble. |
+| 2, ghế An, toa 2 | Nhật ký của An: "5:25. Pebble's box was on its side, and it was empty. There was soup everywhere." | 5:25. Hộp của Pebble đổ nghiêng, và trống không. Súp ở khắp nơi. |
 | 3, bàn số hai, toa 3 | Giấy của chị Vy: "No soup tonight. I dropped the pot in the tunnel, and the soup ran into carriage two." | Tối nay không có súp. Tôi làm rơi nồi trong hầm, và súp chảy sang toa hai. |
 | 4, dưới bàn, toa 3 | Ảnh của Khoa, ghi sau lưng: "5:20. Ms. Vy slipped on something small. It looks like a screw." | 5:20. Chị Vy trượt phải một vật nhỏ. Trông như con ốc. |
 | 5, mặt đồng hồ, toa 3 | Thẻ sửa chữa: "This clock has one small screw at the front. Take it out to open the glass." | Đồng hồ này có một con ốc nhỏ phía trước. Tháo nó ra để mở mặt kính. |
@@ -289,8 +289,8 @@ Vòng mới. Bu ở toa 5, phải tới đồng hồ ở toa 3 nhặt con ốc t
 |---|---|
 | Con ốc | Đỡ nồi súp: đứng dưới tay chị Vy lúc 5:20 |
 | Nồi súp | Đặt hộp rùa lên ghế trước khi súp tới |
-| Hộp rùa | Bắt Bolt trước khi nó chui xuống gầm (rùa đi rất chậm, nhưng trốn giỏi) |
-| Bolt | Đưa Bolt cho An trước khi An chạm tay phanh |
+| Hộp rùa | Bắt Pebble trước khi nó chui xuống gầm (rùa đi rất chậm, nhưng trốn giỏi) |
+| Pebble | Đưa Pebble cho An trước khi An chạm tay phanh |
 
 Lỡ cả năm: phanh, tua ngược, chạy lại đoạn 2. Chặn được ở mắt xích nào cũng qua màn.
 
@@ -299,12 +299,12 @@ Lỡ cả năm: phanh, tua ngược, chạy lại đoạn 2. Chặn được ở
 | Mã | Ai | Câu | Nghĩa |
 |---|---|---|---|
 | 3.1 | Bu | Why does the train always stop at 5:40? I'll start at the end and go back. | Sao tàu luôn dừng lúc 5:40? Mình sẽ bắt đầu từ cuối rồi đi ngược lại. |
-| 3.2 | An | I didn't want to stop the train. I was looking for Bolt! | Mình đâu muốn dừng tàu. Mình đang tìm Bolt mà! |
+| 3.2 | An | I didn't want to stop the train. I was looking for Pebble! | Mình đâu muốn dừng tàu. Mình đang tìm Pebble mà! |
 | 3.3 | Chị Vy | I was walking carefully. Then my foot hit something. | Chị đang đi cẩn thận. Rồi chân chị đụng phải cái gì đó. |
 | 3.4 | Bu | So the first thing wasn't the soup. It was the clock! | Vậy chuyện đầu tiên không phải nồi súp. Là cái đồng hồ! |
 | 3.5 | Bu | Got it! One small screw. | Nhặt được rồi! Một con ốc nhỏ. |
 | 3.6 | Chị Vy | Soup for everybody! | Súp cho cả tàu đây! |
-| 3.7 | An | Bolt has never eaten soup before. He loves it! | Bolt chưa ăn súp bao giờ. Nó thích lắm! |
+| 3.7 | An | Pebble has never eaten soup before. He loves it! | Pebble chưa ăn súp bao giờ. Nó thích lắm! |
 | 3.8 | Bu | 5:39... 5:40... 5:41! We did it! | 5:39... 5:40... 5:41! Làm được rồi! |
 | 3.9 | Bu | Why is the sand moving up? | Sao cát lại chạy ngược lên? |
 | 3.10 | Chú Quang | Good afternoon. Welcome to the five o'clock train. | Chào buổi chiều. Chào mừng lên chuyến tàu năm giờ. |
@@ -382,7 +382,7 @@ Ghép sai, chú Quang: "The wind is loud. Ask me again." (Gió to quá. Hỏi l�
 | Mã | Ai | Câu | Nghĩa |
 |---|---|---|---|
 | 4.1 | Bu | Somebody has torn these pages out of a notebook. | Có người đã xé mấy trang này khỏi cuốn sổ. |
-| 4.2 | An | One flew past my window! Bolt tried to eat it. | Một trang bay qua cửa sổ mình! Bolt định ăn nó. |
+| 4.2 | An | One flew past my window! Pebble tried to eat it. | Một trang bay qua cửa sổ mình! Pebble định ăn nó. |
 | 4.3 | Chị Vy | That lamp is older than me. Look behind it. | Cái đèn đó còn già hơn chị. Nhìn sau nó xem. |
 | 4.4 | Bu | Mr. Quang, you weren't in the first carriage. | Chú Quang, lúc đó chú không ở toa đầu. |
 | 4.5 | Chú Quang | I... I haven't checked the roof yet. Excuse me! | Chú... chú chưa soát nóc tàu. Xin phép nhé! |
@@ -524,7 +524,7 @@ Tranh đặt sai chỗ thì cát cuốn về, tranh đúng ở lại. Mỗi lư�
 | Câu | Nghĩa | ✔ | Hai làn kia |
 |---|---|---|---|
 | Mr. Quang ___ on this train for thirty years. He's still here! | Chú Quang làm trên tàu này ba mươi năm rồi. Chú vẫn ở đây! | has worked | is working / works |
-| An was feeding Bolt when the lights ___ out. | An đang cho Bolt ăn thì đèn tắt. | went | go / gone |
+| An was feeding Pebble when the lights ___ out. | An đang cho Pebble ăn thì đèn tắt. | went | go / gone |
 | Ms. Vy fell because she ___ on a screw. | Chị Vy ngã vì đã trượt phải con ốc. | had slipped | has slipped / slips |
 | I ___ that picture yesterday. | Hôm qua mình đã thấy bức ảnh đó. | saw | have seen / seen |
 | Has the train arrived ___? | Tàu tới chưa? | yet | ever / ago |
@@ -549,7 +549,7 @@ Cuối cùng, Bu gắn kim. Ba giờ để chọn: 5:00, 5:40, **✔ 5:41**. Ch�
 Bu **nói** (câu nào cũng được nhận): *You've given him enough time.* / *He doesn't need the same day again. He needs a new one.* (Ông đã cho chú ấy đủ thời gian rồi. / Chú ấy không cần ngày cũ nữa. Chú ấy cần một ngày mới.)
 
 ### Thua thì sao
-Hết ba vé: Đồng Hồ Cát ngáp "Five o'clock again. Good night." (Lại năm giờ rồi. Chúc ngủ ngon.) và lật. Bu ngồi cạnh An và Bolt, luyện ba câu đúng loại rồi đánh lại từ đầu hiệp vừa thua.
+Hết ba vé: Đồng Hồ Cát ngáp "Five o'clock again. Good night." (Lại năm giờ rồi. Chúc ngủ ngon.) và lật. Bu ngồi cạnh An và Pebble, luyện ba câu đúng loại rồi đánh lại từ đầu hiệp vừa thua.
 
 | Thua ở | Luyện lại |
 |---|---|
@@ -588,7 +588,7 @@ Hiệp 3 không thua được.
 | Khoa | 20 tuổi, máy ảnh, khăn quàng cam, tóc che mắt | ngái ngủ, ngờ ngợ, cười | Nam trẻ, chậm |
 | Đồng Hồ Cát | Khung gỗ cũ, mặt trong bầu kính | nghiêm, ngáp, ngạc nhiên | Già, vang |
 
-Con rùa Bolt không nói. Tên đọc viết không dấu: Mr. Quang, Ms. Vy, An, Khoa.
+Con rùa Pebble không nói. Tên đọc viết không dấu: Mr. Quang, Ms. Vy, An, Khoa.
 
 **Nơi chốn:** năm toa tàu, nóc tàu, bãi biển (chỉ trong đoạn kết). **Đồ vật:** đồng hồ lớn và hai kim, máy ảnh, va li xanh, nồi súp, hộp rùa, con ốc, tay phanh đỏ, sổ trực, ảnh biển, dây còi.
 
