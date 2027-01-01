@@ -3,6 +3,7 @@
  * bun scripts/journey-voices.ts > lines.json
  */
 import { voiceKey, VOICES } from '../src/features/journey/data/cast';
+import { LESSONS } from '../src/features/journey/data/lessons';
 import { levels } from '../src/features/journey/data/levels';
 import { sideLevel } from '../src/features/journey/data/side';
 import { ending, FRAMES } from '../src/features/journey/data/story';
@@ -40,6 +41,11 @@ for (const culprit of SUSPECTS) {
 }
 for (const skill of ['vocabulary', 'grammar', 'listening', 'reading'] as const)
     walk(sideLevel(skill, [], []));
+
+for (const { lines, words } of LESSONS) {
+    walk(lines);
+    for (const word of words) add('bu', word.en);
+}
 
 // The walk to Nam. Questions with a mistake in them are only to be read.
 walk(street);
