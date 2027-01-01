@@ -18,14 +18,19 @@ const PLUM = '#7d5a86';
 const TILE = '#c9645a';
 const CARD = '#d9a066';
 
-const own = (at: Placed['at'], part: Part, seed = 1): Placed => ({
+/** A piece of your own, with what stands in the way. */
+export const own = (at: Placed['at'], part: Part, seed = 1): Placed => ({
     piece: 'own',
     at,
     seed,
     options: part,
 });
-const drawn = (draw: Part['draw'], at: Placed['at'] = [0, 0], seed = 1) =>
-    own(at, { draw }, seed);
+/** One that stands in nobody's way. */
+export const drawn = (
+    draw: Part['draw'],
+    at: Placed['at'] = [0, 0],
+    seed = 1,
+) => own(at, { draw }, seed);
 
 type Spots = readonly [x0: number, x1: number, z0: number, z1: number];
 const middle = ([x0, x1, z0, z1]: Spots) =>

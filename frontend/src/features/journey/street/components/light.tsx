@@ -6,7 +6,7 @@ import type { StreetState } from '../engine/state';
 import { TORCH } from '../engine/walker';
 
 /** Half past eight, and it rains. */
-const RAINY: MoodLight = {
+export const RAINY: MoodLight = {
     sky: '#2b2350',
     ambient: '#a493e0',
     ambientPower: 0.6,
@@ -25,11 +25,17 @@ export function Light({ street }: { street: StreetState }) {
     const [aim] = useState(() => new Object3D());
     const { materials, map } = street;
     const { walk } = street.run;
-    const mood = map.mood ?? RAINY;
+    const now = () => street.run.sky?.mood ?? map.mood ?? RAINY;
+    const [mood, setMood] = useState(now);
 
-    useLayoutEffect(() => materials.follow(mood, 1), [materials, mood]);
+    useLayoutEffect(() => {
+        materials.follow(mood, 1);
+        // The light comes from somewhere else: new shadows.
+        if (moon.current) moon.current.target.position.y = 0;
+    }, [materials, mood]);
     useFrame(({ gl }) => {
         if (!moon.current || !torch.current) return;
+        if (now() !== mood) setMood(now());
         const { you } = walk;
         // In steps, so shadows are drawn again only now and then.
         const x = Math.round(you.x / 6) * 6;

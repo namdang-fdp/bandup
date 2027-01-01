@@ -48,15 +48,19 @@ export type Neighbour = keyof typeof LOOKS;
 export function Person({
     street,
     who,
+    look,
     hat,
     waves = true,
 }: {
     street: StreetState;
-    who: Neighbour;
     hat?: 'cone' | 'umbrella';
     waves?: boolean;
-}) {
-    const [parts] = useState(() => buildBody(LOOKS[who]));
+} & (
+    | { who: Neighbour; look?: undefined }
+    /** Somebody of your own chapter. */
+    | { who: Who; look: Look }
+)) {
+    const [parts] = useState(() => buildBody(look ?? LOOKS[who]));
     const [extra] = useState(() =>
         make((b) => {
             if (hat === 'cone')

@@ -29,7 +29,7 @@ export function WordBar({
 }: WordBarProps) {
     const [picked, setPicked] = useState<number[]>([]);
     const t = useTranslations('journey.street');
-    const { start, pieces, why, item, end } = question;
+    const { start, rest, pieces, why, item, end } = question;
     const locale = useLocale() === 'en' ? 'en' : 'vi';
     function pick(index: number) {
         if (index >= pieces.length) return;
@@ -37,8 +37,8 @@ export function WordBar({
         setPicked((now) =>
             now.includes(index)
                 ? now.filter((each) => each !== index)
-                : // Only one ending fits behind what is said.
-                  start
+                : // Only one piece fits into the gap.
+                  (start ?? rest)
                   ? [index]
                   : [...now, index],
         );
@@ -100,6 +100,7 @@ export function WordBar({
                         {t('picks')}
                     </span>
                 )}
+                {rest && <span>{rest}</span>}
             </p>
             <div className="flex flex-wrap items-center gap-2">
                 {pieces.map((piece, index) => (

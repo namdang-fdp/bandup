@@ -199,6 +199,16 @@ function Play({
     }));
     const [director] = useState(() => chapter.direct?.(game) ?? {});
 
+    function refresh() {
+        const now = shownBy(run);
+        setShown((old) =>
+            old.goal?.en === now.goal?.en &&
+            old.busy === now.busy &&
+            old.done === now.done
+                ? old
+                : now,
+        );
+    }
     const hear = useEffectEvent((any: AnyEvent) => {
         // Those of the chapter go past the cases below.
         const event = any as StreetEvent;
@@ -239,15 +249,7 @@ function Play({
                 break;
         }
         director.hear?.(event);
-        if (event.type === 'step') return;
-        const now = shownBy(run);
-        setShown((old) =>
-            old.goal?.en === now.goal?.en &&
-            old.busy === now.busy &&
-            old.done === now.done
-                ? old
-                : now,
-        );
+        if (event.type !== 'step') refresh();
     });
     useEffect(() => street.listen((event) => hear(event)), [street]);
 
@@ -353,6 +355,8 @@ function Play({
     /** Slow things: the rain, and a word when you are stuck. */
     const look = useEffectEvent(() => {
         if (film) return;
+        // A chapter may move on with the time alone.
+        refresh();
         const { rooms, dry } = street.map;
         const inside = rooms.some(({ area }) => within(area, walk.you));
         sound.weather(dry ? 0 : inside ? 0.35 : 1);

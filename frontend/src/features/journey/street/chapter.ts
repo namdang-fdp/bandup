@@ -120,6 +120,13 @@ export type Pose = {
     digs?: boolean;
 };
 
+export type Sky = {
+    /** A power cut, a flash, another time. The same object for as long as it stays the same. */
+    mood?: MoodLight;
+    /** The rain stands still. */
+    still?: boolean;
+};
+
 /**
  * The chapter while it runs: its rules, its people and where they are, without drawing. `step` is
  * called for every picture; all else is only read.
@@ -140,6 +147,8 @@ export type Run = {
     readonly pose?: Pose;
     /** Everything goes slower, for a moment. */
     readonly slow?: boolean;
+    /** Other light than that of the map, and drops that hang in the air. */
+    readonly sky?: Sky;
     /** The music that belongs here. */
     readonly tune?: string;
     /** Somebody is about to speak or has just stopped. */
