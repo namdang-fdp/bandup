@@ -55,6 +55,10 @@ export const giantMarket: World = {
             title: { en: 'As small as a finger', vi: 'Nhỏ bằng ngón tay' },
             load: () => import('./play-3'),
         },
+        4: {
+            title: { en: 'The falling roof', vi: 'Mái chợ thấp dần' },
+            load: () => import('./play-4'),
+        },
     },
     lessons: {
         1: () => import('./lesson-1'),

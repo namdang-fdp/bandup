@@ -13,6 +13,7 @@ import {
     baskets,
     bench,
     boat,
+    CREAM,
     crate,
     fabrics,
     flags,
@@ -185,6 +186,13 @@ const middle: Placed[] = [
     plantPot(16.7, 12.9, 1.2),
 ];
 
+/** Low, so you see the sea over them. */
+const yardWalls: Placed[] = [
+    parapet(0, 30, 34),
+    lowWall(-0.2, 0.1, 14, 34, CREAM),
+    lowWall(29.9, 30.2, 14, 34, CREAM),
+];
+
 const PILLARS: readonly (readonly [number, number])[] = [
     [0.5, 5],
     [10.6, 14],
@@ -239,7 +247,7 @@ export function hall({
                 ...(has('tailor') ? tailor : []),
                 ...(has('middle') ? middle : []),
                 ...more,
-                ...(yard ? [] : [parapet(GATE.x0, GATE.x1, 14)]),
+                ...(yard ? yardWalls : [parapet(GATE.x0, GATE.x1, 14)]),
             ],
         },
         { key: 'west', list: [sideWall(0, -14, 14, 3)] },
