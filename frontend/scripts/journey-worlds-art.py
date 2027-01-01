@@ -66,8 +66,8 @@ WORLDS = {
 }
 # Her white hair is close to the colour of the sheet.
 SOFT = {"ba-sau": (30, 75)}
-# The sky under the rope bridge is a small piece that the island closes in.
-HOLE = {"if-forest": 400}
+# Small pieces of sky that the island closes in: under the rope bridge, between the rings of the tower
+HOLE = {"if-forest": 400, "tomorrow-station": 90}
 
 
 def save(image, path):
