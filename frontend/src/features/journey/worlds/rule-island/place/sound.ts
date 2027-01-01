@@ -116,6 +116,12 @@ export const sound: MoreSound = ({ tone, hiss, pluck }) => {
                     ],
                 ]),
             ),
+            /** The first drops on the deck. */
+            drizzle: () => {
+                hiss('lowpass', 1600, 1200, 1.9, 0.12);
+                for (let i = 0; i < 9; i++)
+                    tone(900 + i * 60, 1300, 0.2 + i * 0.21, 0.05, 0.03);
+            },
             cheer: () => {
                 hiss('bandpass', 900, 1500, 1.5, 0.4);
                 for (const [i, f] of [523, 659, 784, 1047].entries())

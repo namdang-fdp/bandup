@@ -71,6 +71,10 @@ export const ruleIsland: World = {
             },
             load: () => import('./play-4'),
         },
+        boss: {
+            title: { en: 'Mr. Noise', vi: 'Ông Ồn' },
+            load: () => import('./play-boss'),
+        },
     },
     lessons: {
         1: () => import('./lesson-1'),
@@ -84,6 +88,7 @@ export const ruleIsland: World = {
             import('./play-2/spoken'),
             import('./play-3/spoken'),
             import('./play-4/spoken'),
+            import('./play-boss/spoken'),
         ]);
         return {
             lines: all.map(({ lines }) => lines),

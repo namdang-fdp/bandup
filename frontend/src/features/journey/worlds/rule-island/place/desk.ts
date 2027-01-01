@@ -63,9 +63,11 @@ type Rules = {
     emit: (event: DeskEvent) => void;
     /** One more mistake at this one. Returns how many there are. */
     missed: (id: string) => number;
+    /** Whether anything can be heard now. Without it: always. */
+    hears?: () => boolean;
 };
 
-export function createDesk({ emit, missed }: Rules) {
+export function createDesk({ emit, missed, hears }: Rules) {
     const listeners = new Set<() => void>();
     let version = 0;
     const change = () => {
@@ -154,7 +156,8 @@ export function createDesk({ emit, missed }: Rules) {
             emit({ type: 'hear', line });
         },
         again() {
-            if (heard) emit({ type: 'hear', line: heard });
+            if (heard && (hears?.() ?? true))
+                emit({ type: 'hear', line: heard });
         },
         get heard() {
             return heard;
