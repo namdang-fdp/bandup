@@ -218,12 +218,13 @@ function Pairs({ street }: Props) {
         });
     });
     const { toon } = street.materials;
-    const set = (id: string) => (group: Group | null) => {
-        sets.current[id] = group;
-    };
     return (
         <>
-            <group ref={set('drums')}>
+            <group
+                ref={(group) => {
+                    sets.current.drums = group;
+                }}
+            >
                 {DRUMS.map(({ x, z }, i) => (
                     <group
                         key={x}
@@ -236,7 +237,11 @@ function Pairs({ street }: Props) {
                     </group>
                 ))}
             </group>
-            <group ref={set('gap')}>
+            <group
+                ref={(group) => {
+                    sets.current.gap = group;
+                }}
+            >
                 <mesh
                     geometry={gap}
                     material={toon}
@@ -254,7 +259,11 @@ function Pairs({ street }: Props) {
                     </group>
                 ))}
             </group>
-            <group ref={set('shields')}>
+            <group
+                ref={(group) => {
+                    sets.current.shields = group;
+                }}
+            >
                 {SHIELDS.map(({ x }, i) => (
                     <group
                         key={x}

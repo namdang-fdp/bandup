@@ -134,7 +134,12 @@ function chase(me: Me, wrong: readonly string[] = []) {
         else {
             me.go({ x: 64.6, z: -0.6 }, run);
             me.use('rail');
-            me.until('down', () => !me.run.chase.slides);
+            me.until('down', () => {
+                // Free of the doorway at the bottom: 20 centimetres of Bu on each side.
+                if (me.run.you.x < 59)
+                    expect(Math.abs(me.run.you.z)).toBeLessThan(0.75);
+                return !me.run.chase.slides;
+            });
         }
     }
     if (length < 2) {

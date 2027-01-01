@@ -171,7 +171,8 @@ export function createChase({
             slow.left = Math.max(0, slow.left - dt);
             if (slides) {
                 you.x -= SLIDE * dt;
-                you.z += (-1 - you.z) * Math.min(1, dt * 10);
+                // In the middle of the doorway at the bottom, or its edge would hold you.
+                you.z += (-0.5 - you.z) * Math.min(1, dt * 10);
                 you.face = -Math.PI / 2;
                 you.y = ground(you.x, 0) + 0.55;
                 if (you.x < LANDED.x) {
