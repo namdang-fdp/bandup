@@ -27,7 +27,6 @@ export const chapter = defineChapter({
     restart,
     direct,
     sound,
-    unvoiced: true,
     Scene,
     Held,
     Hud,

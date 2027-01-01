@@ -238,6 +238,9 @@ describe('a whole lesson', () => {
         }));
         Element.prototype.scrollTo = () => {};
         Element.prototype.scrollIntoView = () => {};
+        // jsdom plays nothing: the line counts as refused, as in a browser.
+        HTMLMediaElement.prototype.play = () => Promise.reject(new Error());
+        HTMLMediaElement.prototype.pause = () => {};
     });
     const press = (play: string) =>
         act(async () =>
