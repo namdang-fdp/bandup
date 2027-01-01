@@ -17,7 +17,7 @@ import boto3
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "frontend/public/journey/voice"
 KEYS = ROOT / "frontend/src/features/journey/data/voices.json"
-# For one run: the map, the lessons and chapters 1 to 4 (BAND-151, 154 to 157)
+# For one run: the map, the lessons, chapters 1 to 4 and the boss (BAND-151, 154 to 158)
 MOST = 7_000
 
 

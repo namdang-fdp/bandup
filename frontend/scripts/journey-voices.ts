@@ -23,6 +23,8 @@ import { film as secretsFilm } from '../src/features/journey/street/play-3/data/
 import * as secrets from '../src/features/journey/street/play-3/data/mission';
 import * as ten from '../src/features/journey/street/play-4/data/case';
 import { film as tenFilm } from '../src/features/journey/street/play-4/data/film';
+import { film as bossFilm } from '../src/features/journey/street/play-boss/data/film';
+import * as boss from '../src/features/journey/street/play-boss/data/talk';
 import {
     sentence,
     type Question,
@@ -104,5 +106,13 @@ for (const question of Object.values(secrets.questions))
 walk([tenFilm, ten.CALL, ten.said]);
 for (const culprit of SUSPECTS)
     for (const id of ten.QUESTIONS) built(ten.questionOf(culprit, id));
+
+// The boss. What he reads out is in the story already.
+walk([bossFilm, boss.said, boss.looksBehind, boss.guests, boss.notMe]);
+walk([boss.gasp, boss.forks]);
+for (const culprit of SUSPECTS) {
+    walk(boss.claims(culprit));
+    for (const id of boss.QUESTIONS) built(boss.questionOf(culprit, id));
+}
 
 console.log(JSON.stringify([...said.values()]));

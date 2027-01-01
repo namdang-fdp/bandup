@@ -1,7 +1,7 @@
 /** The Fox reads a statement aloud, and a sign comes down for every part of it. */
 
-/** Seconds for a letter, and between two parts. */
-const PACE = { letter: 0.062, pause: 0.35 };
+/** Seconds for a letter, and between two parts: measured in the Fox's recordings. */
+const PACE = { letter: 0.048, pause: 0.5 };
 /** How much longer everything takes when he has to read it again. */
 export const SLOWLY = 1.3;
 /** Seconds until he starts again by himself. */
