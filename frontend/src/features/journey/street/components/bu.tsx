@@ -121,7 +121,7 @@ export function Bu({ street }: { street: StreetState }) {
     const white = materials.fur;
     return (
         <>
-            <group ref={root}>
+            <group ref={root} name="bu">
                 <group ref={rig} scale={1}>
                     <mesh geometry={parts.body} material={white} />
                     {[-1, 1].map((side, i) => (

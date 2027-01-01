@@ -6794,8 +6794,6 @@
         "soundOff": "Tắt tiếng",
         "next": "Tiếp",
         "gotIt": "Đã hiểu, chơi thôi",
-        "skip": "Bỏ qua",
-        "frame": "Khung {n} trên 4",
         "replay": "Nghe lại câu này",
         "tapMeaning": "Chạm vào câu để xem nghĩa",
         "check": "Kiểm tra",
@@ -6975,7 +6973,25 @@
             "unknown": "Chưa hỏi",
             "added": "Ghi vào sổ tay",
             "card": "Lá bài úp",
-            "cardNote": "Nằm cạnh dấu giày, trước cửa nhà Bu."
+            "cardNote": "Nằm cạnh dấu giày, trước cửa nhà Bu.",
+            "parcel": {
+                "phone": "Điện thoại của Bu",
+                "bars": "Sóng: {n}/4",
+                "none": "Mất sóng",
+                "photo": "Ảnh giao hàng",
+                "order": "Đơn hàng của bạn",
+                "turn": "xoay",
+                "lift": "nâng, hạ",
+                "then": "8:05",
+                "now": "bây giờ",
+                "spot": "Chỗ đáng chú ý {n}",
+                "known": "Gói hàng ở cửa lúc 8:05, và nặng hơn món Bu đặt.",
+                "open1": "Ai đã lấy nó?",
+                "open2": "Sao nhà hát cũ lại sáng đèn?",
+                "next": "Tiếp theo",
+                "nextText": "Đi theo dấu giày.",
+                "again": "Câu phải thử lại"
+            }
         }
     }
 }

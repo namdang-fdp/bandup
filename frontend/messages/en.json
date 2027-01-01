@@ -6794,8 +6794,6 @@
         "soundOff": "Turn sound off",
         "next": "Next",
         "gotIt": "Got it, let's play",
-        "skip": "Skip",
-        "frame": "Frame {n} of 4",
         "replay": "Hear this sentence again",
         "tapMeaning": "Tap a sentence to see its meaning",
         "check": "Check",
@@ -6975,7 +6973,25 @@
             "unknown": "Not asked yet",
             "added": "New in the notebook",
             "card": "A card, face down",
-            "cardNote": "It lay next to the footprint at Bu's door."
+            "cardNote": "It lay next to the footprint at Bu's door.",
+            "parcel": {
+                "phone": "Bu's phone",
+                "bars": "Signal: {n} of 4",
+                "none": "No signal",
+                "photo": "The delivery photo",
+                "order": "Your order",
+                "turn": "turn",
+                "lift": "up, down",
+                "then": "8:05",
+                "now": "now",
+                "spot": "Suspicious spot {n}",
+                "known": "The parcel was at the door at 8:05. It was heavier than what Bu ordered.",
+                "open1": "Who took it?",
+                "open2": "Why are the lights on in the old theatre?",
+                "next": "Next",
+                "nextText": "Follow the footprints.",
+                "again": "Sentences tried again"
+            }
         }
     }
 }
