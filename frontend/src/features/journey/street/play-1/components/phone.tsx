@@ -36,7 +36,6 @@ export function Phone({ game }: Pick<HudProps<ParcelRun>, 'game'>) {
     const list = chatOf(run.game, run.online, run.slip);
     /** How many you see already: one comes after the other. */
     const [seen, setSeen] = useState(list.length);
-    const box = useRef<HTMLOListElement>(null);
     const face = useRef<HTMLDivElement>(null);
     const count = Math.min(seen, list.length);
     const arrives = useEffectEvent(() => {
@@ -51,10 +50,6 @@ export function Phone({ game }: Pick<HudProps<ParcelRun>, 'game'>) {
         const timer = setTimeout(() => arrives(), quick ? 60 : NEXT);
         return () => clearTimeout(timer);
     }, [more, quick, count]);
-    const newest = list[count - 1]?.key;
-    useEffect(() => {
-        box.current?.scrollTo({ top: box.current.scrollHeight });
-    }, [newest, meanings]);
     // The beeps, for the eyes
     useEffect(
         () =>
@@ -89,15 +84,13 @@ export function Phone({ game }: Pick<HudProps<ParcelRun>, 'game'>) {
                 </span>
             </p>
             <ol
-                ref={box}
                 aria-live="polite"
-                className="flex min-h-0 flex-1 flex-col gap-1.5 overflow-hidden p-2"
+                className="flex min-h-0 flex-1 flex-col justify-end gap-1.5 overflow-hidden p-2"
             >
-                {list.slice(0, count).map((message, i) => (
+                {list.slice(0, count).map((message) => (
                     <Bubble
                         key={message.key}
                         message={message}
-                        first={!i}
                         run={run}
                         meaning={meanings && !message.puzzle}
                     />
@@ -109,12 +102,10 @@ export function Phone({ game }: Pick<HudProps<ParcelRun>, 'game'>) {
 
 function Bubble({
     message: { by, text, photo, link },
-    first,
     run,
     meaning,
 }: {
     message: Message;
-    first: boolean;
     run: ParcelRun;
     meaning: boolean;
 }) {
@@ -122,7 +113,7 @@ function Bubble({
     const { then } = usePhotos(run);
     return (
         <li
-            className={`journey-pop w-fit max-w-[88%] shrink-0 overflow-hidden rounded-xl border-2 border-[#351d2d] text-[15px] leading-tight font-semibold ${first ? 'mt-auto' : ''} ${by === 'bu' ? 'self-end bg-[#ffd3e0]' : by === 'app' ? 'self-center bg-[#fbd452]' : 'self-start bg-white'}`}
+            className={`journey-pop w-fit max-w-[88%] shrink-0 overflow-hidden rounded-xl border-2 border-[#351d2d] text-[15px] leading-tight font-semibold ${by === 'bu' ? 'self-end bg-[#ffd3e0]' : by === 'app' ? 'self-center bg-[#fbd452]' : 'self-start bg-white'}`}
         >
             {photo ? (
                 // eslint-disable-next-line @next/next/no-img-element

@@ -207,7 +207,10 @@ export const steps: readonly Step[] = [
             en: 'Why are your messages so slow? Tell them.',
             vi: 'Sao tin nhắn chậm thế? Giải thích cho tiệm.',
         },
-        shop('Oh no. Then quickly, be', 'Ôi không. Vậy nhanh lên, kẻo'),
+        shop(
+            'Oh no. Then write quickly, bef',
+            'Ôi không. Vậy nhắn nhanh lên, trư',
+        ),
         [
             {
                 piece: 'image',
@@ -228,7 +231,7 @@ export const steps: readonly Step[] = [
             en: 'What is that in the photo? Ask for another one.',
             vi: 'Ảnh chụp cái gì thế này? Xin tấm khác.',
         },
-        shop('Is it not? One moment, please.', 'Vậy à? Bạn chờ một chút nhé.'),
+        shop("Isn't it? One moment, please.", 'Vậy à? Bạn chờ một chút nhé.'),
     ),
     callBack,
     seen('parcel', 0, 'The parcel', 'at the door.', ['is', 'has', 'was'], 2, [
