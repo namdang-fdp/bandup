@@ -6975,7 +6975,22 @@
             "unknown": "Not asked yet",
             "added": "New in the notebook",
             "card": "A card, face down",
-            "cardNote": "It lay next to the footprint at Bu's door."
+            "cardNote": "It lay next to the footprint at Bu's door.",
+            "ten": {
+                "noName": "No name",
+                "looks": "Looking back",
+                "turned": "Looking away",
+                "run": "Run!",
+                "meow": "Meow",
+                "wrote": "Bu's notes",
+                "hold": "Hold paper {n}",
+                "camera": "The camera at Bu's door, 8:12",
+                "known": "{name} took the parcel. This is not true:",
+                "open": "Why is the whole street keeping a secret from Bu?",
+                "next": "What comes next",
+                "nextText": "Nine o'clock, the theatre, the back door.",
+                "again": "Said again"
+            }
         }
     }
 }

@@ -6975,7 +6975,22 @@
             "unknown": "Chưa hỏi",
             "added": "Ghi vào sổ tay",
             "card": "Lá bài úp",
-            "cardNote": "Nằm cạnh dấu giày, trước cửa nhà Bu."
+            "cardNote": "Nằm cạnh dấu giày, trước cửa nhà Bu.",
+            "ten": {
+                "noName": "Không ký tên",
+                "looks": "Đang nhìn lại",
+                "turned": "Đang quay lưng",
+                "run": "Chạy!",
+                "meow": "Kêu meo meo",
+                "wrote": "Bu ghi lại",
+                "hold": "Cầm tờ {n}",
+                "camera": "Camera trước nhà Bu, 8:12",
+                "known": "{name} đã mang gói hàng đi. Lời khai này không đúng:",
+                "open": "Vì sao cả xóm giấu Bu?",
+                "next": "Tiếp theo",
+                "nextText": "9 giờ, nhà hát, cửa sau.",
+                "again": "Câu phải nói lại"
+            }
         }
     }
 }
