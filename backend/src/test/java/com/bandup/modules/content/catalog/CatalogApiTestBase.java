@@ -256,6 +256,10 @@ public abstract class CatalogApiTestBase {
 
     /** Posts a file with a signed form and returns its key. */
     protected static String send(JsonNode form, String text) throws IOException {
+        return send(form, text.getBytes());
+    }
+
+    protected static String send(JsonNode form, byte[] file) throws IOException {
         Map<String, String> fields = new HashMap<>();
         form.path("fields")
                 .properties()
@@ -266,7 +270,7 @@ public abstract class CatalogApiTestBase {
                         form.path("url").asString(),
                         fields,
                         Instant.parse(form.path("expiresAt").asString()));
-        assertThat(ObjectStorageTest.post(upload, text.getBytes()).status()).isEqualTo(204);
+        assertThat(ObjectStorageTest.post(upload, file).status()).isEqualTo(204);
         return upload.key();
     }
 
