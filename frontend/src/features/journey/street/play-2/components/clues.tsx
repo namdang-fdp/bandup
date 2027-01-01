@@ -1,7 +1,10 @@
 import { useLocale, useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { NAM_SAYS, slip, timeline } from '../data/mission';
+import { NAMES } from '../../../data/cast';
+import { night } from '../data/night';
 import type { NamRun } from '../engine/run';
+import { Statements } from './radio';
 
 /** What you have found, and the evening as far as you know it. */
 export function Clues({ run }: { run: NamRun }) {
@@ -10,6 +13,7 @@ export function Clues({ run }: { run: NamRun }) {
     const [{ slip: taken, segment, solved }] = useState(run.mission);
     return (
         <>
+            {run.night.on && <Tonight run={run} />}
             <div className="flex items-start gap-4">
                 <figure className="w-24 shrink-0">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -57,6 +61,39 @@ export function Clues({ run }: { run: NamRun }) {
                 })}
             </ol>
         </>
+    );
+}
+
+/** Whom you look for. Only in English, until you have found them. */
+function Tonight({ run }: { run: NamRun }) {
+    const t = useTranslations('journey.street.night');
+    const { step, pinned } = run.night.night;
+    const told = (['hoa', 'tu'] as const).filter(
+        (who) => who === 'hoa' || step !== 'hoa',
+    );
+    return (
+        <div className="mb-5 grid gap-3">
+            {Object.keys(pinned).length > 0 && (
+                <div>
+                    <h3 className="mb-2 text-lg">{t('said')}</h3>
+                    <Statements run={run} />
+                </div>
+            )}
+            {told.map((who) => (
+                <div
+                    key={who}
+                    className={`rounded-md p-3 ${step === who ? 'bg-[#fbd452]' : 'bg-white/60'}`}
+                >
+                    <h3 className="text-sm text-[#ba4374]">{NAMES[who]}</h3>
+                    <p className="text-lg">{night.clue[who].en}</p>
+                    {step !== who && (
+                        <p lang="vi" className="font-medium">
+                            {night.clue[who].vi}
+                        </p>
+                    )}
+                </div>
+            ))}
+        </div>
     );
 }
 

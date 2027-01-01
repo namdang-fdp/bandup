@@ -10,6 +10,7 @@ import {
     SphereGeometry,
     type BufferGeometry,
     type Group,
+    type PointLight,
 } from 'three';
 import { movePoints, warp } from '@/features/town/engine/batch';
 import { ease } from '@/features/town/engine/player';
@@ -275,26 +276,40 @@ function People({ street, away }: EveningProps) {
     ));
 }
 
+/** Warm in the shop, and at the stall. They go out with the lamps. */
+const WARM = [
+    { at: [22.6, 2.7, -7.2], color: '#ffc27a', power: 8.5, far: 7 },
+    { at: [28, 2, -1.4], color: '#ffae66', power: 6, far: 6 },
+] as const;
+function Warm({ street }: Props) {
+    const lights = useRef<(PointLight | null)[]>([]);
+    useFrame(() => {
+        const mood = street.run.sky?.mood ?? street.map.mood;
+        lights.current.forEach((light, i) => {
+            if (light) light.intensity = WARM[i].power * (mood?.lamp ?? 1);
+        });
+    });
+    return WARM.map(({ at, color, power, far }, i) => (
+        <pointLight
+            key={color}
+            ref={(light) => {
+                lights.current[i] = light;
+            }}
+            position={at}
+            color={color}
+            intensity={power}
+            distance={far}
+            decay={1.2}
+        />
+    ));
+}
+
 /** Put it into your `Scene`. `map.without` leaves people and prints out. */
 export function Evening(props: EveningProps) {
     const { street } = props;
     return (
         <>
-            {/* Warm in the shop, and at the stall */}
-            <pointLight
-                position={[22.6, 2.7, -7.2]}
-                color="#ffc27a"
-                intensity={8.5}
-                distance={7}
-                decay={1.2}
-            />
-            <pointLight
-                position={[28, 2, -1.4]}
-                color="#ffae66"
-                intensity={6}
-                distance={6}
-                decay={1.2}
-            />
+            <Warm street={street} />
             <People {...props} />
             {!street.map.without?.includes('prints') && (
                 <Prints street={street} />

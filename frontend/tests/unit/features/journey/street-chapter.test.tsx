@@ -3,7 +3,7 @@ import { existsSync } from 'node:fs';
 import { act } from 'react';
 import { Texture } from 'three';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { loadPlaces } from '@/features/journey/logic/places';
+import { finishPlace, loadPlaces } from '@/features/journey/logic/places';
 import type { Run } from '@/features/journey/street/chapter';
 import { chapters } from '@/features/journey/street/chapters';
 import { StreetGame } from '@/features/journey/street/components/game';
@@ -92,7 +92,8 @@ describe('a new chapter', () => {
     });
 });
 
-it('marks the place of a game that was finished before there were places', async () => {
+it('goes on after Nam in a game that ended with him, and keeps its places', async () => {
+    finishPlace('play-2');
     localStorage.setItem(
         'bandup.journey.street',
         '{"v":1,"segment":"done","slip":true,"solved":["clock","bell","map","phone","tape","ribbon"],"missed":{},"lost":0,"fork":3,"time":300}',
@@ -100,7 +101,26 @@ it('marks the place of a game that was finished before there were places', async
     localStorage.setItem('bandup.journey.street.film', '1');
     const { chapter } = await chapters['2']!.load();
     await render(<StreetGame chapter={chapter} small={false} />);
+    expect(text()).toContain('Tìm hai người nữa để hỏi');
+    expect(loadPlaces().done).toEqual(['play-2']);
+});
+
+it('marks the place of chapter 2 when all three have spoken', async () => {
+    localStorage.setItem(
+        'bandup.journey.street',
+        '{"v":1,"segment":"done","slip":true,"solved":["clock","bell","map","phone","tape","ribbon"],"missed":{},"lost":0,"fork":3,"time":300,"night":{"step":"end","knocks":{"hoa":0,"tu":0},"missed":{"tu":1},"pinned":{"nam":3,"hoa":0,"tu":4}}}',
+    );
+    localStorage.setItem('bandup.journey.street.film', '1');
+    const { chapter } = await chapters['2']!.load();
+    await render(<StreetGame chapter={chapter} small={false} />);
     expect(text()).toContain('Vụ án tới đâu rồi?');
+    for (const line of [
+        'Then I went straight to my next customer.',
+        'I was at home all evening.',
+        "I didn't leave my booth, not even for a minute.",
+        'Is this the booth where you work every night?',
+    ])
+        expect(text()).toContain(line);
     expect(loadPlaces().done).toEqual(['play-2']);
 });
 

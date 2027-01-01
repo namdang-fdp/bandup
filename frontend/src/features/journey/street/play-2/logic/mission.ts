@@ -12,9 +12,11 @@ import {
     type Branch,
     type ItemId,
 } from '../data/mission';
+import { nightfall, type Night } from './night';
 
 const VERSION = 1;
 
+/** `done` is what Nam knows. The rest of the chapter is in `night`. */
 export type Segment = 'trail' | 'shop' | 'chase' | 'done';
 
 export type Mission = {
@@ -31,6 +33,8 @@ export type Mission = {
     fork: number;
     /** Seconds played. */
     time: number;
+    /** What comes after Nam. Older games begin it when they are opened again. */
+    night: Night;
 };
 
 export const fresh = (): Mission => ({
@@ -42,6 +46,7 @@ export const fresh = (): Mission => ({
     lost: 0,
     fork: 0,
     time: 0,
+    night: nightfall(),
 });
 
 export const readSlip = (mission: Mission): Mission => ({
@@ -113,6 +118,9 @@ export const caught = (mission: Mission): Mission =>
     mission.segment === 'chase' && mission.fork === forks.length
         ? { ...mission, segment: 'done' }
         : mission;
+
+export const isOver = ({ segment, night }: Mission) =>
+    segment === 'done' && night.step === 'end';
 
 export const store = createStore(fresh);
 export const { load, save } = store;

@@ -34,6 +34,7 @@ import {
     crates,
     GUARDED,
     items,
+    LATER,
     map,
     meets,
     posts,
@@ -54,6 +55,8 @@ import {
 } from '../../data/street';
 import * as rules from '../logic/mission';
 import * as shop from '../logic/shop';
+import { obstacles } from '../data/night';
+import { createNight, type NightEvent, type NightNear } from './night';
 
 /** Metres a second. */
 const NAM = { work: 1.9, sprint: 8 };
@@ -80,10 +83,12 @@ type Near = Target &
         | { kind: 'item'; id: ItemId }
         /** The bell once more: it calls Nam. */
         | { kind: 'lure'; id: 'bell' }
+        | NightNear
     );
 
 export type Event =
     | StreetEvent
+    | NightEvent
     | { type: 'open'; item: ItemId }
     /** Nam has become more or less suspicious. */
     | { type: 'doubt'; level: number; caught?: boolean }
@@ -105,7 +110,10 @@ export function createRun(
 ) {
     let mission = start;
     const spots = RESUME[mission.segment];
-    const at = spots[Math.min(mission.fork, spots.length - 1)];
+    const at =
+        mission.segment === 'done'
+            ? LATER[mission.night.step]
+            : spots[Math.min(mission.fork, spots.length - 1)];
     let toldTyres = mission.slip || mission.segment !== 'trail';
     let door = 0;
     /** He runs: from his last answer on, which is a little after the question. */
@@ -135,8 +143,9 @@ export function createRun(
     /** What you ask about, and for how long the camera stays close if you stay too. */
     let asking: ItemId | undefined;
     let close = 0;
-    /** When he rode off, and whether all look at the theatre: the end. */
-    let ride: number | undefined;
+    /** When he rode off, and whether all look at the theatre: the end of him. */
+    let ride: number | undefined =
+        mission.segment === 'done' ? -100 : undefined;
     let theatre = false;
     let over = false;
 
@@ -204,11 +213,13 @@ export function createRun(
             ]);
         // It has fallen over behind him.
         if (fleeing && you.air < 0.26) boxes.push(crates[0]);
+        if (night.on) boxes.push(...obstacles);
         return boxes;
     }
 
     function* targets(): Generator<Near> {
         const { segment, slip } = mission;
+        yield* night.targets();
         if (segment === 'trail') {
             if (!slip) yield { kind: 'slip', ...SLIP, y: 0.2, word: 'take' };
             for (const id of ['flowers', 'shop', 'green'] as const)
@@ -286,7 +297,7 @@ export function createRun(
             emit({ type: 'say', lines: [said.coming] });
             watch = { phase: 'lured', left: shop.TIMES.lured, post: 'counter' };
             nam.listens = 0;
-        }
+        } else night.act(near);
     }
 
     const reachesClock = () => box < BOX.to + 0.06;
@@ -553,6 +564,13 @@ export function createRun(
 
     const walk = createWalker<Near>(map, emit, { at, solids, targets, act });
     const { you } = walk;
+    const night = createNight({
+        start: mission.night,
+        change: (next) => change({ ...mission, night: next }),
+        walk,
+        emit,
+        random,
+    });
     const turnings = createForks<Branch>({
         forks,
         calls,
@@ -562,6 +580,7 @@ export function createRun(
         say: (line, from) => emit({ type: 'say', lines: [line], from }),
     });
     placeNam();
+    if (mission.segment === 'done') night.begin();
     /** The camera comes near: you are asking Nam. */
     const isClose = () => close > 0 && !fleeing && inShop(you);
 
@@ -569,6 +588,7 @@ export function createRun(
         walk,
         you,
         nam,
+        night,
         get mission() {
             return mission;
         },
@@ -614,9 +634,11 @@ export function createRun(
         timed(value: boolean) {
             timed = value;
             if (!value) limit = undefined;
+            night.timed(value);
         },
         talks(value: boolean) {
             talks = value;
+            night.talks(value);
         },
         /** He has said it all and goes back to work. */
         resume() {
@@ -632,13 +654,14 @@ export function createRun(
             const input =
                 searching || out !== undefined
                     ? { ...keys, x: 0, z: 0, jump: false, use: false }
-                    : keys;
+                    : night.input(keys);
             push(input, time);
-            if (mission.segment !== 'done')
+            if (!rules.isOver(mission))
                 mission = { ...mission, time: mission.time + time };
             if (asking) close = 6;
             else close = you.speed > 0.6 ? 0 : Math.max(0, close - time);
-            walk.step(input, dt);
+            walk.step(input, dt, night.pace);
+            night.step(keys, time);
             const upon = searching === 'clock';
             if (mission.segment === 'shop' && !asking && out === undefined)
                 rummage(!!keys.hold, keys.use, time);
@@ -723,19 +746,20 @@ export function createRun(
         // What the street reads
         get goal() {
             const goal = rules.goalOf(mission, !!asking);
-            return goal && goals(mission.solved.length)[goal];
+            return goal ? goals(mission.solved.length)[goal] : night.goal;
         },
         get busy() {
-            return !!asking;
+            return !!asking || night.busy;
         },
         get done() {
-            return mission.segment === 'done';
+            return rules.isOver(mission);
         },
         get isNew() {
             return mission.segment === 'trail' && !mission.slip;
         },
         get shot() {
             if (over) return { still: theatre ? LAST.theatre : LAST.nam };
+            if (night.on) return night.shot;
             const chases = mission.segment === 'chase';
             return {
                 zoom: inShop(you) ? 0.8 : chases ? 1.12 : 1,
@@ -745,11 +769,15 @@ export function createRun(
         get pose() {
             return { shows: asking && nam, digs: !!searching };
         },
+        get sky() {
+            return night.sky;
+        },
         get tune() {
             return fleeing && mission.segment === 'chase' ? 'chase' : undefined;
         },
         nudge() {
             const { segment, slip } = mission;
+            if (night.on) return night.nudge();
             if (segment === 'trail')
                 return slip
                     ? nudges.gate
@@ -760,7 +788,8 @@ export function createRun(
                 return rules.guards(mission) ? said.guard : nudges.shop;
             return nudges.chase;
         },
-        hidesMeaning: (line: Line) => rules.isPuzzle(mission, line),
+        hidesMeaning: (line: Line) =>
+            rules.isPuzzle(mission, line) || night.hidesMeaning(line),
         /** What Bu holds up, and what lies in the shop. */
         things: () => [
             ...(isClose() ? [{ ...you, y: you.y + 1.72, size: 0.3 }] : []),
@@ -781,6 +810,11 @@ export function createRun(
             theatre = true;
             you.face = Math.PI / 2;
         },
+        /** He is gone, and the play goes on. */
+        goOn() {
+            over = false;
+            night.begin(true);
+        },
         probe: () => ({
             nam: [nam.x, nam.z],
             asking,
@@ -791,6 +825,7 @@ export function createRun(
             limit,
             searching,
             watched: watched(),
+            ...night.probe(),
         }),
     };
 }

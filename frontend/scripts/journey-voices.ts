@@ -13,6 +13,10 @@ import {
     questions,
     said as street,
 } from '../src/features/journey/street/play-2/data/mission';
+import {
+    greetings,
+    night,
+} from '../src/features/journey/street/play-2/data/night';
 import { sentence } from '../src/features/journey/street/logic/sentence';
 
 const said = new Map<string, { key: string; voice: string; text: string }>();
@@ -51,7 +55,10 @@ for (const { lines, words } of LESSONS) {
 walk(street);
 walk(questions);
 walk(forks);
-for (const question of questions)
+// The power cut after it
+walk(night);
+walk(greetings);
+for (const question of [...questions, ...Object.values(greetings)])
     add('bu', sentence(question, question.answer));
 
 console.log(JSON.stringify([...said.values()]));

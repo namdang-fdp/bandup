@@ -12,6 +12,7 @@ import type { NamRun } from '../engine/run';
 import { Items } from './items';
 import { Nam } from './nam';
 import { Neighbours, ranPast } from './neighbours';
+import { Night } from './night';
 
 type Props = { street: StreetState<NamRun> };
 
@@ -58,6 +59,7 @@ export function Scene({ street }: Props) {
             <Neighbours street={street} />
             <Items street={street} />
             <Things street={street} />
+            <Night street={street} />
         </>
     );
 }

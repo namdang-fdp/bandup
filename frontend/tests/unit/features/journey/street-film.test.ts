@@ -4,10 +4,10 @@ import { afterEach, expect, it, vi } from 'vitest';
 import { film } from '@/features/journey/street/play-2/data/film';
 import { createTalk } from '@/features/journey/street/engine/talk';
 
-it('is about 35 seconds, and every line has time to be read', () => {
+it('is no longer than 20 seconds, and every line has time to be read', () => {
     const total = film.reduce((sum, { seconds }) => sum + seconds, 0);
-    expect(total).toBeGreaterThan(30);
-    expect(total).toBeLessThan(40);
+    expect(total).toBeGreaterThan(12);
+    expect(total).toBeLessThanOrEqual(20);
     for (const { picture, seconds, lines, title } of film) {
         expect(existsSync(`public/journey/${picture}.webp`)).toBe(true);
         lines.forEach(({ at, line }, i) => {
