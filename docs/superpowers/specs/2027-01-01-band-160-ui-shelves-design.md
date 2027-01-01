@@ -34,7 +34,7 @@ Biến ý: trang trả lời chuyển ra ngoài khung có menu, chỉ còn câu 
 - `GET /attempts?mode=MOCK_EXAM`: biết đề nào đã thi.
 - `GET /listening/clips?practised=true`: bài của tôi, mới nghe nhất trước.
 - `GET /listening/clips`: trong cùng một đề xếp Part 1 → 4.
-- `GET /tests/parts?examCode=IELTS&skill=SPEAKING`: tên các phần nói.
+- `GET /tests/parts?examCode=IELTS&speaking=true`: tên các phần nói.
 
 Không có migration.
 

@@ -24,13 +24,13 @@
 - A closed feature (speaking room off, ideas off): no button that cannot work.
 - A trial learner: no "all three parts".
 - Titles that do not match "… – Test N": the test still shows.
-- Old backend during a release: `skill=SPEAKING` is ignored, so the client filters by skill.
+- Old backend during a release: `speaking=true` is ignored, so the client filters by skill.
 
 ### Task 1: API parameters
 
 **Files:** `ListAttemptsRequest`, `AttemptRepository.findMine`, `AttemptServiceImpl.list`; `ListClipsRequest`, `ClipRepository`, `ListeningServiceImpl.list`; `ListPartsRequest`, `ExamTestRepository`, `TestCatalogService(Impl).parts`, `TestController.parts`; `openapi.json`, `schema.d.ts`, `bruno/`.
 
-**Interfaces produced:** `GET /attempts?mode=AttemptMode`; `GET /listening/clips?practised=true` (only clips I practised, latest first); `findOpen` orders `publishedAt DESC, sourceId DESC, partCode, id DESC`; `GET /tests/parts?examCode=&skill=SPEAKING` (speaking sections only, else as before).
+**Interfaces produced:** `GET /attempts?mode=AttemptMode`; `GET /listening/clips?practised=true` (only clips I practised, latest first); `findOpen` orders `publishedAt DESC, sourceId DESC, partCode, id DESC`; `GET /tests/parts?examCode=&speaking=true` (speaking sections only, else as before).
 
 **Tests:** `AttemptHistoryTest` (mode filters), `ListeningTest` (practised order, part order), `TestPartsTest` (speaking parts).
 
