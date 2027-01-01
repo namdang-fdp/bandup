@@ -48,6 +48,19 @@ export const ruleIsland: World = {
         },
         boss: { en: 'Mr. Noise', vi: 'Ông Ồn' },
     },
-    chapters: {},
-    lessons: {},
+    chapters: {
+        1: {
+            title: { en: 'Walk backwards today', vi: 'Hôm nay đi lùi' },
+            load: () => import('./play-1'),
+        },
+    },
+    lessons: { 1: () => import('./lesson-1') },
+    spoken: async () => {
+        const [one] = await Promise.all([import('./play-1/spoken')]);
+        const all = [one];
+        return {
+            lines: all.map(({ lines }) => lines),
+            built: all.flatMap(({ built }) => built),
+        };
+    },
 };
