@@ -8,6 +8,7 @@ import { sentence } from '../../logic/sentence';
 import { stepOf, type PhotoId } from '../data/talk';
 import type { Photo } from '../engine/photos';
 import type { ParcelRun } from '../engine/run';
+import { CLOSE } from '../logic/finder';
 import { IN_PHOTO } from '../logic/game';
 import { useMeanings, usePhotos } from './use-run';
 
@@ -17,13 +18,19 @@ export function Finder({ run }: { run: ParcelRun }) {
     const { then } = usePhotos(run);
     const box = useRef<HTMLDivElement>(null);
     const frame = useRef<HTMLDivElement>(null);
+    const keys = useRef<HTMLParagraphElement>(null);
     useFrames(() => {
         const { finder } = run;
         if (!box.current || !frame.current) return;
         box.current.style.opacity = finder?.ghost ? '1' : '0';
         const fit = finder?.fit ?? 0;
         frame.current.style.borderColor =
-            fit > 0.9 ? '#4fe0b5' : fit > 0.7 ? '#fbd452' : '#fff4e6';
+            fit > CLOSE ? '#4fe0b5' : fit > 0.7 ? '#fbd452' : '#fff4e6';
+        for (const key of keys.current?.querySelectorAll('kbd') ?? [])
+            key.toggleAttribute(
+                'data-press',
+                !!finder?.leads?.[key.textContent as 'A' | 'D' | 'W' | 'S'],
+            );
     });
     return (
         <div ref={box} className="pointer-events-none absolute inset-0 z-[5]">
@@ -40,8 +47,10 @@ export function Finder({ run }: { run: ParcelRun }) {
                 className="absolute inset-3 rounded-3xl border-[6px]"
             />
             <p
+                ref={keys}
                 data-written
-                className={`${plate} absolute bottom-7 left-1/2 flex -translate-x-1/2 items-center gap-1 bg-[#fbd452] px-2.5 py-1.5 text-[15px] text-[#351d2d]`}
+                // The key that helps is pink and larger.
+                className={`${plate} absolute bottom-10 left-1/2 flex -translate-x-1/2 items-center gap-2.5 bg-[#fbd452] px-5 py-3 text-xl text-[#351d2d] [&_kbd]:h-9 [&_kbd]:min-w-9 [&_kbd]:text-lg [&_kbd]:transition-transform [&_kbd[data-press]]:scale-125 [&_kbd[data-press]]:bg-[#ba4374] [&_kbd[data-press]]:text-white`}
             >
                 <Key>A</Key>
                 <Key>D</Key> {t('turn')}

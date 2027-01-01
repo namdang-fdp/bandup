@@ -6958,8 +6958,6 @@
                 "open2": "Vì sao cả ba đều nhìn về phía nhà hát?",
                 "next": "Hỏi cả phố xem tối nay ai thấy gì."
             },
-            "soundOn": "Bật tiếng",
-            "soundOff": "Tắt tiếng",
             "small": "Mở cửa sổ rộng hơn để chơi tiếp",
             "goal": {
                 "case": "Tìm quà sinh nhật của Bu"
@@ -6974,7 +6972,6 @@
             },
             "meanings": "Nghĩa tiếng Việt (T)",
             "doubt": "Nam nghi ngờ {n}/3",
-            "untimed": "Không tính giờ",
             "timeline": "Chuyện tối nay",
             "timelineNote": "Dòng có chữ \"Nam kể\" là lời của Nam. Lời kể có thể sai.",
             "buSaw": "Bu thấy",
@@ -7042,6 +7039,26 @@
                 "music": "Tiếng nhạc trong nhà hát là cả xóm tập hát mừng sinh nhật Bu.",
                 "papers": "Cáo dán giấy và để lại lá bài: tiệc thì phải có chút bí ẩn.",
                 "open": "Ai đã bỏ mảnh vé tàu vào hộp?"
+            },
+            "guide": {
+                "title": "Cách chơi",
+                "start": "Vào chơi",
+                "walk": "Đi",
+                "run": "Giữ để chạy",
+                "jump": "Nhảy",
+                "use": "Nói chuyện, nhặt, mở. Có vòng tròn thì giữ",
+                "torch": "Bật hoặc tắt đèn pin",
+                "build": "Chọn mảnh câu, rồi gửi",
+                "notebook": "Sổ tay: manh mối và ngữ pháp",
+                "meanings": "Bật hoặc tắt nghĩa tiếng Việt",
+                "pause": "Tạm dừng"
+            },
+            "menu": {
+                "open": "Tạm dừng",
+                "sound": "Âm thanh",
+                "meanings": "Nghĩa tiếng Việt",
+                "timed": "Tính giờ khi ghép câu",
+                "sure": "Mất hết màn này, chơi lại?"
             }
         }
     }

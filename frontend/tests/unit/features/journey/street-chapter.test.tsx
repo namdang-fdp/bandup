@@ -7,6 +7,7 @@ import { finishPlace, loadPlaces } from '@/features/journey/logic/places';
 import type { Run } from '@/features/journey/street/chapter';
 import { chapters } from '@/features/journey/street/chapters';
 import { StreetGame } from '@/features/journey/street/components/game';
+import { keepGuide } from '@/features/journey/street/logic/save';
 import { judge, sentence } from '@/features/journey/street/logic/sentence';
 import { explore } from '../town/map-checks';
 import { setup, text } from '../../render';
@@ -23,7 +24,10 @@ vi.mock('@react-three/fiber', async (original) => ({
 }));
 
 const { render } = setup();
-beforeEach(() => localStorage.clear());
+beforeEach(() => {
+    localStorage.clear();
+    keepGuide();
+});
 
 /** What `Actors` does for every picture, with the keys you want. */
 async function play(run: Run, keys: object, seconds = 0.1) {
@@ -75,6 +79,7 @@ describe('a new chapter', () => {
         // Its own saved game, and none of another chapter.
         expect(Object.keys(localStorage).toSorted()).toEqual([
             'bandup.journey.detective-town.v1',
+            'bandup.journey.street.guide',
             'bandup.journey.street.sample',
         ]);
     });
@@ -88,6 +93,48 @@ describe('a new chapter', () => {
         expect(text()).toContain('Nói nó ở đâu');
         await act(async () => sample.restart());
         await render(<StreetGame key="again" chapter={sample} small={false} />);
+        expect(text()).toContain('Tìm chìa khoá');
+    });
+});
+
+describe('the menu', () => {
+    const button = (name: string) =>
+        [...document.querySelectorAll('button')].find(({ textContent }) =>
+            textContent?.includes(name),
+        )!;
+    const click = (name: string) => act(async () => button(name).click());
+
+    it('shows the keys once, before the first game', async () => {
+        localStorage.clear();
+        await render(<StreetGame chapter={sample} small={false} />);
+        expect(text()).toContain('Cách chơi');
+        await press('KeyN');
+        expect(text()).not.toContain('Manh mối');
+        await click('Vào chơi');
+        expect(text()).not.toContain('Cách chơi');
+        await render(<StreetGame key="again" chapter={sample} small={false} />);
+        expect(text()).not.toContain('Cách chơi');
+    });
+
+    it('waits with Esc, and asks before it forgets the game', async () => {
+        localStorage.setItem(
+            'bandup.journey.street.sample',
+            '{"v":1,"key":true}',
+        );
+        await render(<StreetGame chapter={sample} small={false} />);
+        await press('Escape');
+        expect(
+            document.querySelector('[role=dialog] a[href*=detective-town]'),
+        ).not.toBeNull();
+        await click('Âm thanh');
+        expect(
+            button('Âm thanh').ariaChecked ??
+                button('Âm thanh').getAttribute('aria-checked'),
+        ).toBe('false');
+        await click('Âm thanh');
+        await click('Chơi lại từ đầu');
+        expect(text()).toContain('Nói nó ở đâu');
+        await click('Mất hết màn này');
         expect(text()).toContain('Tìm chìa khoá');
     });
 });

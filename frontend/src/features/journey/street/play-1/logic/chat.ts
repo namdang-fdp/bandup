@@ -9,8 +9,6 @@ export type Message = {
     key: string;
     by: 'bu' | 'shop' | 'app';
     text: Text;
-    /** Only in English, because to understand it is the game. */
-    puzzle?: boolean;
     /** The picture of the driver: small and blurred, or the large one. */
     photo?: 'blurred' | 'sharp';
     link?: boolean;
@@ -62,12 +60,11 @@ export function chatOf(
                 list.push({
                     key: id,
                     by: 'shop',
-                    puzzle: true,
                     text: {
                         en: sentence(step, [
                             step.answer[0].endsWith('.') ? `${HOLE}.` : HOLE,
                         ]),
-                        vi: '',
+                        vi: step.meaning,
                     },
                 });
             wrong(id);
@@ -97,7 +94,6 @@ export function chatOf(
                     key: 'stood',
                     by: 'shop',
                     text: notes.photo,
-                    puzzle: !game.matched,
                 },
             );
     }

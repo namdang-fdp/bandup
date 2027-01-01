@@ -8,7 +8,7 @@ import { Result } from './components/result';
 import { Held, Scene } from './components/scene';
 import { film } from './data/film';
 import { map } from './data/map';
-import { grammar, said } from './data/talk';
+import { grammar, said, tip } from './data/talk';
 import { direct } from './direct';
 import { createRun } from './engine/run';
 import { sound } from './engine/sound';
@@ -24,6 +24,7 @@ export const chapter = defineChapter({
     map,
     film,
     opening: [said.start],
+    tip,
     grammar,
     store,
     start: (emit) => createRun(store.load(), emit, calm()),

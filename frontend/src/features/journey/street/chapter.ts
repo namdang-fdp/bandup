@@ -231,6 +231,8 @@ export type Chapter<
     film?: readonly FilmShot[];
     /** Said when a new game starts. */
     opening?: readonly Line[];
+    /** What you have to know here besides the keys. */
+    tip?: Text;
     /** The right page of the notebook. */
     grammar: readonly { title: Text; note: Text }[];
     store: Store;

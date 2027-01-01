@@ -203,7 +203,10 @@ export const gasp: Record<Suspect, Line> = {
 export const confession = (culprit: Suspect) => CONFESSION[culprit];
 export const reads = (culprit: Suspect) => FOX_READS[culprit];
 export const claims = (culprit: Suspect) =>
-    fox(`The note says it was ${NAMES[BLAMED[culprit]]}!`, '');
+    fox(
+        `The note says it was ${NAMES[BLAMED[culprit]]}!`,
+        `Tờ giấy ghi là ${NAMES[BLAMED[culprit]]}!`,
+    );
 
 /* The chase */
 

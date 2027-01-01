@@ -335,7 +335,12 @@ export function createRun(
             beep = 0.1 + (1 - good) * 0.9;
             emit({
                 type: 'effect',
-                name: good > 0.9 ? 'focus3' : good > 0.7 ? 'focus2' : 'focus1',
+                name:
+                    good > finder.CLOSE
+                        ? 'focus3'
+                        : good > 0.7
+                          ? 'focus2'
+                          : 'focus1',
                 at: you,
             });
         }
@@ -477,6 +482,8 @@ export function createRun(
                 /** The old picture lies over the new one. */
                 ghost: part === 'photo' && !!holds && lift === 1,
                 fit: holds === 'blue' ? finder.fit(view, PHOTO) : 0,
+                /** Which keys help. None in front of the wrong bin. */
+                leads: holds === 'blue' ? finder.leads(view, PHOTO) : undefined,
                 near: glance !== undefined,
             };
         },

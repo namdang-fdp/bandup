@@ -4,8 +4,8 @@ export type View = { yaw: number; h: number };
 /** Radians and metres a second. */
 const TURN = 0.42;
 const LIFT = 0.6;
-/** Near enough. */
-const CLOSE = { yaw: 0.035, h: 0.07 };
+/** Near enough, as a part of `fit`. The frame is green from here on, so what is green counts. */
+export const CLOSE = 0.88;
 /** Seconds you keep it there. */
 const KEEP = 0.4;
 export const HEIGHTS = { low: 0.3, high: 1.7 };
@@ -16,9 +16,15 @@ export function fit(view: View, photo: View) {
         Math.abs(view.yaw - photo.yaw) / 0.7 + Math.abs(view.h - photo.h) / 1.6;
     return Math.max(0, 1 - off);
 }
-export const fits = (view: View, photo: View) =>
-    Math.abs(view.yaw - photo.yaw) < CLOSE.yaw &&
-    Math.abs(view.h - photo.h) < CLOSE.h;
+export const fits = (view: View, photo: View) => fit(view, photo) > CLOSE;
+
+/** The keys that bring the pictures together. */
+export const leads = (view: View, photo: View) => ({
+    A: view.yaw < photo.yaw - 0.03,
+    D: view.yaw > photo.yaw + 0.03,
+    W: view.h < photo.h - 0.06,
+    S: view.h > photo.h + 0.06,
+});
 
 /** One moment with the keys. `limit` is how far you can turn to each side of the photo. */
 export function aim(

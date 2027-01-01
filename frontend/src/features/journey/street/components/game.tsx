@@ -1,7 +1,7 @@
 'use client';
 
 import { Canvas, useFrame } from '@react-three/fiber';
-import { BookOpen, Volume2, VolumeX } from 'lucide-react';
+import { BookOpen } from 'lucide-react';
 import Link from 'next/link';
 import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useEffectEvent, useRef, useState } from 'react';
@@ -27,8 +27,10 @@ import { createStreetSound } from '../engine/noise';
 import { createStreet, type StreetState } from '../engine/state';
 import { createTalk, type Said } from '../engine/talk';
 import {
+    keepGuide,
     loadMeanings,
     loadTimed,
+    sawGuide,
     saveMeanings,
     saveTimed,
 } from '../logic/save';
@@ -39,6 +41,7 @@ import { Bubble } from './bubble';
 import { Film } from './film';
 import { HoldKey, Key } from './key';
 import { Light } from './light';
+import { Guide, Menu } from './menu';
 import { Notebook } from './notebook';
 import { Notice } from './notice';
 import { Obstacles } from './obstacles';
@@ -124,7 +127,6 @@ function Play({
     const [near, setNear] = useState<Target>();
     const [said, setSaid] = useState<Said>();
     const [paper, setPaper] = useState<string>();
-    const [open, setOpen] = useState<'notebook' | 'pause'>();
     /** The page the notebook opens at, until it was read. */
     const [help, setHelp] = useState<number>();
     const [taught, setTaught] = useState<Record<string, boolean>>({});
@@ -133,6 +135,9 @@ function Play({
     const [share, setShare] = useState(1);
     const [ended, setEnded] = useState(run.done);
     const [film, setFilm] = useState(() => !!shots && !store.sawFilm());
+    const [open, setOpen] = useState<
+        'notebook' | 'pause' | 'guide' | undefined
+    >(() => (film || ended || sawGuide() ? undefined : 'guide'));
     /** Browsers play no sound before the first click or key. */
     const [allowed, setAllowed] = useState(
         () => navigator.userActivation?.hasBeenActive ?? false,
@@ -297,7 +302,8 @@ function Play({
     useEffect(() => run.timed?.(timed), [run, timed]);
 
     /** A new game opens with a look down the street. */
-    function begin() {
+    function begin(guided = sawGuide()) {
+        if (!guided) return setOpen('guide');
         if (walk.clock > 0 || !run.isNew) return;
         if (street.map.intro) {
             setFlying(true);
@@ -312,6 +318,11 @@ function Play({
         setFilm(false);
         begin();
     }
+    function closeGuide() {
+        keepGuide();
+        setOpen(undefined);
+        begin(true);
+    }
 
     const press = useEffectEvent((event: KeyboardEvent) => {
         if (event.ctrlKey || event.altKey || event.metaKey) return;
@@ -321,6 +332,10 @@ function Play({
         if (code === 'KeyT') toggleMeanings();
         if (film) {
             if (code === 'Escape') endFilm();
+            return;
+        }
+        if (open === 'guide') {
+            if (code === 'Escape') closeGuide();
             return;
         }
         if (/^(Key[WASD]|Arrow)/.test(code)) {
@@ -493,13 +508,19 @@ function Play({
             )}
 
             <div className="absolute inset-x-4 top-4 z-30 grid grid-cols-[1fr_auto_1fr] items-start gap-2.5 text-[#351d2d]">
-                <Link
-                    href="/journey/detective-town"
-                    data-written
-                    className={`${button} justify-self-start bg-[#fff4e6] text-[15px]`}
-                >
-                    {t('back')}
-                </Link>
+                <div data-written className="justify-self-start">
+                    {!ended && (
+                        <button
+                            type="button"
+                            onMouseDown={(event) => event.preventDefault()}
+                            onClick={() => setOpen('pause')}
+                            className={`${button} flex items-center gap-2 bg-[#fff4e6] text-[15px] whitespace-nowrap`}
+                        >
+                            <Key>Esc</Key>
+                            {t('menu.open')}
+                        </button>
+                    )}
+                </div>
                 <div role="status" className="text-center">
                     {goal && (
                         <p
@@ -540,20 +561,6 @@ function Play({
                     >
                         VI (T)
                     </button>
-                    <button
-                        type="button"
-                        onMouseDown={(event) => event.preventDefault()}
-                        onClick={toggleMute}
-                        aria-pressed={muted}
-                        aria-label={muted ? t('soundOn') : t('soundOff')}
-                        className={`${button} bg-[#fff4e6]`}
-                    >
-                        {muted ? (
-                            <VolumeX className="size-4" />
-                        ) : (
-                            <Volume2 className="size-4" />
-                        )}
-                    </button>
                 </div>
             </div>
 
@@ -577,58 +584,31 @@ function Play({
                 </Notebook>
             )}
             {open === 'pause' && (
-                <div className="absolute inset-0 z-40 grid place-items-center bg-[#1c1236]/60">
-                    <div
-                        role="dialog"
-                        aria-modal
-                        aria-label={t('paused')}
-                        className={`${plate} grid gap-4 bg-[#fff4e6] p-6 text-center text-[#351d2d]`}
-                    >
-                        <h2 className="text-2xl">{t('paused')}</h2>
-                        <button
-                            type="button"
-                            autoFocus
-                            onClick={() => setOpen(undefined)}
-                            className={`${button} bg-[#ba4374] text-white`}
-                        >
-                            {t('resume')}
-                        </button>
-                        {shots && (
-                            <button
-                                type="button"
-                                onClick={() => {
-                                    sound.hush();
-                                    setOpen(undefined);
-                                    setFilm(true);
-                                }}
-                                className={`${button} bg-white`}
-                            >
-                                {t('film.again')}
-                            </button>
-                        )}
-                        {run.timed && (
-                            <button
-                                type="button"
-                                aria-pressed={!timed}
-                                onClick={() => {
-                                    saveTimed(!timed);
-                                    setTimed(!timed);
-                                }}
-                                className={`${button} ${timed ? 'bg-white' : 'bg-[#fbd452]'}`}
-                            >
-                                {t('untimed')}
-                                {!timed && ' ✓'}
-                            </button>
-                        )}
-                        <button
-                            type="button"
-                            onClick={onAgain}
-                            className={`${button} bg-white`}
-                        >
-                            {t('restart')}
-                        </button>
-                    </div>
-                </div>
+                <Menu
+                    tip={chapter.tip}
+                    sound={!muted}
+                    onSound={toggleMute}
+                    meanings={meanings}
+                    onMeanings={toggleMeanings}
+                    timed={run.timed && timed}
+                    onTimed={() => {
+                        saveTimed(!timed);
+                        setTimed(!timed);
+                    }}
+                    onResume={() => setOpen(undefined)}
+                    onFilm={
+                        shots &&
+                        (() => {
+                            sound.hush();
+                            setOpen(undefined);
+                            setFilm(true);
+                        })
+                    }
+                    onAgain={onAgain}
+                />
+            )}
+            {open === 'guide' && (
+                <Guide tip={chapter.tip} onStart={closeGuide} />
             )}
             {ended && <Ending run={run} onAgain={onAgain} />}
             {process.env.NODE_ENV === 'development' && (

@@ -360,6 +360,11 @@ export const notes = {
     order: order.intro[0],
 } as const;
 
+export const tip: Text = {
+    en: "Bu's phone is at the top right. You can only send messages while you stand in the ring with a signal.",
+    vi: 'Điện thoại của Bu ở góc trên bên phải. Chỉ nhắn được khi đứng trong vòng tròn có sóng.',
+};
+
 export type Guide = 'auntie' | 'uncle' | 'vendor';
 export const said = {
     start: bu(

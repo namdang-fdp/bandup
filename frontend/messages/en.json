@@ -6958,8 +6958,6 @@
                 "open2": "Why do all three look at the theatre?",
                 "next": "Ask the whole street who saw something tonight."
             },
-            "soundOn": "Turn sound on",
-            "soundOff": "Turn sound off",
             "small": "Make the window bigger to play on",
             "goal": {
                 "case": "Find Bu's birthday present"
@@ -6974,7 +6972,6 @@
             },
             "meanings": "Vietnamese (T)",
             "doubt": "Nam caught you {n} of 3 times",
-            "untimed": "No time limit",
             "timeline": "What happened tonight",
             "timelineNote": "Lines marked \"Nam says\" are only his words. They may be wrong.",
             "buSaw": "Bu saw",
@@ -7042,6 +7039,26 @@
                 "music": "The music in the theatre was the whole street, learning Bu's birthday song.",
                 "papers": "The Fox put up the papers and left the cards: a party needs a little mystery.",
                 "open": "Who put the piece of a train ticket into the box?"
+            },
+            "guide": {
+                "title": "How to play",
+                "start": "Play",
+                "walk": "Walk",
+                "run": "Hold to run",
+                "jump": "Jump",
+                "use": "Talk, pick up, open. Hold it when there is a ring",
+                "torch": "Torch on or off",
+                "build": "Pick the pieces, then send",
+                "notebook": "Notebook: clues and grammar",
+                "meanings": "Vietnamese on or off",
+                "pause": "Pause"
+            },
+            "menu": {
+                "open": "Pause",
+                "sound": "Sound",
+                "meanings": "Vietnamese meanings",
+                "timed": "Time limit for sentences",
+                "sure": "Lose this game and start again?"
             }
         }
     }

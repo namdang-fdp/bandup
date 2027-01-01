@@ -25,6 +25,23 @@ const EDGE = 8;
 const WAYS = 16;
 const FAR = [0, 40, 100, 180, 280];
 
+/** Under the middle of the picture, over what is written there: for Bu, when Bu is not in it. */
+export function placeBelow({
+    bubble: { w, h },
+    view,
+    written,
+}: Pick<Around, 'bubble' | 'view' | 'written'>): Rect {
+    const x0 = (view.w - w) / 2;
+    let y1 = view.h - 32;
+    for (const area of written.toSorted((a, b) => b.y1 - a.y1))
+        if (shared({ x0, x1: x0 + w, y0: y1 - h, y1 }, area))
+            y1 = area.y0 - EDGE;
+    return { x0, x1: x0 + w, y0: y1 - h, y1 };
+}
+/** No part of the face is in the picture. */
+export const outside = ({ x, y, r }: Round, { w, h }: Size) =>
+    x < -r || y < -r || x > w + r || y > h + r;
+
 const limit = (value: number, low: number, high: number) =>
     Math.max(low, Math.min(Math.max(low, high), value));
 const nearest = (

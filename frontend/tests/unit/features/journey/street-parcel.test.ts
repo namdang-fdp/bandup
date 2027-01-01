@@ -33,6 +33,7 @@ import {
     fit,
     fits,
     keep,
+    leads,
 } from '@/features/journey/street/play-1/logic/finder';
 import {
     answer,
@@ -226,6 +227,21 @@ describe('the two photos', () => {
                 expect(fits(view, PHOTO)).toBe(true);
             }
     });
+    it('show the keys that lead there, until they fit', () => {
+        for (const yaw of [-0.7, 0.7])
+            for (const h of [0.3, 1.7]) {
+                let view = { yaw: PHOTO.yaw + yaw, h };
+                for (let i = 0; i < 400 && !fits(view, PHOTO); i++) {
+                    const { A, D, W, S } = leads(view, PHOTO);
+                    const keys = {
+                        x: Number(D) - Number(A),
+                        z: Number(S) - Number(W),
+                    };
+                    view = aim(view, keys, PHOTO, 1 / 60);
+                }
+                expect(fits(view, PHOTO)).toBe(true);
+            }
+    });
     it('want you to keep still for a moment', () => {
         expect(keep(0, true, false, 0.05).done).toBe(false);
         expect(keep(0.38, true, false, 0.05).done).toBe(true);
@@ -284,18 +300,17 @@ describe('the chat', () => {
         expect(hole.text.en).toBe(
             "Please don't ▒▒▒▒▒. I'm checking your order.",
         );
-        expect(hole.puzzle).toBe(true);
+        expect(hole.text.vi).toBe(stepOf('hangUp').meaning);
         const full = texts(solve(game, 'hangUp'), false);
         expect(full.filter((text) => text.startsWith("Please don't"))).toEqual([
             "Please don't hang up. I'm checking your order.",
         ]);
     });
-    it('tells where the driver stood only in English until you have been there', () => {
+    it('tells where the driver stood once you have the photo', () => {
         const stood = (game: Game) =>
             chatOf(game, false).find(({ key }) => key === 'stood');
         expect(stood(fresh())).toBeUndefined();
-        expect(stood(chatted())?.puzzle).toBe(true);
-        expect(stood(match(chatted()))?.puzzle).toBe(false);
+        expect(stood(chatted())?.text.vi).toContain('thùng rác xanh dương');
     });
     it('never has the same key twice', () => {
         const game = solve(match(chatted()), ...IN_PHOTO, ...CLUSTERS.at(-1)!);

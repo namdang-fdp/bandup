@@ -54,3 +54,6 @@ export const saveMeanings = (on: boolean) =>
 export const loadTimed = () => read(`${ROOT}.timed`) !== '0';
 export const saveTimed = (on: boolean) =>
     write(`${ROOT}.timed`, on ? '1' : '0');
+/** How to play is shown by itself once, before the first chapter. */
+export const sawGuide = () => read(`${ROOT}.guide`) === '1';
+export const keepGuide = () => write(`${ROOT}.guide`, '1');
