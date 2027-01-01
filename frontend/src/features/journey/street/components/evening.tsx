@@ -71,8 +71,8 @@ function sole() {
 
 const DRY = new Color('#bfb0c4');
 const MUD = new Color('#5a3320');
-/** Hard to see until the torch is on them. */
-function Prints({ street }: Props) {
+/** Hard to see until the torch is on them, or from the start when they are `muddy`. */
+export function Prints({ street, muddy }: Props & { muddy?: boolean }) {
     const mesh = useRef<InstancedMesh>(null);
     const [shape] = useState(sole);
     const placed = useRef(false);
@@ -93,7 +93,7 @@ function Prints({ street }: Props) {
             all.setColorAt(
                 i,
                 color.lerp(
-                    street.run.walk.lit(print) ? MUD : DRY,
+                    muddy || street.run.walk.lit(print) ? MUD : DRY,
                     ease(10, dt),
                 ),
             );
