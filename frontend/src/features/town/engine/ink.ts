@@ -39,7 +39,7 @@ const inkFragment = `
     varying vec2 vUv;
     uniform sampler2D tColor, tId, tDepth;
     uniform vec2 res;
-    uniform float px, near, far;
+    uniform float px, near, far, shaky, weight;
     uniform vec3 ink;
     float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
     float noise(vec2 p) {
@@ -79,8 +79,8 @@ const inkFragment = `
     void main() {
         vec2 p = vUv * res / px;
         vec2 wobble = vec2(noise(p * .045), noise(p * .045 + 40.)) + .5 * vec2(noise(p * .13 + 9.), noise(p * .13 + 70.)) - .75;
-        vec2 uv = vUv + wobble * 2.6 * px / res;
-        float w = px * mix(.55, 1.25, noise(p * .02 + 5.)) * clamp(26. * invZ(uv), .55, 1.35);
+        vec2 uv = vUv + wobble * shaky * px / res;
+        float w = px * weight * mix(.55, 1.25, noise(p * .02 + 5.)) * clamp(26. * invZ(uv), .55, 1.35);
         vec2 e = (edge(uv, w) + edge(uv, w * .6) + edge(uv, w * 1.4)) / 3.;
         float gap = smoothstep(.2, .36, noise(p * .035 + 90.));
         float line = max(e.x, e.y * gap * .9);
@@ -88,8 +88,11 @@ const inkFragment = `
         #include <colorspace_fragment>
     }`;
 
-/** Draws the scene in ink. Layer 0 gets outlines, layer 1 is colour only (paint, stars). */
-export function createInk() {
+/**
+ * Draws the scene in ink. Layer 0 gets outlines, layer 1 is colour only (paint, stars).
+ * `shaky` is how far a line strays, in pixels, and `weight` how thick it is.
+ */
+export function createInk({ shaky = 2.6, weight = 1 } = {}) {
     const color = new THREE.WebGLRenderTarget(1, 1, {
         samples: SAMPLES,
         type: THREE.HalfFloatType,
@@ -111,6 +114,8 @@ export function createInk() {
         tDepth: { value: depth },
         res: { value: new THREE.Vector2() },
         px: { value: 1 },
+        shaky: { value: shaky },
+        weight: { value: weight },
         near: { value: 1 },
         far: { value: 100 },
         ink: { value: new THREE.Color('#351d2d') },

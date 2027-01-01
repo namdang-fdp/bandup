@@ -50,6 +50,9 @@ export type Part = {
     uses?: Use[];
 };
 
+/** Something only one map has, built by that map. */
+const own = (part: Part) => part;
+
 export const kit = {
     age,
     backbar,
@@ -74,6 +77,7 @@ export const kit = {
     menu,
     nap,
     notices,
+    own,
     pendant,
     picture,
     pole,

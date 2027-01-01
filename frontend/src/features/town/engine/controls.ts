@@ -9,11 +9,23 @@ const clamp = (value: number, min: number, max: number) =>
 const onButton = ({ target }: Event) =>
     target instanceof Element && !!target.closest('a, button');
 
-export function createControls(yaw: number) {
+/** A camera that only comes closer or goes back, and leaves the mouse alone. */
+export type Fixed = Pick<Look, 'pitch' | 'zoom'> & {
+    near: number;
+    far: number;
+};
+
+export function createControls(yaw: number, fixed?: Fixed) {
     // Codes are places on the keyboard, so they work with any layout or input method.
     const held = new Set<string>();
     let used = false;
-    const look: Look = { yaw, pitch: 0.3, zoom: 5.4 };
+    const { pitch, zoom, near, far } = fixed ?? {
+        pitch: 0.3,
+        zoom: 5.4,
+        near: 2.2,
+        far: 26,
+    };
+    const look: Look = { yaw, pitch, zoom };
     let canvas: HTMLCanvasElement | undefined;
 
     const release = () => {
@@ -30,6 +42,7 @@ export function createControls(yaw: number) {
     return {
         look,
         lock,
+        holds: (code: string) => held.has(code),
         /** Call it once a frame: it forgets a press of E. */
         read(): Input {
             const use = used;
@@ -68,6 +81,7 @@ export function createControls(yaw: number) {
             document.addEventListener(
                 'mousemove',
                 (event) => {
+                    if (fixed) return;
                     // Dragging still works when the browser refuses the lock.
                     const dragging =
                         event.buttons & 1 && event.target === element;
@@ -88,11 +102,11 @@ export function createControls(yaw: number) {
                     if (event.ctrlKey) return;
                     event.preventDefault();
                     const step = 1 + Math.sign(event.deltaY) * 0.09;
-                    look.zoom = clamp(look.zoom * step, 2.2, 26);
+                    look.zoom = clamp(look.zoom * step, near, far);
                 },
                 { signal, passive: false },
             );
-            element.addEventListener('click', lock, { signal });
+            if (!fixed) element.addEventListener('click', lock, { signal });
 
             return () => {
                 listening.abort();
