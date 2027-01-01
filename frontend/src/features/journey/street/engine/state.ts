@@ -78,6 +78,10 @@ export function createStreet<R extends Run>(
         end() {
             scene = 'end';
         },
+        /** It was not the end after all: your keys work again. */
+        goOn() {
+            if (scene === 'end') scene = 'play';
+        },
         /** Bu looks down the street, and you see what Bu sees. */
         intro() {
             scene = 'intro';
