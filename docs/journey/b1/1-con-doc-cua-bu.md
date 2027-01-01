@@ -6,6 +6,7 @@ BAND-152. Kịch bản cho người làm màn 3D và bài học. Luật chung: [
 - Câu tiếng Anh nhân vật nói nằm trong bảng, có nghĩa bên cạnh. Câu là câu đố thì chỉ hiện nghĩa sau khi làm đúng; những câu đó có dấu ◆.
 - **Mảnh** là các mảnh chữ trên thanh ghép, cách nhau bằng ` / `. Có thể có mảnh thừa. Chữ đầu câu viết thường để không lộ thứ tự.
 - **Cũng đúng** là mọi cách ghép khác phải nhận. Ghi "Không" nghĩa là chỉ có một đáp án.
+- **Thiếu ý:** câu đúng ngữ pháp nhưng bỏ mất phần cần nói thì người nghe hỏi lại đúng phần thiếu, không phạt. Câu ngắn hơn mà vẫn đủ dùng thì ghi ở cột Cũng đúng. Ở bài học, câu ghép phải đủ ý của câu tiếng Việt.
 - **Nói** nghĩa là người chơi đọc to một trong các câu có sẵn, máy nghe rồi chọn câu gần nhất. Luôn bấm chọn được thay cho mic. Không chấm phát âm.
 
 Ngữ pháp: hiện tại đơn và tiếp diễn, giới từ, đại từ, động từ có hai tân ngữ. Từ vựng: đời sống, bạn bè. Trọng tâm: **Nói**.
@@ -95,10 +96,10 @@ Cả đoạn dốc từ bãi xe tới số 7. Chạm vào được: chuông gió
 | Câu | Vì sao hỏi | Mảnh | Đáp án | Cũng đúng | Nghĩa |
 |---|---|---|---|---|---|
 | G1, hỏi bà Sáu | Bà đang gảy đàn. Hỏi xem bà có hay chơi đàn không. | playing / do / the guitar / you / play / are | Do you play the guitar? | Không | Bà có chơi ghi-ta không? |
-| G2, hỏi Minh | Minh đang khuấy nồi. Hỏi xem Minh có hay nấu ăn không. | cook / are / often / do / cooking / you | Do you often cook? | Do you cook often? | Anh có hay nấu ăn không? |
+| G2, hỏi Minh | Minh đang khuấy nồi. Hỏi xem Minh có hay nấu ăn không. | cook / are / often / do / cooking / you | Do you often cook? | Do you cook often? · Do you cook? | Anh có hay nấu ăn không? |
 | G3, hỏi Minh | Minh đội cái mũ bé xíu. Hỏi xem anh đang đội mũ của ai. | wearing / helmet / do / whose / you / are / wear | Whose helmet are you wearing? | Không | Anh đang đội mũ của ai thế? |
 | G4, hỏi Linh | Đồng hồ đang kêu inh ỏi. Hỏi vì sao. | ringing / does / why / it / is / ring | Why is it ringing? | Không | Sao nó đang kêu vậy? |
-| G5, hỏi bác Bình | Bác ngồi trên ghế của Bu. Hỏi xem bác có hay ngồi đây không. | sit / here / are / usually / do / sitting / you | Do you usually sit here? | Do you sit here usually? | Bác có hay ngồi đây không? |
+| G5, hỏi bác Bình | Bác ngồi trên ghế của Bu. Hỏi xem bác có hay ngồi đây không. | sit / here / are / usually / do / sitting / you | Do you usually sit here? | Do you sit here usually? · Do you sit here? | Bác có hay ngồi đây không? |
 
 Đèn học không cần hỏi: nghe Linh kể thói quen là biết.
 
