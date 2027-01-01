@@ -42,6 +42,37 @@ export const giantMarket: World = {
         },
         boss: { en: 'The Blank Page', vi: 'Trang Giấy Trắng' },
     },
-    chapters: {},
-    lessons: {},
+    chapters: {
+        1: {
+            title: { en: 'The rising dough', vi: 'Khối bột phồng' },
+            load: () => import('./play-1'),
+        },
+        2: {
+            title: { en: 'The tower of goods', vi: 'Tháp hàng' },
+            load: () => import('./play-2'),
+        },
+        3: {
+            title: { en: 'As small as a finger', vi: 'Nhỏ bằng ngón tay' },
+            load: () => import('./play-3'),
+        },
+        4: {
+            title: { en: 'The falling roof', vi: 'Mái chợ thấp dần' },
+            load: () => import('./play-4'),
+        },
+        boss: {
+            title: { en: 'The Blank Page', vi: 'Trang Giấy Trắng' },
+            load: () => import('./play-boss'),
+        },
+    },
+    lessons: {
+        1: () => import('./lesson-1'),
+        2: () => import('./lesson-2'),
+        3: () => import('./lesson-3'),
+        4: () => import('./lesson-4'),
+    },
+    ticket: 'item-ticket',
+    spoken: async () => ({
+        lines: (await import('./spoken')).lines,
+        built: [],
+    }),
 };
