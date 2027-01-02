@@ -35,6 +35,12 @@ export const sound: MoreSound = ({ tone, hiss, pluck }) => ({
                 tone(1760, 1752, i * 0.5, 0.7, 0.07);
             }
         },
+        /** One stroke of nine. */
+        strike: () => {
+            tone(440, 438, 0, 1.3, 0.24);
+            tone(880, 876, 0, 0.8, 0.12);
+            tone(1320, 1310, 0, 0.4, 0.05);
+        },
         /** The loudspeaker looks for its station. */
         fizz: () => {
             hiss('bandpass', 1200, 3400, 0.5, 0.35);

@@ -56,6 +56,10 @@ export const tomorrowStation: World = {
             title: { en: 'After Scribble!', vi: 'Đuổi theo Scribble' },
             load: () => import('./play-4'),
         },
+        boss: {
+            title: { en: 'Scribble', vi: 'Quái Lạc Đề' },
+            load: () => import('./play-boss'),
+        },
     },
     lessons: {
         1: () => import('./lesson-1'),
