@@ -39,6 +39,34 @@ export const tomorrowStation: World = {
         'lesson-4': { en: 'Answer the question', vi: 'Trả lời đúng câu hỏi' },
         boss: { en: 'Scribble', vi: 'Quái Lạc Đề' },
     },
-    chapters: {},
-    lessons: {},
+    chapters: {
+        1: {
+            title: { en: "Tomorrow's square", vi: 'Quảng trường ngày mai' },
+            load: () => import('./play-1'),
+        },
+        2: {
+            title: { en: 'Join the news', vi: 'Nối tin' },
+            load: () => import('./play-2'),
+        },
+        3: {
+            title: { en: "Thu's morning", vi: 'Buổi sáng của Thu' },
+            load: () => import('./play-3'),
+        },
+        4: {
+            title: { en: 'After Scribble!', vi: 'Đuổi theo Scribble' },
+            load: () => import('./play-4'),
+        },
+        boss: {
+            title: { en: 'Scribble', vi: 'Quái Lạc Đề' },
+            load: () => import('./play-boss'),
+        },
+    },
+    lessons: {
+        1: () => import('./lesson-1'),
+        2: () => import('./lesson-2'),
+        3: () => import('./lesson-3'),
+        4: () => import('./lesson-4'),
+    },
+    ticket: 'item-ticket',
+    spoken: () => import('./spoken'),
 };
