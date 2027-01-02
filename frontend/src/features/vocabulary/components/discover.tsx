@@ -424,7 +424,7 @@ function Today({ mine, shared, preview }: Both & { preview: Preview }) {
     return (
         <section className="grid gap-3">
             <h2 className="text-2xl">{t('today')}</h2>
-            <Card className="group gap-0 overflow-hidden p-0 md:grid md:grid-cols-[1fr_1.15fr]">
+            <Card className="group gap-0 overflow-hidden p-0 md:grid md:grid-cols-[min(46%,32rem)_minmax(0,1fr)]">
                 <DeckCover
                     id={deck.id}
                     term={deck.coverTerm}
@@ -435,7 +435,7 @@ function Today({ mine, shared, preview }: Both & { preview: Preview }) {
                             ? shelfLook(suggested.deck)
                             : undefined
                     }
-                    className="h-44 md:h-auto md:min-h-56"
+                    className="h-44 md:h-auto md:min-h-72"
                 />
                 <div className="grid min-w-0 content-center gap-3 p-6">
                     <div>

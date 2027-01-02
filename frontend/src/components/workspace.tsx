@@ -31,7 +31,7 @@ export function Workspace({
     actions?: ReactNode;
     /** Keeps the title and actions in sight on a long page. Phones have no room for that. */
     sticky?: boolean;
-    /** For a page of many cards. */
+    /** For shelves, grids of cards and dashboards. Text, forms and plain lists stay narrow, or their lines get too long. */
     wide?: boolean;
     children: ReactNode;
 }) {

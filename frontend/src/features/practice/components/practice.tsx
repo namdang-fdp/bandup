@@ -68,6 +68,7 @@ export function Practice() {
         <Workspace
             title={t('title')}
             intro="PRACTICE"
+            wide
             actions={
                 <Segments
                     label={content('list.exam')}
