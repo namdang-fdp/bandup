@@ -1,0 +1,43 @@
+appId: com.dorriss.bandup
+name: The pages of a test with the largest text of the phone
+---
+- launchApp:
+      stopApp: true
+- extendedWaitUntil:
+      visible:
+          id: 'tab-tests'
+      timeout: 60000
+- tapOn:
+      id: 'tab-tests'
+- extendedWaitUntil:
+      visible:
+          id: 'history'
+      timeout: 20000
+- takeScreenshot: 96-large-tests
+- scrollUntilVisible:
+      element:
+          id: 'test-READING_PASSAGE_1'
+- tapOn:
+      id: 'test-READING_PASSAGE_1'
+- extendedWaitUntil:
+      visible:
+          id: 'timer'
+      timeout: 20000
+- scrollUntilVisible:
+      element:
+          id: 'start'
+- takeScreenshot: 97-large-start
+- tapOn:
+      id: 'start'
+- extendedWaitUntil:
+      visible:
+          id: 'segment-questions'
+      timeout: 20000
+- takeScreenshot: 98-large-passage
+- tapOn:
+      id: 'segment-questions'
+- extendedWaitUntil:
+      visible:
+          id: 'submit'
+      timeout: 20000
+- takeScreenshot: 99-large-questions

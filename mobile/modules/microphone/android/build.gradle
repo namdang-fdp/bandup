@@ -1,0 +1,21 @@
+plugins {
+  id 'com.android.library'
+  id 'expo-module-gradle-plugin'
+}
+
+group = 'com.dorriss.bandup'
+version = '1.0.0'
+
+android {
+  namespace "com.dorriss.bandup.microphone"
+  defaultConfig {
+    versionCode 1
+    versionName '1.0.0'
+  }
+}
+
+dependencies {
+  compileOnly 'com.facebook.react:react-android'
+  // The builder of React Native's WebSocket.
+  compileOnly 'com.squareup.okhttp3:okhttp:4.9.2'
+}

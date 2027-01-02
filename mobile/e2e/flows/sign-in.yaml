@@ -1,0 +1,78 @@
+appId: com.dorriss.bandup
+name: Sign in, write, close the app and still be signed in
+---
+- launchApp:
+      clearState: true
+- extendedWaitUntil:
+      visible:
+          id: 'email'
+      timeout: 60000
+- takeScreenshot: 01-sign-in
+# A wrong password is refused and keeps the learner here.
+- tapOn:
+      id: 'email'
+- inputText: lan@example.com
+- tapOn:
+      id: 'password'
+- inputText: khong-dung
+- hideKeyboard
+- tapOn:
+      id: 'sign-in'
+- extendedWaitUntil:
+      visible: '.*chưa đúng.*'
+      timeout: 20000
+- takeScreenshot: 02-wrong-password
+- tapOn:
+      id: 'password'
+- eraseText: 20
+- inputText: mat-khau-cua-lan
+- hideKeyboard
+- tapOn:
+      id: 'sign-in'
+- extendedWaitUntil:
+      visible: 'Chào Lan'
+      timeout: 30000
+- takeScreenshot: 03-signed-in
+# A write, which needs the CSRF token.
+- tapOn:
+      id: 'tab-me'
+- scrollUntilVisible:
+      element:
+          id: 'sign-out'
+- tapOn:
+      id: 'language-en'
+- extendedWaitUntil:
+      visible: 'Sign out'
+      timeout: 20000
+- waitForAnimationToEnd
+- stopApp
+- launchApp
+- extendedWaitUntil:
+      visible: 'Hi,? Lan.*|Hello,? Lan.*'
+      timeout: 60000
+- takeScreenshot: 04-opened-again
+# The first write after a restart has no token yet and has to fetch one.
+- tapOn:
+      id: 'tab-me'
+- scrollUntilVisible:
+      element:
+          id: 'sign-out'
+- tapOn:
+      id: 'language-vi'
+- extendedWaitUntil:
+      visible: 'Đăng xuất'
+      timeout: 20000
+- waitForAnimationToEnd
+- tapOn:
+      id: 'sign-out'
+- extendedWaitUntil:
+      visible:
+          id: 'email'
+      timeout: 20000
+- takeScreenshot: 05-signed-out
+- stopApp
+- launchApp
+- extendedWaitUntil:
+      visible:
+          id: 'email'
+      timeout: 60000

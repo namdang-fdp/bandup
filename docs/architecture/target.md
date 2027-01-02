@@ -21,7 +21,7 @@ ai-service → Spring (đổi vé, kiểm lại phiên và gói, gửi câu tr�
 Spring → avatar-service (REST nội bộ) → Blender
 ```
 
-Chỉ proxy các route công khai. Hai API nội bộ dùng danh tính service riêng và không đi qua route công khai. Mobile là client tương lai, luồng dưới đây áp dụng cho web.
+Chỉ proxy các route công khai. Hai API nội bộ dùng danh tính service riêng và không đi qua route công khai. App Android (`mobile/`) gọi đúng các route này và tự giữ cookie phiên. [ADR-018](../adr/018-android.md).
 
 1. **Đăng nhập** — Better Auth đặt cookie. BAND-13 xác minh từng request, tạo app_user tối thiểu trong identity, kiểm trạng thái và trả GET /api/v1/auth/me. BAND-19 bổ sung hồ sơ, role và permission. Next đồng bộ ngôn ngữ hồ sơ. [ADR-002](../adr/002-session.md) và [ADR-007](../adr/007-locale.md).
 2. **Làm bài** — Practice lấy đề bất biến từ ContentApi, ghi bài và đáp án trong schema riêng. Khi nộp, kiểm chủ bài và trạng thái, lấy khoá chấm nội bộ rồi ghi kết quả và phát event. Analytics nhận lô hành vi riêng. Engagement và analytics cập nhật sau commit, không giữ người học chờ. [ADR-004](../adr/004-exams.md) và [ADR-008](../adr/008-events.md).
