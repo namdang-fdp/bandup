@@ -45,7 +45,7 @@ export const tomorrowStation: World = {
             load: () => import('./play-1'),
         },
     },
-    lessons: {},
+    lessons: { 1: () => import('./lesson-1') },
     ticket: 'item-ticket',
     spoken: () => import('./spoken'),
 };
