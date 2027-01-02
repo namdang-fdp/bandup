@@ -11,6 +11,12 @@ const TIPTOE = [
     220, 0, 0, 262, 0, 0, 330, 0, 0, 311, 0, 0, 0, 0, 0, 0, 220, 0, 0, 262, 0,
     0, 349, 0, 0, 330, 0, 0, 0, 165, 0, 0,
 ];
+/** Running after something, in D. */
+const CART = [
+    587, 0, 587, 659, 740, 0, 587, 0, 880, 0, 740, 659, 587, 0, 494, 0, 554, 0,
+    554, 587, 659, 0, 440, 0, 740, 659, 587, 554, 587, 0, 0, 0,
+];
+const CART_LOW = [147, 220, 147, 220, 123, 185, 110, 165];
 const STEPS = [98, 0, 147, 0, 131, 0, 147, 0, 110, 0, 165, 0, 147, 0, 185, 0];
 
 export const sound: MoreSound = ({ tone, hiss, pluck }) => ({
@@ -84,10 +90,32 @@ export const sound: MoreSound = ({ tone, hiss, pluck }) => ({
             for (const d of [0, 0.12, 0.24, 0.36])
                 hiss('bandpass', 500, 1300, 0.09, 0.3, d);
         },
+        // The cart over the stones
+        rattle: () => {
+            for (let i = 0; i < 7; i++) {
+                tone(190 + (i % 3) * 45, 120, i * 0.08, 0.05, 0.2, 'square');
+                hiss('lowpass', 900, 300, 0.05, 0.3, i * 0.08);
+            }
+        },
         water: () => hiss('bandpass', 1600, 2600, 0.8, 0.25),
         slosh: () => hiss('bandpass', 400, 1100, 0.3, 0.4),
     },
     tunes: {
+        cart: {
+            half: 0.14,
+            note(step, at) {
+                const tune = CART[step % CART.length];
+                if (tune) pluck(tune, at, 0.24, 0.07, 'triangle');
+                if (step % 2 === 0)
+                    pluck(
+                        CART_LOW[(step / 2) % CART_LOW.length],
+                        at,
+                        0.22,
+                        0.1,
+                        'sine',
+                    );
+            },
+        },
         sneak: {
             half: 0.2,
             note(step, at) {

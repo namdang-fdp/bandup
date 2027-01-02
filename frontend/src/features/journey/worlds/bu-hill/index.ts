@@ -52,6 +52,10 @@ export const buHill: World = {
             title: { en: 'The list in the truck', vi: 'Tờ danh sách trong xe' },
             load: () => import('./play-3'),
         },
+        4: {
+            title: { en: 'The real Bu, the false Bu', vi: 'Bu thật, Bu giả' },
+            load: () => import('./play-4'),
+        },
     },
     lessons: {
         1: () => import('./lesson-1'),
@@ -63,6 +67,7 @@ export const buHill: World = {
             import('./play-1/spoken'),
             import('./play-2/spoken'),
             import('./play-3/spoken'),
+            import('./play-4/spoken'),
         ]);
         return {
             lines: all.flatMap(({ lines }) => lines),

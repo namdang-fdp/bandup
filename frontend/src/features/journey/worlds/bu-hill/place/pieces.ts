@@ -297,7 +297,14 @@ export const facade = (at: Placed['at'], h: number, look: HouseLook): Placed =>
                 windowAt(4.6, 0.95, 0.1, 1.3, 1, look.trim);
                 inked.box(1.7, 0.2, 0.26, C.wood, 4.6, 0.62, 0.24);
                 for (const x of [4.05, 4.6, 5.15])
-                    plant(x, 0.66, 0.26, 0.7, look.flower);
+                    // Low ones where Muc looks out
+                    plant(
+                        x,
+                        0.66,
+                        0.26,
+                        look.number === '1' ? 0.4 : 0.7,
+                        look.flower,
+                    );
                 for (let i = 0; i < 6; i++) {
                     const x = 4.6 + (i - 2.5) * 0.34;
                     const color = i % 2 ? C.cream : look.trim;

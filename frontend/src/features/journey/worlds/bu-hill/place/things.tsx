@@ -166,7 +166,8 @@ export function Tank({
 
 export type CatState = Point & {
     face: number;
-    act: 'sit' | 'walk' | 'lick' | 'away';
+    /** `play` looks down at something before it, `eat` has its head in a bowl. */
+    act: 'sit' | 'walk' | 'lick' | 'play' | 'eat' | 'away';
     /** Grows with the way it goes. */
     stride?: number;
 };
@@ -195,13 +196,24 @@ export function Cat({
         const time = street.calm ? 0 : clock.elapsedTime;
         root.current.position.set(x, y, z);
         root.current.rotation.y = face;
-        const up = act !== 'walk';
+        const up = act !== 'walk' && act !== 'eat';
         sits.current.visible = up;
         walks.current.visible = !up;
-        head.current.position.set(0, up ? 0.46 : 0.38, up ? 0.05 : 0.26);
+        const eats = act === 'eat';
+        head.current.position.set(
+            0,
+            up ? 0.46 : eats ? 0.25 : 0.38,
+            up ? 0.05 : eats ? 0.33 : 0.26,
+        );
         head.current.rotation.set(
-            act === 'lick' ? Math.sin(time * 6) * 0.1 : 0,
-            up && act !== 'lick' ? Math.sin(time * 0.7) * 0.35 : 0,
+            eats
+                ? 0.55 + Math.sin(time * 6) * 0.14
+                : act === 'play'
+                  ? 0.3 + Math.sin(time * 4.4) * 0.1
+                  : act === 'lick'
+                    ? Math.sin(time * 6) * 0.1
+                    : 0,
+            act === 'sit' ? Math.sin(time * 0.7) * 0.35 : 0,
             0,
         );
         if (tongue.current)

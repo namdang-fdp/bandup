@@ -66,7 +66,7 @@ export function Reason({
     const head = HEADS[note.kind];
     return (
         <div
-            className={`pointer-events-none absolute inset-x-4 z-20 grid justify-items-center ${higher ? 'bottom-72' : high ? 'bottom-52' : 'bottom-6'}`}
+            className={`pointer-events-none absolute inset-x-4 z-20 grid justify-items-center ${higher ? 'bottom-80' : high ? 'bottom-52' : 'bottom-6'}`}
         >
             <div
                 key={note.n}
@@ -135,6 +135,7 @@ export type Option = { id: string; text: Text | Line };
 export function Choices({
     title,
     why,
+    question,
     options,
     covered,
     meanings,
@@ -142,6 +143,8 @@ export function Choices({
 }: {
     title: Text;
     why: Text;
+    /** What somebody has just asked. It stays readable when the bubble is gone. */
+    question?: Line;
     options: readonly Option[];
     covered: boolean;
     /** Shows the Vietnamese under each. Never while the English is the puzzle. */
@@ -180,6 +183,11 @@ export function Choices({
                 </span>
                 <span className="font-semibold">{say(why)}</span>
             </p>
+            {question && (
+                <p lang="en" className="mb-2.5 text-xl leading-snug">
+                    “{question.en}”
+                </p>
+            )}
             <div className="grid gap-2">
                 {options.map(({ id, text }, i) => (
                     <button
