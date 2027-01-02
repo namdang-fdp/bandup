@@ -43,6 +43,20 @@ class AiGateTest {
     }
 
     @Test
+    void preparingContentDoesNotCount() {
+        when(ai.costs(any(), any()))
+                .thenReturn(
+                        List.of(
+                                new AiServiceAdapter.Cost("clip-preparation", BigDecimal.TEN),
+                                new AiServiceAdapter.Cost("clip-translation", BigDecimal.TEN),
+                                new AiServiceAdapter.Cost("word-sound", BigDecimal.TEN),
+                                new AiServiceAdapter.Cost("speech-assessment", BigDecimal.ONE)));
+        assertThat(gate.accepting()).isTrue();
+        when(limit.monthlyUsd()).thenReturn(Optional.of(BigDecimal.ONE));
+        assertThat(gate.accepting()).isFalse();
+    }
+
+    @Test
     void withoutALimitNobodyAsksTheLedger() {
         when(limit.monthlyUsd()).thenReturn(Optional.empty());
         assertThat(gate.accepting()).isTrue();

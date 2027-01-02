@@ -6122,7 +6122,7 @@
             "ai": "Tiền AI",
             "aiMonth": "tháng này",
             "budget": "Ngân sách {amount}",
-            "cap": "Mức tự dừng {amount}",
+            "cap": "Mức tự dừng {amount}, không tính chuẩn bị nội dung",
             "calls": "{calls, number} lượt gọi, {failed, number} lượt lỗi",
             "income": "Doanh thu",
             "orders": "Đơn hàng",
@@ -6256,7 +6256,7 @@
             "cents": "Tối đa hai chữ số thập phân.",
             "name": {
                 "AI_BUDGET_USD": "Ngân sách tháng",
-                "AI_CAP_USD": "Tự dừng khi tháng tới",
+                "AI_CAP_USD": "Tự dừng khi tháng tới (không tính chuẩn bị nội dung)",
                 "AI_DAY_USD": "Tối đa mỗi ngày cho người dùng",
                 "AI_DAY_PACKAGES_USD": "Tối đa mỗi ngày cho giải đề nhập",
                 "TOM_DAY_USD": "Tối đa mỗi ngày cho Tom",
