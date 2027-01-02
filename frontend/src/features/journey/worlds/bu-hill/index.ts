@@ -56,7 +56,13 @@ export const buHill: World = {
             title: { en: 'The real Bu, the false Bu', vi: 'Bu thật, Bu giả' },
             load: () => import('./play-4'),
         },
+        boss: {
+            title: { en: 'The Parrot by Heart', vi: 'Vẹt Học Thuộc' },
+            load: () => import('./play-boss'),
+        },
     },
+    // The same front as in the detective town: its own picture is still missing.
+    ticket: 'item-ticket',
     lessons: {
         1: () => import('./lesson-1'),
         2: () => import('./lesson-2'),
@@ -69,6 +75,7 @@ export const buHill: World = {
             import('./play-2/spoken'),
             import('./play-3/spoken'),
             import('./play-4/spoken'),
+            import('./play-boss/spoken'),
         ]);
         return {
             lines: all.flatMap(({ lines }) => lines),

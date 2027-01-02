@@ -11,6 +11,10 @@ const TIPTOE = [
     220, 0, 0, 262, 0, 0, 330, 0, 0, 311, 0, 0, 0, 0, 0, 0, 220, 0, 0, 262, 0,
     0, 349, 0, 0, 330, 0, 0, 0, 165, 0, 0,
 ];
+const MARCH = [
+    440, 0, 440, 523, 0, 494, 440, 0, 392, 0, 392, 440, 494, 0, 0, 0, 440, 0,
+    440, 523, 0, 587, 659, 0, 587, 523, 494, 392, 440, 0, 0, 0,
+];
 /** Running after something, in D. */
 const CART = [
     587, 0, 587, 659, 740, 0, 587, 0, 880, 0, 740, 659, 587, 0, 494, 0, 554, 0,
@@ -97,10 +101,28 @@ export const sound: MoreSound = ({ tone, hiss, pluck }) => ({
                 hiss('lowpass', 900, 300, 0.05, 0.3, i * 0.08);
             }
         },
+        // A train, far away, where no train can be
+        whistle: () => {
+            for (const f of [587, 740, 880]) {
+                tone(f, f * 0.98, 0, 0.9, 0.1, 'triangle');
+                tone(f, f * 0.94, 1.05, 1.5, 0.12, 'triangle');
+            }
+            hiss('lowpass', 500, 200, 2, 0.16);
+        },
         water: () => hiss('bandpass', 1600, 2600, 0.8, 0.25),
         slosh: () => hiss('bandpass', 400, 1100, 0.3, 0.4),
     },
     tunes: {
+        // A stubborn march for a stubborn parrot
+        seeds: {
+            half: 0.17,
+            note(step, at) {
+                const tune = MARCH[step % MARCH.length];
+                if (tune) pluck(tune, at, 0.26, 0.07, 'square');
+                if (step % 2 === 0)
+                    pluck(step % 8 < 4 ? 110 : 98, at, 0.2, 0.12, 'triangle');
+            },
+        },
         cart: {
             half: 0.14,
             note(step, at) {

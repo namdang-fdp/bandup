@@ -144,7 +144,7 @@ export function Choices({
     title: Text;
     why: Text;
     /** What somebody has just asked. It stays readable when the bubble is gone. */
-    question?: Line;
+    question?: Pick<Line, 'en'>;
     options: readonly Option[];
     covered: boolean;
     /** Shows the Vietnamese under each. Never while the English is the puzzle. */

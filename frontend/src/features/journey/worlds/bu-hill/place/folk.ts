@@ -15,6 +15,9 @@ export type Act =
     /** Arms up, holding a cover over the road. */
     | 'cover'
     | 'point'
+    /** Something held up high, for everybody to see. */
+    | 'hold'
+    | 'dance'
     | 'shake';
 export type Folk = Person & {
     act: Act;

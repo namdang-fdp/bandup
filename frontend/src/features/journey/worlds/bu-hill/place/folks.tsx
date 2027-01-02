@@ -44,6 +44,14 @@ const ARMS: Record<Act, (t: number) => Arms> = {
         [0, -0.14],
         [-1.45, -0.25],
     ],
+    hold: (t) => [
+        [-2.75, 0.2 + Math.sin(t * 3) * 0.04],
+        [-2.75, -0.2 - Math.sin(t * 3) * 0.04],
+    ],
+    dance: (t) => [
+        [-2.2 + Math.sin(t * 7) * 0.7, -0.6],
+        [-2.2 - Math.sin(t * 7) * 0.7, 0.6],
+    ],
     shake: () => [
         [-0.5, -0.5],
         [-0.5, 0.5],
@@ -78,8 +86,11 @@ export function Folk({
         const time = street.calm ? 0 : clock.elapsedTime;
         const { x, y, z, face, air, seat, stride, pace, run } = own;
         const low = seat === undefined ? 0 : seat - HIP * TALL + 0.06;
-        root.current.position.set(x, y + air + low, z);
-        root.current.rotation.y = face;
+        const dances = own.act === 'dance';
+        const hop = dances ? Math.abs(Math.sin(time * 7)) * 0.16 : 0;
+        root.current.position.set(x, y + air + low + hop, z);
+        root.current.rotation.y =
+            face + (dances ? Math.sin(time * 3.5) * 0.6 : 0);
         shade.current.position.set(x, y + 0.03, z);
         top.current.scale.y = 1 + Math.sin(time * 2.1) * 0.012;
         top.current.rotation.x = pace * (run ? 0.22 : 0.06);
