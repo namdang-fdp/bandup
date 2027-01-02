@@ -395,5 +395,6 @@ export const spoken = {
         const { ask, right, wrong } = questions[id];
         return [ask, right, wrong];
     }),
-    wrong: ASKS.flatMap((id) => puzzles[id].wrong.map(({ line }) => line)),
+    // Ms. Ngan and Mr. Ba repeat your mistake. Nobody should learn that by ear, so it is only read.
+    wrong: puzzles.khang.wrong.map(({ line }) => line),
 };

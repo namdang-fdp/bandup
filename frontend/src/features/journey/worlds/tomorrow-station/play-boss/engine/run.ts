@@ -555,7 +555,7 @@ export function createRun(saved: Game, emit: Emit) {
                 : game.round >= 4
                   ? small
                       ? SEAT
-                      : { x: -2.5, z: 2.3 }
+                      : { x: game.round === 4 ? -2.5 : -4.3, z: 2 }
                   : {
                         // From one side to the other with every question
                         x: (game.turn % 2 ? -8.6 : 8.6) + Math.sin(wind) * 0.5,
