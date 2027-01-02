@@ -28,7 +28,7 @@ export function SuggestionCard({
     return (
         <section className="grid gap-3">
             <h2 className="text-2xl">{heading}</h2>
-            <Card className="gap-0 overflow-hidden p-0 md:grid md:grid-cols-[1fr_1.15fr]">
+            <Card className="gap-0 overflow-hidden p-0 md:grid md:grid-cols-[min(46%,32rem)_minmax(0,1fr)]">
                 <div className="group relative aspect-video overflow-hidden md:aspect-auto md:min-h-72">
                     {art}
                 </div>
