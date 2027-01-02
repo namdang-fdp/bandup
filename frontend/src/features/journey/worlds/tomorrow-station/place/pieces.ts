@@ -11,7 +11,7 @@ import { drawn, own } from '../../../street/data/parts';
 export const CREAM = '#fff4e6';
 export const INK = '#351d2d';
 export const BREAD = '#e0a355';
-const STONE = '#e9dcea';
+export const STONE = '#e9dcea';
 
 /** What hangs over each shop, so nobody has to read it: a loaf, a cup, a book. */
 export type Emblem = 'loaf' | 'cup' | 'book';

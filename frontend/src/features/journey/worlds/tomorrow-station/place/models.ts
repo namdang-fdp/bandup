@@ -338,3 +338,73 @@ export const buildSheet = () =>
         for (const z of [-0.1, -0.02, 0.06])
             b.box(0.2, 0.01, 0.02, '#8a769c', 0, 0.01, z);
     });
+/** As big as a blanket, with a sentence on it. It looks towards +z. */
+export const buildPage = (color = '#fffaf0') =>
+    make((b) => {
+        b.box(0.72, 0.9, 0.025, color, 0, -0.45, 0, { rot: [0.06, 0, 0.03] });
+        for (let i = 0; i < 5; i++)
+            b.box(
+                i === 4 ? 0.3 : 0.52,
+                0.035,
+                0.01,
+                '#8a769c',
+                i === 4 ? -0.1 : 0,
+                0.24 - i * 0.13,
+                0.03,
+            );
+    });
+/** One half of a gate. It hangs at x = 0 and goes to +x. */
+export const buildLeaf = (w: number, h: number) =>
+    make((b) => {
+        for (let i = 0; i < 6; i++)
+            b.box(0.07, h - 0.2, 0.07, '#4a3156', ((i + 0.5) * w) / 6, 0.1, 0);
+        for (const y of [0.15, h / 2, h - 0.15])
+            b.box(w, 0.1, 0.1, '#4a3156', w / 2, y, 0);
+    });
+/** Heaps of old newspapers in a row along z. */
+export const buildHeap = (long: number) =>
+    make((b) => {
+        const n = Math.round(long / 0.62);
+        for (let i = 0; i < n; i++)
+            for (let k = 0; k < 3; k++)
+                b.box(
+                    0.46,
+                    0.095,
+                    long / n - 0.05,
+                    ['#fff6e2', '#e8d9ee', '#f1e2c6'][(i + k) % 3],
+                    ((i * 7 + k * 3) % 5) * 0.02 - 0.04,
+                    k * 0.1,
+                    ((i + 0.5) * long) / n - long / 2,
+                    { rot: [0, ((i + k) % 3) * 0.06 - 0.06, 0] },
+                );
+    });
+/** One huge sheet that hangs over the way in the wind: `deep` along z, and low. */
+export const buildTent = (wide: number, deep: number) =>
+    make((b) => {
+        const n = 7;
+        for (let i = 0; i < n; i++) {
+            const k = (i + 0.5) / n - 0.5;
+            b.box(
+                wide / n + 0.03,
+                0.03,
+                deep,
+                i % 2 ? '#fffaf0' : '#f6ecd8',
+                k * wide,
+                0.78 + k * k * 1.1,
+                0,
+                { rot: [0, 0, k * 1.5] },
+            );
+        }
+        for (const s of [-1, 1])
+            for (const t of [-1, 1])
+                b.cyl(
+                    0.04,
+                    0.05,
+                    1.25,
+                    '#8a5a44',
+                    (s * wide) / 2,
+                    0,
+                    t * (deep / 2 - 0.1),
+                    { sides: 6 },
+                );
+    });

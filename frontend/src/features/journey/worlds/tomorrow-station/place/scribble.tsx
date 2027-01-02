@@ -20,6 +20,8 @@ export type ScribbleAt = {
     y?: number;
     z: number;
     face: number;
+    /** How high the ground is there: the shadow lies on it. */
+    ground?: number;
     /** Times as big as you would expect. */
     size?: number;
 };
@@ -233,14 +235,14 @@ export function Scribble({
             if (last) street.setHead('scribble', { ...last, seen: false });
             return;
         }
-        const { x, y = 0, z, face, size = 1 } = spot;
+        const { x, ground = 0, y = ground, z, face, size = 1 } = spot;
         const time = street.calm ? 0 : clock.elapsedTime;
         const does = act();
         const talks = street.speaks('scribble');
         root.current.position.set(x, y, z);
         root.current.rotation.y = face;
         root.current.scale.setScalar(size);
-        shadow.current?.position.set(x, 0.035, z);
+        shadow.current?.position.set(x, ground + 0.035, z);
         shadow.current?.scale.setScalar(size * 1.5);
         street.setHead('scribble', { x, y: y + 1.5 * size, z, seen: true });
         const beat =
