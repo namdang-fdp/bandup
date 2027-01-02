@@ -47,6 +47,7 @@ export const timeTrain: World = {
         2: { title: titles['play-2'], load: () => import('./play-2') },
         3: { title: titles['play-3'], load: () => import('./play-3') },
         4: { title: titles['play-4'], load: () => import('./play-4') },
+        boss: { title: titles.boss, load: () => import('./play-boss') },
     },
     lessons: {
         1: () => import('./lesson-1'),
@@ -55,16 +56,16 @@ export const timeTrain: World = {
         4: () => import('./lesson-4'),
     },
     spoken: async () => {
-        const [{ questionOf }, film, one, two, three, four] = await Promise.all(
-            [
+        const [{ questionOf }, film, one, two, three, four, boss] =
+            await Promise.all([
                 import('./place/logic/ask'),
                 import('./play-1/data/film'),
                 import('./play-1/data/talk'),
                 import('./play-2/data/talk'),
                 import('./play-3/data/talk'),
                 import('./play-4/data/talk'),
-            ],
-        );
+                import('./play-boss/data/talk'),
+            ]);
         return {
             lines: [
                 film.lines,
@@ -76,6 +77,22 @@ export const timeTrain: World = {
                 { who: 'bu', ...two.meeting.options[0] },
                 three.said,
                 four.said,
+                boss.said,
+                boss.GATES.map((gate) => ({
+                    who: 'bu' as const,
+                    en: boss.fullOf(gate),
+                    vi: gate.vi,
+                })),
+                [...boss.questions, boss.times, boss.speak].flatMap(
+                    ({ options }) =>
+                        options
+                            .filter(({ right }) => right)
+                            .map(({ en, vi }) => ({
+                                who: 'bu' as const,
+                                en,
+                                vi,
+                            })),
+                ),
                 Object.values(three.blocks).map(({ line }) => line),
                 Object.values(three.blocks).flatMap(({ pick }) =>
                     pick.options

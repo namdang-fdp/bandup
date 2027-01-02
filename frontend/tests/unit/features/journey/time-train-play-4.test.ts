@@ -248,7 +248,7 @@ describe('the chapter', () => {
         look(p, 'big');
         for (let i = 0; i < 4; i++) {
             p.wait(2);
-            const { x, z } = p.run.sheet;
+            const { x } = p.run.sheet;
             p.go({ x, z: 0.4 });
             p.wait(0.5);
             expect(Math.abs(p.run.sheet.x - x)).toBeGreaterThan(1);

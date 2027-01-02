@@ -44,8 +44,11 @@ export function createAsking({
             n: (reason?.n ?? 0) + 1,
             until: time + seconds,
         });
-    const say = (lines: readonly Line[]) =>
-        lines.length && emit({ type: 'say', lines, from });
+    const say = (all: readonly Line[]) => {
+        // An exercise has nobody who answers.
+        const lines = all.filter(({ en }) => en);
+        if (lines.length) emit({ type: 'say', lines, from });
+    };
     return {
         get ask() {
             return ask;
