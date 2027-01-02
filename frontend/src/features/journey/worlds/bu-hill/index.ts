@@ -39,6 +39,47 @@ export const buHill: World = {
         },
         boss: { en: 'The Parrot by Heart', vi: 'Vẹt Học Thuộc' },
     },
-    chapters: {},
-    lessons: {},
+    chapters: {
+        1: {
+            title: { en: 'Whose is this?', vi: 'Đồ của ai?' },
+            load: () => import('./play-1'),
+        },
+        2: {
+            title: { en: 'Hand in hand up the hill', vi: 'Chuyền tay lên dốc' },
+            load: () => import('./play-2'),
+        },
+        3: {
+            title: { en: 'The list in the truck', vi: 'Tờ danh sách trong xe' },
+            load: () => import('./play-3'),
+        },
+        4: {
+            title: { en: 'The real Bu, the false Bu', vi: 'Bu thật, Bu giả' },
+            load: () => import('./play-4'),
+        },
+        boss: {
+            title: { en: 'The Parrot by Heart', vi: 'Vẹt Học Thuộc' },
+            load: () => import('./play-boss'),
+        },
+    },
+    // The same front as in the detective town: its own picture is still missing.
+    ticket: 'item-ticket',
+    lessons: {
+        1: () => import('./lesson-1'),
+        2: () => import('./lesson-2'),
+        3: () => import('./lesson-3'),
+        4: () => import('./lesson-4'),
+    },
+    spoken: async () => {
+        const all = await Promise.all([
+            import('./play-1/spoken'),
+            import('./play-2/spoken'),
+            import('./play-3/spoken'),
+            import('./play-4/spoken'),
+            import('./play-boss/spoken'),
+        ]);
+        return {
+            lines: all.flatMap(({ lines }) => lines),
+            built: all.flatMap(({ built }) => [...built]),
+        };
+    },
 };
