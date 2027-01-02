@@ -6,8 +6,8 @@ export const film: readonly Shot[] = [
         picture: 'bu-hill/boss',
         seconds: 9.5,
         move: [
-            [50, 78, 1.5],
-            [52, 44, 1.02],
+            [50, 62, 1.35],
+            [50, 22, 1.02],
         ],
         front: [],
         lamps: [],

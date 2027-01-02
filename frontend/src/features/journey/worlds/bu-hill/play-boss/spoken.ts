@@ -17,6 +17,12 @@ export const lines = [
         who: 'bu' as const,
         ...surpriseOf(id).replies.find((each) => each.id === answer)!.text,
     })),
+    // What Bu teaches Kiki, in all three right ways. The pieces have no comma.
+    ...[
+        said.again.en,
+        'Could you please say that again?',
+        'Please could you say that again?',
+    ].map((en) => ({ who: 'bu' as const, en, vi: said.again.vi })),
     ...book,
     ...tricks.flatMap(({ questions, stumbles }) => [
         stumbles,
@@ -28,5 +34,5 @@ export const lines = [
         reply,
     ]),
 ];
-/** The commas are missing in the pieces, so the sentence of round 4 is a line of its own. */
+/** Only the question about the fish: the sentence of round 4 is among the lines. */
 export const built = asks.filter(({ id }) => id === 'feed');
