@@ -60,7 +60,8 @@ public class ShufflePolicy {
                 section.durationSeconds(),
                 section.content(),
                 section.media(),
-                section.groups().stream().map(group -> shuffle(group, random)).toList());
+                section.groups().stream().map(group -> shuffle(group, random)).toList(),
+                section.topic());
     }
 
     private static Group shuffle(Group group, Random random) {

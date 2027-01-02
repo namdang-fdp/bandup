@@ -1533,6 +1533,8 @@
             "sourceType": "Where does it come from?",
             "sourceRef": "Name of the source, optional",
             "sourceRefExample": "A book or a website",
+            "book": "Book, optional",
+            "bookTest": "Test number in the book",
             "topic": "Topic",
             "difficulty": "Difficulty",
             "unsaid": "Not said"

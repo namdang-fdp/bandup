@@ -433,4 +433,29 @@ class PublishedItemTest extends McpTestBase {
         assertThat(item.at("/content/newVersion").isNull()).isTrue();
         assertThat(item.path("edited").asBoolean()).isFalse();
     }
+
+    private String bookAndTopic(String test) {
+        return jdbc.queryForObject(
+                "SELECT concat_ws('|', t.book, t.book_test, s.topic) FROM content.test t"
+                        + " JOIN content.section s ON s.test_id = t.id WHERE t.id = ?::uuid",
+                String.class,
+                test);
+    }
+
+    @Test
+    void aNewVersionKeepsTheBookAndTheSubjectItIsNotToldAbout() {
+        String old = version("PUBLISHED");
+        jdbc.update(
+                "UPDATE content.test SET book = 'Cambridge IELTS 14', book_test = 2"
+                        + " WHERE id = ?::uuid",
+                old);
+        jdbc.update("UPDATE content.section SET topic = 'WORK' WHERE test_id = ?::uuid", old);
+        var change = explained(read(), "Lời giải mới.");
+        ((ObjectNode) change.path("data")).remove(List.of("book", "bookTest"));
+        ((ObjectNode) change.at("/data/sections/0")).remove("topic");
+
+        used(token, "update_item", change);
+
+        assertThat(bookAndTopic(version("IN_REVIEW"))).isEqualTo("Cambridge IELTS 14|2|WORK");
+    }
 }

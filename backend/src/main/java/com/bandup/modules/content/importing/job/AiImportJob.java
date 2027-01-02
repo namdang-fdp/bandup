@@ -200,7 +200,9 @@ public class AiImportJob {
                         row.getSourceRef(),
                         null,
                         null,
-                        sections);
+                        sections,
+                        null,
+                        null);
         // Drafts may be incomplete, but no longer than the editor allows.
         if (!validator.validate(test).isEmpty()) throw new Failed(ImportFailure.AI_FAILED, null);
         try {
@@ -403,7 +405,8 @@ public class AiImportJob {
                 s.durationSeconds(),
                 s.content(),
                 s.media(),
-                groups);
+                groups,
+                s.topic());
     }
 
     /** Lines of overlapping places once, with an empty line where something was left out. */

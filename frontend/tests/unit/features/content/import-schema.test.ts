@@ -26,6 +26,17 @@ it('accepts the example of the API collection', () => {
     });
 });
 
+it('keeps the book and the topic of a part', () => {
+    const test = sample();
+    Object.assign(test, { book: 'Cambridge IELTS 14', bookTest: 2 });
+    test.sections[0].topic = 'NATURE';
+    expect(importSchema.parse(test)).toMatchObject({
+        book: 'Cambridge IELTS 14',
+        bookTest: 2,
+        sections: [{ topic: 'NATURE' }],
+    });
+});
+
 it('treats null like a missing field', () => {
     expect(
         issues((t) => {

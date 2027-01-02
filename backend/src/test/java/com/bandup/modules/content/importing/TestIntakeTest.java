@@ -145,6 +145,26 @@ class TestIntakeTest extends IntakeTestBase {
     }
 
     @Test
+    void aSentTestCarriesItsBookAndTheSubjectOfItsPart() {
+        var filed = reading().put("book", "Cambridge IELTS 14").put("bookTest", 2);
+        ((ObjectNode) filed.at("/sections/0")).put("topic", "NATURE");
+        var unfiled = reading().put("book", "").put("title", "From no book");
+        var sent =
+                sent(
+                        token("learner", false),
+                        with(with(packageOf("a"), "filed", filed), "unfiled", unfiled));
+
+        String columns =
+                "SELECT concat_ws('|', coalesce(t.book, 'null'), t.book_test, s.topic)"
+                        + " FROM content.test t JOIN content.section s ON s.test_id = t.id"
+                        + " WHERE t.id = ?::uuid";
+        assertThat(jdbc.queryForObject(columns, String.class, contentId(item(sent, "filed"))))
+                .isEqualTo("Cambridge IELTS 14|2|NATURE");
+        assertThat(jdbc.queryForObject(columns, String.class, contentId(item(sent, "unfiled"))))
+                .isEqualTo("null");
+    }
+
+    @Test
     void creatingTwiceGivesOneTest() {
         String token = token("learner", false);
         var sent = sent(token, with(packageOf("a"), "one", reading()));

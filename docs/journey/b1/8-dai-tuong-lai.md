@@ -10,7 +10,7 @@ Kịch bản, chưa có code. Khuôn lấy từ [thiết kế chung](../../super
 2. Tin nào cũng có thật, nhưng bị cắt ra rồi trộn vào nhau, nên cả thị trấn chuẩn bị sai hết.
 3. Thu vừa học xong lớp 12, sáng mai phỏng vấn việc làm đầu tiên ở tiệm bánh, mà đài nói Thu "will be late".
 4. Bu nối lại tin, xem trước ngày mai để giúp Thu, rồi đuổi theo con quái lấy mất bản tin chín giờ tối.
-5. Muốn thắng nó, Bu phải viết một bài ngắn **trả lời đúng câu hỏi**, rồi phát lên đài.
+5. Muốn thắng nó, Bu phải ghép một bản tin ngắn **trả lời đúng câu hỏi**, rồi phát lên đài.
 
 **Sự thật phía sau.** Quái Lạc Đề tên là Scribble, làm từ những đoạn văn bị gạch bỏ vì lạc đề. Nó sống trong kho giấy của đài. Nó không định làm ai trễ giờ. Nó chỉ nhét mình vào bản tin vì muốn có lúc được đọc lên. Còn vì sao đài biết chuyện ngày mai: đồng hồ của đài được một người khách chỉnh nhanh đúng một ngày, từ hồi mới xây.
 
@@ -36,7 +36,7 @@ Kịch bản, chưa có code. Khuôn lấy từ [thiết kế chung](../../super
 | Chơi 3 | `play-3` | Xem trước buổi sáng của Thu | Tương lai tiếp diễn, *be about to* | Đồng hồ chạy, gặp đúng người đúng lúc |
 | Học 3 | `lesson-3` | Lúc đó sẽ đang làm gì | | |
 | Chơi 4 | `play-4` | Đuổi theo Scribble, cổng hỏi | Tương lai và từ nối trong một bài | Rượt |
-| Học 4 | `lesson-4` | Viết đúng câu hỏi | | |
+| Học 4 | `lesson-4` | Trả lời đúng câu hỏi | | |
 | Boss | `boss` | Quái Lạc Đề | Tất cả | Né giấy |
 
 ---
@@ -62,7 +62,7 @@ Câu đúng làm đổi cảnh: chú Ba chụp lấy xe táo; thùng bột về 
 
 - **Thu:** "I'm meeting Mr. Ba at nine tomorrow. It's my first job interview!" (Chín giờ mai mình gặp chú Ba. Buổi phỏng vấn đầu tiên của mình!)
 - **Khang:** "Hi, I'm Khang. I work at the radio station. Thu is my sister." (Chào, mình là Khang. Mình làm ở đài. Thu là em mình.)
-- **Khang:** "Our news is always right. But since last week, nobody can understand it." (Tin của đài luôn đúng. Mà từ tuần trước không ai hiểu nổi.)
+- **Khang:** "Our news is always right. But since last week, nobody has been able to understand it." (Tin của đài luôn đúng. Mà từ tuần trước không ai hiểu nổi.)
 
 ### Đoạn 2. Sắp đồ trước chuông trưa (khoảng 4 phút) · Mục tiêu: "Chuẩn bị theo ba tin · 0/3"
 
@@ -327,13 +327,13 @@ Xếp sai: câu đầu tiên sai chỗ tự rơi xuống, các câu trước nó
 
 Móc. Bão giấy cuốn nó lên đỉnh tháp, to ra gấp mười. **Scribble:** "Tonight, everybody is going to hear about ducks!" (Tối nay ai cũng sẽ nghe chuyện vịt!) Đồng hồ: 8:28.
 
-Màn kết: **Đã biết** Scribble là những đoạn văn bị bỏ. **Chưa biết** làm sao để nó chịu thôi. **Việc tiếp:** lên tháp, viết bản tin thật.
+Màn kết: **Đã biết** Scribble là những đoạn văn bị bỏ. **Chưa biết** làm sao để nó chịu thôi. **Việc tiếp:** lên tháp, ghép bản tin thật.
 
-## 10. Học 4: Viết đúng câu hỏi
+## 10. Học 4: Trả lời đúng câu hỏi
 
 **Câu từ màn chơi:** loa ở cổng và "I didn't ask that."
 
-**Quy tắc.** Trước khi viết, gạch dưới hai thứ trong đề: **hỏi về cái gì** và **hỏi điều gì** (vì sao, sẽ thế nào, định làm gì). Câu nào không giúp trả lời thì bỏ, dù câu đó hay.
+**Quy tắc.** Trước khi trả lời, tìm hai thứ trong đề: **hỏi về cái gì** và **hỏi điều gì** (vì sao, sẽ thế nào, định làm gì). Câu nào không giúp trả lời thì bỏ, dù câu đó hay.
 Cặp đối nhau, đề *Why is a part-time job useful?*: *Students learn to work with others.* (trả lời) · *My brother has a part-time job.* (cùng chữ, không trả lời)
 
 | # | Kiểu | Bài | ✔ | Sai thì nói |
@@ -343,7 +343,7 @@ Cặp đối nhau, đề *Why is a part-time job useful?*: *Students learn to wo
 | 3 | Xếp câu | a. First, I'm going to take a cooking course. · b. This summer I have two plans. · c. I hope both of them will work! · d. After that, I'll look for a job in a café. | b, a, d, c | Câu mở nói chung, rồi *First*, *After that*, rồi câu kết. |
 | 4 | Chọn | The course is expensive. ___, it will help me find a good job. (Because / However / Despite) | However | Hai ý trái nhau, mở đầu câu mới. |
 | 5 | Nối | a. What will your town be like in ten years? · b. Why do you want to study abroad? · c. What are you doing this weekend? — 1. I'm visiting my cousin on Saturday. · 2. I think there will be more trees and fewer cars. · 3. I'd like to live in a new place and learn another language. | a2, b3, c1 | Xem đề hỏi bao giờ và hỏi điều gì. |
-| 6 | Viết | Hai câu: "What are you going to do tomorrow? Why?" | Kiểm: có *going to*, *will* hoặc *'m/am* + V-ing; có *because*, *so* hoặc *in order to*. Mẫu: "I'm going to visit my grandmother tomorrow because it's her birthday. I'll bring her some flowers." | Nói rõ thiếu phần nào: việc gì, hay vì sao. |
+| 6 | Ghép | "What are you going to do tomorrow, and why?" I'm going to visit · my grandmother · because · it's her birthday · *I visited* | I'm going to visit my grandmother because it's her birthday. | Đề hỏi hai điều: việc gì ngày mai (*going to*) và vì sao (*because*). |
 
 **Từ:** part-time job (việc làm thêm) · earn (kiếm tiền) · open day (ngày hội mở cửa) · head teacher (hiệu trưởng) · project (dự án) · guide (hướng dẫn) · pass an exam (thi đậu) · paragraph (đoạn văn)
 
@@ -389,33 +389,23 @@ Sai: tấm đó gập lại, Bu rơi về tấm trước, mất một khiên.
 - "Fair hair is common in some countries." (Tóc vàng phổ biến ở vài nước.)
 - "My cousin hates Saturdays." (Anh họ mình ghét thứ Bảy.)
 
-### Hiệp 4. Viết bản tin
+### Hiệp 4. Ghép bản tin
 
-Bão lặng trong vòng tròn quanh cột. Không có giờ, không mất khiên trong lúc viết. Đề là đề của hiệp 3, người nghe là cả thị trấn. Ms. Ngan: "Write me a short report. Sixty to ninety words, and answer the question!" (Viết cho cô một bản tin ngắn. Sáu mươi tới chín mươi từ, và trả lời đúng câu hỏi nhé!)
+Bão lặng trong vòng tròn quanh cột. Không có giờ, không mất khiên. Đề là đề của hiệp 3, người nghe là cả thị trấn. **Ms. Ngan:** "Help me build the report. Every line must answer the question!" (Giúp cô ghép bản tin. Câu nào cũng phải trả lời đúng câu hỏi nhé!)
 
-1. **Chọn câu mở.** ✔ "Next Saturday our town is having a job fair at the high school." (Thứ Bảy tới thị trấn mình có ngày hội việc làm ở trường cấp ba.) / "Hi everybody, guess what I ate today!" / "Jobs are older than history." Chọn nhầm thì Scribble vỗ tay, chọn lại.
-2. **Ba ý** đã nhặt ở hiệp 3 nằm sẵn bên cạnh.
-3. **Tự viết.** Cứ 20 từ cột sáng thêm một đoạn. Scribble thỉnh thoảng mời: "Put a duck in it. Just one!" (Cho một con vịt vào đi. Một con thôi!)
-4. **Chọn câu kết.** ✔ "We hope to see you there!" / "Yours sincerely," / "That is why ducks swim." Câu thứ hai là lời kết thư, không dùng cho bản tin.
+Cột có năm chỗ trống. Ở mỗi chỗ ba dải giấy bay tới, chọn một dải rồi dán vào. Dán đúng thì một đoạn cột sáng lên. Dán nhầm thì dải giấy tự bong ra, Ms. Ngan nói vì sao, chọn lại ngay.
 
-**Máy kiểm trong trình duyệt, không AI:**
+| Chỗ | ✔ | Hai dải kia | Vì sao không |
+|---|---|---|---|
+| 1. Mở bài | "Next Saturday our town is having a job fair at the high school." (Thứ Bảy tới thị trấn mình có ngày hội việc làm ở trường cấp ba.) | "Hi everybody, guess what I ate today!" · "Jobs are older than history." | Câu đầu phải cho biết chuyện gì, khi nào, ở đâu. |
+| 2. Việc đầu tiên | "First, Mr. Ba is going to talk about his bakery." (Đầu tiên chú Ba sẽ nói về tiệm bánh.) | "First, Mr. Ba talked about his bakery last year." · "First, bread needs flour and water." | Đề hỏi *will happen*: chuyện sắp tới, ở ngày hội. |
+| 3. Việc tiếp theo | "After that, visitors will meet people from ten companies and practise for interviews." (Sau đó khách sẽ gặp người của mười công ty và tập phỏng vấn.) | "After that, the visitors went home." · "After that, ducks swim south every winter." | Một câu kể chuyện đã qua, một câu lạc đề. |
+| 4. Lời khuyên | "Although the fair lasts all day, you should come early." (Tuy hội kéo dài cả ngày, bạn nên tới sớm.) | "Although the fair lasts all day, but you should come early." · "Despite the fair lasts all day, you should come early." | Có *although* rồi thì không thêm *but*; sau *despite* là danh từ, không phải một câu. |
+| 5. Kết bài | "We hope to see you there!" (Hẹn gặp bạn ở đó!) | "Yours sincerely," · "That is why ducks swim." | *Yours sincerely* là lời kết thư, không dùng cho bản tin. |
 
-| Kiểm | Thiếu thì Ms. Ngan nói |
-|---|---|
-| 60 đến 90 từ, tính cả câu mở và câu kết | "It's a little short. What else will happen?" (Hơi ngắn. Sẽ có gì nữa?) hoặc "It's too long for the news." (Dài quá so với bản tin.) |
-| Ít nhất hai kiểu nói tương lai khác nhau: *will*, *going to*, V-ing với lịch hẹn, hiện tại đơn với giờ giấc | "Tell them about the future." (Nói về chuyện sắp tới đi.) |
-| Ít nhất hai từ nối khác nhau: *first, after that, because, so, although, however, despite, in order to, as a result* | "Help me join the ideas." (Giúp cô nối các ý lại.) |
-| Dùng ít nhất hai trong ba ý: có *company/companies*, *interview*, *bakery* hoặc *Ba* | "You haven't told them what will happen." (Em chưa nói sẽ có gì.) |
+Giữa chừng Scribble mời: "Put a duck in it. Just one!" (Cho một con vịt vào đi. Một con thôi!)
 
-Máy không chấm ngữ pháp từng câu. Gửi xong người chơi tự so với bài mẫu. Hai lần chưa đạt thì hiện khung câu để điền:
-"First, ___ will ___. After that, ___ are going to ___. Although ___, ___ because ___."
-
-**Bài mẫu:**
-
-> Next Saturday our town is having a job fair at the high school. It opens at eight and closes at four. First, Mr. Ba is going to talk about his bakery. After that, visitors will meet people from ten companies and practise for interviews. Although the fair lasts all day, you should come early because there will be a lot of people. Bring a pen and some questions. We hope to see you there!
-> (Thứ Bảy tới thị trấn mình có ngày hội việc làm ở trường cấp ba. Hội mở lúc tám giờ và đóng lúc bốn giờ. Đầu tiên chú Ba sẽ nói về tiệm bánh. Sau đó khách sẽ gặp người của mười công ty và tập phỏng vấn. Tuy hội kéo dài cả ngày, bạn nên tới sớm vì sẽ rất đông. Nhớ mang bút và vài câu hỏi. Hẹn gặp bạn ở đó!)
-
-Đạt thì cả bốn vòng đèn sáng, Ms. Ngan đọc bài của người chơi lên đài (chỉ hiện chữ, không tạo giọng). Bão giấy rơi xuống như tuyết.
+Đủ năm câu thì cả bốn vòng đèn sáng, Ms. Ngan đọc bản tin lên đài, chữ sáng theo từng câu. Bão giấy rơi xuống như tuyết.
 
 ### Thua và luyện lại
 
@@ -424,7 +414,7 @@ Hết khiên: Bu bị gói thành một cái nón giấy. **Scribble:** "And now
 - Hiệp 1: bài 1, 5 của Học 4 và bài 1 của Học 3.
 - Hiệp 2: bài 2, 4, 7 của Học 2.
 - Hiệp 3: bài 2, 3 của Học 4 và bài 6 của Học 1.
-- Hiệp 4 không thua được; chưa đạt thì sửa tiếp.
+- Hiệp 4 không thua được; dán nhầm thì chọn lại.
 
 ### Kết
 
@@ -471,6 +461,6 @@ Phần dùng chung, ghép vào đầu mỗi lời nhắc: `Hand-drawn ink outlin
 2. **Tám mảnh vé** ghép thành một tấm, mỗi thế giới một mảnh. Hình ở mặt sau mình đã dùng: cây (5), bánh răng (6), cột phát sóng (7), nhà ga khi ghép đủ (8).
 3. **Tương lai hoàn thành** (*will have done*) không dạy, vì hơi quá B1. Học 3 chỉ nhắc *won't have started yet* trong một lựa chọn để đọc hiểu.
 4. ***will* hay *going to*.** Nhiều câu dự đoán dùng được cả hai. Các bài tập chỉ đưa lựa chọn sai rõ ràng, không bắt chọn giữa hai cách này.
-5. **Kiểm lạc đề không có AI** chỉ dựa vào từ khoá, nên viết lạc mà có đủ từ thì vẫn qua. Hiệp 1 và 3 mới là chỗ luyện kỹ năng này.
+5. **Hiệp 4 là ghép dải giấy, không gõ.** Kỹ năng viết ở đây là chọn câu trả lời đúng đề, đúng thì và nối đúng, nên không cần máy chấm.
 6. **Scribble** là tên tiếng Anh tạm của Quái Lạc Đề.
 7. **Giọng cổng và radio** dùng chung giọng Ms. Ngan để không quá năm người nói.

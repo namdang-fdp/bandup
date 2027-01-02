@@ -224,7 +224,9 @@ public final class TestFixtures {
                 test.getSourceRef(),
                 test.getTopic(),
                 test.getDifficulty(),
-                test.getSections().stream().map(TestFixtures::toRequest).toList());
+                test.getSections().stream().map(TestFixtures::toRequest).toList(),
+                test.getBook(),
+                test.getBookTest());
     }
 
     private static SaveTestRequest.Section toRequest(TestSection section) {
@@ -239,7 +241,8 @@ public final class TestFixtures {
                         : new SaveTestRequest.SectionContent(
                                 content.passage(), content.transcript()),
                 List.of(),
-                section.getGroups().stream().map(TestFixtures::toRequest).toList());
+                section.getGroups().stream().map(TestFixtures::toRequest).toList(),
+                section.getTopic());
     }
 
     private static SaveTestRequest.Group toRequest(QuestionGroup group) {
