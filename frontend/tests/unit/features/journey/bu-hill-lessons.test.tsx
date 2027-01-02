@@ -35,6 +35,15 @@ const RIGHT: Record<string, string[]> = {
     'h3-5': ['The lunch box is next to the list.'],
     'h3-6': ['between'],
     'h3-7': ['Linh drops a stone into the bin.'],
+    'h4-1': ['does'],
+    'h4-2': ["No, it isn't."],
+    'h4-3': ['How often do you feed your fish?'],
+    'h4-4': ['Minh does.'],
+    'h4-5': ['At noon.'],
+    'h4-6': ["He's sleeping."],
+    'h4-7': ['Minh never cooks.'],
+    'h4-8': ['is usually'],
+    'h4-9': ['I usually have breakfast with my friends.'],
 };
 
 const sound = createJourneySound();
