@@ -44,8 +44,12 @@ export const tomorrowStation: World = {
             title: { en: "Tomorrow's square", vi: 'Quảng trường ngày mai' },
             load: () => import('./play-1'),
         },
+        2: {
+            title: { en: 'Join the news', vi: 'Nối tin' },
+            load: () => import('./play-2'),
+        },
     },
-    lessons: { 1: () => import('./lesson-1') },
+    lessons: { 1: () => import('./lesson-1'), 2: () => import('./lesson-2') },
     ticket: 'item-ticket',
     spoken: () => import('./spoken'),
 };

@@ -18,6 +18,18 @@ const RIGHT: Record<string, string[]> = {
     't1-6b': ["Look at the sky. It's going to rain."],
     't1-6c': ["The phone's ringing. I'll get it."],
     't1-7': ['will call'],
+    't2-1': ['so'],
+    't2-2': ['Despite'],
+    't2-3': ['Although'],
+    't2-4': ['in order to'],
+    't2-5a': ['the owner is getting married.'],
+    't2-5b': ['help students before the exam.'],
+    't2-5c': ['nobody will have to wait long.'],
+    't2-6': [
+        'although it was late they kept working',
+        'they kept working although it was late',
+    ],
+    't2-7': ['we went'],
 };
 
 function answers(exercise: Exercise): string[] {
