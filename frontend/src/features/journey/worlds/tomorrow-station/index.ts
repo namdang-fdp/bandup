@@ -52,11 +52,16 @@ export const tomorrowStation: World = {
             title: { en: "Thu's morning", vi: 'Buổi sáng của Thu' },
             load: () => import('./play-3'),
         },
+        4: {
+            title: { en: 'After Scribble!', vi: 'Đuổi theo Scribble' },
+            load: () => import('./play-4'),
+        },
     },
     lessons: {
         1: () => import('./lesson-1'),
         2: () => import('./lesson-2'),
         3: () => import('./lesson-3'),
+        4: () => import('./lesson-4'),
     },
     ticket: 'item-ticket',
     spoken: () => import('./spoken'),

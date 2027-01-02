@@ -37,6 +37,16 @@ const RIGHT: Record<string, string[]> = {
     't3-5': ['sitting'],
     't3-6': ["He'll be cleaning the studio."],
     't3-7': ['be working'],
+    't4-1': ["I'd like to be a nurse because I enjoy helping people."],
+    't4-2': ["My friend's bag is green."],
+    't4-3': [
+        "This summer I have two plans. First, I'm going to take a cooking course. After that, I'll look for a job in a café. I hope both of them will work!",
+    ],
+    't4-4': ['However'],
+    't4-5a': ['I think there will be more trees and fewer cars.'],
+    't4-5b': ["I'd like to live in a new place and learn another language."],
+    't4-5c': ["I'm visiting my cousin on Saturday."],
+    't4-6': ["I'm going to visit my grandmother because it's her birthday."],
 };
 
 function answers(exercise: Exercise): string[] {
