@@ -30,6 +30,8 @@ export type TrainLook = {
     /** How much of the sand is up again, from 0 to 1, and how far the glass has turned. */
     sand?: number;
     turned?: number;
+    /** The hourglass has grown, from 0 to 1: then it touches the ceiling. */
+    grown?: number;
     /** The red handle is down. */
     brake?: boolean;
     /** Whose pot stands on the stove. */

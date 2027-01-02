@@ -46,20 +46,25 @@ export const timeTrain: World = {
         1: { title: titles['play-1'], load: () => import('./play-1') },
         2: { title: titles['play-2'], load: () => import('./play-2') },
         3: { title: titles['play-3'], load: () => import('./play-3') },
+        4: { title: titles['play-4'], load: () => import('./play-4') },
     },
     lessons: {
         1: () => import('./lesson-1'),
         2: () => import('./lesson-2'),
         3: () => import('./lesson-3'),
+        4: () => import('./lesson-4'),
     },
     spoken: async () => {
-        const [{ questionOf }, film, one, two, three] = await Promise.all([
-            import('./place/logic/ask'),
-            import('./play-1/data/film'),
-            import('./play-1/data/talk'),
-            import('./play-2/data/talk'),
-            import('./play-3/data/talk'),
-        ]);
+        const [{ questionOf }, film, one, two, three, four] = await Promise.all(
+            [
+                import('./place/logic/ask'),
+                import('./play-1/data/film'),
+                import('./play-1/data/talk'),
+                import('./play-2/data/talk'),
+                import('./play-3/data/talk'),
+                import('./play-4/data/talk'),
+            ],
+        );
         return {
             lines: [
                 film.lines,
@@ -70,6 +75,7 @@ export const timeTrain: World = {
                 two.meeting.options.map(({ replies }) => replies),
                 { who: 'bu', ...two.meeting.options[0] },
                 three.said,
+                four.said,
                 Object.values(three.blocks).map(({ line }) => line),
                 Object.values(three.blocks).flatMap(({ pick }) =>
                     pick.options
@@ -78,7 +84,7 @@ export const timeTrain: World = {
                 ),
             ],
             built: [
-                ...[one.asks, two.asks].flatMap((asks): Ask[] =>
+                ...[one.asks, two.asks, four.asks].flatMap((asks): Ask[] =>
                     Object.values(asks),
                 ),
                 ...three.LINKS.map(({ ask }) => ask),

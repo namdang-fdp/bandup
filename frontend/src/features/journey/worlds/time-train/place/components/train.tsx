@@ -214,10 +214,13 @@ function Glass({ street }: Props) {
     const low = useRef<Mesh>(null);
     const high = useRef<Mesh>(null);
     useFrame(() => {
-        const { sand, turned, minutes } = street.run.train;
+        const { sand, turned, grown = 0, minutes } = street.run.train;
         const part = sand ?? 1 - Math.min(1, minutes / 40);
         if (!root.current || !low.current || !high.current) return;
         root.current.rotation.z = (turned ?? 0) * Math.PI;
+        const size = 1 + grown * 1.62;
+        root.current.scale.setScalar(size);
+        root.current.position.y = HOURGLASS.y + 0.34 * size;
         // Nothing of the sand may be quite flat: it would flicker.
         low.current.scale.setScalar(Math.max(0.05, 1 - part));
         high.current.scale.setScalar(Math.max(0.05, part));

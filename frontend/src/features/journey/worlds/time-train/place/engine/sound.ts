@@ -101,6 +101,15 @@ export const sound: MoreSound = ({ tone, hiss, pluck }) => ({
                 tone(f, f, 0.4, 1.3, 0.1, 'triangle');
         },
         wind: () => hiss('bandpass', 500, 1300, 1.1, 0.5),
+        bell: () => {
+            for (const [f, l] of [
+                [880, 1.6],
+                [1327, 1.1],
+                [2210, 0.6],
+            ])
+                tone(f, f * 0.995, 0, l, 0.16, 'sine');
+        },
+        steam: () => hiss('highpass', 1800, 3200, 0.9, 0.3),
         window: () => {
             hiss('lowpass', 900, 300, 0.2, 0.5);
             tone(160, 70, 0.16, 0.14, 0.5);
