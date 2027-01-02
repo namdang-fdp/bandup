@@ -32,7 +32,7 @@ export function Decks() {
     const goal = known(params.get('goal'), goalNames);
     if (goal) return <GoalPage key={goal} goal={goal} />;
     return (
-        <Workspace title={t('title')} intro="DECKS">
+        <Workspace title={t('title')} intro="DECKS" wide>
             <Tabs
                 value={params.get('tab') === 'mine' ? 'mine' : 'discover'}
                 onValueChange={(next) =>

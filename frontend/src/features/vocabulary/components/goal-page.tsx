@@ -44,6 +44,7 @@ export function GoalPage({ goal }: { goal: Goal }) {
                 .filter(Boolean)
                 .join(' · ')}
             back={{ href: '/decks', text: t('title') }}
+            wide
         >
             <BothLists>
                 {({ shared }, preview) => {
