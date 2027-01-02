@@ -15,7 +15,7 @@ import {
     useSystem,
     useTrafficDays,
 } from '../hooks/use-admin-data';
-import { sumUp } from '../utils/ai-costs';
+import { sumUp, towardsCap } from '../utils/ai-costs';
 import { daysOf } from '../utils/days';
 import { useFormats } from '../utils/format';
 import { byPart, usePageName } from '../utils/pages';
@@ -134,8 +134,8 @@ function AiMoney() {
                             {!!cap && (
                                 <Meter
                                     name={t('cap', { amount: usd(cap) })}
-                                    words={percent(spent, cap)}
-                                    share={spent / cap}
+                                    words={percent(towardsCap(rows), cap)}
+                                    share={towardsCap(rows) / cap}
                                 />
                             )}
                             <p className="text-muted-foreground mt-auto font-semibold">

@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest';
 import type { AiUsage } from '@/features/admin/api/admin';
-import { groupOf, sumUp } from '@/features/admin/utils/ai-costs';
+import { groupOf, sumUp, towardsCap } from '@/features/admin/utils/ai-costs';
 import { amountOf, refuses } from '@/features/admin/utils/amounts';
 import { eachDay, endOfDay, shift } from '@/features/admin/utils/days';
 
@@ -31,6 +31,17 @@ it('keeps quiet days and adds up what was spent', () => {
     expect(days.map(({ writing }) => writing)).toEqual([1.5, 0, 0]);
     expect(groups.pronunciation).toBe(2);
     expect([usd, calls, failed]).toEqual([3.5, 6, 3]);
+});
+
+it('leaves preparing content out of what counts towards the cap', () => {
+    expect(
+        towardsCap([
+            row('2027-01-02', 'clip-preparation', 10),
+            row('2027-01-02', 'clip-translation', 1),
+            row('2027-01-02', 'word-sound', 1),
+            row('2027-01-02', 'speech-assessment', 2),
+        ]),
+    ).toBe(2);
 });
 
 it('counts days across months', () => {

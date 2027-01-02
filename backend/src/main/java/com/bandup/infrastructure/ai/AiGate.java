@@ -9,6 +9,7 @@ import java.math.BigDecimal;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneId;
+import java.util.Set;
 
 /**
  * Ask before accepting new AI work. Work that was accepted goes on after the monthly limit, so the
@@ -18,6 +19,13 @@ import java.time.ZoneId;
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class AiGate {
     private static final ZoneId ZONE = ZoneId.of("Asia/Ho_Chi_Minh");
+
+    /**
+     * Preparing published content is paid by the owner once, not by learners. It may not use up
+     * what is theirs. The ledger and the budget alert still count it.
+     */
+    private static final Set<String> CONTENT =
+            Set.of("clip-preparation", "clip-translation", "word-sound");
 
     /** Never open without knowing: with a limit, an unknown sum counts as too much. */
     private static final BigDecimal UNKNOWN = BigDecimal.valueOf(Long.MAX_VALUE);
@@ -33,6 +41,7 @@ public class AiGate {
                 new MonthlyReading<>(
                         now ->
                                 ai.costs(startOfMonth(now), now).stream()
+                                        .filter(cost -> !CONTENT.contains(cost.feature()))
                                         .map(AiServiceAdapter.Cost::usd)
                                         .reduce(BigDecimal.ZERO, BigDecimal::add),
                         UNKNOWN);

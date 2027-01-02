@@ -6122,7 +6122,7 @@
             "ai": "AI costs",
             "aiMonth": "this month",
             "budget": "Budget {amount}",
-            "cap": "Stops at {amount}",
+            "cap": "Stops at {amount}, without preparing content",
             "calls": "{calls, number} calls, {failed, number} failed",
             "income": "Income",
             "orders": "Orders",
@@ -6256,7 +6256,7 @@
             "cents": "At most two decimals.",
             "name": {
                 "AI_BUDGET_USD": "Budget for the month",
-                "AI_CAP_USD": "Stop when the month reaches",
+                "AI_CAP_USD": "Stop when the month reaches (without preparing content)",
                 "AI_DAY_USD": "Most per day for people",
                 "AI_DAY_PACKAGES_USD": "Most per day for solving imported tests",
                 "TOM_DAY_USD": "Most per day for Tom",

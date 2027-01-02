@@ -27,6 +27,15 @@ const none = () =>
         number
     >;
 
+/** Preparing published content. It does not count against AI_CAP_USD: keep in step with AiGate. */
+const content = ['clip-preparation', 'clip-translation', 'word-sound'];
+
+/** What counts against AI_CAP_USD. */
+export const towardsCap = (rows: AiUsage[]) =>
+    rows
+        .filter(({ feature }) => !content.includes(feature))
+        .reduce((sum, { usd }) => sum + usd, 0);
+
 /** The rows of the ledger as one row per day and one sum per group. */
 export function sumUp(rows: AiUsage[], range: Days) {
     const days = new Map(
