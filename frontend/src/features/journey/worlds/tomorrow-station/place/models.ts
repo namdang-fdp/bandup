@@ -185,3 +185,76 @@ export const buildDial = () =>
             );
         }
     });
+/** The little radio out of Bu's pocket. */
+export const buildRadio = () =>
+    make((b) => {
+        b.box(0.34, 0.24, 0.12, C.pink, 0, 0, 0);
+        b.cyl(0.075, 0.075, 0.03, CREAM, -0.08, 0.105, 0.06, {
+            rot: [Math.PI / 2, 0, 0],
+        });
+        b.box(0.1, 0.05, 0.02, '#fff2b0', 0.09, 0.14, 0.065);
+        b.cyl(0.008, 0.008, 0.34, C.steel, 0.14, 0.22, 0, {
+            sides: 5,
+            rot: [0, 0, -0.35],
+        });
+    });
+export const buildNote = () =>
+    make((b) => {
+        b.add(ball(0.06, 8), C.sun, { scale: [1.2, 0.85, 0.7] });
+        b.box(0.02, 0.22, 0.02, C.sun, 0.06, 0, 0);
+        b.box(0.1, 0.04, 0.02, C.sun, 0.1, 0.19, 0, { rot: [0, 0, -0.4] });
+    });
+/** A lamp on a foot, and the bulb that belongs in it. */
+export const buildStand = () =>
+    make((b) => {
+        b.cyl(0.2, 0.25, 0.08, INK, 0, 0, 0);
+        b.cyl(0.03, 0.03, 0.85, C.steel, 0, 0.05, 0, { sides: 8 });
+        b.cyl(0.09, 0.07, 0.12, C.steel, 0, 0.88, 0, { sides: 10 });
+    });
+export const buildBulb = (color = '#ffe9a0') =>
+    make((b) => {
+        b.add(ball(0.19, 16), color, { pos: [0, 0.2, 0], scale: [1, 1.12, 1] });
+        b.cyl(0.08, 0.07, 0.1, C.steel, 0, -0.05, 0, { sides: 10 });
+    });
+/** Folded out of one sheet, and big enough for a rabbit. It flies towards +z. */
+export const buildPlane = () =>
+    make((b) => {
+        for (const side of [-1, 1]) {
+            b.box(0.5, 0.02, 1.3, '#fffaf0', side * 0.24, 0.1, -0.1, {
+                rot: [0, side * 0.3, side * -0.16],
+            });
+            b.box(0.02, 0.24, 1.25, '#e8dcf0', side * 0.03, -0.1, 0, {
+                rot: [0, 0, side * 0.2],
+            });
+        }
+        b.cyl(0.005, 0.11, 0.5, '#fffaf0', 0, -0.2, 0.72, {
+            rot: [Math.PI / 2, 0, 0],
+            sides: 4,
+        });
+    });
+/** Somebody cut out of paper. `wool` is for a swimmer who is cold. */
+export const buildPaperKid = ({
+    color = '#fffaf0',
+    wool,
+}: { color?: string; wool?: string } = {}) =>
+    make((b) => {
+        b.cyl(0.15, 0.15, 0.03, color, 0, 0.56, 0, {
+            rot: [Math.PI / 2, 0, 0],
+            sides: 16,
+        });
+        b.box(0.24, 0.3, 0.03, wool ?? color, 0, 0.16, 0);
+        for (const side of [-1, 1]) {
+            b.box(0.07, 0.2, 0.03, color, side * 0.07, 0, 0);
+            b.box(0.07, 0.24, 0.03, wool ?? color, side * 0.17, 0.2, 0, {
+                rot: [0, 0, side * 0.6],
+            });
+            b.cyl(0.018, 0.018, 0.02, INK, side * 0.05, 0.58, 0.02, {
+                rot: [Math.PI / 2, 0, 0],
+                sides: 8,
+            });
+        }
+        b.box(0.07, 0.016, 0.01, INK, 0, 0.5, 0.02);
+        if (wool)
+            for (const y of [0.22, 0.31, 0.4])
+                b.box(0.25, 0.025, 0.035, WHITE, 0, y, 0);
+    });

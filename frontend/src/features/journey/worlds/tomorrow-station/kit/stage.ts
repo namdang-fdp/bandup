@@ -29,6 +29,8 @@ export type Event =
     /** The notebook opens at this page, or needs not any more. */
     | { type: 'help'; page?: number }
     | { type: 'built'; text: string; misses: number }
+    /** What was only heard may be understood now. */
+    | { type: 'meant'; line: Line }
     | { type: 'over' };
 export type Emit = (event: Event) => void;
 

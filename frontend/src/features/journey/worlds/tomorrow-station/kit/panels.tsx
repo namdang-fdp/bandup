@@ -35,7 +35,7 @@ export function Why({
 }) {
     const say = useWords();
     if (!reason) return null;
-    const { right, text: why, line, n } = reason;
+    const { right, text: why, line, title, n } = reason;
     return (
         <section
             key={n}
@@ -58,7 +58,7 @@ export function Why({
                         <X aria-hidden strokeWidth={3.5} className="size-4" />
                     )}
                 </span>
-                {say(right ? words.because : words.notYet)}
+                {say(title ?? (right ? words.because : words.notYet))}
             </h3>
             {line && (
                 <p className="text-lg">

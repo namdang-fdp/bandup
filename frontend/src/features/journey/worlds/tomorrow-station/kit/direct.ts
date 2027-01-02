@@ -36,6 +36,9 @@ export function directed<R extends Run>(
                 case 'built':
                     game.built(event.text, event.misses);
                     break;
+                case 'meant':
+                    game.tell({ line: event.line });
+                    break;
                 case 'over':
                     street.end();
                     setTimeout(game.end, CARD);

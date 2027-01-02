@@ -21,7 +21,13 @@ export const text = (en: string, vi: string): Text => ({ en, vi });
 export const same = (both: string): Text => ({ en: both, vi: both });
 
 /** The little panel that says why: in the notebook it is found again. */
-export type Reason = { right: boolean; text: Text; line?: Line };
+export type Reason = {
+    right: boolean;
+    text: Text;
+    line?: Line;
+    /** In place of “why this is right”. */
+    title?: Text;
+};
 
 /** A sentence to put together, and why it is right. */
 export type Puzzle = Omit<Question, 'reply' | 'wrong'> & {
