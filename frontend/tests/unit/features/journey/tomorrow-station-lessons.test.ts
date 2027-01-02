@@ -30,6 +30,13 @@ const RIGHT: Record<string, string[]> = {
         'they kept working although it was late',
     ],
     't2-7': ['we went'],
+    't3-1': ['will be talking'],
+    't3-2': ['She will be in the middle of it.'],
+    't3-3': ['where will you be at nine?'],
+    't3-4': ['It will leave in a moment.'],
+    't3-5': ['sitting'],
+    't3-6': ["He'll be cleaning the studio."],
+    't3-7': ['be working'],
 };
 
 function answers(exercise: Exercise): string[] {
