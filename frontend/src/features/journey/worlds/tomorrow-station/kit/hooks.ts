@@ -30,6 +30,32 @@ export function useKeys(press: (code: string) => void, covered: boolean): void {
         return () => window.removeEventListener('keydown', listen);
     }, []);
 }
+/** A key that does something for as long as you hold it. */
+export function useHeld(
+    code: string,
+    hold: (on: boolean) => void,
+    covered: boolean,
+): void {
+    const set = useEffectEvent(hold);
+    useEffect(() => {
+        if (covered) return set(false);
+        const down = (event: KeyboardEvent) => {
+            if (event.code === code && !event.repeat) set(true);
+        };
+        const up = (event: KeyboardEvent) => {
+            if (event.code === code) set(false);
+        };
+        const stop = () => set(false);
+        window.addEventListener('keydown', down);
+        window.addEventListener('keyup', up);
+        window.addEventListener('blur', stop);
+        return () => {
+            window.removeEventListener('keydown', down);
+            window.removeEventListener('keyup', up);
+            window.removeEventListener('blur', stop);
+        };
+    }, [code, covered]);
+}
 export const digitOf = (code: string) => {
     const digit = /^(?:Digit|Numpad)([1-9])$/.exec(code);
     return digit ? Number(digit[1]) - 1 : undefined;

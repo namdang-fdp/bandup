@@ -177,6 +177,12 @@ const always: readonly Placed[] = [
     ground(EAST + 0.2, 58, -34, 0.8, { walkable: false, color: '#7fa886' }),
     ground(WEST, EAST, SOUTH + 0.3, 24, { walkable: false, color: '#7fa886' }),
     ground(WEST, EAST, -34, -21.2, { walkable: false, color: '#7fa886' }),
+    // Behind the houses, where nobody goes
+    ground(WEST, 58, -21.2, 1, {
+        h: -0.03,
+        walkable: false,
+        color: '#7fa886',
+    }),
     hill(64, -40),
     ...(
         [
@@ -275,15 +281,15 @@ const houses: readonly Group[] = [
         'gap',
         wallX(3.6, 5, NORTH, 1.6),
         wallX(11.4, 12.2, NORTH, 1.6),
-        wallZ(12, -13, NORTH - 2.8, 1.6),
-        wallZ(15.8, -13, NORTH - 2.8, 1.6),
-        wallZ(20.5, -13, NORTH - 2.8, 1.6),
+        wallZ(12, -13, NORTH, 1.6),
+        wallZ(15.8, -13, NORTH, 1.6),
+        wallZ(20.5, -13, NORTH, 1.6),
         wallX(3.9, 12, -13, 1.6),
         wallX(15.8, 20.5, -13, 1.6),
     ),
     alone(
         'yard',
-        wallZ(22.9, -12.2, -10.8, 1.8),
+        wallZ(22.9, -12.2, NORTH, 1.8),
         wallX(22.9, 33, -11.9, 1.8),
         wallZ(33, -18, -11.9, 1.8),
         wallX(22.9, 33, -18, 1.1),

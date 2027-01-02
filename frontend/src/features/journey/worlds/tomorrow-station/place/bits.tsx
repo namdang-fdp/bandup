@@ -3,7 +3,7 @@ import { useFrame } from '@react-three/fiber';
 import { useRef, useState } from 'react';
 import type { BufferGeometry, Group, Material, Mesh } from 'three';
 import type { StreetState } from '../../../street/engine/state';
-import { buildBus, buildHands, WHEELS } from './models';
+import { buildBus, buildHands, buildTruck, WHEELS } from './models';
 
 /** Both hands show so many minutes after midnight. */
 export function Hands({
@@ -84,11 +84,17 @@ export function Thing({
 export function Bus({
     material,
     at,
+    truck,
 }: {
     material: Material;
+    /** A delivery truck in its place. */
+    truck?: boolean;
     at: (time: number) => Place | undefined | false;
 }) {
-    const [parts] = useState(buildBus);
+    const [parts] = useState(() => {
+        const bus = buildBus();
+        return truck ? { ...bus, ...buildTruck() } : bus;
+    });
     const root = useRef<Group>(null);
     const wheels = useRef<(Mesh | null)[]>([]);
     useFrame(({ clock }) => {

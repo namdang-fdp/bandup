@@ -150,11 +150,11 @@ export const buildRope = () =>
 /** The two hands of a clock that looks to the south: they turn around z. */
 export const buildHands = (r: number) => ({
     hour: make((b) => {
-        b.box(0.11, r * 0.5, 0.04, INK, 0, -0.06, 0);
+        b.box(0.11, r * 0.5, 0.04, INK, 0, -0.06, 0.06);
     }),
     minute: make((b) => {
-        b.box(0.07, r * 0.8, 0.04, C.pink, 0, -0.08, 0.05);
-        b.cyl(0.08, 0.08, 0.05, C.pink, 0, -0.025, 0.06, {
+        b.box(0.07, r * 0.8, 0.04, C.pink, 0, -0.08, 0.12);
+        b.cyl(0.08, 0.08, 0.05, C.pink, 0, -0.025, 0.13, {
             rot: [Math.PI / 2, 0, 0],
         });
     }),
@@ -257,4 +257,84 @@ export const buildPaperKid = ({
         if (wool)
             for (const y of [0.22, 0.31, 0.4])
                 b.box(0.25, 0.025, 0.035, WHITE, 0, y, 0);
+    });
+/** Looks towards +x, like the bus. */
+export const buildTruck = () => ({
+    body: make((b) => {
+        b.box(3, 1.7, 1.8, '#cfe3dc', -0.7, 0.5, 0);
+        b.box(3.04, 0.2, 1.84, C.teal, -0.7, 1.2, 0);
+        b.box(1.3, 1.25, 1.7, C.teal, 1.55, 0.45, 0);
+        b.box(0.04, 0.55, 1.4, '#9fd0e6', 2.21, 1.05, 0);
+        for (const side of [-1, 1]) {
+            b.box(0.6, 0.45, 0.04, '#9fd0e6', 1.6, 1.1, side * 0.86);
+            b.cyl(0.12, 0.12, 0.06, '#fff2b0', 2.22, 0.6, side * 0.6, {
+                rot: [0, 0, Math.PI / 2],
+            });
+        }
+    }),
+});
+/** It goes towards +z. Somebody sits on it. */
+export const buildBike = () =>
+    make((b) => {
+        for (const z of [-0.42, 0.42])
+            b.add(new TorusGeometry(0.24, 0.03, 6, 18), INK, {
+                pos: [0, 0.25, z],
+                rot: [0, Math.PI / 2, 0],
+            });
+        b.box(0.05, 0.05, 0.62, C.red, 0, 0.46, 0);
+        b.box(0.05, 0.34, 0.05, C.red, 0, 0.4, 0.36, { rot: [-0.2, 0, 0] });
+        b.box(0.05, 0.3, 0.05, C.red, 0, 0.3, -0.2);
+        b.box(0.5, 0.04, 0.04, C.steel, 0, 0.78, 0.34);
+        b.box(0.16, 0.06, 0.26, INK, 0, 0.58, -0.22);
+        b.box(0.3, 0.2, 0.22, C.wood, 0, 0.52, 0.56);
+    });
+export const buildLadder = (h = 1.5) =>
+    make((b) => {
+        for (const x of [-0.24, 0.24]) b.box(0.06, h, 0.06, C.wood, x, 0, 0);
+        for (let y = 0.2; y < h; y += 0.26)
+            b.box(0.48, 0.05, 0.05, C.wood, 0, y, 0);
+    });
+export const buildShirt = () =>
+    make((b) => {
+        b.box(0.34, 0.42, 0.06, WHITE, 0, 0, 0);
+        for (const side of [-1, 1])
+            b.box(0.15, 0.2, 0.06, WHITE, side * 0.23, 0.2, 0, {
+                rot: [0, 0, side * 0.5],
+            });
+        b.box(0.14, 0.05, 0.08, CREAM, 0, 0.4, 0);
+        for (const y of [0.08, 0.18, 0.28])
+            b.box(0.025, 0.025, 0.01, INK, 0, y, 0.035);
+    });
+export const buildCertificate = () =>
+    make((b) => {
+        b.box(0.52, 0.38, 0.03, '#fff6d8', 0, 0, 0);
+        b.box(0.44, 0.02, 0.01, C.sun, 0, 0.33, 0.02);
+        for (const y of [0.25, 0.19, 0.13])
+            b.box(0.3, 0.02, 0.01, '#8a769c', -0.03, y, 0.02);
+        b.cyl(0.06, 0.06, 0.02, C.red, 0.16, 0.06, 0.02, {
+            rot: [Math.PI / 2, 0, 0],
+        });
+    });
+export const buildGlasses = () =>
+    make((b) => {
+        for (const x of [-0.12, 0.12])
+            b.add(new TorusGeometry(0.09, 0.02, 6, 18), C.red, {
+                pos: [x, 0.1, 0],
+            });
+        b.box(0.08, 0.02, 0.02, C.red, 0, 0.1, 0);
+        for (const x of [-0.21, 0.21])
+            b.box(0.02, 0.02, 0.22, C.red, x, 0.1, -0.1);
+    });
+/** A pipe that comes out of the ground. Somebody whispers in it. */
+export const buildPipe = () =>
+    make((b) => {
+        b.cyl(0.2, 0.2, 0.6, C.steel, 0, 0, 0, { sides: 14 });
+        b.cyl(0.26, 0.26, 0.1, C.steel, 0, 0.55, 0, { sides: 14 });
+        b.cyl(0.17, 0.17, 0.02, INK, 0, 0.65, 0, { sides: 14 });
+    });
+export const buildSheet = () =>
+    make((b) => {
+        b.box(0.3, 0.015, 0.4, '#fffaf0', 0, 0, 0);
+        for (const z of [-0.1, -0.02, 0.06])
+            b.box(0.2, 0.01, 0.02, '#8a769c', 0, 0.01, z);
     });
